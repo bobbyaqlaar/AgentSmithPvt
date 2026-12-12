@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
   "description": "AgentSmith Ops Portal — cross-tenant operations dashboard (docs/DESIGN.md › Universal Observability Platform, Federated Observability)",
   "scripts": {
     "dev": "next dev",

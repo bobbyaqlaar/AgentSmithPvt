@@ -8924,7 +8924,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "A mutation is caught by its first failing test — stop there",
+      "title": "A mutation is caught by its first failing test \u2014 stop there",
       "source_file": ".agent-rfc/designs/mutation-first-failure.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:45Z",
@@ -8948,7 +8948,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Process gates — design before code, review before merge, enforced",
+      "title": "Process gates \u2014 design before code, review before merge, enforced",
       "source_file": ".agent-rfc/designs/process-gates.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:45Z",
@@ -9076,7 +9076,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C8 — The Ops contract: what a running tenant tells its portal, and what the portal sends back",
+      "title": "C8 \u2014 The Ops contract: what a running tenant tells its portal, and what the portal sends back",
       "source_file": ".agent-rfc/designs/ops-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:45Z",
@@ -9236,7 +9236,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C7 — The security contract: a tenant's own posture, checked by the provider it declares",
+      "title": "C7 \u2014 The security contract: a tenant's own posture, checked by the provider it declares",
       "source_file": ".agent-rfc/designs/security-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:46Z",
@@ -9452,7 +9452,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C4 — The rules contract: what a tenant's agents are told, and who checks it",
+      "title": "C4 \u2014 The rules contract: what a tenant's agents are told, and who checks it",
       "source_file": ".agent-rfc/designs/rules-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:46Z",
@@ -9460,7 +9460,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C1 — Gate contract 2: the CI event",
+      "title": "C1 \u2014 Gate contract 2: the CI event",
       "source_file": ".agent-rfc/designs/gate-contract-ci.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:46Z",
@@ -9556,7 +9556,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C3 — The record contract: what a gate provider tells a portal",
+      "title": "C3 \u2014 The record contract: what a gate provider tells a portal",
       "source_file": ".agent-rfc/designs/record-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:46Z",
@@ -9596,7 +9596,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Portal phase 1 — the Dev workspace, read-only",
+      "title": "Portal phase 1 \u2014 the Dev workspace, read-only",
       "source_file": ".agent-rfc/designs/portal-phase1.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:46Z",
@@ -9756,7 +9756,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C6 — The evals contract: a tenant's datasets, judged by the provider it declares",
+      "title": "C6 \u2014 The evals contract: a tenant's datasets, judged by the provider it declares",
       "source_file": ".agent-rfc/designs/evals-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9772,7 +9772,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C2 — Gate contract 3: the commit and push events, and the knowledge graph",
+      "title": "C2 \u2014 Gate contract 3: the commit and push events, and the knowledge graph",
       "source_file": ".agent-rfc/designs/gate-local-events.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9804,7 +9804,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C9 — vendoring retired (3.0.0)",
+      "title": "C9 \u2014 vendoring retired (3.0.0)",
       "source_file": ".agent-rfc/designs/vendoring-retired.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9852,7 +9852,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Process gates for tenants — Tenant B and KYC Sentinel",
+      "title": "Process gates for tenants \u2014 Tenant B and KYC Sentinel",
       "source_file": ".agent-rfc/designs/process-gates-tenants.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9876,7 +9876,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "C5 — The telemetry contract: what a tenant's spans and metrics carry",
+      "title": "C5 \u2014 The telemetry contract: what a tenant's spans and metrics carry",
       "source_file": ".agent-rfc/designs/telemetry-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9908,7 +9908,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — setup-evals-provider",
+      "title": "Review \u2014 setup-evals-provider",
       "source_file": ".agent-rfc/reviews/setup-evals-provider.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9916,7 +9916,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the agentic 42001 coverage page is declared reference documentation",
+      "title": "Review \u2014 the agentic 42001 coverage page is declared reference documentation",
       "source_file": ".agent-rfc/reviews/declare-agentic-coverage-doc.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9924,7 +9924,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — mutation-first-failure",
+      "title": "Review \u2014 mutation-first-failure",
       "source_file": ".agent-rfc/reviews/mutation-first-failure.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9932,7 +9932,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — tenant-visibility-override",
+      "title": "Review \u2014 tenant-visibility-override",
       "source_file": ".agent-rfc/reviews/tenant-visibility-override.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9940,7 +9940,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.2.3",
+      "title": "Review \u2014 release 2.2.3",
       "source_file": ".agent-rfc/reviews/release-2-2-3.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9948,7 +9948,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — process gates",
+      "title": "Review \u2014 process gates",
       "source_file": ".agent-rfc/reviews/process-gates.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9956,7 +9956,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a pointer into another document names something that document defines",
+      "title": "Review \u2014 a pointer into another document names something that document defines",
       "source_file": ".agent-rfc/reviews/xref-names.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9964,7 +9964,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the slow mutation suite runs when what it protects changes",
+      "title": "Review \u2014 the slow mutation suite runs when what it protects changes",
       "source_file": ".agent-rfc/reviews/mutation-ci-scope.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9972,7 +9972,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — an installed machine has what `tenant init` and `tenant adopt` need",
+      "title": "Review \u2014 an installed machine has what `tenant init` and `tenant adopt` need",
       "source_file": ".agent-rfc/reviews/installed-architectures.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9980,7 +9980,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a guardrail node goes when the document behind it goes",
+      "title": "Review \u2014 a guardrail node goes when the document behind it goes",
       "source_file": ".agent-rfc/reviews/kg-purges-guardrails.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -9988,7 +9988,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.1.0",
+      "title": "Review \u2014 release 2.1.0",
       "source_file": ".agent-rfc/reviews/release-2-1-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10004,7 +10004,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.0.0",
+      "title": "Review \u2014 release 2.0.0",
       "source_file": ".agent-rfc/reviews/release-2-0-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10012,7 +10012,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — gate-reads-binary-files",
+      "title": "Review \u2014 gate-reads-binary-files",
       "source_file": ".agent-rfc/reviews/gate-reads-binary-files.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10020,7 +10020,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — intake-form",
+      "title": "Review \u2014 intake-form",
       "source_file": ".agent-rfc/reviews/intake-form.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10028,7 +10028,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — `agentsmith gates run`'s green was not CI's green",
+      "title": "Review \u2014 `agentsmith gates run`'s green was not CI's green",
       "source_file": ".agent-rfc/reviews/gate-tag-coverage.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10036,7 +10036,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a tenant hooks onto a governance provider, not onto AgentSmith",
+      "title": "Review \u2014 a tenant hooks onto a governance provider, not onto AgentSmith",
       "source_file": ".agent-rfc/reviews/governance-providers.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10044,7 +10044,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a hook answers whether or not its payload arrives",
+      "title": "Review \u2014 a hook answers whether or not its payload arrives",
       "source_file": ".agent-rfc/reviews/hook-answers-without-its-payload.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10060,7 +10060,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement",
+      "title": "Review \u2014 governance enforcement",
       "source_file": ".agent-rfc/reviews/governance-enforcement.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10068,7 +10068,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — ops-contract (C8)",
+      "title": "Review \u2014 ops-contract (C8)",
       "source_file": ".agent-rfc/reviews/ops-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10076,7 +10076,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — intake-dev-create",
+      "title": "Review \u2014 intake-dev-create",
       "source_file": ".agent-rfc/reviews/intake-dev-create.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10084,7 +10084,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.2.2",
+      "title": "Review \u2014 release 2.2.2",
       "source_file": ".agent-rfc/reviews/release-2-2-2.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10092,7 +10092,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — scratch-adopted",
+      "title": "Review \u2014 scratch-adopted",
       "source_file": ".agent-rfc/reviews/scratch-adopted.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10100,7 +10100,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — three passes of the documentation against the code",
+      "title": "Review \u2014 three passes of the documentation against the code",
       "source_file": ".agent-rfc/reviews/docs-vs-code-audit.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10108,7 +10108,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G7 (a tenant governed from its first commit)",
+      "title": "Review \u2014 governance enforcement, G7 (a tenant governed from its first commit)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g7.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10116,7 +10116,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a killed mutation run undoes itself",
+      "title": "Review \u2014 a killed mutation run undoes itself",
       "source_file": ".agent-rfc/reviews/mutation-check-journal.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10124,7 +10124,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G6b (the rest of the mechanical checks)",
+      "title": "Review \u2014 governance enforcement, G6b (the rest of the mechanical checks)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g6b.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10140,7 +10140,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 4.0.1",
+      "title": "Review \u2014 release 4.0.1",
       "source_file": ".agent-rfc/reviews/release-4-0-1.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10148,7 +10148,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal phase 1, S3: the Dev ingest",
+      "title": "Review \u2014 portal phase 1, S3: the Dev ingest",
       "source_file": ".agent-rfc/reviews/portal-phase1-s3.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10156,7 +10156,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the source-checkout marker is tested wherever the tests run",
+      "title": "Review \u2014 the source-checkout marker is tested wherever the tests run",
       "source_file": ".agent-rfc/reviews/version-marker-test.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10164,7 +10164,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal-brand",
+      "title": "Review \u2014 portal-brand",
       "source_file": ".agent-rfc/reviews/portal-brand.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10172,7 +10172,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the drift gate compares tracked Guardrail nodes",
+      "title": "Review \u2014 the drift gate compares tracked Guardrail nodes",
       "source_file": ".agent-rfc/reviews/kg-check-sees-tracked-guardrails.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10180,7 +10180,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G3 (the bypass sweep)",
+      "title": "Review \u2014 governance enforcement, G3 (the bypass sweep)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g3.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10188,7 +10188,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal phase 1, S7: CI sends the gate's record",
+      "title": "Review \u2014 portal phase 1, S7: CI sends the gate's record",
       "source_file": ".agent-rfc/reviews/portal-phase1-s7.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10196,7 +10196,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the knowledge graph maps what git tracks, by repository-relative path",
+      "title": "Review \u2014 the knowledge graph maps what git tracks, by repository-relative path",
       "source_file": ".agent-rfc/reviews/kg-maps-what-git-tracks.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10220,7 +10220,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — send-dev-record-redirects",
+      "title": "Review \u2014 send-dev-record-redirects",
       "source_file": ".agent-rfc/reviews/send-dev-record-redirects.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10236,7 +10236,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the repo-tree drift check belongs in pytest, not in a workflow step",
+      "title": "Review \u2014 the repo-tree drift check belongs in pytest, not in a workflow step",
       "source_file": ".agent-rfc/reviews/design-tree-drift-is-a-pytest-test.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10244,7 +10244,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the shell pre-check's parse: one walk, and a quoted path is a quote",
+      "title": "Review \u2014 the shell pre-check's parse: one walk, and a quoted path is a quote",
       "source_file": ".agent-rfc/reviews/shell-gate-one-walk.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10252,7 +10252,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the drift test reads the repository once, and states its filter once",
+      "title": "Review \u2014 the drift test reads the repository once, and states its filter once",
       "source_file": ".agent-rfc/reviews/tree-drift-test-reads-once.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10260,7 +10260,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — security-contract (C7)",
+      "title": "Review \u2014 security-contract (C7)",
       "source_file": ".agent-rfc/reviews/security-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10268,7 +10268,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — compliance-build",
+      "title": "Review \u2014 compliance-build",
       "source_file": ".agent-rfc/reviews/compliance-build.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10276,7 +10276,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a tenant checks the provider out whether or not it is private",
+      "title": "Review \u2014 a tenant checks the provider out whether or not it is private",
       "source_file": ".agent-rfc/reviews/public-provider-checkout.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10284,7 +10284,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a new tenant starts from its architecture, and its first commit can go in",
+      "title": "Review \u2014 a new tenant starts from its architecture, and its first commit can go in",
       "source_file": ".agent-rfc/reviews/tenant-architecture.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10292,7 +10292,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a pillar answer is the whole answer, not its first line",
+      "title": "Review \u2014 a pillar answer is the whole answer, not its first line",
       "source_file": ".agent-rfc/reviews/answer-is-the-whole-answer.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10300,7 +10300,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — fail-closed-has-a-reader",
+      "title": "Review \u2014 fail-closed-has-a-reader",
       "source_file": ".agent-rfc/reviews/fail-closed-has-a-reader.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10316,7 +10316,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal phase 1, S6: Administration › Apps",
+      "title": "Review \u2014 portal phase 1, S6: Administration \u203a Apps",
       "source_file": ".agent-rfc/reviews/portal-phase1-s6.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10332,7 +10332,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — launcher-reads-declaration",
+      "title": "Review \u2014 launcher-reads-declaration",
       "source_file": ".agent-rfc/reviews/launcher-reads-declaration.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10348,7 +10348,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a tenant is told when it is behind, as a pull request",
+      "title": "Review \u2014 a tenant is told when it is behind, as a pull request",
       "source_file": ".agent-rfc/reviews/sync-pull-request.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10356,7 +10356,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal-intake-pull",
+      "title": "Review \u2014 portal-intake-pull",
       "source_file": ".agent-rfc/reviews/portal-intake-pull.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10364,7 +10364,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G6c (the gates CI lists, run locally)",
+      "title": "Review \u2014 governance enforcement, G6c (the gates CI lists, run locally)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g6c.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10372,7 +10372,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 4.0.0",
+      "title": "Review \u2014 release 4.0.0",
       "source_file": ".agent-rfc/reviews/release-4-0-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10380,7 +10380,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G2b (the shell surface)",
+      "title": "Review \u2014 governance enforcement, G2b (the shell surface)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g2b.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10388,7 +10388,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal phase 1, S2: seven roles",
+      "title": "Review \u2014 portal phase 1, S2: seven roles",
       "source_file": ".agent-rfc/reviews/portal-phase1-s2.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10404,7 +10404,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — first-commit-guardrail",
+      "title": "Review \u2014 first-commit-guardrail",
       "source_file": ".agent-rfc/reviews/first-commit-guardrail.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10412,7 +10412,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the front door describes the architecture that shipped",
+      "title": "Review \u2014 the front door describes the architecture that shipped",
       "source_file": ".agent-rfc/reviews/public-front-door.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10420,7 +10420,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 3.0.1",
+      "title": "Review \u2014 release 3.0.1",
       "source_file": ".agent-rfc/reviews/release-3-0-1.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10436,7 +10436,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a piped install installs the release it announces",
+      "title": "Review \u2014 a piped install installs the release it announces",
       "source_file": ".agent-rfc/reviews/piped-install-source.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10444,7 +10444,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — `sync` refreshes the rule files an older `tenant init` left unrecorded",
+      "title": "Review \u2014 `sync` refreshes the rule files an older `tenant init` left unrecorded",
       "source_file": ".agent-rfc/reviews/sync-refreshes-rule-files.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10452,7 +10452,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — `db:migrate` cannot pass a loader the runtime image does not carry",
+      "title": "Review \u2014 `db:migrate` cannot pass a loader the runtime image does not carry",
       "source_file": ".agent-rfc/reviews/migrate-exempt-from-extension-loader.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10460,7 +10460,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a Python environment AgentSmith owns (slice A)",
+      "title": "Review \u2014 a Python environment AgentSmith owns (slice A)",
       "source_file": ".agent-rfc/reviews/framework-python-env.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10468,7 +10468,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — one command keeps a tenant current, and its own gates accept it",
+      "title": "Review \u2014 one command keeps a tenant current, and its own gates accept it",
       "source_file": ".agent-rfc/reviews/framework-sync.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10476,7 +10476,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a tenant names its provider",
+      "title": "Review \u2014 a tenant names its provider",
       "source_file": ".agent-rfc/reviews/provider-resolution.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10484,7 +10484,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the three gate fixes of 2026-10-30/31 get curated mutations",
+      "title": "Review \u2014 the three gate fixes of 2026-10-30/31 get curated mutations",
       "source_file": ".agent-rfc/reviews/curated-mutations-for-todays-gates.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10492,7 +10492,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G2a (one gate, six dialects)",
+      "title": "Review \u2014 governance enforcement, G2a (one gate, six dialects)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g2a.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10508,7 +10508,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal phase 1, S1: `process_gate.py ci --json`",
+      "title": "Review \u2014 portal phase 1, S1: `process_gate.py ci --json`",
       "source_file": ".agent-rfc/reviews/portal-phase1-s1.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10516,7 +10516,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — sync-adds-missing-hooks",
+      "title": "Review \u2014 sync-adds-missing-hooks",
       "source_file": ".agent-rfc/reviews/sync-adds-missing-hooks.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10524,7 +10524,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — rules-contract (C4)",
+      "title": "Review \u2014 rules-contract (C4)",
       "source_file": ".agent-rfc/reviews/rules-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10532,7 +10532,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — gate-contract-ci (C1)",
+      "title": "Review \u2014 gate-contract-ci (C1)",
       "source_file": ".agent-rfc/reviews/gate-contract-ci.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:47Z",
@@ -10548,7 +10548,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — `npm run db:migrate` runs in the image the Dockerfile builds",
+      "title": "Review \u2014 `npm run db:migrate` runs in the image the Dockerfile builds",
       "source_file": ".agent-rfc/reviews/portal-migrate-runs-in-the-image.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10556,7 +10556,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — scaffold-rfc-and-vouched-skip",
+      "title": "Review \u2014 scaffold-rfc-and-vouched-skip",
       "source_file": ".agent-rfc/reviews/scaffold-rfc-and-vouched-skip.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10564,7 +10564,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G4 (reviews that use the graph)",
+      "title": "Review \u2014 governance enforcement, G4 (reviews that use the graph)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g4.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10572,7 +10572,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — one `agentsmith` command, machine state in a file (slice B)",
+      "title": "Review \u2014 one `agentsmith` command, machine state in a file (slice B)",
       "source_file": ".agent-rfc/reviews/agentsmith-cli.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10580,7 +10580,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G6a (pillar answers that can be checked)",
+      "title": "Review \u2014 governance enforcement, G6a (pillar answers that can be checked)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g6a.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10588,7 +10588,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — code volume sweep",
+      "title": "Review \u2014 code volume sweep",
       "source_file": ".agent-rfc/reviews/code-volume-sweep.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10596,7 +10596,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — one artifact per type (G5b, AgentSmith's half, commit 1 of 2)",
+      "title": "Review \u2014 one artifact per type (G5b, AgentSmith's half, commit 1 of 2)",
       "source_file": ".agent-rfc/reviews/artifact-consolidation.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10604,7 +10604,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a sync refreshes what it owns, and never clobbers what it does not",
+      "title": "Review \u2014 a sync refreshes what it owns, and never clobbers what it does not",
       "source_file": ".agent-rfc/reviews/sync-merged-files.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10612,7 +10612,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — installing from a release takes the path a checkout takes",
+      "title": "Review \u2014 installing from a release takes the path a checkout takes",
       "source_file": ".agent-rfc/reviews/release-install-path.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10620,7 +10620,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the method that removes any node is not called `remove_file`",
+      "title": "Review \u2014 the method that removes any node is not called `remove_file`",
       "source_file": ".agent-rfc/reviews/kg-remove-node-name.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10628,7 +10628,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — framework-sync-refuses-framework",
+      "title": "Review \u2014 framework-sync-refuses-framework",
       "source_file": ".agent-rfc/reviews/framework-sync-refuses-framework.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10644,7 +10644,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — record-contract (C3)",
+      "title": "Review \u2014 record-contract (C3)",
       "source_file": ".agent-rfc/reviews/record-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10652,7 +10652,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — branch-protection-enabled",
+      "title": "Review \u2014 branch-protection-enabled",
       "source_file": ".agent-rfc/reviews/branch-protection-enabled.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10660,7 +10660,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — governance enforcement, G5a (one artifact per type, as code)",
+      "title": "Review \u2014 governance enforcement, G5a (one artifact per type, as code)",
       "source_file": ".agent-rfc/reviews/governance-enforcement-g5a.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10668,7 +10668,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 3.0.0",
+      "title": "Review \u2014 release 3.0.0",
       "source_file": ".agent-rfc/reviews/release-3-0-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10676,7 +10676,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — portal phase 1, S4 and S5: three areas, and the Dev workspace",
+      "title": "Review \u2014 portal phase 1, S4 and S5: three areas, and the Dev workspace",
       "source_file": ".agent-rfc/reviews/portal-phase1-s4.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10684,7 +10684,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — siblings of the three defects the last slice fixed",
+      "title": "Review \u2014 siblings of the three defects the last slice fixed",
       "source_file": ".agent-rfc/reviews/sibling-sweep.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10692,7 +10692,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.4.0",
+      "title": "Review \u2014 release 2.4.0",
       "source_file": ".agent-rfc/reviews/release-2-4-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10700,7 +10700,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — two more rounds of the documentation against the code",
+      "title": "Review \u2014 two more rounds of the documentation against the code",
       "source_file": ".agent-rfc/reviews/docs-vs-code-audit-2.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10708,7 +10708,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — evals-dataset-shapes",
+      "title": "Review \u2014 evals-dataset-shapes",
       "source_file": ".agent-rfc/reviews/evals-dataset-shapes.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10716,7 +10716,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the shell pre-check reads `git config` the way git does",
+      "title": "Review \u2014 the shell pre-check reads `git config` the way git does",
       "source_file": ".agent-rfc/reviews/shell-gate-config-reads.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10724,7 +10724,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — chosen-ide-is-recorded",
+      "title": "Review \u2014 chosen-ide-is-recorded",
       "source_file": ".agent-rfc/reviews/chosen-ide-is-recorded.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10732,7 +10732,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the release build reports a file missing only when it is",
+      "title": "Review \u2014 the release build reports a file missing only when it is",
       "source_file": ".agent-rfc/reviews/release-build-false-missing.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10740,7 +10740,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the package imports as `agentsmith`",
+      "title": "Review \u2014 the package imports as `agentsmith`",
       "source_file": ".agent-rfc/reviews/package-agentsmith.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10756,7 +10756,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the idempotency row is a boundary, and it is parsed like one",
+      "title": "Review \u2014 the idempotency row is a boundary, and it is parsed like one",
       "source_file": ".agent-rfc/reviews/idempotency-row-boundary.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10772,7 +10772,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — an existing repository comes under the gates without losing what it has",
+      "title": "Review \u2014 an existing repository comes under the gates without losing what it has",
       "source_file": ".agent-rfc/reviews/tenant-adopt.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10780,7 +10780,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the local gate's base is the base branch",
+      "title": "Review \u2014 the local gate's base is the base branch",
       "source_file": ".agent-rfc/reviews/gate-base-is-the-base-branch.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10788,7 +10788,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the tree said `workflow-templates/` held three families; it holds five",
+      "title": "Review \u2014 the tree said `workflow-templates/` held three families; it holds five",
       "source_file": ".agent-rfc/reviews/tree-drift-blind-spot.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10796,7 +10796,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.3.0",
+      "title": "Review \u2014 release 2.3.0",
       "source_file": ".agent-rfc/reviews/release-2-3-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10804,7 +10804,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — env-file-credentials",
+      "title": "Review \u2014 env-file-credentials",
       "source_file": ".agent-rfc/reviews/env-file-credentials.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10812,7 +10812,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — enforce-admins-on",
+      "title": "Review \u2014 enforce-admins-on",
       "source_file": ".agent-rfc/reviews/enforce-admins-on.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10820,7 +10820,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the knowledge graph maps this repository, not a checkout living inside it",
+      "title": "Review \u2014 the knowledge graph maps this repository, not a checkout living inside it",
       "source_file": ".agent-rfc/reviews/kg-skips-nested-checkouts.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10836,7 +10836,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.2.1",
+      "title": "Review \u2014 release 2.2.1",
       "source_file": ".agent-rfc/reviews/release-2-2-1.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10844,7 +10844,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — evals-contract (C6)",
+      "title": "Review \u2014 evals-contract (C6)",
       "source_file": ".agent-rfc/reviews/evals-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10860,7 +10860,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — gate-local-events (C2)",
+      "title": "Review \u2014 gate-local-events (C2)",
       "source_file": ".agent-rfc/reviews/gate-local-events.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10868,7 +10868,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — AGPL-3.0 compliance, and the files a public project needs",
+      "title": "Review \u2014 AGPL-3.0 compliance, and the files a public project needs",
       "source_file": ".agent-rfc/reviews/agpl-compliance.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10876,7 +10876,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the TypeScript-runner sweep runs once, and states its premise once",
+      "title": "Review \u2014 the TypeScript-runner sweep runs once, and states its premise once",
       "source_file": ".agent-rfc/reviews/ts-sweep-runs-once.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10884,7 +10884,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the gate port: a contract a provider satisfies",
+      "title": "Review \u2014 the gate port: a contract a provider satisfies",
       "source_file": ".agent-rfc/reviews/gate-port.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10892,7 +10892,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — vendoring retired (C9)",
+      "title": "Review \u2014 vendoring retired (C9)",
       "source_file": ".agent-rfc/reviews/vendoring-retired.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10900,7 +10900,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 2.2.0",
+      "title": "Review \u2014 release 2.2.0",
       "source_file": ".agent-rfc/reviews/release-2-2-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10916,7 +10916,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — compliance-phase-0",
+      "title": "Review \u2014 compliance-phase-0",
       "source_file": ".agent-rfc/reviews/compliance-phase-0.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10924,7 +10924,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a scaffolded tenant's graph knows the records the scaffold wrote",
+      "title": "Review \u2014 a scaffolded tenant's graph knows the records the scaffold wrote",
       "source_file": ".agent-rfc/reviews/scaffold-graph-knows-its-own-records.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10932,7 +10932,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — a contract decision's test bounds the wait, not the gate's work",
+      "title": "Review \u2014 a contract decision's test bounds the wait, not the gate's work",
       "source_file": ".agent-rfc/reviews/gate-stdin-test-budget.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10940,7 +10940,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — process gates for tenants (framework side)",
+      "title": "Review \u2014 process gates for tenants (framework side)",
       "source_file": ".agent-rfc/reviews/process-gates-tenants.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10956,7 +10956,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the installer says how to apply AgentSmith to a repository",
+      "title": "Review \u2014 the installer says how to apply AgentSmith to a repository",
       "source_file": ".agent-rfc/reviews/installer-next-steps.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10964,7 +10964,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — telemetry-contract (C5)",
+      "title": "Review \u2014 telemetry-contract (C5)",
       "source_file": ".agent-rfc/reviews/telemetry-contract.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10972,7 +10972,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — curated mutations: only what a pull request can affect, in parallel",
+      "title": "Review \u2014 curated mutations: only what a pull request can affect, in parallel",
       "source_file": ".agent-rfc/reviews/mutation-ci-fast.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10980,7 +10980,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the four things the audits left open",
+      "title": "Review \u2014 the four things the audits left open",
       "source_file": ".agent-rfc/reviews/audit-notes-resolved.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -10988,7 +10988,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — vacuous-sweep-guards",
+      "title": "Review \u2014 vacuous-sweep-guards",
       "source_file": ".agent-rfc/reviews/vacuous-sweep-guards.md",
       "pillar": null,
       "created_at": "2026-11-22T20:42:48Z",
@@ -11102,7 +11102,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — judge calibration (`.agent-rfc/designs/judge-calibration.md`)",
+      "title": "Review \u2014 judge calibration (`.agent-rfc/designs/judge-calibration.md`)",
       "source_file": ".agent-rfc/reviews/judge-calibration.md",
       "pillar": null,
       "created_at": "2026-11-24T17:28:12Z",
@@ -11110,7 +11110,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — the reference example on owned hardware (`.agent-rfc/designs/reference-example-on-owned-hardware.md`)",
+      "title": "Review \u2014 the reference example on owned hardware (`.agent-rfc/designs/reference-example-on-owned-hardware.md`)",
       "source_file": ".agent-rfc/reviews/reference-example-on-owned-hardware.md",
       "pillar": null,
       "created_at": "2026-11-24T17:30:28Z",
@@ -11126,7 +11126,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — shadow evals on a staging run (`.agent-rfc/designs/shadow-evals-on-a-staging-run.md`)",
+      "title": "Review \u2014 shadow evals on a staging run (`.agent-rfc/designs/shadow-evals-on-a-staging-run.md`)",
       "source_file": ".agent-rfc/reviews/shadow-evals-on-a-staging-run.md",
       "pillar": null,
       "created_at": "2026-11-27T05:26:44Z",
@@ -11562,7 +11562,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — PR #123 review fixes (`.agent-rfc/designs/pr123-review-fixes.md`)",
+      "title": "Review \u2014 PR #123 review fixes (`.agent-rfc/designs/pr123-review-fixes.md`)",
       "source_file": ".agent-rfc/reviews/pr123-review-fixes.md",
       "pillar": null,
       "created_at": "2026-11-29T18:49:39Z",
@@ -11747,7 +11747,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — mutation-shards-required",
+      "title": "Review \u2014 mutation-shards-required",
       "source_file": ".agent-rfc/reviews/mutation-shards-required.md",
       "pillar": null,
       "created_at": "2026-12-02T22:11:23Z",
@@ -11762,9 +11762,13 @@
         "test_ranges_compare_by_meaning_not_spelling",
         "test_gate_requirements_repeat_the_root_ranges",
         "test_otlp_install_hint_names_the_root_range",
-        "test_the_worker_image_and_the_published_extras_repeat_the_root_ranges"
+        "test_the_worker_image_and_the_published_extras_repeat_the_root_ranges",
+        "test_documented_node_and_langgraph_minimums_match_what_ships",
+        "_is_pinned_pip_install",
+        "test_is_pinned_pip_install_rejects_unpinned_packages",
+        "test_no_new_unpinned_pip_install_and_zero_bare_temporalio"
       ],
-      "last_modified": "2026-12-07T16:12:14Z",
+      "last_modified": "2026-12-12T20:09:43Z",
       "id": "scripts/test/test_requirement_ranges.py"
     },
     {
@@ -11793,7 +11797,7 @@
     },
     {
       "node_type": "Guardrail",
-      "title": "Review — release 4.1.0",
+      "title": "Review \u2014 release 4.1.0",
       "source_file": ".agent-rfc/reviews/release-4-1-0.md",
       "pillar": null,
       "created_at": "2026-12-05T18:34:08Z",
@@ -11954,6 +11958,22 @@
       "pillar": null,
       "created_at": "2026-12-12T12:08:31Z",
       "id": "rfc:reviews/fresh-install-says-what-it-needs.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Documented minimums held to what ships, and bare temporalio installs pinned (Phase A, A2b)",
+      "source_file": ".agent-rfc/designs/documented-minimums-and-temporalio-pin.md",
+      "pillar": null,
+      "created_at": "2026-12-12T20:11:25Z",
+      "id": "rfc:designs/documented-minimums-and-temporalio-pin.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review: documented-minimums-and-temporalio-pin",
+      "source_file": ".agent-rfc/reviews/documented-minimums-and-temporalio-pin.md",
+      "pillar": null,
+      "created_at": "2026-12-12T20:11:25Z",
+      "id": "rfc:reviews/documented-minimums-and-temporalio-pin.md"
     }
   ],
   "edges": [

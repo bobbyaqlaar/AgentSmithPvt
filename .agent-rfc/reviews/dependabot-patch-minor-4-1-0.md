@@ -58,6 +58,10 @@ A check of this design against `.agent-rfc/designs/fresh-install-says-what-it-ne
 `opentelemetry-sdk` and `opentelemetry-exporter-otlp-proto-http` stay at 1.45.2, so this design's claim that both locks
 pin 1.45.2 still holds. `requirements.lock` is unchanged. Nothing here needs a change. The `KG query:` line below names this change's scope, as the commit gate requires; it was `kg:4074d38eb7b3`.
 
+## Pass 7 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): portal/package.json, scripts/test/test_requirement_ranges.py — added engines.node >=22.6.0 and NODE-1/PIN-1 tests in test_requirement_ranges.py. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — the exporter range's three copies are held to `requirements.txt` by a test that parses it; no code is duplicated.
@@ -84,4 +88,4 @@ Gates run locally:         in a Python 3.11 venv from `requirements.lock` plus t
 
 Levers reviewed: `pin-unremovable-duplicates`, `grep-for-siblings`, `prove-it-fails-first`, `identity-not-label`, `environment-parity`, `run-the-gates-ci-lists`, `docs-match-behaviour`, `design-before-code`, `ambiguous-signals`
 
-KG query: kg:92b309f9e682
+KG query: kg:ee2e61e6e2ac

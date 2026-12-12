@@ -152,7 +152,8 @@ async def main() -> None:
         import temporalio  # noqa: F401
     except ImportError:
         print(
-            "ERROR: temporalio is not installed. Run: pip install temporalio",
+            "ERROR: temporalio is not installed. Run: pip install --require-hashes -r requirements.lock "
+            "(or: pip install 'agentsmith-runtime[temporal]')",
             file=sys.stderr,
         )
         sys.exit(1)

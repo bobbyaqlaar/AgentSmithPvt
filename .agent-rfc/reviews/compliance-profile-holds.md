@@ -16,6 +16,10 @@ Against `docs/review-levers.md`, after the fixes.
 - Decided, not fixed: with no language suite of the app's own the Arabic check is `not_applicable`, not `fail`. The evals job already refuses those suites; a `fail` here would add no fact and would turn the `dubai-gov` scratch tenant red for a reason its expectation script does not recognise. The design says so.
 - Not run: the purge, stop and vector statements against Postgres (they are read and exercised against a recording fake); the new template steps for npm and Go on a runner (YAML parses; the Python step and the final "Something was scanned" step are run by the tests); Temporal itself (the gate runs against the module's stand-in, as before).
 
+## Pass 6 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workflow.py — deduplicated missing-temporalio error string to name agentsmith-runtime[temporal] / hashed requirements.lock. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one `_append` for every record; one `FRAMEWORK_KINDS`; one terminal confirmation for resume and purge.
@@ -64,7 +68,7 @@ Gates run: the scratch build; the knowledge-graph check; the process gate agains
 
 Levers reviewed: `fixture-truth`, `gate-integrity`.
 
-KG query: kg:cbaac984cd17
+KG query: kg:ee2e61e6e2ac
 
 ## Pass 5 — findings: 0
 

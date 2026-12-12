@@ -88,6 +88,10 @@ calibration guide and Stage 2 step 1 in order, the example's `models.yaml` and t
 
 Re-read this design's files that `.agent-rfc/designs/shadow-evals-on-a-staging-run.md` changes: `examples/oil-price-agent/workflows/activities.py` (the prediction step now runs inside an `agent.prediction` span, with opt-in payloads outside production) and `agentsmith/test/test_reference_example.py` (+3 tests). Reviewed in full in `.agent-rfc/reviews/shadow-evals-on-a-staging-run.md`. The gateway call, its arguments, `parse_prediction` and the HITL decision are unchanged; this file's 19 earlier tests pass.
 
+## Pass 12 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): examples/oil-price-agent/** — updated missing-temporalio error messages in worker, trigger, resolve_hitl, and oil_price_workflow. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — the profile path is the framework's `run_with_hitl_gate`; no gate logic copied into the example.
@@ -108,4 +112,4 @@ Gates run: `ruff check .` clean; `pytest agentsmith/test/test_reference_example.
 
 Levers reviewed: `implemented-not-invoked`, `guards-must-be-able-to-fail`, `outage-is-not-a-finding`, `docs-match-behaviour`, `fix-the-class-not-the-case`, `screens-tell-the-truth`.
 
-KG query: kg:7d426a8f5d1e
+KG query: kg:ee2e61e6e2ac

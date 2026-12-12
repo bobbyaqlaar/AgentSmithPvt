@@ -32,6 +32,10 @@ database tests counted.
   not a risk here, because the profile is new in 4.1.0 and the portal and the runtime ship together; it is a risk for
   the next field, and the protocol now says what a decision carries.
 
+## Pass 3 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workflow.py — deduplicated missing-temporalio error string to name agentsmith-runtime[temporal] / hashed requirements.lock. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one `_recorded_change` for every change with a record; one `decisionMessage` for the portal.
@@ -49,4 +53,4 @@ Gates run: the suites above with `COMPLIANCE_TEST_DSN`; `npm test`; `tsc`; ruff;
 
 Levers reviewed: `out-of-order-and-repeated`, `grep-for-siblings`, `merge-the-right-copy`, `two-owners-two-cadences`, `test-that-cannot-fail`
 
-KG query: kg:15fddd8ef058
+KG query: kg:ee2e61e6e2ac

@@ -141,7 +141,7 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
 
 | # | Decision |
 | --- | --- |
-| D1 | The launch post waits for Phase A and the release that carries it. The release number is still open. |
+| D1 | The launch post waits for Phase A and the release that carries it: **4.1.1** (owner, 2026-12-12). |
 | D2 | Kill switch off the profile: the stop flag lives in the Ops database when one is declared; where there is no flag store, an environment flag stops the app, and the gateway refuses its calls (gap 4). |
 | D3 | `PG-1`: `psycopg[binary]` in `requirements-pipeline.txt` and a rebuilt lock, the same choice the runtime made with `psycopg2-binary`. |
 | D4 | First-run friction: build the scope-derived pillar subset in 4.2.0 (Phase B). The hold is lifted. |
@@ -155,9 +155,9 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
    `AGENT_OWNER_NAME` though the installer resolves the owner from `tenant.yaml` or git (`DOCTOR-2`); a release install
    has no `requirements-pipeline.lock` though `doctor`'s hint asks for it; `agentsmith check` fails until three local
    models are pulled, which the installer never says.
-2. **A2 The install and the stack (s36). In progress.** `PG-1` (D3), `DOCTOR-1`, `DOCTOR-2`, the pipeline lock in a
-   release install, the model-pull step, `S2-10`, Compose services for Ollama and Temporal, `NODE-1`, `PIN-1`'s
-   `temporalio` wording, and the on-prem template's floating `envoyproxy/envoy` tag.
+2. **A2 The install and the stack (s36). Done 2026-12-12 (A2a #146 + A2b).** `PG-1` (D3), `DOCTOR-1`, `DOCTOR-2`, the
+   pipeline lock in a release install, the model-pull step, `S2-10`, Compose services for Ollama and Temporal, `NODE-1`,
+   `PIN-1`'s `temporalio` wording, and the on-prem template's floating `envoyproxy/envoy` tag.
 3. **A3 Production signal (s37).** Redacted input and output on LLM spans, and `environment` on the span and on the
    Ops wire (`S2-1`, `S2-21`, `S2-22`); the Phoenix export errors (`S2-11`).
 4. **A4 Eval verdicts that do not mislead (s38).** A verdict with no score is an error, not 0.0 (`S2-3`); the
@@ -654,6 +654,10 @@ raised the pipeline to `langgraph>=1.2,<2.0` (`requirements-pipeline.txt`) while
 that reads it and `requirements-pipeline.txt` and fails when the manual's table, the matrix row's minimums or the
 Dockerfile's base image disagrees. **Trigger:** the next change to the portal's Node version, its base image or the
 pipeline's LangGraph floor, whichever is first.
+**Status (2026-12-12):** fixed by Phase A item A2b (`.agent-rfc/designs/documented-minimums-and-temporalio-pin.md`):
+`portal/package.json` declares `"engines": { "node": ">=22.6.0" }`, and `scripts/test/test_requirement_ranges.py`
+parses it and `requirements-pipeline.txt` against `portal/Dockerfile`, `self-test.yml`, `docs/UserManual.md`,
+`CHANGELOG.md` and `docs/DESIGN.md`.
 
 ### `PIN-1` Installs outside the locks that predate 4.1.0 (2026-12-07)
 
@@ -681,6 +685,10 @@ messages would name an extra (`temporal`: `temporalio>=1.5,<2.0`, held to the lo
 **Fix:** those wordings, and a test that finds a `pip install` of a package with no bounded range, or a CI step outside
 the lock, across `*.py`, `*.md`, `*.sh` and `*.yml`. **Trigger:** the next change to any file listed here, or
 `NODE-1`'s test, whichever is first.
+**Status (2026-12-12):** partial — Phase A item A2b (`.agent-rfc/designs/documented-minimums-and-temporalio-pin.md`)
+replaced all eleven bare `pip install temporalio` wordings with `agentsmith-runtime[temporal]` / hashed
+`requirements.lock` and added the repo-wide test in `scripts/test/test_requirement_ranges.py` (zero bare
+`temporalio`; remaining CI steps and `networkx>=3.0` held on a shrinking baseline).
 
 ### `PG-1` The pipeline lock's psycopg needs libpq on the machine (2026-12-09)
 

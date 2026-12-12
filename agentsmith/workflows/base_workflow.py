@@ -18,7 +18,8 @@ shape into their own workflow files — see examples/oil-price-agent/workflows/
 for a concrete domain example built on top of it. Framework workflows are
 never deployed directly as tenant production code (§25).
 
-Requires: pip install temporalio
+Requires: pip install 'agentsmith-runtime[temporal]' (or from an AgentSmith checkout:
+pip install --require-hashes -r requirements.lock)
 """
 
 from __future__ import annotations
@@ -26,6 +27,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Dict, Optional
+
+_TEMPORAL_MISSING_ERROR = (
+    "temporalio is not installed. Run: pip install 'agentsmith-runtime[temporal]' "
+    "(or from an AgentSmith checkout: pip install --require-hashes -r requirements.lock). "
+    "See docs/DESIGN.md › Production Runtime for the production runtime spec."
+)
 
 try:
     from temporalio import activity, workflow
@@ -403,10 +410,7 @@ class BaseAgentWorkflow:
             )
 
         if not _HAS_TEMPORAL:
-            raise RuntimeError(
-                "temporalio is not installed. Run: pip install temporalio. "
-                "See docs/DESIGN.md › Production Runtime for the production runtime spec."
-            )
+            raise RuntimeError(_TEMPORAL_MISSING_ERROR)
 
         if gate_result is None:
             # Guaranteed by the neither/both validation above — stated rather
@@ -545,10 +549,7 @@ class BaseAgentWorkflow:
         existing human recoverable-step path.
         """
         if not _HAS_TEMPORAL:
-            raise RuntimeError(
-                "temporalio is not installed. Run: pip install temporalio. "
-                "See docs/DESIGN.md › Production Runtime for the production runtime spec."
-            )
+            raise RuntimeError(_TEMPORAL_MISSING_ERROR)
 
         current_payload = payload
         last_error = ""
@@ -643,10 +644,7 @@ class BaseAgentWorkflow:
         fallback behavior as run_with_hitl_gate.
         """
         if not _HAS_TEMPORAL:
-            raise RuntimeError(
-                "temporalio is not installed. Run: pip install temporalio. "
-                "See docs/DESIGN.md › Production Runtime for the production runtime spec."
-            )
+            raise RuntimeError(_TEMPORAL_MISSING_ERROR)
 
         info = workflow.info()
         workflow_id = info.workflow_id

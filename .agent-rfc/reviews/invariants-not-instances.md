@@ -513,6 +513,10 @@ and the class is the documents test above. Rule 5: expected values come from the
 written in the tests, never from the code under test. Rule 11: every new test was staged before the suite ran. Each
 new or changed test failed on `main`'s code first (18 failed). Nothing in this design needs a change. The `KG query:` line below names this change's scope, as the commit gate requires; it was `kg:eea5b5a0ef34`.
 
+## Pass 34 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): scripts/test/test_requirement_ranges.py — added NODE-1 documented-minimums and PIN-1 shrinking-baseline tests for A2b. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one transition function for hook, CI and sweep; one approval matcher (`_bound`, `_cited`); one test-id resolver (`test_id_resolves`, B2); one pytest-command predicate.
@@ -539,4 +543,4 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:92b309f9e682
+KG query: kg:ee2e61e6e2ac

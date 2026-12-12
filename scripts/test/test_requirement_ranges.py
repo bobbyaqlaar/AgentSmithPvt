@@ -13,15 +13,33 @@ are the same range, and `name >= 1.20, <2.0` is a different one (PR #127 review)
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from pathlib import Path
 
+import yaml
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 
 REPO = Path(__file__).resolve().parents[2]
 OTEL = ("opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http")
+
+# Pre-existing PIN-1 installs outside the hashed locks (backlog PIN-1, excluding
+# the eleven `temporalio` sites now fixed). This set only shrinks.
+_UNPINNED_PIP_BASELINE = {
+    ".github/actions/install-python-deps/action.yml:python -m pip install --upgrade pip",
+    ".github/workflows/eval-security.yml:pip install pytest pytest-asyncio pyyaml pydantic jsonschema",
+    ".github/workflows/self-test.yml:pip install pytest pytest-asyncio pydantic pyyaml httpx tenacity",
+    ".github/workflows/self-test.yml:pip install pytest pyyaml",
+    "scripts/local_knowledge_graph.py:pip install 'networkx>=3.0'",
+    "workflow-templates/agentsmith-sync.yml:pip install -r .agentsmith-framework/scripts/requirements-gate.txt pyyaml",
+    "workflow-templates/ci-python-fastapi.yml:pip install pytest pytest-asyncio pytest-cov httpx",
+}
+_PIP_SKIP_DIRS = {".agent-rfc", "fixtures"}
+_PIP_SKIP_FILES = {"CHANGELOG.md", "PRODUCT_ARCHIVE.md", "PRODUCT_BACKLOG.md", "REVIEW_LOG.md"}
+_PIP_CMD = re.compile(r"(?:python\s+-m\s+)?pip3?\s+install\b([^\n\"`#;()]*)")
 
 
 def _ranges(text: str) -> dict[str, SpecifierSet]:
@@ -87,3 +105,118 @@ def test_the_worker_image_and_the_published_extras_repeat_the_root_ranges() -> N
     drift = {(where, name): (str(copies[where][name]), str(root[name])) for where, name in compared
              if copies[where][name] != root[name]}
     assert not drift, f"differs from requirements.txt: {drift}"
+
+
+def test_documented_node_and_langgraph_minimums_match_what_ships() -> None:
+    """NODE-1: portal/package.json engines.node and requirements-pipeline.txt are the sources."""
+    pkg = json.loads((REPO / "portal" / "package.json").read_text(encoding="utf-8"))
+    node_engine = pkg.get("engines", {}).get("node", "")
+    m = re.fullmatch(r">=(\d+)\.(\d+)(?:\.\d+)?", node_engine)
+    assert m, f"portal/package.json must declare engines.node as '>=MAJOR.MINOR[.PATCH]', got {node_engine!r}"
+    node_major, node_minor = m.group(1), f"{m.group(1)}.{m.group(2)}"
+
+    lg_spec = _file_ranges("requirements-pipeline.txt")["langgraph"]
+    floors = [s.version for s in lg_spec if s.operator in (">=", "==")]
+    assert len(floors) == 1, f"expected one langgraph floor in requirements-pipeline.txt, got {lg_spec}"
+    lg_floor = floors[0]
+
+    dockerfile = (REPO / "portal" / "Dockerfile").read_text(encoding="utf-8")
+    stages = re.findall(r"^FROM\s+node:(\d+)-alpine\b", dockerfile, re.MULTILINE)
+    assert stages and all(s == node_major for s in stages), (
+        f"portal/Dockerfile node stages {stages} disagree with engines.node {node_engine}"
+    )
+
+    ci = yaml.safe_load((REPO / ".github" / "workflows" / "self-test.yml").read_text(encoding="utf-8"))
+    portal_nodes = [
+        str(step["with"]["node-version"])
+        for step in ci["jobs"]["portal"]["steps"]
+        if str(step.get("uses", "")).startswith("actions/setup-node")
+    ]
+    assert portal_nodes == [node_major], (
+        f"self-test.yml portal node-version {portal_nodes} disagrees with engines.node {node_engine}"
+    )
+
+    manual = (REPO / "docs" / "UserManual.md").read_text(encoding="utf-8")
+    assert f"| Node.js {node_minor}+ | Ops Portal" in manual, (
+        f"docs/UserManual.md Ops Portal row disagrees with engines.node {node_engine}"
+    )
+
+    for rel in ("CHANGELOG.md", "docs/DESIGN.md"):
+        row = re.search(
+            r"^\| Framework version \|[^\n]+\n\|[-| ]+\n(\|[^\n]+)$",
+            (REPO / rel).read_text(encoding="utf-8"),
+            re.MULTILINE,
+        )
+        assert row, f"{rel} is missing the current Compatibility Matrix row"
+        cols = [c.strip() for c in row.group(1).strip("|").split("|")]
+        assert cols[2] == lg_floor, f"{rel} Min LangGraph is {cols[2]!r}, requirements-pipeline.txt has {lg_floor!r}"
+        assert f"Node {node_minor}" in cols[4], f"{rel} current matrix row disagrees with engines.node {node_engine}"
+
+
+def _is_pinned_pip_install(args: str) -> bool:
+    """True when every package in a pip install is pinned (lock, -r/-e, git URL, bounded range, or exact pin)."""
+    tokens = args.strip().split()
+    if not tokens:
+        return True  # prose mention like "`pip install` reads PyPI"
+    if any(t in ("--require-hashes", "-e", "--editable", "--no-deps") for t in tokens) or "@" in tokens:
+        return True
+    pkgs: list[str] = []
+    skip_next = False
+    for tok in tokens:
+        if skip_next:
+            skip_next = False
+            continue
+        if tok in ("-r", "--requirement", "--python"):
+            skip_next = True
+            continue
+        if tok.startswith(("-", "$")):
+            continue
+        pkgs.append(tok.strip("'\""))
+    if not pkgs:
+        return True
+    return all(
+        ("==" in p)
+        or (">=" in p and "<" in p)
+        or p.startswith(("git+", "http://", "https://", "agentsmith-runtime["))
+        or p == "agentsmith-runtime"
+        for p in pkgs
+    )
+
+
+def test_is_pinned_pip_install_rejects_unpinned_packages() -> None:
+    assert not _is_pinned_pip_install(" temporalio")
+    assert not _is_pinned_pip_install(" 'networkx>=3.0'")
+    assert not _is_pinned_pip_install(" agentsmith-runtime temporalio")
+    assert not _is_pinned_pip_install(" -r requirements-gate.txt pyyaml")
+    assert _is_pinned_pip_install(" --require-hashes -r requirements.lock")
+    assert _is_pinned_pip_install(" 'agentsmith-runtime[temporal]'")
+    assert _is_pinned_pip_install(" 'sentence-transformers>=3.0,<4.0'")
+
+
+def test_no_new_unpinned_pip_install_and_zero_bare_temporalio() -> None:
+    """PIN-1: no bare `pip install temporalio`, and no unpinned `pip install` outside the shrinking baseline."""
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=REPO, capture_output=True, text=True, check=True).stdout
+    found: set[str] = set()
+    bare_temporalio: list[str] = []
+    for name in out.split("\0"):
+        if not name.endswith((".py", ".md", ".sh", ".yml", ".yaml")):
+            continue
+        p = Path(name)
+        if p.name in _PIP_SKIP_FILES or p.name.startswith("test_") or (_PIP_SKIP_DIRS & set(p.parts)):
+            continue
+        for lineno, line in enumerate((REPO / p).read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if line.lstrip().startswith("#"):
+                continue
+            for m in _PIP_CMD.finditer(line):
+                cmd = " ".join(m.group(0).split())
+                if re.search(r"\btemporalio\b", m.group(1)) and not _is_pinned_pip_install(m.group(1)):
+                    bare_temporalio.append(f"{name}:{lineno}: {cmd}")
+                if not _is_pinned_pip_install(m.group(1)):
+                    # Normalise to the file + leading unpinned tokens so line-number shifts don't churn the baseline.
+                    key = f"{name}:{' '.join(cmd.split()[:8])}"
+                    found.add(key)
+    assert bare_temporalio == [], f"bare `pip install temporalio` found: {bare_temporalio}"
+    unexpected = sorted(found - _UNPINNED_PIP_BASELINE)
+    assert not unexpected, f"unpinned `pip install` outside PIN-1 baseline: {unexpected}"
+    stale = sorted(_UNPINNED_PIP_BASELINE - found)
+    assert not stale, f"fixed PIN-1 item(s) still in _UNPINNED_PIP_BASELINE — remove them: {stale}"

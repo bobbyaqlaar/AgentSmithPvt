@@ -40,7 +40,9 @@ try:
     from temporalio.service import RPCError
 except ImportError:
     print(
-        "ERROR: temporalio not installed. Run: pip install temporalio", file=sys.stderr
+        "ERROR: temporalio not installed. Run: pip install --require-hashes -r requirements.lock "
+        "(or: pip install 'agentsmith-runtime[temporal]')",
+        file=sys.stderr,
     )
     sys.exit(1)
 

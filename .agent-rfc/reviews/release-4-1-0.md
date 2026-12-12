@@ -395,6 +395,10 @@ test now covers every required package with no exemption. `scripts/check_release
 installed and that `agentsmith doctor` passes on the fresh install; run on assets built from the staged tree, it
 passed. The `KG query:` line below names this change's scope, as the commit gate requires; it was `kg:4074d38eb7b3`.
 
+## Pass 23 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): scripts/test/test_requirement_ranges.py — added NODE-1 and PIN-1 tests for A2b. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — the install command both scripts print is one helper (`scripts/_shared.py`'s `lock_install`); each pipeline message's range repeats `requirements-pipeline.txt`'s, and the worker image and the extras repeat `requirements.txt`'s ranges, copies that cannot be removed: `test_multi_agent_system_guard.py` and `test_requirement_ranges.py` parse the other side and pin them (`pin-unremovable-duplicates`); a range test written in Pass 10 is folded into `test_requirement_ranges.py`, which already did that job (`search-before-writing`); `verify_system.py`'s hints are checked against the locks themselves.
@@ -498,4 +502,4 @@ Levers reviewed: `docs-match-behaviour`, `two-owners-two-cadences`, `runnable-do
 
 The KG query below is `agentsmith gate kg impact --staged` for this commit, Pass 19 on `4ccbe7e`: `test_lock_install.py`, this record, the design, the trace-graph fixture and Pass 30 of `.agent-rfc/reviews/invariants-not-instances.md`. The Pass 4–18 commit's query was `kg:7d529951416b`.
 
-KG query: kg:92b309f9e682
+KG query: kg:ee2e61e6e2ac

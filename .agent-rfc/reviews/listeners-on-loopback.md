@@ -46,6 +46,10 @@ Both fixed in `.agent-rfc/designs/pr123-review-fixes.md`; this design's Approach
 Re-read `scripts/test/test_compose_ports_name_a_host.py` and the three `0.0.0.0:` comments after the fixes; every
 tracked compose file still passes. Reviewed in full in `.agent-rfc/reviews/pr123-review-fixes.md`.
 
+## Pass 8 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): examples/oil-price-agent/worker.py — updated missing-temporalio error message to name hashed requirements.lock / agentsmith-runtime[temporal]. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one resolver per server (`_health_host`, `_bind_host`); one compose rule (`problems`) applied to every tracked compose file.
@@ -72,7 +76,7 @@ Gates run: `ruff check .` (0.15.20) clean; `pytest scripts/test/test_compose_por
 
 Levers reviewed: `declared-vs-enforced`, `guards-must-be-able-to-fail`, `ambiguous-signals`, `grep-for-siblings`, `docs-match-behaviour`, `runnable-docs`, `prove-it-fails-first`, `fix-the-class-not-the-case`.
 
-KG query: kg:92b309f9e682
+KG query: kg:ee2e61e6e2ac
 
 ## Pass 6 — findings: 0
 

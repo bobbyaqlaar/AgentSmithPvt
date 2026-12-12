@@ -94,7 +94,8 @@ class OilPricePredictionWorkflow(BaseAgentWorkflow):
     async def run(self, input: OilPriceWorkflowInput) -> dict:
         if not _HAS_TEMPORAL:
             raise RuntimeError(
-                "temporalio is not installed. Run: pip install temporalio. "
+                "temporalio is not installed. Run: pip install --require-hashes -r requirements.lock "
+                "(or: pip install 'agentsmith-runtime[temporal]'). "
                 "See docs/DESIGN.md › Production Runtime for the production runtime spec."
             )
 

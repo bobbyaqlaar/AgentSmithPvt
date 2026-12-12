@@ -2020,8 +2020,8 @@ drive the the Test section UI-walkthrough's Ops Portal steps without standing up
 # Temporal CLI (server) — separate from the Python SDK; install once:
 brew install temporal          # macOS — see https://docs.temporal.io/cli for other platforms
 
-# Temporal Python SDK — install into the venv if not already present:
-pip install temporalio
+# Temporal Python SDK — install from the hashed lock if not already present:
+pip install --require-hashes -r "$AGENTSMITH_DIR/requirements.lock"
 
 # Copy the helper scripts from the framework example (if not already there)
 cp $AGENTSMITH_DIR/examples/oil-price-agent/trigger_workflow.py .
@@ -3151,7 +3151,7 @@ exercised by a throwaway Postgres alone; it needs a real Temporal test
 server:
 
 ```bash
-pip install temporalio
+pip install --require-hashes -r requirements.lock
 python3 -c "
 import asyncio
 from temporalio.testing import WorkflowEnvironment
@@ -4344,7 +4344,7 @@ applied to a concrete domain — copy that shape into your own tenant repo,
 don't deploy the example directly.
 
 ```bash
-pip install temporalio
+pip install --require-hashes -r requirements.lock
 cd examples/oil-price-agent
 TENANT_ID=oil-price-demo TEMPORAL_ADDRESS=localhost:7233 python3 worker.py
 ```

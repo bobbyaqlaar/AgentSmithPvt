@@ -89,6 +89,16 @@ version table being consulted.
 
 ## [Unreleased]
 
+- **Documented minimums held to what ships, and bare `temporalio` installs pinned** (Phase A, A2b; `NODE-1`, `PIN-1`).
+  - `portal/package.json` now declares `"engines": { "node": ">=22.6.0" }`. `scripts/test/test_requirement_ranges.py`
+    parses `engines.node` and `requirements-pipeline.txt`'s `langgraph` floor and fails when `portal/Dockerfile`,
+    `.github/workflows/self-test.yml`, `docs/UserManual.md`, `CHANGELOG.md` or `docs/DESIGN.md` disagrees (`NODE-1`).
+  - All eleven bare `pip install temporalio` wordings in `agentsmith/workflows/base_workflow.py` (deduplicated into one
+    constant), `examples/oil-price-agent/` and `docs/UserManual.md` now name `agentsmith-runtime[temporal]` or the
+    hashed `requirements.lock`. A repo-wide test in `scripts/test/test_requirement_ranges.py` forbids any bare
+    `pip install temporalio` and holds the remaining pre-4.1.0 unpinned `pip install` steps on a shrinking baseline
+    (`PIN-1`).
+
 - **A fresh install works, and says what it still needs** (Phase A, A2a; found installing the published 4.1.0 on an
   empty `HOME`).
   - `agentsmith doctor` passes a correct install. It no longer requires an importable `phoenix` (a server nothing

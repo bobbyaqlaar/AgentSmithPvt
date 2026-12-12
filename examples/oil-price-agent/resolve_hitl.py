@@ -19,7 +19,9 @@ try:
     from agentsmith.temporal_client import connect as connect_temporal, tls_enabled
 except ImportError:
     print(
-        "ERROR: temporalio not installed. Run: pip install temporalio", file=sys.stderr
+        "ERROR: temporalio not installed. Run: pip install --require-hashes -r requirements.lock "
+        "(or: pip install 'agentsmith-runtime[temporal]')",
+        file=sys.stderr,
     )
     sys.exit(1)
 

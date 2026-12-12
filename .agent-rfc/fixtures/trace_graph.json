@@ -491,6 +491,21 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/documented-minimums-and-temporalio-pin.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "portal/package.json",
+    "agentsmith/workflows/base_workflow.py",
+    "examples/oil-price-agent/**",
+    "scripts/test/test_requirement_ranges.py",
+    "docs/UserManual.md",
+    "docs/PRODUCT_BACKLOG.md",
+    "CHANGELOG.md"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/enforce-admins-on.md",
    "type": "design",
    "status": "done",
@@ -3124,6 +3139,10 @@
      0
     ],
     [
+     6,
+     0
+    ],
+    [
      3,
      1
     ],
@@ -3186,6 +3205,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     3,
      0
     ]
    ],
@@ -3295,6 +3318,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -3371,6 +3398,21 @@
     ],
     [
      4,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/documented-minimums-and-temporalio-pin.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
      0
     ]
    ],
@@ -3588,6 +3630,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -4238,6 +4284,10 @@
     [
      33,
      0
+    ],
+    [
+     34,
+     0
     ]
    ],
    "signoff": true
@@ -4471,6 +4521,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     8,
      0
     ],
     [
@@ -5220,6 +5274,10 @@
     [
      11,
      0
+    ],
+    [
+     12,
+     0
     ]
    ],
    "signoff": true
@@ -5503,6 +5561,10 @@
     [
      22,
      0
+    ],
+    [
+     23,
+     0
     ]
    ],
    "signoff": true
@@ -5578,6 +5640,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     6,
      0
     ],
     [
@@ -6004,6 +6070,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -8355,7 +8425,7 @@
   {
    "id": "agentsmith/workflows/base_workflow.py",
    "type": "file",
-   "loc": 718,
+   "loc": 716,
    "in_kg": true,
    "symbols": 21
   },
@@ -8376,21 +8446,21 @@
   {
    "id": "examples/oil-price-agent/resolve_hitl.py",
    "type": "file",
-   "loc": 57,
+   "loc": 59,
    "in_kg": true,
    "symbols": 1
   },
   {
    "id": "examples/oil-price-agent/trigger_workflow.py",
    "type": "file",
-   "loc": 121,
+   "loc": 123,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "examples/oil-price-agent/worker.py",
    "type": "file",
-   "loc": 178,
+   "loc": 179,
    "in_kg": true,
    "symbols": 5
   },
@@ -8411,7 +8481,7 @@
   {
    "id": "examples/oil-price-agent/workflows/oil_price_workflow.py",
    "type": "file",
-   "loc": 180,
+   "loc": 181,
    "in_kg": true,
    "symbols": 5
   },
@@ -10693,9 +10763,9 @@
   {
    "id": "scripts/test/test_requirement_ranges.py",
    "type": "test",
-   "loc": 89,
+   "loc": 222,
    "in_kg": true,
-   "symbols": 6
+   "symbols": 10
   },
   {
    "id": "scripts/test/test_retired_judge_fails_loudly.py",
@@ -11375,7 +11445,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 324
+   "resolves": 326
   },
   {
    "from": "REQ-B7",
@@ -21973,8 +22043,8 @@
    "file": 297,
    "test": 239,
    "requirement": 65,
-   "design": 154,
-   "review": 164
+   "design": 155,
+   "review": 165
   },
   "edges": {
    "imports:derived": 1262,
@@ -22019,7 +22089,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 324,
+    "evidence_files": 326,
     "designs": null,
     "code_files": 0,
     "tests": 0

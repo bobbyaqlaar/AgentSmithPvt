@@ -35,6 +35,10 @@ The full suite on the staged tree: 1 failed, 3595 passed, 23 skipped. The failur
 
 After Pass 4: `git grep` for `ollama pull $(` finds only the CHANGELOG and this change's records; `ai-stack-required-models` is left only where it is history or a fixture of the old shell block (`agentsmith-cli.md`, `test_cli.py`'s rename table, `legacy_profile_block.zshrc`, `test_env_var_documentation.py`). `invariants-not-instances` Pass 33 now describes the widened test. Nothing new.
 
+## Pass 6 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): scripts/test/test_requirement_ranges.py — added NODE-1 and PIN-1 tests for A2b. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — doctor asks `agent_logger.resolve_owner` (renamed from `_owner`, not copied); the key step reads `.env` values with `agentsmith.config._dotenv_value`; the Envoy reference has two copies (overlay and bundle), held together by `test_the_airgapped_bundle_carries_the_envoy_the_overlay_runs`.
@@ -64,4 +68,4 @@ Claims, each CHANGELOG bullet and its test: doctor passes a correct install — 
 
 Levers reviewed: `runnable-docs`, `screens-tell-the-truth`, `single-source-of-truth`, `one-verdict`, `secrets-have-one-home`, `supply-chain-is-pinned`, `identity-not-label`, `pin-unremovable-duplicates`, `containers-run-unprivileged`, `fix-the-class-not-the-case`, `aggregates-name-their-scope`, `grep-for-siblings`, `prove-it-fails-first`, `run-the-gates-ci-lists`, `docs-match-behaviour`
 
-KG query: kg:92b309f9e682
+KG query: kg:ee2e61e6e2ac

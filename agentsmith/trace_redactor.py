@@ -5,9 +5,14 @@ Acts as an OpenTelemetry SpanProcessor. Intercepts spans before export
 and applies the active redaction profile based on $ENVIRONMENT.
 
 Redaction profiles (see docs/DESIGN.md › Trace Redaction):
-  development  — full capture (up to 1,000 chars)
+  development  — full capture (up to 4,000 chars)
   staging      — PII/secret patterns stripped; structure preserved; hashed identifiers
-  production   — minimal: hashed/truncated to 50 chars; full payload in encrypted HITL blob only
+  production   — flat `[REDACTED]` scrubbing; non-payload attributes truncated to 50 chars;
+                 `_PAYLOAD_ATTRIBUTES` (`input.value`, `output.value`) bounded to
+                 `PRODUCTION_PAYLOAD_CHARS` (default 1,000, configurable via
+                 `TRACE_PRODUCTION_PAYLOAD_CHARS` down to 50) so shadow evals can judge
+                 redacted production traces; full unredacted payload > 50 chars stashed in
+                 encrypted HITL blob only
 
 Usage:
     from agentsmith.trace_redactor import TraceRedactor
@@ -94,6 +99,29 @@ _REDACTED_MARKER = "[REDACTED]"
 
 # Attributes that carry free-text payloads worth redacting/truncating.
 _PAYLOAD_ATTRIBUTES = {"input.value", "output.value"}
+
+# Bounded ceiling for scrubbed `_PAYLOAD_ATTRIBUTES` in production (S2-1):
+# large enough for shadow evals and suggested promotions to judge a redacted
+# answer, small enough to keep spans bounded; configurable down to 50 chars
+# via `security.production_payload_chars` / `TRACE_PRODUCTION_PAYLOAD_CHARS`.
+PRODUCTION_PAYLOAD_CHARS = 1000
+_MIN_PRODUCTION_PAYLOAD_CHARS = 50
+_MAX_PRODUCTION_PAYLOAD_CHARS = 4000
+
+
+def _production_payload_chars() -> int:
+    try:
+        from agentsmith.config import resolve
+
+        raw = resolve(
+            "security.production_payload_chars",
+            env_var="TRACE_PRODUCTION_PAYLOAD_CHARS",
+            default=PRODUCTION_PAYLOAD_CHARS,
+        )
+        value = int(raw)
+    except Exception:
+        return PRODUCTION_PAYLOAD_CHARS
+    return max(_MIN_PRODUCTION_PAYLOAD_CHARS, min(_MAX_PRODUCTION_PAYLOAD_CHARS, value))
 
 # Attributes whose value is bounded and non-sensitive BY CONSTRUCTION, and which
 # the production profile therefore must not truncate.
@@ -490,8 +518,10 @@ class TraceRedactor(_OTelSpanProcessor):
     profile:
       "none"       — no scrubbing (development)
       "staging"    — strip patterns; preserve structure; hash flagged identifiers
-      "production" — strip patterns, truncate to 50 chars; full payload stashed
-                      in an encrypted HITL blob
+      "production" — strip patterns (flat `[REDACTED]`); non-payload attributes truncated
+                      to 50 chars; `_PAYLOAD_ATTRIBUTES` bounded to `production_payload_chars`
+                      (default 1,000, configurable down to 50); full payload > 50 chars
+                      stashed in an encrypted HITL blob
     """
 
     def __init__(
@@ -540,6 +570,7 @@ class TraceRedactor(_OTelSpanProcessor):
         self.enable_ip_redaction = as_bool(
             resolve("security.ip_redaction", env_var="ENABLE_IP_REDACTION", default=False)
         )
+        self.production_payload_chars = _production_payload_chars()
         self._extra_patterns = _load_extra_patterns()
         _describe_extra_patterns(len(self._extra_patterns))
         self._blob_stores: dict[str, HITLBlobStore] = {}
@@ -614,6 +645,14 @@ class TraceRedactor(_OTelSpanProcessor):
                         )
                 if key in _UNTRUNCATED_ATTRIBUTES:
                     attributes[key] = _rebuild(value, scrubbed)
+                elif key in _PAYLOAD_ATTRIBUTES:
+                    attributes[key] = _rebuild(
+                        value,
+                        [
+                            self._truncate(part, max_chars=self.production_payload_chars)
+                            for part in scrubbed
+                        ],
+                    )
                 else:
                     attributes[key] = _rebuild(
                         value, [self._truncate(part, max_chars=50) for part in scrubbed]
@@ -674,3 +713,37 @@ class TraceRedactor(_OTelSpanProcessor):
         if len(text) > max_chars:
             return text[:max_chars] + "…[truncated]"
         return text
+
+
+_SCRUBBER_CACHE: dict[tuple[str, int, bool], TraceRedactor] = {}
+
+
+def scrub_payload(text: str, *, profile: Optional[str] = None) -> str:
+    """Apply the active Pillar 3 content policy to a span payload string.
+
+    Shared by `agentsmith/llm_gateway.py` so LLM spans carry redacted
+    `input.value`/`output.value` even when a caller installs a TracerProvider
+    without `TraceRedactor` (defense-in-depth):
+      development — full text (bounded by `_MAX_PRODUCTION_PAYLOAD_CHARS`)
+      staging     — PII/secret patterns replaced with hashed markers
+      production  — PII/secret patterns replaced with flat `[REDACTED]`,
+                    bounded to `production_payload_chars` (default 1000)
+    """
+    from agentsmith.config import as_bool, resolve
+
+    env = profile or get_environment()
+    payload_chars = _production_payload_chars()
+    ip_redaction = as_bool(
+        resolve("security.ip_redaction", env_var="ENABLE_IP_REDACTION", default=False)
+    )
+    key = (env, payload_chars, ip_redaction)
+    redactor = _SCRUBBER_CACHE.get(key)
+    if redactor is None:
+        redactor = TraceRedactor(profile=env)
+        _SCRUBBER_CACHE[key] = redactor
+    if redactor.profile == "none":
+        return text
+    if redactor.profile == "staging":
+        return redactor._scrub(text, hash_identifiers=True)
+    scrubbed = redactor._scrub(text, hash_identifiers=False)
+    return redactor._truncate(scrubbed, max_chars=redactor.production_payload_chars)

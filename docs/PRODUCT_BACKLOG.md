@@ -158,8 +158,8 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
 2. **A2 The install and the stack (s36). Done 2026-12-12 (A2a #146 + A2b).** `PG-1` (D3), `DOCTOR-1`, `DOCTOR-2`, the
    pipeline lock in a release install, the model-pull step, `S2-10`, Compose services for Ollama and Temporal, `NODE-1`,
    `PIN-1`'s `temporalio` wording, and the on-prem template's floating `envoyproxy/envoy` tag.
-3. **A3 Production signal (s37).** Redacted input and output on LLM spans, and `environment` on the span and on the
-   Ops wire (`S2-1`, `S2-21`, `S2-22`); the Phoenix export errors (`S2-11`).
+3. **A3 Production signal (s37). Done 2026-12-13 (`production-signal`).** Redacted input and output on LLM spans, and
+   `environment` on the span and on the Ops wire (`S2-1`, `S2-21`, `S2-22`); the Phoenix export errors (`S2-11`).
 4. **A4 Eval verdicts that do not mislead (s38).** A verdict with no score is an error, not 0.0 (`S2-3`); the
    scorecard and launcher say when the judge is not the one the bars were calibrated on; an empty-input case in the
    judge's calibration set (`S2-18`).
@@ -243,20 +243,16 @@ findings on one Mac", with the design that fixed each. Numbers are never reused.
 
 | # | Finding | Where | Status |
 |---|---|---|---|
-| S2-1 | Shadow evals cannot judge the gateway's own production traces: LLM spans carry no `input.value`/`output.value`, `environment` is on the Resource not the span, and production redaction keeps 50 characters (full text only in the encrypted HITL blob, which shadow-eval does not read). The portal's suggested promotions depend on the same fields | `agentsmith/llm_gateway.py`, `scripts/shadow-eval.py`, `portal/lib/promotions.ts` | Open — owner chose C for the Stage 2 proof (2026-11-27): the reference example's own span carries its payloads on a labelled staging run, judged with `shadow-eval.py --environment staging` (`shadow-evals-on-a-staging-run`). A, the gateway's own judgeable production payloads, is the first 4.2.0 item |
 | S2-3 | `run-evals.py` reads a parseable verdict with no `score` and no `error` as 0.0 (the sibling `judge-calibration` did not cover) | `scripts/run-evals.py` row building | Open |
 | S2-4 | The eval judge is reached through `scripts/cost_router.py`, not `agentsmith/llm_gateway.py`: same registry and boundary check, different code path | eval scripts | Open — decide whether evals move onto the gateway |
 | S2-9 | A single-machine install cannot declare its replay webhook through the Ops `settings` message (https only), so the URL is set in the database by hand; a portal in Docker reaches the host as `host.docker.internal` | `agentsmith/ops_contract.py`, `docs/UserManual.md` | Open |
 | S2-10 | The portal refuses every audit write, and so every HITL decision, without `AUDIT_LOG_HMAC_KEY`; the Compose stack starts without one and nothing says so until a decision fails | `docker-compose.yml`, `portal/lib/auditSignature.ts` | Fixed by A2a, not yet merged: the stack refuses to start without the key, and `agentsmith dashboard start` writes one once (`fresh-install-says-what-it-needs`) |
-| S2-11 | Portal → Phoenix trace export fails ("Unsupported Media Type"); a worker's metrics export to Phoenix answers 405 (Phoenix takes traces only), in every worker log | `portal/instrumentation.node.ts`, `agentsmith/tracing.py` | Open |
 | S2-12 | The edit gate refused a write to `.agenticframework/compliance.json` in a directory outside this repository that has no gates: it matches by path name | `scripts/process_gate.py` (pre-edit) | Open |
 | S2-14 | The shared portal database holds about thirty `audit-test-*` apps written by test runs | portal DB tests | Open |
 | S2-15 | The framework's default judge, `falcon3:3b`, cannot be calibrated on Ollama 0.40.17: it gave no verdict to 19 of 48 calibration calls at temperature 0; a trial at 0.2 with a fixed seed still left 15 of 48 empty (identical across runs), so it was not kept. `gemma3:4b` calibrated (shadow kappa 0.67, golden 0.92, two identical runs) and is the reference example's judge; the framework default is unchanged | `agentsmith/models.yaml` (judge), `scripts/eval_judge.py` | Open |
 | S2-17 | Reference example: given an empty price feed, `run_prediction_activity` still asks the model for a forecast; phi4-mini answered 70.0 at confidence 0.85, so the run completed without asking a human (run `stage2-shadow-4`, 2026-11-27) | `examples/oil-price-agent/workflows/activities.py` | Open |
 | S2-18 | The calibrated judge, `gemma3:4b`, scored that answer 1.0 in a shadow eval ("reasonable given the lack of input data"), so the portal suggested nothing to promote: a false pass. The calibration set has no case of an answer given without the evidence it needs | `fixtures/judge_calibration_base.json`, the judge | Open |
 | S2-20 | The commit gate reads `Design:` and `Review:` anywhere in a message (`trailer()` in `scripts/process_gate.py` matches `^Design:` on any line), while git reads trailers only from the message's last paragraph. Tenant commit `dcf5cdf` (one `-m` per trailer, so a blank line between them) passed the gate, yet `git log --format='%(trailers:key=Design)'` finds no `Design`. `tenant init`'s own suggested first commit has the same shape (four `-m`: git sees only `Refs:`). For track A's invariants work: the hook, CI and git must agree on what a trailer is | `scripts/process_gate.py` (`trailer`), `agentsmith/cli.py` (init's printed commit) | Open |
-| S2-21 | The Ops wire (`contract/ops/v1`) and the portal's Recent runs table carry no environment, so one app's staging runs and production runs look alike there. The shadow-eval verdicts and promoted golden cases now say where they came from (`pr123-review-fixes`); the runs do not | `contract/ops/v1`, `portal/app/ops/apps/[id]/page.tsx` | Open — 4.2.0, beside S2-1's option A (PR #123 review R1) |
-| S2-22 | The telemetry contract catalogues `environment` on the Resource only, while `scripts/shadow-eval.py` selects spans by a span-level `environment` and the reference example's prediction span writes one. The portal, held to the catalogue, reads the environment from the shadow-eval annotation instead | `contract/telemetry/v1/attributes.json`, `scripts/shadow-eval.py` | Open — 4.2.0, with S2-1's option A |
 
 ### KYC Sentinel "Running live": the earlier, cloud plan (superseded 2026-11-11)
 

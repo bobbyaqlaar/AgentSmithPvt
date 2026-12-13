@@ -155,4 +155,18 @@ test("the ingest route and the column agree that the version is nullable", () =>
   );
 });
 
+test("environment is reported from 4.1.1 and nullable in schema.sql (S2-21)", () => {
+  assert.equal(emits("4.1.0", "environment"), "no");
+  assert.equal(emits("4.1.1", "environment"), "yes");
+  assert.equal(emits("4.2.0", "environment"), "yes");
+  assert.equal(emits(null, "environment"), "no");
+  assert.equal(emits("4.1.1+src", "environment"), "unknown");
+  assert.match(String(explainAbsent("4.1.0", "environment")), /not reported by AgentSmith 4\.1\.0/);
+  assert.equal(explainAbsent("4.1.1", "environment"), null);
+
+  const schema = readFileSync(join(PORTAL, "db", "schema.sql"), "utf8");
+  assert.match(schema, /environment\s+TEXT(?!\s+NOT NULL)/);
+  assert.match(schema, /ALTER TABLE agent_runs ADD COLUMN IF NOT EXISTS environment TEXT;/);
+});
+
 console.log(`\nwire contract: ${passed} checks passed`);

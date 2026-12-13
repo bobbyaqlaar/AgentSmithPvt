@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { OPS_LIMITS, parseOpsMessage } from "../lib/opsIngest.ts";
+import { OPS_LIMITS, RUN_ENVIRONMENTS, parseOpsMessage } from "../lib/opsIngest.ts";
 import { AGENT_RUN_STATUSES } from "../lib/runStatus.ts";
 
 const CONTRACT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "contract", "ops", "v1");
@@ -44,6 +44,11 @@ export function caseMessage(c: { message: string; set: Record<string, unknown>; 
 
 test("the run statuses are the published ones", () => {
   assert.deepEqual([...AGENT_RUN_STATUSES], schema.$defs.RunMessage.properties.status.enum);
+});
+
+test("the run environments are the published ones (S2-21)", () => {
+  const envBranch = schema.$defs.RunMessage.properties.environment.anyOf.find((b: { enum?: string[] }) => b.enum);
+  assert.deepEqual([...RUN_ENVIRONMENTS], envBranch.enum);
 });
 
 test("the text limit is the published one", () => {

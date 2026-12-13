@@ -623,6 +623,43 @@ def _make_budget_backend() -> _BudgetBackend:
 # ── Gateway ───────────────────────────────────────────────────────────────────
 
 
+def _span_input_text(messages: Any) -> Optional[str]:
+    """Non-system message text for `input.value` on an LLM span.
+
+    System messages are excluded by contract (`prompt.system.sha256` carries
+    their digest so the system prompt itself never reaches a span).
+    """
+    if not messages:
+        return None
+    if isinstance(messages, str):
+        return messages
+    if not isinstance(messages, list):
+        return None
+    parts: list[tuple[str, str]] = []
+    for item in messages:
+        if not isinstance(item, dict):
+            continue
+        role = str(item.get("role") or "").strip().lower()
+        if role == "system":
+            continue
+        content = item.get("content")
+        if isinstance(content, str) and content:
+            parts.append((role or "user", content))
+        elif isinstance(content, list):
+            chunks = [
+                str(block.get("text"))
+                for block in content
+                if isinstance(block, dict) and block.get("text")
+            ]
+            if chunks:
+                parts.append((role or "user", "\n".join(chunks)))
+    if not parts:
+        return None
+    if len(parts) == 1:
+        return parts[0][1]
+    return "\n\n".join(f"[{role}] {text}" for role, text in parts)
+
+
 class LLMGateway:
     """
     Production LLM gateway. Instantiate once per worker process.
@@ -830,6 +867,7 @@ class LLMGateway:
             # The Ops contract (contract/ops/v1): this app's own Ops token decides
             # whose run it is; the message names no tenant.
             try:
+                from agentsmith.environment import get_environment
                 from agentsmith.tracing import current_trace_id, inject_context
                 from agentsmith.version import app_commit, framework_version
 
@@ -839,7 +877,8 @@ class LLMGateway:
                         trace_id=trace_id or current_trace_id(),
                         error_summary=error_summary[: ops_contract.TEXT_LIMIT] if error_summary else None,
                         input_tokens=input_tokens, output_tokens=output_tokens, cost_usd=cost_usd,
-                        framework_version=framework_version(), app_commit=app_commit()),
+                        framework_version=framework_version(), app_commit=app_commit(),
+                        environment=get_environment()),
                     headers=inject_context({}),
                 )
             except Exception as exc:  # fail-open: a malformed report never fails the call it reports on
@@ -950,6 +989,7 @@ class LLMGateway:
         messages: Any = None,
         prompt_template_id: Optional[str] = None,
         outcome: Optional[str] = None,
+        output_text: Optional[str] = None,
     ) -> None:
         """Record gateway facts: onto the active span, or onto one we create.
 
@@ -980,7 +1020,7 @@ class LLMGateway:
                 self._stamp_llm_span(
                     span, role, model_id, degrade_tier, workflow_id, cost_usd,
                     ttft_ms, input_tokens, output_tokens, cost_estimated,
-                    messages, prompt_template_id,
+                    messages, prompt_template_id, output_text,
                 )
                 self._emit_call_metrics(
                     role, model_id, degrade_tier, cost_usd, ttft_ms,
@@ -1016,7 +1056,7 @@ class LLMGateway:
                 self._stamp_llm_span(
                     span, role, model_id, degrade_tier, workflow_id, cost_usd,
                     ttft_ms, input_tokens, output_tokens, cost_estimated,
-                    messages, prompt_template_id,
+                    messages, prompt_template_id, output_text,
                 )
                 self._emit_call_metrics(
                     role, model_id, degrade_tier, cost_usd, ttft_ms,
@@ -1077,10 +1117,14 @@ class LLMGateway:
         cost_estimated: bool,
         messages: Any = None,
         prompt_template_id: Optional[str] = None,
+        output_text: Optional[str] = None,
     ) -> None:
         """The attribute set, written to whichever span the caller resolved."""
         try:
+            from agentsmith.environment import get_environment
+
             span.set_attribute("tenant.id", self.tenant_id)
+            span.set_attribute("environment", get_environment())
             span.set_attribute("llm.model_name", model_id)
             span.set_attribute("llm.gateway.tier", role)
             span.set_attribute("llm.gateway.cost_usd", cost_usd)
@@ -1134,6 +1178,22 @@ class LLMGateway:
                 span.set_attribute("llm.gateway.degrade_reason", degrade_tier)
             if workflow_id:
                 span.set_attribute("workflow.id", workflow_id)
+
+            # Redacted input.value / output.value (S2-1, Pillar 3 content policy)
+            # so shadow evals and suggested promotions can judge production traces.
+            # System messages are excluded — prompt.system.sha256 holds their digest.
+            from agentsmith.trace_redactor import scrub_payload
+            from agentsmith.tracing import _serialise_payload
+
+            span_input = _span_input_text(messages)
+            if span_input:
+                payload_in = _serialise_payload(span_input)
+                if payload_in:
+                    span.set_attribute("input.value", scrub_payload(payload_in))
+            if output_text:
+                payload_out = _serialise_payload(output_text)
+                if payload_out:
+                    span.set_attribute("output.value", scrub_payload(payload_out))
         except Exception:  # noqa: S110 -- fail-open: an attribute write must never break the call
             pass
 
@@ -1432,6 +1492,7 @@ class LLMGateway:
             started_ns=started_ns,
             messages=messages,
             outcome="blocked" if blocked else None,
+            output_text=None if blocked else text,
         )
 
         if blocked is not None:
@@ -1870,6 +1931,7 @@ class LLMGateway:
             started_ns=started_ns,
             messages=messages,
             outcome="blocked" if blocked else None,
+            output_text=None if blocked else text,
         )
 
         if blocked is not None:

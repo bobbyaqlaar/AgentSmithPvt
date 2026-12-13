@@ -103,6 +103,19 @@
       "since": "1.3.0"
     },
     {
+      "name": "environment",
+      "where": "span",
+      "meaning": "Where the span ran, mirrored from the Resource so span-level queries (Phoenix REST, shadow-eval) can filter without joining the Resource.",
+      "type": "string",
+      "requirement": "optional",
+      "values": [
+        "development",
+        "staging",
+        "production"
+      ],
+      "since": "4.1.1"
+    },
+    {
       "name": "agent.",
       "where": "span",
       "meaning": "A step's own attributes: the emitter names them (agent_span(**attributes) writes each under `agent.`).",

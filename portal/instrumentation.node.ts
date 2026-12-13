@@ -22,7 +22,10 @@
 import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchSpanProcessor, NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
+// Protobuf over HTTP (`application/x-protobuf`), not JSON (`exporter-trace-otlp-http`):
+// Arize Phoenix's `/v1/traces` rejects JSON with HTTP 415 Unsupported Media Type,
+// while every standard OTLP/HTTP collector accepts protobuf (S2-11).
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 
 import { PortalIdentityProcessor, resourceAttributes } from "./lib/spanIdentity";
 import { resolveTracesEndpoint } from "./lib/tracing";

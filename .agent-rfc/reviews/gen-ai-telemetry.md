@@ -18,6 +18,10 @@ Against `docs/review-levers.md`, and against the conventions themselves, read fr
 
 Left for a later version: making the GenAI names required, once upstream marks them stable. On the backlog.
 
+## Pass 4 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/llm_gateway.py, agentsmith/tracing.py, contract/telemetry/v1/attributes.json (added span-level environment and redacted input.value/output.value; gen_ai.* names unchanged).
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one pin and one provider map in `agentsmith/telemetry_contract.py`.
@@ -35,7 +39,7 @@ Gates run: the telemetry suites; the whole Python suite; ruff; mypy; the process
 
 Levers reviewed: `single-source-of-truth`, `failure-is-not-a-result`, `test-that-cannot-fail`.
 
-KG query: kg:cfeaeba9448a
+KG query: kg:4ebb7b5f1ab8
 
 ## Pass 3 — findings: 0
 

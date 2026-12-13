@@ -517,6 +517,10 @@ new or changed test failed on `main`'s code first (18 failed). Nothing in this d
 
 A2b (`documented-minimums-and-temporalio-pin`): scripts/test/test_requirement_ranges.py — added NODE-1 documented-minimums and PIN-1 shrinking-baseline tests for A2b. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
 
+## Pass 35 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/test/* (A3 unit/contract tests for S2-1/S2-11/S2-21/S2-22); invariant checks unchanged.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one transition function for hook, CI and sweep; one approval matcher (`_bound`, `_cited`); one test-id resolver (`test_id_resolves`, B2); one pytest-command predicate.
@@ -543,4 +547,4 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:4ebb7b5f1ab8

@@ -279,5 +279,13 @@ await test("an unset or misspelled ENVIRONMENT fails closed to production", () =
   }
 });
 
+await test("instrumentation.node.ts exports OTLP/HTTP protobuf, not JSON (S2-11)", () => {
+  // Arize Phoenix's /v1/traces rejects application/json with HTTP 415 Unsupported Media Type;
+  // @opentelemetry/exporter-trace-otlp-proto sends application/x-protobuf.
+  const src = readFileSync(resolve(REPO_ROOT, "portal", "instrumentation.node.ts"), "utf8");
+  assert.match(src, /@opentelemetry\/exporter-trace-otlp-proto/);
+  assert.doesNotMatch(src, /@opentelemetry\/exporter-trace-otlp-http/);
+});
+
 await provider.shutdown();
 console.log(`\n${passed} passed`);

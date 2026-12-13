@@ -83,12 +83,17 @@ def resolve_otlp_endpoint(
     if explicit:
         return explicit
 
+    # Phoenix accepts traces ONLY and answers HTTP 405 on `/v1/metrics` (S2-11).
+    # Non-trace signals therefore resolve only from `OTEL_EXPORTER_OTLP_ENDPOINT`
+    # when it is a bare collector base URL (not a traces-only `/v1/traces` URL),
+    # never from `AGENT_PHOENIX_ENDPOINT` or the local Phoenix state file.
+    base_vars = _BASE_ENV_VARS if signal == "traces" else ("OTEL_EXPORTER_OTLP_ENDPOINT",)
     base = ""
-    for var in _BASE_ENV_VARS:
+    for var in base_vars:
         base = (environ.get(var) or "").strip()
         if base:
             break
-    if not base:
+    if not base and signal == "traces":
         # Last: the dashboard `agentsmith dashboard start` recorded for this
         # machine. Python only — the portal runs in a container that cannot see
         # it, and is started with the variables above instead.
@@ -99,11 +104,12 @@ def resolve_otlp_endpoint(
         return None
 
     trimmed = base.rstrip("/")
-    for known in SIGNAL_PATHS.values():
+    for other_signal, known in SIGNAL_PATHS.items():
         if trimmed.endswith(known):
-            # Already names a signal. Strip it — then the requested one is
-            # appended below. Same-signal is a no-op round trip; cross-signal
-            # is the case that would otherwise yield /v1/traces/v1/metrics.
+            if signal != "traces" and other_signal != signal:
+                # A traces-only URL (e.g. `http://phoenix:6006/v1/traces`) does
+                # not imply a metrics collector at the same host.
+                return None
             trimmed = trimmed[: -len(known)].rstrip("/")
             break
     return f"{trimmed}{path}"

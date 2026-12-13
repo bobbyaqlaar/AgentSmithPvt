@@ -99,6 +99,10 @@ Re-read `scripts/shadow-eval.py` (`shadow_threshold`), `scripts/eval_judge.py` (
 `scripts/calibrate_judge.py` (its callers treat any named reason as no verdict, unchanged) after the fixes. Reviewed
 in full in `.agent-rfc/reviews/pr123-review-fixes.md`.
 
+## Pass 13 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over scripts/shadow-eval.py (docstring updated for S2-1 production payloads; sampling, threshold and judge logic unchanged).
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one prompt builder (`shadow_prompt`) and one verdict rule (`no_verdict`) shared by shadow-eval and calibration; golden goes through `judge_case`; thresholds through run-evals' `_registry_fail_below`, rubric through `_load_criteria`.
@@ -125,4 +129,4 @@ Gates run: `ruff check .` (0.15.20, the pinned version) clean; `pytest scripts/t
 
 Levers reviewed: `one-verdict`, `outage-is-not-a-finding`, `partial-is-not-complete`, `identity-not-label`, `declared-vs-enforced`, `guards-must-be-able-to-fail`, `runnable-docs`, `implemented-not-invoked`, `ambiguous-signals`, `screens-tell-the-truth`, `grep-for-siblings`, `fix-the-class-not-the-case`, `prove-it-fails-first`, `docs-match-behaviour`.
 
-KG query: kg:c0c2bf9d0b31
+KG query: kg:4ebb7b5f1ab8

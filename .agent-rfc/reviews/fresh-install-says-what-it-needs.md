@@ -39,6 +39,10 @@ After Pass 4: `git grep` for `ollama pull $(` finds only the CHANGELOG and this 
 
 A2b (`documented-minimums-and-temporalio-pin`): scripts/test/test_requirement_ranges.py — added NODE-1 and PIN-1 tests for A2b. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
 
+## Pass 7 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/test/* (new/updated A3 unit tests for S2-1/S2-11/S2-21/S2-22); fresh-install doctor/lock/key checks unchanged.
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — doctor asks `agent_logger.resolve_owner` (renamed from `_owner`, not copied); the key step reads `.env` values with `agentsmith.config._dotenv_value`; the Envoy reference has two copies (overlay and bundle), held together by `test_the_airgapped_bundle_carries_the_envoy_the_overlay_runs`.
@@ -68,4 +72,4 @@ Claims, each CHANGELOG bullet and its test: doctor passes a correct install — 
 
 Levers reviewed: `runnable-docs`, `screens-tell-the-truth`, `single-source-of-truth`, `one-verdict`, `secrets-have-one-home`, `supply-chain-is-pinned`, `identity-not-label`, `pin-unremovable-duplicates`, `containers-run-unprivileged`, `fix-the-class-not-the-case`, `aggregates-name-their-scope`, `grep-for-siblings`, `prove-it-fails-first`, `run-the-gates-ci-lists`, `docs-match-behaviour`
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:4ebb7b5f1ab8

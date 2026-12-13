@@ -171,3 +171,83 @@ def test_attributes_land_on_the_enclosing_span(spans, gateway):
     assert a["llm.gateway.degrade_reason"] == "downgrade"
     assert a["workflow.id"] == "wf-9"
     assert a["llm.usage.total_tokens"] == 5
+
+
+def test_llm_span_records_redacted_payloads_and_environment_without_system_prompt(
+    spans, gateway, monkeypatch
+):
+    """S2-1 & S2-22: LLM spans carry span-level `environment` and redacted
+    `input.value`/`output.value` obeying Pillar 3, excluding system prompts."""
+    import time
+
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    messages = [
+        {"role": "system", "content": "TOP-SECRET-SYSTEM-PROMPT"},
+        {"role": "user", "content": "Forecast Brent crude for alice@example.com"},
+    ]
+    gateway._record_span_attributes(
+        "analyst",
+        "ollama/phi4-mini",
+        None,
+        "wf-prod",
+        0.0,
+        input_tokens=10,
+        output_tokens=20,
+        started_ns=time.time_ns() - 50_000_000,
+        messages=messages,
+        output_text="Forecast is $74.50; contact bob@example.com for details.",
+    )
+    a = _only_span(spans)
+    assert a["environment"] == "production"
+    assert "TOP-SECRET-SYSTEM-PROMPT" not in a["input.value"]
+    assert "Forecast Brent crude" in a["input.value"]
+    assert "alice@example.com" not in a["input.value"]
+    assert "[REDACTED]" in a["input.value"]
+    assert "Forecast is $74.50" in a["output.value"]
+    assert "bob@example.com" not in a["output.value"]
+    assert "[REDACTED]" in a["output.value"]
+
+
+def test_llm_span_payloads_respect_staging_and_development_profiles(
+    spans, gateway, monkeypatch
+):
+    import time
+
+    messages = [{"role": "user", "content": "Check alice@example.com"}]
+    monkeypatch.setenv("ENVIRONMENT", "staging")
+    gateway._record_span_attributes(
+        "analyst", "m", None, None, 0.0,
+        started_ns=time.time_ns() - 10_000_000,
+        messages=messages, output_text="Checked alice@example.com",
+    )
+    a_staging = _only_span(spans)
+    assert a_staging["environment"] == "staging"
+    assert "alice@example.com" not in a_staging["input.value"]
+    assert "[REDACTED:" in a_staging["input.value"]
+
+    spans.clear()
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    gateway._record_span_attributes(
+        "analyst", "m", None, None, 0.0,
+        started_ns=time.time_ns() - 10_000_000,
+        messages=messages, output_text="Checked alice@example.com",
+    )
+    a_dev = _only_span(spans)
+    assert a_dev["environment"] == "development"
+    assert "alice@example.com" in a_dev["input.value"]
+    assert "alice@example.com" in a_dev["output.value"]
+
+
+def test_run_status_report_carries_environment(gateway, monkeypatch):
+    """S2-21: _report_run_status sends canonical `environment` on RunMessage."""
+    from agentsmith import ops_contract
+
+    monkeypatch.setenv("ENVIRONMENT", "staging")
+    monkeypatch.setenv("OPS_PORTAL_URL", "https://portal.example")
+    monkeypatch.setenv("OPS_PORTAL_TOKEN", "ops-tok")
+    sent: list[ops_contract.RunMessage] = []
+    monkeypatch.setattr(ops_contract, "send", lambda msg, **kw: sent.append(msg) or 200)
+
+    gateway._report_run_status("run-env-1", "success", workflow_id="wf-1")
+    assert len(sent) == 1
+    assert sent[0].environment == "staging"

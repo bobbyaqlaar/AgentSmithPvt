@@ -282,6 +282,23 @@
           ],
           "default": null,
           "title": "App Commit"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "enum": [
+                "development",
+                "staging",
+                "production"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Environment"
         }
       },
       "required": [

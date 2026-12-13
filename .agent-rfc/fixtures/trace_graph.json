@@ -1699,6 +1699,39 @@
    ]
   },
   {
+   "id": ".agent-rfc/designs/production-signal.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/llm_gateway.py",
+    "agentsmith/trace_redactor.py",
+    "agentsmith/tracing.py",
+    "agentsmith/otlp.py",
+    "agentsmith/ops_contract.py",
+    "agentsmith/test/**",
+    "scripts/shadow-eval.py",
+    "scripts/test/**",
+    "contract/telemetry/v1/attributes.json",
+    "contract/ops/v1/**",
+    "portal/instrumentation.node.ts",
+    "portal/package.json",
+    "portal/package-lock.json",
+    "portal/db/schema.sql",
+    "portal/lib/opsIngest.ts",
+    "portal/lib/runStatus.ts",
+    "portal/lib/wireContract.ts",
+    "portal/lib/promotions.ts",
+    "portal/app/ops/apps/[id]/page.tsx",
+    "portal/test/**",
+    "docs/PRODUCT_BACKLOG.md",
+    "docs/PRODUCT_ARCHIVE.md",
+    "docs/UserManual.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_LICENSES.md"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/provider-resolution.md",
    "type": "design",
    "status": "done",
@@ -2868,6 +2901,10 @@
     [
      1,
      0
+    ],
+    [
+     2,
+     0
     ]
    ],
    "signoff": true
@@ -3322,6 +3359,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -3413,6 +3454,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     3,
      0
     ]
    ],
@@ -3635,6 +3680,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -3814,6 +3863,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     4,
      0
     ],
     [
@@ -4288,6 +4341,10 @@
     [
      34,
      0
+    ],
+    [
+     35,
+     0
     ]
    ],
    "signoff": true
@@ -4342,6 +4399,10 @@
     ],
     [
      12,
+     0
+    ],
+    [
+     13,
      0
     ]
    ],
@@ -5156,6 +5217,25 @@
    "signoff": false
   },
   {
+   "id": ".agent-rfc/reviews/production-signal.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/provider-resolution.md",
    "type": "review",
    "passes": [
@@ -5277,6 +5357,10 @@
     ],
     [
      12,
+     0
+    ],
+    [
+     13,
      0
     ]
    ],
@@ -6075,6 +6159,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -6229,6 +6317,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     3,
      0
     ]
    ],
@@ -7697,9 +7789,9 @@
   {
    "id": "agentsmith/llm_gateway.py",
    "type": "file",
-   "loc": 2258,
+   "loc": 2320,
    "in_kg": true,
-   "symbols": 56
+   "symbols": 57
   },
   {
    "id": "agentsmith/luhn.py",
@@ -7767,14 +7859,14 @@
   {
    "id": "agentsmith/ops_contract.py",
    "type": "file",
-   "loc": 234,
+   "loc": 238,
    "in_kg": true,
    "symbols": 12
   },
   {
    "id": "agentsmith/otlp.py",
    "type": "file",
-   "loc": 163,
+   "loc": 169,
    "in_kg": true,
    "symbols": 4
   },
@@ -8012,9 +8104,9 @@
   {
    "id": "agentsmith/test/test_gateway_span_usage.py",
    "type": "test",
-   "loc": 173,
+   "loc": 253,
    "in_kg": true,
-   "symbols": 9
+   "symbols": 12
   },
   {
    "id": "agentsmith/test/test_guardrail_evidence.py",
@@ -8138,9 +8230,9 @@
   {
    "id": "agentsmith/test/test_otlp_endpoint.py",
    "type": "test",
-   "loc": 172,
+   "loc": 196,
    "in_kg": true,
-   "symbols": 12
+   "symbols": 13
   },
   {
    "id": "agentsmith/test/test_pair_score_spread.py",
@@ -8229,7 +8321,7 @@
   {
    "id": "agentsmith/test/test_reference_example.py",
    "type": "test",
-   "loc": 248,
+   "loc": 252,
    "in_kg": true,
    "symbols": 26
   },
@@ -8341,9 +8433,9 @@
   {
    "id": "agentsmith/test/test_trace_redactor.py",
    "type": "test",
-   "loc": 647,
+   "loc": 687,
    "in_kg": true,
-   "symbols": 50
+   "symbols": 52
   },
   {
    "id": "agentsmith/test/test_tracing.py",
@@ -8383,14 +8475,14 @@
   {
    "id": "agentsmith/trace_redactor.py",
    "type": "file",
-   "loc": 676,
+   "loc": 749,
    "in_kg": true,
-   "symbols": 26
+   "symbols": 28
   },
   {
    "id": "agentsmith/tracing.py",
    "type": "file",
-   "loc": 535,
+   "loc": 537,
    "in_kg": true,
    "symbols": 22
   },
@@ -8852,7 +8944,7 @@
   {
    "id": "portal/app/ops/apps/[id]/page.tsx",
    "type": "file",
-   "loc": 282,
+   "loc": 293,
    "in_kg": true,
    "symbols": 2
   },
@@ -9055,7 +9147,7 @@
   {
    "id": "portal/instrumentation.node.ts",
    "type": "file",
-   "loc": 70,
+   "loc": 73,
    "in_kg": true,
    "symbols": 0
   },
@@ -9272,9 +9364,9 @@
   {
    "id": "portal/lib/opsIngest.ts",
    "type": "file",
-   "loc": 220,
+   "loc": 232,
    "in_kg": true,
-   "symbols": 8
+   "symbols": 10
   },
   {
    "id": "portal/lib/phoenix.ts",
@@ -9286,14 +9378,14 @@
   {
    "id": "portal/lib/promotions.ts",
    "type": "file",
-   "loc": 142,
+   "loc": 145,
    "in_kg": true,
    "symbols": 3
   },
   {
    "id": "portal/lib/runStatus.ts",
    "type": "file",
-   "loc": 319,
+   "loc": 327,
    "in_kg": true,
    "symbols": 10
   },
@@ -9377,7 +9469,7 @@
   {
    "id": "portal/lib/wireContract.ts",
    "type": "file",
-   "loc": 142,
+   "loc": 143,
    "in_kg": true,
    "symbols": 7
   },
@@ -9559,14 +9651,14 @@
   {
    "id": "portal/test/opsContract.test.ts",
    "type": "test",
-   "loc": 74,
+   "loc": 79,
    "in_kg": true,
    "symbols": 1
   },
   {
    "id": "portal/test/opsIngestDb.test.ts",
    "type": "test",
-   "loc": 221,
+   "loc": 234,
    "in_kg": true,
    "symbols": 0
   },
@@ -9580,7 +9672,7 @@
   {
    "id": "portal/test/promotions.test.ts",
    "type": "test",
-   "loc": 77,
+   "loc": 102,
    "in_kg": true,
    "symbols": 0
   },
@@ -9678,7 +9770,7 @@
   {
    "id": "portal/test/tracing.test.ts",
    "type": "test",
-   "loc": 283,
+   "loc": 291,
    "in_kg": true,
    "symbols": 0
   },
@@ -9692,7 +9784,7 @@
   {
    "id": "portal/test/wireContract.test.ts",
    "type": "test",
-   "loc": 158,
+   "loc": 172,
    "in_kg": true,
    "symbols": 0
   },
@@ -10119,7 +10211,7 @@
   {
    "id": "scripts/shadow-eval.py",
    "type": "file",
-   "loc": 306,
+   "loc": 305,
    "in_kg": true,
    "symbols": 8
   },
@@ -11445,7 +11537,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 326
+   "resolves": 328
   },
   {
    "from": "REQ-B7",
@@ -11839,7 +11931,19 @@
   },
   {
    "from": "agentsmith/test/test_gateway_span_usage.py",
+   "to": "agentsmith/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_gateway_span_usage.py",
    "to": "agentsmith/llm_gateway.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_gateway_span_usage.py",
+   "to": "agentsmith/ops_contract.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -12152,6 +12256,12 @@
   {
    "from": "agentsmith/test/test_moderation_declared.py",
    "to": "agentsmith/moderation.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_otlp_endpoint.py",
+   "to": "agentsmith/machine/state.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -14857,6 +14967,12 @@
   },
   {
    "from": "agentsmith/llm_gateway.py",
+   "to": "agentsmith/trace_redactor.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/llm_gateway.py",
    "to": "agentsmith/tracing.py",
    "type": "imports",
    "kind": "derived"
@@ -15493,7 +15609,19 @@
   },
   {
    "from": "agentsmith/test/test_gateway_span_usage.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_gateway_span_usage.py",
    "to": "agentsmith/llm_gateway.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_gateway_span_usage.py",
+   "to": "agentsmith/ops_contract.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -15824,6 +15952,12 @@
   {
    "from": "agentsmith/test/test_moderation_declared.py",
    "to": "agentsmith/test/test_ttft_stream.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_otlp_endpoint.py",
+   "to": "agentsmith/machine/state.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -17810,6 +17944,12 @@
   {
    "from": "portal/app/ops/apps/[id]/page.tsx",
    "to": "portal/lib/tenants.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/ops/apps/[id]/page.tsx",
+   "to": "portal/lib/wireContract.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -22043,13 +22183,13 @@
    "file": 297,
    "test": 239,
    "requirement": 65,
-   "design": 155,
-   "review": 165
+   "design": 156,
+   "review": 166
   },
   "edges": {
-   "imports:derived": 1262,
+   "imports:derived": 1267,
    "evidence:declared": 49,
-   "exercises:derived": 496
+   "exercises:derived": 499
   },
   "requirements": {
    "REQ-B1": {
@@ -22089,7 +22229,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 326,
+    "evidence_files": 328,
     "designs": null,
     "code_files": 0,
     "tests": 0

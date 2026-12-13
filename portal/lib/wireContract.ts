@@ -24,7 +24,7 @@
 // will legitimately lack it and this is where that gets written down.
 
 /** Fields whose absence is ambiguous without knowing the emitting version. */
-export type WireField = "inputTokens" | "outputTokens" | "costUsd" | "traceId";
+export type WireField = "inputTokens" | "outputTokens" | "costUsd" | "traceId" | "environment";
 
 /**
  * The release that first reports `framework_version` and the fields above.
@@ -39,6 +39,7 @@ const EMITS_SINCE: Record<WireField, string> = {
   outputTokens: FIRST_VERSIONED_RELEASE,
   costUsd: FIRST_VERSIONED_RELEASE,
   traceId: FIRST_VERSIONED_RELEASE,
+  environment: "4.1.1",
 };
 
 export interface ParsedVersion {

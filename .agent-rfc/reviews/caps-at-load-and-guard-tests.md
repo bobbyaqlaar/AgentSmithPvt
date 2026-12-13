@@ -25,6 +25,10 @@ Against `docs/review-levers.md`, by hand mutants (six).
 
 Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/llm_gateway.py (S2-1 redacted span payloads + S2-21/S2-22 environment); token caps and guard behaviour unchanged.
 
+## Pass 3 — findings: 0
+
+Re-reviewed for A3 mypy fix in `agentsmith/llm_gateway.py` (`cast(ops_contract.RunEnvironment, get_environment())`); behaviour unchanged.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one `_positive` for both reads; one `check_declared_caps`.
@@ -42,4 +46,4 @@ Gates run: the suites above; ruff; mypy; `scripts/verify_system.py --check-kg`; 
 
 Levers reviewed: `when-the-fallback-fails`, `test-that-pins-a-defect`, `guards-must-be-able-to-fail`, `test-that-cannot-fail`
 
-KG query: kg:4ebb7b5f1ab8
+KG query: kg:7ad168bf0565

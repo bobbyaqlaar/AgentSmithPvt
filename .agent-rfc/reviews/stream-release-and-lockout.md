@@ -34,6 +34,10 @@ Against `docs/review-levers.md`, by hand mutants (seven).
 
 Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/llm_gateway.py (S2-1/S2-21/S2-22 span attributes and RunMessage.environment; stream budget release unchanged).
 
+## Pass 4 — findings: 0
+
+Re-reviewed for A3 mypy fix in `agentsmith/llm_gateway.py` (`cast(ops_contract.RunEnvironment, get_environment())`); behaviour unchanged.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — no new helper; the stream's request is built where it is released.
@@ -51,4 +55,4 @@ Gates run: the suites above; `npm test`; `tsc`; ruff; `scripts/verify_system.py 
 
 Levers reviewed: `early-exit-keeps-the-record`, `guards-must-be-able-to-fail`, `failure-is-not-a-result`, `retry-bounds`, `test-that-cannot-fail`
 
-KG query: kg:4ebb7b5f1ab8
+KG query: kg:7ad168bf0565

@@ -22,6 +22,10 @@ Re-read the full diff after Pass 1's fixes:
 - Overlapping active review records updated with 0-findings passes and matching `KG query:`.
 Nothing new.
 
+## Pass 3 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over portal/package.json (`engines.node >=22.6.0` unchanged; swapped @opentelemetry/exporter-trace-otlp-http to -proto).
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — extended `scripts/test/test_requirement_ranges.py` reusing `_file_ranges`, `REPO`, `Requirement` (no parallel test file); deduplicated three identical `RuntimeError` strings in `agentsmith/workflows/base_workflow.py` into `_TEMPORAL_MISSING_ERROR`.
@@ -48,4 +52,4 @@ Gates run locally:         in a Python 3.11 venv from `requirements.lock`: full 
 
 Levers reviewed: `pin-unremovable-duplicates`, `single-source-of-truth`, `supply-chain-is-pinned`, `security-gates-in-ci`, `runnable-docs`, `every-line-earns-its-place`, `search-before-writing`, `guards-must-be-able-to-fail`, `test-that-cannot-fail`, `docs-match-behaviour`, `prove-it-fails-first`, `run-the-gates-ci-lists`
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:4ebb7b5f1ab8

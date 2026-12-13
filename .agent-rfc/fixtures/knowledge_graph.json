@@ -1779,6 +1779,7 @@
       "language": "python",
       "symbols": [
         "_splice",
+        "_production_payload_chars",
         "_redact_credit_cards",
         "_hash8",
         "_load_extra_patterns",
@@ -1789,6 +1790,7 @@
         "_string_parts",
         "_rebuild",
         "TraceRedactor",
+        "scrub_payload",
         "_sub",
         "__init__",
         "env_suffix",
@@ -1805,7 +1807,7 @@
         "_truncate",
         "configured"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-12T20:58:02Z",
       "id": "agentsmith/trace_redactor.py"
     },
     {
@@ -1929,6 +1931,7 @@
         "_RedisBudgetBackend",
         "_PostgresBudgetBackend",
         "_make_budget_backend",
+        "_span_input_text",
         "LLMGateway",
         "__post_init__",
         "_readable_here",
@@ -1971,7 +1974,7 @@
         "_hook",
         "_post_with_retry"
       ],
-      "last_modified": "2026-12-03T12:14:46Z",
+      "last_modified": "2026-12-12T20:50:54Z",
       "id": "agentsmith/llm_gateway.py"
     },
     {
@@ -3220,6 +3223,8 @@
         "_redactor",
         "test_staging_profile_hashes_secrets_preserving_structure",
         "test_production_profile_truncates_and_flattens",
+        "test_production_payload_chars_is_configurable_down_to_50",
+        "test_scrub_payload_respects_environment_content_policy",
         "test_development_profile_does_not_scrub",
         "test_unrecognized_profile_value_falls_back_to_strictest",
         "test_per_span_tenant_id_used_for_hitl_blob_not_constructor_default",
@@ -3266,7 +3271,7 @@
         "test_get_refuses_rather_than_guessing_when_s3_is_configured",
         "__init__"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-12T20:50:54Z",
       "id": "agentsmith/test/test_trace_redactor.py"
     },
     {
@@ -3430,7 +3435,8 @@
         "test_nothing_configured_is_none_not_a_localhost_guess",
         "test_a_base_url_gains_the_signal_path",
         "test_a_url_that_already_names_the_path_is_not_doubled",
-        "test_a_base_naming_another_signal_does_not_stack_paths",
+        "test_a_traces_only_base_url_does_not_export_metrics",
+        "test_local_phoenix_state_feeds_traces_only_never_metrics",
         "test_the_per_signal_variable_is_used_verbatim",
         "test_precedence_base_over_framework_name",
         "test_the_framework_name_still_works_alone",
@@ -3440,7 +3446,7 @@
         "test_the_portal_resolver_still_guards_the_doubled_suffix",
         "test_no_module_hand_rolls_the_signal_path_any_more"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-12T20:58:02Z",
       "id": "agentsmith/test/test_otlp_endpoint.py"
     },
     {
@@ -3964,9 +3970,12 @@
         "test_zero_tokens_is_recorded_as_a_real_measurement",
         "test_no_parent_span_emits_the_gateway_s_own",
         "test_without_a_start_time_no_synthetic_span_is_invented",
-        "test_attributes_land_on_the_enclosing_span"
+        "test_attributes_land_on_the_enclosing_span",
+        "test_llm_span_records_redacted_payloads_and_environment_without_system_prompt",
+        "test_llm_span_payloads_respect_staging_and_development_profiles",
+        "test_run_status_report_carries_environment"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-12T20:51:21Z",
       "id": "agentsmith/test/test_gateway_span_usage.py"
     },
     {
@@ -8278,6 +8287,8 @@
       "language": "typescript",
       "symbols": [
         "OPS_LIMITS",
+        "RUN_ENVIRONMENTS",
+        "RunEnvironment",
         "RunInput",
         "SettingsInput",
         "ComplianceRecordInput",
@@ -8286,7 +8297,7 @@
         "OpsResult",
         "handleOpsIngest"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-12T20:48:25Z",
       "id": "portal/lib/opsIngest.ts"
     },
     {
@@ -11974,6 +11985,22 @@
       "pillar": null,
       "created_at": "2026-12-12T20:11:25Z",
       "id": "rfc:reviews/documented-minimums-and-temporalio-pin.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Production signal: redacted LLM span payloads, span & Ops environment, and Phoenix export fixes (Phase A, A3)",
+      "source_file": ".agent-rfc/designs/production-signal.md",
+      "pillar": null,
+      "created_at": "2026-12-13T09:42:24Z",
+      "id": "rfc:designs/production-signal.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review: production-signal",
+      "source_file": ".agent-rfc/reviews/production-signal.md",
+      "pillar": null,
+      "created_at": "2026-12-13T09:42:24Z",
+      "id": "rfc:reviews/production-signal.md"
     }
   ],
   "edges": [
@@ -13125,6 +13152,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/trace_redactor.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/prompt_identity.py"
     },
     {
@@ -13774,6 +13806,11 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_otlp_endpoint.py",
+      "target": "agentsmith/machine/state.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_token_limits.py",
       "target": "agentsmith/__init__.py"
     },
@@ -14111,6 +14148,16 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_gateway_span_usage.py",
       "target": "agentsmith/tracing.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_gateway_span_usage.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_gateway_span_usage.py",
+      "target": "agentsmith/ops_contract.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -17051,6 +17098,11 @@
       "edge_type": "IMPORTS",
       "source": "portal/app/ops/apps/[id]/page.tsx",
       "target": "portal/lib/runStatus.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/ops/apps/[id]/page.tsx",
+      "target": "portal/lib/wireContract.ts"
     },
     {
       "edge_type": "IMPORTS",

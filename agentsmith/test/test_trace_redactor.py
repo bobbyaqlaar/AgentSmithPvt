@@ -63,13 +63,51 @@ def test_staging_profile_hashes_secrets_preserving_structure():
 
 
 def test_production_profile_truncates_and_flattens():
+    from agentsmith.trace_redactor import PRODUCTION_PAYLOAD_CHARS
+
     redactor = _redactor("production", tenant_id="acme")
-    long_value = "x" * 200 + " contact someone@example.com for help"
-    span = FakeSpan({"input.value": long_value})
+    # Payload attributes keep up to PRODUCTION_PAYLOAD_CHARS (default 1000) so
+    # shadow evals can judge production traces (S2-1), still flat-scrubbed.
+    long_value = "x" * (PRODUCTION_PAYLOAD_CHARS + 200) + " contact someone@example.com for help"
+    span = FakeSpan(
+        {
+            "input.value": long_value,
+            "custom.note": "y" * 200 + " someone@example.com",
+        }
+    )
+    redactor.on_end(span)
+    scrubbed = span._attributes["input.value"]
+    assert len(scrubbed) <= PRODUCTION_PAYLOAD_CHARS + len("…[truncated]")
+    assert "@example.com" not in scrubbed
+    # Non-payload string attributes keep the 50-char production cap.
+    assert len(span._attributes["custom.note"]) <= 50 + len("…[truncated]")
+    assert "@example.com" not in span._attributes["custom.note"]
+
+
+def test_production_payload_chars_is_configurable_down_to_50(monkeypatch):
+    monkeypatch.setenv("TRACE_PRODUCTION_PAYLOAD_CHARS", "50")
+    redactor = _redactor("production", tenant_id="acme")
+    span = FakeSpan({"input.value": "x" * 200 + " someone@example.com"})
     redactor.on_end(span)
     scrubbed = span._attributes["input.value"]
     assert len(scrubbed) <= 50 + len("…[truncated]")
     assert "@example.com" not in scrubbed
+
+
+def test_scrub_payload_respects_environment_content_policy():
+    from agentsmith.trace_redactor import PRODUCTION_PAYLOAD_CHARS, scrub_payload
+
+    sample = "Email alice@example.com about " + ("a" * (PRODUCTION_PAYLOAD_CHARS + 50))
+    dev = scrub_payload(sample, profile="development")
+    assert "alice@example.com" in dev
+    staging = scrub_payload(sample, profile="staging")
+    assert "alice@example.com" not in staging
+    assert "[REDACTED:" in staging
+    prod = scrub_payload(sample, profile="production")
+    assert "alice@example.com" not in prod
+    assert "[REDACTED]" in prod
+    assert "[REDACTED:" not in prod
+    assert len(prod) <= PRODUCTION_PAYLOAD_CHARS + len("…[truncated]")
 
 
 def test_development_profile_does_not_scrub():
@@ -149,8 +187,10 @@ def test_missing_hitl_key_logs_error_not_silently_swallowed(
     monkeypatch.setenv("HITL_BLOB_DIR", str(tmp_path))
     monkeypatch.delenv("HITL_ENCRYPTION_KEY", raising=False)
 
+    from agentsmith.trace_redactor import PRODUCTION_PAYLOAD_CHARS
+
     redactor = _redactor("production", tenant_id="acme")
-    payload = "z" * 100
+    payload = "z" * (PRODUCTION_PAYLOAD_CHARS + 100)
     span = FakeSpan({"input.value": payload})
 
     import logging
@@ -162,7 +202,7 @@ def test_missing_hitl_key_logs_error_not_silently_swallowed(
         "NOT written" in rec.message or "HITL" in rec.message for rec in caplog.records
     ), "missing-key failure was not logged at ERROR level"
     # truncation still happens — the span is still safe to export
-    assert len(span._attributes["input.value"]) <= 50 + len("…[truncated]")
+    assert len(span._attributes["input.value"]) <= PRODUCTION_PAYLOAD_CHARS + len("…[truncated]")
 
 
 def test_credit_card_redaction_validates_luhn():

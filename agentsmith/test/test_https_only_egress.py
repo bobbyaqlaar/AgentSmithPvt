@@ -214,7 +214,7 @@ def test_a_phoenix_api_error_does_not_carry_the_password(monkeypatch):
 
 @pytest.mark.parametrize("build", [otlp.span_exporter, otlp.metric_exporter])
 def test_the_exporter_refusal_does_not_log_the_password(build, caplog):
-    env = {"AGENT_PHOENIX_ENDPOINT": f"http://ops:{PW}@10.0.0.5:6007"}
+    env = {"OTEL_EXPORTER_OTLP_ENDPOINT": f"http://ops:{PW}@10.0.0.5:6007"}
     with caplog.at_level(logging.DEBUG, logger="agentsmith.otlp"):
         assert build(env) is None
     assert any("must be https" in r.getMessage() for r in caplog.records)

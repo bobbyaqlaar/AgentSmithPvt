@@ -33,6 +33,7 @@ TEXT_LIMIT = 4000
 ID_LIMIT = 200
 
 RUN_STATUSES = ("running", "success", "degraded", "failed")
+RUN_ENVIRONMENTS = ("development", "staging", "production")
 DEAD_LETTER_REASONS = ("validation_error", "tool_call_error", "hitl_timeout", "hitl_rejected", "infra_error")
 
 
@@ -45,6 +46,7 @@ class _Message(BaseModel):
 
 
 RunStatus = Literal["running", "success", "degraded", "failed"]
+RunEnvironment = Literal["development", "staging", "production"]
 
 
 class RunMessage(_Message):
@@ -64,6 +66,8 @@ class RunMessage(_Message):
     framework_version: Optional[str] = Field(default=None, max_length=64)
     # The commit this deployment was built from, so a run links to its design and approvals.
     app_commit: Optional[str] = Field(default=None, pattern=r"^[0-9a-f]{7,40}$")
+    # Where the run executed (development | staging | production), so staging and production runs stay distinct.
+    environment: Optional[RunEnvironment] = None
 
     @field_validator("trace_id")
     @classmethod

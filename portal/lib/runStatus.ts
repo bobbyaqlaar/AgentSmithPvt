@@ -72,6 +72,8 @@ export interface UpsertAgentRunInput {
   frameworkVersion?: string | null;
   // null = not reported. The link to the commit's design and approvals.
   appCommit?: string | null;
+  // null = not reported (pre-4.1.1 run). Keeps staging and production runs distinct.
+  environment?: string | null;
 }
 
 /** Stores the run, or not: false when `runId` is already another tenant's.
@@ -81,8 +83,8 @@ export async function upsertAgentRun(input: UpsertAgentRunInput): Promise<boolea
   const finished = input.status !== "running";
   const { rowCount } = await getPool().query(
     `INSERT INTO agent_runs (run_id, tenant_id, workflow_id, status, trace_id, error_summary,
-                             input_tokens, output_tokens, cost_usd, framework_version, app_commit, finished_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, ${finished ? "now()" : "NULL"})
+                             input_tokens, output_tokens, cost_usd, framework_version, app_commit, environment, finished_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, ${finished ? "now()" : "NULL"})
      ON CONFLICT (run_id) DO UPDATE SET
        -- A late 'running' must not un-finish a run. The gateway's two POSTs
        -- are best-effort HTTP: a retried or reordered START can arrive after
@@ -112,6 +114,7 @@ export async function upsertAgentRun(input: UpsertAgentRunInput): Promise<boolea
        -- carrying it — and the one that did is the one worth keeping.
        framework_version = COALESCE(EXCLUDED.framework_version, agent_runs.framework_version),
        app_commit = COALESCE(EXCLUDED.app_commit, agent_runs.app_commit),
+       environment = COALESCE(EXCLUDED.environment, agent_runs.environment),
        finished_at = ${finished ? "now()" : "agent_runs.finished_at"}
      WHERE agent_runs.tenant_id = EXCLUDED.tenant_id`,
     [
@@ -126,6 +129,7 @@ export async function upsertAgentRun(input: UpsertAgentRunInput): Promise<boolea
       input.costUsd ?? null,
       input.frameworkVersion ?? null,
       input.appCommit ?? null,
+      input.environment ?? null,
     ]
   );
   return (rowCount ?? 0) > 0;
@@ -137,6 +141,8 @@ export interface RecentRun {
   status: string;
   startedAt: string;
   appCommit: string | null;
+  environment: string | null;
+  frameworkVersion: string | null;
   inputTokens: number | null;
   outputTokens: number | null;
 }
@@ -144,7 +150,7 @@ export interface RecentRun {
 /** An app's latest runs, for the Ops page: each is one link in the chain back to its commit. */
 export async function listRecentRuns(tenantId: string, limit = 20): Promise<RecentRun[]> {
   const { rows } = await getPool().query(
-    `SELECT run_id, workflow_id, status, started_at, app_commit, input_tokens, output_tokens
+    `SELECT run_id, workflow_id, status, started_at, app_commit, environment, framework_version, input_tokens, output_tokens
        FROM agent_runs WHERE tenant_id = $1 ORDER BY started_at DESC LIMIT $2`,
     [tenantId, limit]
   );
@@ -154,6 +160,8 @@ export async function listRecentRuns(tenantId: string, limit = 20): Promise<Rece
     status: r.status,
     startedAt: new Date(r.started_at).toISOString(),
     appCommit: r.app_commit,
+    environment: r.environment ?? null,
+    frameworkVersion: r.framework_version ?? null,
     inputTokens: r.input_tokens,
     outputTokens: r.output_tokens,
   }));

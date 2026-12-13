@@ -134,7 +134,7 @@ restricts offering it as a hosted or managed service) and PostgreSQL (PostgreSQL
 | @opentelemetry/api-logs | 0.221.0 | Apache-2.0 |
 | @opentelemetry/context-async-hooks | 2.10.0 | Apache-2.0 |
 | @opentelemetry/core | 2.10.0 | Apache-2.0 |
-| @opentelemetry/exporter-trace-otlp-http | 0.221.0 | Apache-2.0 |
+| @opentelemetry/exporter-trace-otlp-proto | 0.221.0 | Apache-2.0 |
 | @opentelemetry/otlp-exporter-base | 0.221.0 | Apache-2.0 |
 | @opentelemetry/otlp-transformer | 0.221.0 | Apache-2.0 |
 | @opentelemetry/resources | 2.10.0 | Apache-2.0 |

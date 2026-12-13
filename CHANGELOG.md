@@ -57,6 +57,8 @@ version is itself on both wires from 1.3.0.
 
 | Emitted since | Field | Wire |
 |---|---|---|
+| 4.1.1 | `environment` — where the span ran, mirrored from the Resource (`contract/telemetry/v1`) | span |
+| 4.1.1 | `environment` on a run (`contract/ops/v1`: development, staging, production) | Ops ingest POST |
 | 4.1.0 | `gen_ai.operation.name`, `gen_ai.request.model`, `gen_ai.provider.name`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.tool.name` — OpenTelemetry's GenAI names beside the contract's own, optional | span |
 | 4.1.0 | `app.commit` — the commit the deployment was built from (`APP_COMMIT`) | OTel Resource |
 | 4.1.0 | `app_commit` on a run (`contract/ops/v1`) | Ops ingest POST |
@@ -88,6 +90,11 @@ version table being consulted.
 
 
 ## [Unreleased]
+
+- **Production signal: redacted LLM span payloads, span & Ops `environment`, and Phoenix export fixes** (Phase A, A3; `S2-1`, `S2-11`, `S2-21`, `S2-22`).
+  - **Span-attribute change (additive):** `agentsmith/llm_gateway.py` now writes `input.value` (non-system messages only — system prompts never leave the process), `output.value` (omitted when moderation blocks output), and `environment` onto every LLM span; `agentsmith/tracing.py` (`AgentIdentityProcessor`) also stamps `environment` on all spans, catalogued in `contract/telemetry/v1/attributes.json` (`since: 4.1.1`). `agentsmith/trace_redactor.py` shares one `scrub_payload()` helper obeying Pillar 3 (full in `development`, hashed `[REDACTED:<hash8>]` in `staging`, flat `[REDACTED]` bounded to `PRODUCTION_PAYLOAD_CHARS = 1000`, configurable via `TRACE_PRODUCTION_PAYLOAD_CHARS` down to 50, in `production`, while preserving encrypted `HITLBlobStore` backup and the 50-char cap on non-payload attributes) so `scripts/shadow-eval.py` and `portal/lib/promotions.ts` can judge production traces (`S2-1`, `S2-22`).
+  - **Wire change (additive):** `RunMessage` (`contract/ops/v1`, `agentsmith/ops_contract.py`) gains optional `environment` (`development` | `staging` | `production`), stored in `agent_runs.environment`, validated by `portal/lib/opsIngest.ts`, tracked in `portal/lib/wireContract.ts` (`since: 4.1.1`), and shown in the portal's Recent runs table with version-aware absence labels (`S2-21`).
+  - **Phoenix exports (`S2-11`):** `portal/instrumentation.node.ts` switches from `@opentelemetry/exporter-trace-otlp-http` (JSON, rejected with HTTP 415 by Phoenix) to `@opentelemetry/exporter-trace-otlp-proto` (`application/x-protobuf`). `agentsmith/otlp.py` no longer resolves `signal="metrics"` from `AGENT_PHOENIX_ENDPOINT`, local Phoenix state, or `/v1/traces`-suffixed URLs, stopping HTTP 405 noise in worker logs while keeping `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` and bare collector `OTEL_EXPORTER_OTLP_ENDPOINT` working.
 
 - **Documented minimums held to what ships, and bare `temporalio` installs pinned** (Phase A, A2b; `NODE-1`, `PIN-1`).
   - `portal/package.json` now declares `"engines": { "node": ">=22.6.0" }`. `scripts/test/test_requirement_ranges.py`

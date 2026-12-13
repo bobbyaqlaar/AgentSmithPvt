@@ -92,6 +92,10 @@ Re-read this design's files that `.agent-rfc/designs/shadow-evals-on-a-staging-r
 
 A2b (`documented-minimums-and-temporalio-pin`): examples/oil-price-agent/** — updated missing-temporalio error messages in worker, trigger, resolve_hitl, and oil_price_workflow. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
 
+## Pass 13 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/test/test_reference_example.py (updated two span assertions for S2-22 span-level environment; example behaviour unchanged).
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — the profile path is the framework's `run_with_hitl_gate`; no gate logic copied into the example.
@@ -112,4 +116,4 @@ Gates run: `ruff check .` clean; `pytest agentsmith/test/test_reference_example.
 
 Levers reviewed: `implemented-not-invoked`, `guards-must-be-able-to-fail`, `outage-is-not-a-finding`, `docs-match-behaviour`, `fix-the-class-not-the-case`, `screens-tell-the-truth`.
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:4ebb7b5f1ab8

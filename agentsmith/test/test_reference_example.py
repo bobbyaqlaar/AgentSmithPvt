@@ -124,7 +124,9 @@ def _predict(activities, monkeypatch, spans, environment: str, traced: str | Non
 def test_the_prediction_span_carries_no_payload_by_default(activities, monkeypatch, spans):
     attrs = _predict(activities, monkeypatch, spans, "staging", None)
     assert attrs["tenant.id"] == "t"
-    assert not {"input.value", "output.value", "environment"} & set(attrs)
+    # S2-22: `environment` may be stamped on every span when AgentIdentityProcessor
+    # is active; the example's own PREDICTION_TRACE_PAYLOADS opt-in stays off by default.
+    assert not {"input.value", "output.value"} & set(attrs)
 
 
 def test_opted_in_on_staging_the_span_carries_what_shadow_evals_judge(activities, monkeypatch, spans):
@@ -135,9 +137,11 @@ def test_opted_in_on_staging_the_span_carries_what_shadow_evals_judge(activities
 
 
 def test_a_production_run_records_no_payload_even_when_asked(activities, monkeypatch, spans):
-    # Production's redactor cuts a payload to 50 characters; judged, the cut would read as the answer.
+    # The example's own opt-in never duplicates payloads in production (gateway
+    # spans carry redacted production payloads directly from 4.1.1, S2-1);
+    # `environment` may be stamped by AgentIdentityProcessor (S2-22).
     attrs = _predict(activities, monkeypatch, spans, "production", "1")
-    assert not {"input.value", "output.value", "environment"} & set(attrs)
+    assert not {"input.value", "output.value"} & set(attrs)
 
 
 # ── The approval gate (S2-7) ─────────────────────────────────────────────────

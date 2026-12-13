@@ -58,6 +58,10 @@ example's behaviour does not change. Reviewed in `.agent-rfc/reviews/ruff-s-rule
 
 A2b (`documented-minimums-and-temporalio-pin`): examples/oil-price-agent/** — updated missing-temporalio error messages in worker, trigger, resolve_hitl, and oil_price_workflow. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
 
+## Pass 8 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/test/test_reference_example.py and scripts/shadow-eval.py (updated for S2-1/S2-22; --environment flag and staging opt-in unchanged).
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — the span is the framework's `agent_span`; the payload names are `agentsmith.tracing`'s constants, so the redactor's existing rules apply; shadow-eval's judge path is unchanged.
@@ -84,4 +88,4 @@ Gates run: `ruff check .` (0.15.20) clean; `pytest agentsmith/test/test_referenc
 
 Levers reviewed: `screens-tell-the-truth`, `grep-for-siblings`, `declared-vs-enforced`, `fix-the-class-not-the-case`, `guards-must-be-able-to-fail`, `docs-match-behaviour`, `runnable-docs`, `outage-is-not-a-finding`, `prove-it-fails-first`.
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:4ebb7b5f1ab8

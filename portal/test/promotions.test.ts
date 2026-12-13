@@ -73,5 +73,30 @@ await test("a verdict that recorded no environment is shown as not recorded, nev
   );
 });
 
+await test("falls back to span-level environment when annotation metadata omits it (S2-22)", async () => {
+  globalThis.fetch = (async (url: string | URL) => {
+    const s = String(url);
+    if (s.includes("/span_annotations")) {
+      return new Response(JSON.stringify({ data: [fail("e", { "eval.type": "shadow" })] }));
+    }
+    return new Response(
+      JSON.stringify({
+        data: [
+          {
+            context: { span_id: "e", trace_id: "t-e" },
+            attributes: { "input.value": "in e", "output.value": "out e", environment: "production" },
+          },
+        ],
+      }),
+    );
+  }) as typeof fetch;
+  const scan = await getSuggestedPromotions("http://phoenix:6006");
+  assert.ok(scan);
+  assert.deepEqual(
+    scan.failures.map((f) => [f.spanId, f.environment]),
+    [["e", "production"]],
+  );
+});
+
 globalThis.fetch = originalFetch;
 console.log(`${passed} passed`);

@@ -49,9 +49,13 @@ def test_a_base_url_gains_the_signal_path() -> None:
         resolve_otlp_endpoint("traces", {"AGENT_PHOENIX_ENDPOINT": "http://p:6006"})
         == "http://p:6006/v1/traces"
     )
+    # Phoenix accepts traces only (S2-11): AGENT_PHOENIX_ENDPOINT must not be
+    # reused for metrics, which would POST to /v1/metrics and log HTTP 405.
+    assert resolve_otlp_endpoint("metrics", {"AGENT_PHOENIX_ENDPOINT": "http://p:6006/"}) is None
+    # A standard OTLP collector base URL still exports both traces and metrics.
     assert (
-        resolve_otlp_endpoint("metrics", {"AGENT_PHOENIX_ENDPOINT": "http://p:6006/"})
-        == "http://p:6006/v1/metrics"
+        resolve_otlp_endpoint("metrics", {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://collector:4318/"})
+        == "http://collector:4318/v1/metrics"
     )
 
 
@@ -61,13 +65,33 @@ def test_a_url_that_already_names_the_path_is_not_doubled() -> None:
     assert resolve_otlp_endpoint("traces", env) == "http://localhost:6006/v1/traces"
 
 
-def test_a_base_naming_another_signal_does_not_stack_paths() -> None:
-    """The case the portal's version never had to handle, because it only ever
-    resolved traces. Asking for metrics with the documented traces URL set must
-    not produce /v1/traces/v1/metrics — a bug that only becomes reachable once
-    the two signals share a resolver."""
+def test_a_traces_only_base_url_does_not_export_metrics() -> None:
+    """S2-11: a base URL naming /v1/traces (this repo's Phoenix convention)
+    must NOT be rewritten into /v1/metrics, which Phoenix rejects with 405.
+    Explicit OTEL_EXPORTER_OTLP_METRICS_ENDPOINT still wins."""
     env = {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:6006/v1/traces"}
-    assert resolve_otlp_endpoint("metrics", env) == "http://localhost:6006/v1/metrics"
+    assert resolve_otlp_endpoint("metrics", env) is None
+    assert (
+        resolve_otlp_endpoint(
+            "metrics",
+            {**env, "OTEL_EXPORTER_OTLP_METRICS_ENDPOINT": "http://collector:4318/v1/metrics"},
+        )
+        == "http://collector:4318/v1/metrics"
+    )
+    assert (
+        resolve_otlp_endpoint("metrics", {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://collector:4318/v1/metrics"})
+        == "http://collector:4318/v1/metrics"
+    )
+
+
+def test_local_phoenix_state_feeds_traces_only_never_metrics(monkeypatch) -> None:
+    """S2-11: `agentsmith dashboard start` records Phoenix in local state;
+    workers must export traces there and NOT POST /v1/metrics to it."""
+    import agentsmith.machine.state as machine_state
+
+    monkeypatch.setattr(machine_state, "read_phoenix_endpoint", lambda env=None: "http://127.0.0.1:6006")
+    assert resolve_otlp_endpoint("traces", {}) == "http://127.0.0.1:6006/v1/traces"
+    assert resolve_otlp_endpoint("metrics", {}) is None
 
 
 def test_the_per_signal_variable_is_used_verbatim() -> None:

@@ -361,8 +361,10 @@ class AgentIdentityProcessor(_OTelSpanProcessor):
 
     def on_start(self, span: Any, parent_context: Any = None) -> None:
         try:
+            from agentsmith.environment import get_environment
             from agentsmith.tenancy import current_identity
 
+            span.set_attribute("environment", get_environment())
             for key, value in current_identity().items():
                 span.set_attribute(key, value)
         except Exception:  # noqa: S110 -- fail-open: identity must never break a span

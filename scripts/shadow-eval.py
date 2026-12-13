@@ -193,12 +193,11 @@ def _annotate_shadow_result(
 
 
 def run_shadow_eval(sample_rate: float = 0.05, since_hours: float = 24.0, environment: str = "production") -> dict:
-    """Judge a sample of one environment's spans.
+    """Judge a sample of one environment's spans (production by default).
 
-    Production by default. Another environment is for a labelled run whose
-    payloads are judgeable: production's redactor cuts each payload to 50
-    characters, so a production span cannot be judged on its answer yet
-    (docs/PRODUCT_BACKLOG.md, S2-1; .agent-rfc/designs/shadow-evals-on-a-staging-run.md).
+    Gateway LLM spans carry redacted `input.value`/`output.value` bounded to
+    `PRODUCTION_PAYLOAD_CHARS` and span-level `environment` (S2-1, S2-22), so
+    production traces are judgeable directly alongside staging/development runs.
     """
     from eval_judge import no_verdict, run_judge
 

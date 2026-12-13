@@ -126,6 +126,22 @@
       "why": "nobody can look it up"
     },
     {
+      "name": "a run naming its environment is stored",
+      "message": "run",
+      "set": {"environment": "staging"},
+      "drop": [],
+      "expect": 200,
+      "why": "keeps staging and production runs distinct in the portal"
+    },
+    {
+      "name": "an unknown run environment is refused",
+      "message": "run",
+      "set": {"environment": "canary"},
+      "drop": [],
+      "expect": 400,
+      "why": "three canonical environments: development, staging, production"
+    },
+    {
       "name": "a negative token count is refused",
       "message": "run",
       "set": {

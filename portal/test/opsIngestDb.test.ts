@@ -171,6 +171,19 @@ await test("a run names its commit, and a report without one does not blank it",
   assert.equal(recent.find((r) => r.runId === id)?.appCommit, COMMIT);
 });
 
+await test("a run names its environment, a report without one does not blank it, and an unknown one is refused (S2-21)", async () => {
+  const id = `run-env-${RUN}`;
+  assert.equal((await handleOpsIngest(bearer(opsA), run(id, { status: "running", environment: "staging" }))).status, 200);
+  assert.equal((await handleOpsIngest(bearer(opsA), run(id, { status: "success" }))).status, 200);
+  const recent = await listRecentRuns(APP_A);
+  assert.equal(recent.find((r) => r.runId === id)?.environment, "staging");
+
+  const bad = `run-badenv-${RUN}`;
+  assert.equal((await handleOpsIngest(bearer(opsA), run(bad, { environment: "canary" }))).status, 400);
+  const { rows } = await getPool().query(`SELECT 1 FROM agent_runs WHERE run_id = $1`, [bad]);
+  assert.equal(rows.length, 0);
+});
+
 await test("a run's tokens are listed, and a run that reported none says so", async () => {
   const counted = `run-tokens-${RUN}`;
   assert.equal((await handleOpsIngest(bearer(opsA), run(counted, { input_tokens: 120, output_tokens: 45 }))).status, 200);

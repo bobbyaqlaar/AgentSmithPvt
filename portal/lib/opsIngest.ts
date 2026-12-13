@@ -15,6 +15,8 @@ import { updateTenantSettings } from "./tenants";
 import { portalSpan, withIdentity } from "./tracing";
 
 export const OPS_LIMITS = { bodyBytes: 1_000_000, text: 4000, id: 200, version: 64, url: 2000, reason: 64 } as const;
+export const RUN_ENVIRONMENTS = ["development", "staging", "production"] as const;
+export type RunEnvironment = (typeof RUN_ENVIRONMENTS)[number];
 
 export interface RunInput {
   kind: "run";
@@ -28,6 +30,7 @@ export interface RunInput {
   costUsd: number | null;
   frameworkVersion: string | null;
   appCommit: string | null;
+  environment: RunEnvironment | null;
 }
 
 export interface SettingsInput {
@@ -90,6 +93,14 @@ export function parseOpsMessage(raw: unknown): Parsed {
         if (appCommit !== null && !/^[0-9a-f]{7,40}$/.test(appCommit)) {
           throw new Refused("app_commit must be 7 to 40 lowercase hex characters");
         }
+        const envRaw = body.environment;
+        let environment: RunEnvironment | null = null;
+        if (envRaw !== undefined && envRaw !== null) {
+          if (typeof envRaw !== "string" || !(RUN_ENVIRONMENTS as readonly string[]).includes(envRaw)) {
+            throw new Refused(`environment must be one of: ${RUN_ENVIRONMENTS.join(", ")}`);
+          }
+          environment = envRaw as RunEnvironment;
+        }
         return {
           ok: true,
           value: {
@@ -104,6 +115,7 @@ export function parseOpsMessage(raw: unknown): Parsed {
             costUsd: count(body, "cost_usd", false),
             frameworkVersion: text(body, "framework_version", OPS_LIMITS.version),
             appCommit,
+            environment,
           },
         };
       }

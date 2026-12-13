@@ -547,7 +547,7 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:1a4292a6ecc6
+KG query: kg:975a5b0a5919
 
 ## Pass 36 — findings: 0
 
@@ -556,3 +556,7 @@ A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and
 ## Pass 37 — findings: 0
 
 A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 38 — findings: 0
+
+A5 follow-up (`safety-switches`): extracted `load_module_from_path` in `scripts/_shared.py` so `scripts/process_gate.py::_mcp_problems` keeps `spec_from_file_location` single-sourced in `_shared.py`. Checked against `docs/review-levers.md`; no regressions. Nothing new.

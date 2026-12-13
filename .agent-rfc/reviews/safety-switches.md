@@ -29,6 +29,16 @@ Caught by the live `commit-msg` hook running inside `~/.agent-framework/.venv`:
 
 Re-read `scripts/process_gate.py::_mcp_problems()`, verified `mypy 1.14.1` and `ruff 0.15.20` clean, and re-ran `test_commit_and_ci_gate_block_unpinned_or_drifted_mcp_server_off_profile`. Nothing new.
 
+## Pass 5 — findings: 1
+
+From CI `Python runtime behaviour tests (Postgres-backed)` (`scripts/test/test_security_registry.py`):
+
+1. **`scripts/process_gate.py::_mcp_problems()` called `importlib.util.spec_from_file_location` directly outside `scripts/_shared.py`** (`single-source-of-truth`, `run-the-gates-ci-lists`). Fixed: extracted `load_module_from_path(name, path)` in `scripts/_shared.py` (shared by `load_script()`), and called it from `scripts/process_gate.py::_mcp_problems()`.
+
+## Pass 6 — findings: 0
+
+Re-read `scripts/_shared.py` and `scripts/process_gate.py`; verified `scripts/test/test_security_registry.py`, `scripts/test/test_process_gate.py`, `mypy 1.14.1`, and `ruff 0.15.20` all pass. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — one `mcp_pin.static_problems(root, read=...)` shared by `compliance_checks.py` and `process_gate.py`; one `is_web_url` / `web_url_refusal` / `display_url` rule across `llm_gateway.py`, `provider_dispatch.py`, and `cost_router.py`.
@@ -55,4 +65,4 @@ Gates run locally:         Python 3.11 venv (`requirements.lock` + `requirements
 
 Levers reviewed: `single-source-of-truth`, `one-catalog`, `grep-for-siblings`, `encrypted-in-transit-and-at-rest`, `validate-on-the-receiving-side`, `prove-it-fails-first`, `test-the-contract`, `fixture-truth`, `every-line-earns-its-place`, `run-the-gates-ci-lists`
 
-KG query: kg:1a4292a6ecc6
+KG query: kg:975a5b0a5919

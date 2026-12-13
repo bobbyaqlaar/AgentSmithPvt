@@ -5,6 +5,7 @@ scope:
   - agentsmith/llm_gateway.py
   - agentsmith/provider_dispatch.py
   - agentsmith/mcp_pin.py
+  - scripts/_shared.py
   - scripts/cost_router.py
   - scripts/process_gate.py
   - agentsmith/test/**

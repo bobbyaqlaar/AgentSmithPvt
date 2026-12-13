@@ -66,7 +66,7 @@ from _shared import _repo_root  # noqa: E402,F401 — re-export for callers/test
 from _shared import _load_sync_state, _save_sync_state  # noqa: E402
 from _shared import _phoenix_get as _shared_phoenix_get  # noqa: E402
 from _shared import _phoenix_post as _shared_phoenix_post  # noqa: E402
-from _shared import judge_model as _resolve_judge_model  # noqa: E402
+from _shared import judge_calibrated_for as _judge_calibrated_for, judge_model as _resolve_judge_model  # noqa: E402
 
 
 def _phoenix_get(path: str, params: Optional[dict] = None) -> Any:
@@ -199,12 +199,13 @@ def run_shadow_eval(sample_rate: float = 0.05, since_hours: float = 24.0, enviro
     `PRODUCTION_PAYLOAD_CHARS` and span-level `environment` (S2-1, S2-22), so
     production traces are judgeable directly alongside staging/development runs.
     """
-    from eval_judge import no_verdict, run_judge
+    from eval_judge import judge_calibration_warning, no_verdict, run_judge
 
     if environment not in ENVIRONMENTS:
         raise ValueError(f"environment {environment!r} is not one of {', '.join(ENVIRONMENTS)}")
 
     judge_model = _resolve_judge_model()
+    calibration_mismatch = judge_calibration_warning(judge_model, _judge_calibrated_for())
     pass_mark, pass_source = shadow_threshold()
     stats = {"sampled": 0, "judged": 0, "failed": 0, "skipped": 0, "errors": 0}
 
@@ -213,6 +214,8 @@ def run_shadow_eval(sample_rate: float = 0.05, since_hours: float = 24.0, enviro
         f"(last {since_hours}h) from {PHOENIX_ENDPOINT}"
     )
     print(f"   Pass mark {pass_mark:.2f} — {pass_source}")
+    if calibration_mismatch:
+        print(f"   ⚠️  Calibration: {calibration_mismatch}")
 
     spans = _fetch_spans(since_hours, environment)
     if not spans:

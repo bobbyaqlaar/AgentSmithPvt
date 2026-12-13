@@ -215,7 +215,9 @@ def _yaml_hint(report: dict) -> str:
             if f.get("recommended_fail_below") is not None}
     inner = ", ".join(f"{s}: {v:.2f}" for s, v in bars.items())
     stamp = f"calibrated {report.get('calibrated_at', '')} on set {report['cases_sha256'][:12]}"
-    return f"    fail_below: {{{inner}}}   # {stamp}"
+    judge = report.get("judge", "")
+    cal_line = f"    calibrated_for: {json.dumps(judge)}\n" if judge else ""
+    return f"{cal_line}    fail_below: {{{inner}}}   # {stamp}"
 
 
 def main(argv: Optional[list[str]] = None) -> int:

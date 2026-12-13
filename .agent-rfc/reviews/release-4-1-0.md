@@ -502,4 +502,8 @@ Levers reviewed: `docs-match-behaviour`, `two-owners-two-cadences`, `runnable-do
 
 The KG query below is `agentsmith gate kg impact --staged` for this commit, Pass 19 on `4ccbe7e`: `test_lock_install.py`, this record, the design, the trace-graph fixture and Pass 30 of `.agent-rfc/reviews/invariants-not-instances.md`. The Pass 4–18 commit's query was `kg:7d529951416b`.
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:7e56276fafb7
+
+## Pass 24 — findings: 0
+
+A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

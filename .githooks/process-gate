@@ -439,6 +439,9 @@ except (ValueError, KeyError, TypeError):
          "to a framework path.")
 if card.get("suite") != suite:
     fail("the provider answered about " + str(card.get("suite")) + ", not " + suite)
+mismatch = card.get("judge_calibration_mismatch")
+if isinstance(mismatch, str) and mismatch.strip():
+    say("warning", "judge calibration mismatch — " + mismatch)
 if verdict == "pass":
     print(title + ": pass — " + (reason or "every bar cleared"))
     sys.exit(0)

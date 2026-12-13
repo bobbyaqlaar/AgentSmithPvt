@@ -534,6 +534,28 @@
    ]
   },
   {
+   "id": ".agent-rfc/designs/eval-verdicts.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "scripts/eval_judge.py",
+    "scripts/_shared.py",
+    "scripts/run-evals.py",
+    "scripts/shadow-eval.py",
+    "scripts/calibrate_judge.py",
+    "scripts/verify_judge_route.py",
+    ".githooks/process-gate",
+    "agentsmith/models.yaml",
+    "examples/oil-price-agent/models.yaml",
+    "fixtures/judge_calibration_base.json",
+    "scripts/test/**",
+    "docs/PRODUCT_BACKLOG.md",
+    "docs/PRODUCT_ARCHIVE.md",
+    "CHANGELOG.md"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/evals-contract.md",
    "type": "design",
    "status": "done",
@@ -3180,10 +3202,6 @@
      0
     ],
     [
-     6,
-     0
-    ],
-    [
      3,
      1
     ],
@@ -3193,6 +3211,14 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -3463,6 +3489,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -3489,6 +3519,21 @@
     [
      1,
      3
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/eval-verdicts.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
     ],
     [
      2,
@@ -3687,6 +3732,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -4353,6 +4402,10 @@
     [
      35,
      0
+    ],
+    [
+     36,
+     0
     ]
    ],
    "signoff": true
@@ -4411,6 +4464,10 @@
     ],
     [
      13,
+     0
+    ],
+    [
+     14,
      0
     ]
    ],
@@ -5247,6 +5304,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -5377,6 +5438,10 @@
     ],
     [
      13,
+     0
+    ],
+    [
+     14,
      0
     ]
    ],
@@ -5664,6 +5729,10 @@
     ],
     [
      23,
+     0
+    ],
+    [
+     24,
      0
     ]
    ],
@@ -6179,6 +6248,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -6581,6 +6654,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -9811,9 +9888,9 @@
   {
    "id": "scripts/_shared.py",
    "type": "file",
-   "loc": 830,
+   "loc": 846,
    "in_kg": true,
-   "symbols": 35
+   "symbols": 36
   },
   {
    "id": "scripts/agent_logger.py",
@@ -9839,7 +9916,7 @@
   {
    "id": "scripts/calibrate_judge.py",
    "type": "file",
-   "loc": 286,
+   "loc": 288,
    "in_kg": true,
    "symbols": 11
   },
@@ -9909,9 +9986,9 @@
   {
    "id": "scripts/eval_judge.py",
    "type": "file",
-   "loc": 340,
+   "loc": 361,
    "in_kg": true,
-   "symbols": 7
+   "symbols": 8
   },
   {
    "id": "scripts/evals_port.py",
@@ -10063,7 +10140,7 @@
   {
    "id": "scripts/run-evals.py",
    "type": "file",
-   "loc": 1546,
+   "loc": 1570,
    "in_kg": true,
    "symbols": 29
   },
@@ -10231,7 +10308,7 @@
   {
    "id": "scripts/shadow-eval.py",
    "type": "file",
-   "loc": 305,
+   "loc": 308,
    "in_kg": true,
    "symbols": 8
   },
@@ -10322,9 +10399,9 @@
   {
    "id": "scripts/test/test_calibrate_judge.py",
    "type": "test",
-   "loc": 176,
+   "loc": 200,
    "in_kg": true,
-   "symbols": 20
+   "symbols": 22
   },
   {
    "id": "scripts/test/test_check_bare_except.py",
@@ -10476,16 +10553,16 @@
   {
    "id": "scripts/test/test_eval_pacing.py",
    "type": "test",
-   "loc": 230,
+   "loc": 358,
    "in_kg": true,
-   "symbols": 13
+   "symbols": 16
   },
   {
    "id": "scripts/test/test_evals_contract.py",
    "type": "test",
-   "loc": 578,
+   "loc": 606,
    "in_kg": true,
-   "symbols": 45
+   "symbols": 46
   },
   {
    "id": "scripts/test/test_exhaustion_classification.py",
@@ -10693,9 +10770,9 @@
   {
    "id": "scripts/test/test_judge_routing.py",
    "type": "test",
-   "loc": 332,
+   "loc": 369,
    "in_kg": true,
-   "symbols": 21
+   "symbols": 23
   },
   {
    "id": "scripts/test/test_kg_drift_gate.py",
@@ -11008,9 +11085,9 @@
   {
    "id": "scripts/test/test_shadow_eval.py",
    "type": "test",
-   "loc": 255,
+   "loc": 273,
    "in_kg": true,
-   "symbols": 27
+   "symbols": 28
   },
   {
    "id": "scripts/test/test_sovereign_residency.py",
@@ -11134,7 +11211,7 @@
   {
    "id": "scripts/verify_judge_route.py",
    "type": "file",
-   "loc": 127,
+   "loc": 134,
    "in_kg": true,
    "symbols": 1
   },
@@ -11557,7 +11634,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 328
+   "resolves": 330
   },
   {
    "from": "REQ-B7",
@@ -13564,6 +13641,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_eval_pacing.py",
+   "to": "scripts/eval_judge.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_evals_contract.py",
    "to": "agentsmith/__init__.py",
    "type": "exercises",
@@ -13956,6 +14039,12 @@
   {
    "from": "scripts/test/test_judge_routing.py",
    "to": "scripts/eval_judge.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_judge_routing.py",
+   "to": "scripts/verify_judge_route.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -20962,6 +21051,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_eval_pacing.py",
+   "to": "scripts/eval_judge.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_evals_contract.py",
    "to": "agentsmith/__init__.py",
    "type": "imports",
@@ -21444,6 +21539,12 @@
   {
    "from": "scripts/test/test_judge_routing.py",
    "to": "scripts/eval_judge.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_judge_routing.py",
+   "to": "scripts/verify_judge_route.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -22126,6 +22227,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/verify_judge_route.py",
+   "to": "scripts/eval_judge.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/verify_sovereign_endpoint.py",
    "to": "scripts/_shared.py",
    "type": "imports",
@@ -22203,13 +22310,13 @@
    "file": 297,
    "test": 239,
    "requirement": 65,
-   "design": 156,
-   "review": 166
+   "design": 157,
+   "review": 167
   },
   "edges": {
-   "imports:derived": 1267,
+   "imports:derived": 1270,
    "evidence:declared": 49,
-   "exercises:derived": 499
+   "exercises:derived": 501
   },
   "requirements": {
    "REQ-B1": {
@@ -22249,7 +22356,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 328,
+    "evidence_files": 330,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -22979,7 +23086,6 @@
    "scripts/security_port.py",
    "scripts/shadow-eval.py",
    "scripts/sync-ui-feedback.py",
-   "scripts/verify_judge_route.py",
    "scripts/verify_ttft.py",
    "templates/in-app-widget/react/AgentStatus.tsx",
    "templates/in-app-widget/widget.js",
@@ -23049,7 +23155,6 @@
    "scripts/security_port.py",
    "scripts/shadow-eval.py",
    "scripts/sync-ui-feedback.py",
-   "scripts/verify_judge_route.py",
    "scripts/verify_ttft.py",
    "templates/in-app-widget/react/AgentStatus.tsx",
    "templates/onprem-deploy/scripts/_env.py",

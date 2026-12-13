@@ -204,7 +204,7 @@ catalog:
 # ── PROFILES — role bindings ─────────────────────────────────────────────────
 #
 # A role may bind with a bare alias, or a mapping carrying per-role extras
-# (`degrade_to`, `fail_below`, `api_key_env`).
+# (`degrade_to`, `fail_below`, `calibrated_for`, `api_key_env`).
 profiles:
 
   # DEFAULT. Every role local: no prompt leaves the machine, no call can be

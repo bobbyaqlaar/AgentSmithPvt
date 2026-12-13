@@ -543,6 +543,21 @@ def _phoenix_post(phoenix_endpoint: str, path: str, body: dict) -> Any:
 _SCRIPT_MODULE_CACHE: dict[str, Any] = {}
 
 
+def load_module_from_path(name: str, path: Path) -> Any:
+    """Load one Python module directly from `path` (sole `spec_from_file_location`
+    caller in `scripts/`)."""
+    import importlib.util
+
+    if not path.exists():
+        raise FileNotFoundError(f"no such module: {path}")
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load module: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def load_script(name: str, *, cache: bool = True) -> Any:
     """Import `scripts/<name>.py` as a module.
 
@@ -561,18 +576,10 @@ def load_script(name: str, *, cache: bool = True) -> Any:
     """
     if cache and name in _SCRIPT_MODULE_CACHE:
         return _SCRIPT_MODULE_CACHE[name]
-    import importlib.util
-
     path = Path(__file__).resolve().parent / f"{name}.py"
-    if not path.exists():
-        raise FileNotFoundError(f"no such script: {path}")
     # Keep the hyphen-free module name callers already used ("run_evals"), so
     # anything reaching into sys.modules by that name still finds it.
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load script: {path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module_from_path(name.replace("-", "_"), path)
     if cache:
         _SCRIPT_MODULE_CACHE[name] = module
     return module

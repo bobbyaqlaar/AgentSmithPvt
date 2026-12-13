@@ -1176,17 +1176,14 @@ def cmd_commit_msg(message_file: str, amend: bool = False) -> int:
 def _mcp_problems(root: Path, read: Reader) -> List[str]:
     """MCP server pin/drift check for every tenant (Gap 3, Phase A A5).
 
-    Loads the co-located `agentsmith/mcp_pin.py` by file path first so a live
-    checkout is never shadowed by an older `agentsmith` wheel in the hook venv."""
-    import importlib.util
-
+    Loads the co-located `agentsmith/mcp_pin.py` through `_shared.load_module_from_path`
+    so a live checkout is never shadowed by an older `agentsmith` wheel in the hook venv."""
     local = Path(__file__).resolve().parent.parent / "agentsmith" / "mcp_pin.py"
     if local.is_file():
-        spec = importlib.util.spec_from_file_location("_agentsmith_mcp_pin_local", local)
-        if spec is not None and spec.loader is not None:
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            return list(mod.static_problems(root, read=read))
+        from _shared import load_module_from_path
+
+        mod = load_module_from_path("_agentsmith_mcp_pin_local", local)
+        return list(mod.static_problems(root, read=read))
     from agentsmith import mcp_pin
 
     return mcp_pin.static_problems(root, read=read)

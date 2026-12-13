@@ -594,6 +594,7 @@
         "_phoenix_request",
         "_phoenix_get",
         "_phoenix_post",
+        "load_module_from_path",
         "load_script",
         "fixtures_path",
         "RateLimiter",
@@ -610,7 +611,7 @@
         "wait",
         "redirect_request"
       ],
-      "last_modified": "2026-12-13T13:56:47Z",
+      "last_modified": "2026-12-13T20:01:29Z",
       "id": "scripts/_shared.py"
     },
     {
@@ -1226,7 +1227,7 @@
         "read",
         "checked"
       ],
-      "last_modified": "2026-12-13T19:37:02Z",
+      "last_modified": "2026-12-13T20:01:29Z",
       "id": "scripts/process_gate.py"
     },
     {
@@ -12670,6 +12671,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/process_gate.py",
       "target": "scripts/agent_tokens.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/_shared.py"
     },
     {
       "edge_type": "IMPORTS",

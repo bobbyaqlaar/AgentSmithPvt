@@ -160,9 +160,9 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
    `PIN-1`'s `temporalio` wording, and the on-prem template's floating `envoyproxy/envoy` tag.
 3. **A3 Production signal (s37). Done 2026-12-13 (`production-signal`).** Redacted input and output on LLM spans, and
    `environment` on the span and on the Ops wire (`S2-1`, `S2-21`, `S2-22`); the Phoenix export errors (`S2-11`).
-4. **A4 Eval verdicts that do not mislead (s38).** A verdict with no score is an error, not 0.0 (`S2-3`); the
+4. **A4 Eval verdicts that do not mislead (s38). Done 2026-12-13 (`eval-verdicts`).** A verdict with no score is an error, not 0.0 (`S2-3`); the
    scorecard and launcher say when the judge is not the one the bars were calibrated on; an empty-input case in the
-   judge's calibration set (`S2-18`).
+   judge's calibration set (`S2-18`). Default judge (`falcon3:3b`, `S2-15`) unchanged per owner decision.
 5. **A5 Safety switches for every tenant (s39).** The kill switch off the profile (gap 4, D2); the MCP drift check
    (`mcp_pin.static_problems`) in the gate for every tenant (gap 3); https or loopback only on the gateway's model
    path (the smaller-items row on `_resolve_endpoint`).
@@ -243,7 +243,6 @@ findings on one Mac", with the design that fixed each. Numbers are never reused.
 
 | # | Finding | Where | Status |
 |---|---|---|---|
-| S2-3 | `run-evals.py` reads a parseable verdict with no `score` and no `error` as 0.0 (the sibling `judge-calibration` did not cover) | `scripts/run-evals.py` row building | Open |
 | S2-4 | The eval judge is reached through `scripts/cost_router.py`, not `agentsmith/llm_gateway.py`: same registry and boundary check, different code path | eval scripts | Open — decide whether evals move onto the gateway |
 | S2-9 | A single-machine install cannot declare its replay webhook through the Ops `settings` message (https only), so the URL is set in the database by hand; a portal in Docker reaches the host as `host.docker.internal` | `agentsmith/ops_contract.py`, `docs/UserManual.md` | Open |
 | S2-10 | The portal refuses every audit write, and so every HITL decision, without `AUDIT_LOG_HMAC_KEY`; the Compose stack starts without one and nothing says so until a decision fails | `docker-compose.yml`, `portal/lib/auditSignature.ts` | Fixed by A2a, not yet merged: the stack refuses to start without the key, and `agentsmith dashboard start` writes one once (`fresh-install-says-what-it-needs`) |
@@ -251,7 +250,6 @@ findings on one Mac", with the design that fixed each. Numbers are never reused.
 | S2-14 | The shared portal database holds about thirty `audit-test-*` apps written by test runs | portal DB tests | Open |
 | S2-15 | The framework's default judge, `falcon3:3b`, cannot be calibrated on Ollama 0.40.17: it gave no verdict to 19 of 48 calibration calls at temperature 0; a trial at 0.2 with a fixed seed still left 15 of 48 empty (identical across runs), so it was not kept. `gemma3:4b` calibrated (shadow kappa 0.67, golden 0.92, two identical runs) and is the reference example's judge; the framework default is unchanged | `agentsmith/models.yaml` (judge), `scripts/eval_judge.py` | Open |
 | S2-17 | Reference example: given an empty price feed, `run_prediction_activity` still asks the model for a forecast; phi4-mini answered 70.0 at confidence 0.85, so the run completed without asking a human (run `stage2-shadow-4`, 2026-11-27) | `examples/oil-price-agent/workflows/activities.py` | Open |
-| S2-18 | The calibrated judge, `gemma3:4b`, scored that answer 1.0 in a shadow eval ("reasonable given the lack of input data"), so the portal suggested nothing to promote: a false pass. The calibration set has no case of an answer given without the evidence it needs | `fixtures/judge_calibration_base.json`, the judge | Open |
 | S2-20 | The commit gate reads `Design:` and `Review:` anywhere in a message (`trailer()` in `scripts/process_gate.py` matches `^Design:` on any line), while git reads trailers only from the message's last paragraph. Tenant commit `dcf5cdf` (one `-m` per trailer, so a blank line between them) passed the gate, yet `git log --format='%(trailers:key=Design)'` finds no `Design`. `tenant init`'s own suggested first commit has the same shape (four `-m`: git sees only `Refs:`). For track A's invariants work: the hook, CI and git must agree on what a trailer is | `scripts/process_gate.py` (`trailer`), `agentsmith/cli.py` (init's printed commit) | Open |
 
 ### KYC Sentinel "Running live": the earlier, cloud plan (superseded 2026-11-11)

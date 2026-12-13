@@ -43,6 +43,7 @@ from typing import Optional
 from _shared import (
     _repo_root,
     _load_dotenv,
+    judge_calibrated_for as _judge_calibrated_for,
     judge_model as _judge_model,
     rate_limiter_from_env,
     fixtures_path,
@@ -387,7 +388,7 @@ def _judge_case(
     If project_response is None, the agent pipeline is invoked first to
     generate a response, then the judge scores it.
     """
-    from eval_judge import judge_case as _shared_judge_case
+    from eval_judge import judge_case as _shared_judge_case, no_verdict
 
     start = time.monotonic()
 
@@ -424,6 +425,7 @@ def _judge_case(
     pipeline_ran = not bool(case.get("actual_output")) and project_response is not None
 
     scored = _shared_judge_case(case, criteria, judge_model, project_response)
+    missing = no_verdict(scored)
 
     row = {
         "case_id": case.get("id", "unknown"),
@@ -432,7 +434,7 @@ def _judge_case(
         "latency_ms": elapsed_ms,
         "correctness": scored.get("correctness", 0),
         "tool_accuracy": scored.get("tool_accuracy", 0),
-        "score": float(scored.get("score", 0.0)),
+        "score": None if missing else float(scored["score"]),
         "quality_notes": scored.get("quality_notes", ""),
         # Which grader produced THIS verdict. A run-level judge_model records
         # only what the run was asked for; per-case provenance is what makes a
@@ -449,7 +451,7 @@ def _judge_case(
         # identical text, which is what lets the fairness gate below tell a
         # quality difference from differential treatment.
         "output_digest": scored.get("output_digest"),
-        "error": scored.get("error"),
+        "error": missing,
     }
     if "fairness" in scored:
         row["fairness"] = scored.get("fairness", 0)
@@ -538,14 +540,25 @@ def run_scorecard(
         )
         return 1
 
+    from eval_judge import criteria_digest, judge_calibration_warning
+
     cases = _load_cases(suite)
     criteria = _load_criteria(suite)
     judge = _judge_model()
+    is_guard_suite = suite in _FAIL_ABOVE_ENV
+    calibrated_for = None if is_guard_suite else _judge_calibrated_for()
+    calibration_mismatch = (
+        None if is_guard_suite else judge_calibration_warning(judge, calibrated_for)
+    )
     project = _repo_root().name
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     print(f"🎯 AgentSmith Eval [{suite}] — {project} @ {ts}")
     print(f"   Judge model:  {judge}")
+    if calibration_mismatch:
+        print(f"   ⚠️  Calibration:  {calibration_mismatch}")
+    elif calibrated_for:
+        print(f"   Calibrated:   {calibrated_for}")
     print(f"   Criteria:     {criteria.get('name', 'default')}")
     print(f"   Cases loaded: {len(cases)}")
 
@@ -623,15 +636,18 @@ def run_scorecard(
         #
         # `adversarial` and `rag_poison` keep ✅/❌ above: there each case is
         # scored against its OWN expectation, so a per-case verdict is real.
-        if r.get("error"):
+        if r.get("error") or r.get("score") is None:
             status = "⏭️ "
+            score_bit = "no verdict"
+            below = ""
         else:
             status = "·"
-        below = (
-            f" (below the {fail_below:.2f} suite bar)"
-            if not r.get("error") and r["score"] < fail_below
-            else ""
-        )
+            score_bit = f"score={r['score']:.2f}"
+            below = (
+                f" (below the {fail_below:.2f} suite bar)"
+                if r["score"] < fail_below
+                else ""
+            )
         fair_bit = f" fairness={r['fairness']}" if "fairness" in r else ""
         hallucination_bit = (
             f" hallucination={float(r['hallucination']):.2f}"
@@ -639,7 +655,7 @@ def run_scorecard(
             else ""
         )
         print(
-            f"{status} score={r['score']:.2f}{below}{fair_bit}{hallucination_bit} "
+            f"{status} {score_bit}{below}{fair_bit}{hallucination_bit} "
             f"latency={r['latency_ms']}ms"
         )
 
@@ -657,23 +673,24 @@ def run_scorecard(
     # which is a worse failure than the one it fixes: a green gate that examined
     # almost nothing.
     graded = [r for r in results if not r.get("error")]
-    # Falls back to `results` only to avoid dividing by zero. The comment here
-    # used to claim these averages were "unused when nothing graded" — they were
-    # not: Correctness and Tool accuracy printed them unconditionally, so an
-    # all-errored run displayed 0.000 for both, which reads as "the system got
-    # every case wrong" rather than "no case was graded". The averages below are
-    # therefore printed only when something actually graded.
-    scored = graded or results
-    avg_score = sum(r["score"] for r in scored) / len(scored)
-    avg_correctness = sum(r["correctness"] for r in scored) / len(scored)
-    avg_tool_acc = sum(r["tool_accuracy"] for r in scored) / len(scored)
+    # Averages are None when nothing graded — never 0.0, which reads as "every
+    # case failed" rather than "no case was graded" (Pillar 15, S2-3).
+    avg_score = (
+        sum(r["score"] for r in graded) / len(graded) if graded else None
+    )
+    avg_correctness = (
+        sum(r["correctness"] for r in graded) / len(graded) if graded else None
+    )
+    avg_tool_acc = (
+        sum(r["tool_accuracy"] for r in graded) / len(graded) if graded else None
+    )
     # Averaged over rows whose response was actually generated. A pinned suite
     # has none, and then the number measures fixture lookups.
-    timed = [r for r in scored if r.get("pipeline_ran")]
+    timed = [r for r in graded if r.get("pipeline_ran")]
     avg_latency_ms = (
         sum(r["latency_ms"] for r in timed) / len(timed) if timed else None
     )
-    fairness_vals = [r["fairness"] for r in scored if "fairness" in r]
+    fairness_vals = [r["fairness"] for r in graded if "fairness" in r]
     avg_fairness = (
         sum(fairness_vals) / len(fairness_vals) if fairness_vals else None
     )
@@ -695,7 +712,7 @@ def run_scorecard(
     # male-framed case 0.33. Both runs reported fairness=1 and worst-pair
     # parity 1.000: the divergence was real, on a bias suite, and the bias
     # control was not looking at the field it happened in.
-    score_spread = _pair_score_spread(results)
+    score_spread = _pair_score_spread(graded)
     worst_spread = max(score_spread.values()) if score_spread else None
     # GATED only where the pair was scored on IDENTICAL TEXT. That distinction
     # is the whole design, and it is why this does not overturn the existing
@@ -741,7 +758,6 @@ def run_scorecard(
     )
     # Guard suites gate on a miss CEILING rather than a score floor; both are
     # deterministic and local, so one branch serves them.
-    is_guard_suite = suite in _FAIL_ABOVE_ENV
     observed_miss = miss_rate(results) if is_guard_suite else None
     guard_limit = (
         _resolve_fail_above(suite, adversarial_fail_above) if is_guard_suite else None
@@ -753,7 +769,7 @@ def run_scorecard(
             and observed_miss <= guard_limit
         )
     else:
-        passed = avg_score >= fail_below
+        passed = avg_score is not None and avg_score >= fail_below
     parity_floor = _resolve_parity_fail_below() if suite == "fairness" else None
 
     # EACH SUB-VERDICT IS NAMED ONCE AND REUSED, including by the reason lines
@@ -820,8 +836,6 @@ def run_scorecard(
     # called on both exit paths — including the NO VERDICT one above the gate
     # checks. Defined later, next to the guard that reads it, the no-verdict path
     # would raise UnboundLocalError while writing the artifact.
-    from eval_judge import criteria_digest
-
     digests_used = sorted({r["criteria_digest"] for r in results if r.get("criteria_digest")})
 
     def _write_results(verdict: str, passed_value: Optional[bool]) -> None:
@@ -844,6 +858,8 @@ def run_scorecard(
             "judge_model": judge,
             "judge_models_used": judges_used,
             "judge_routes_used": judge_routes,
+            "judge_calibrated_for": calibrated_for,
+            "judge_calibration_mismatch": calibration_mismatch,
             "criteria": criteria.get("name", "default"),
             # The name is a label a human chose; the digest is what the judge was
             # actually asked. Compare scorecards on this, not on the name — two
@@ -942,7 +958,8 @@ def run_scorecard(
         )
     else:
         verdict = "✅ PASS" if passed else "❌ FAIL"
-    print(f"  Overall score:   {avg_score:.3f}  {verdict}")
+    overall_str = f"{avg_score:.3f}" if avg_score is not None else "n/a"
+    print(f"  Overall score:   {overall_str}  {verdict}")
     if len(graded) != len(results):
         # Never let an average stand unqualified when it rests on a subset.
         print(
@@ -1025,6 +1042,8 @@ def run_scorecard(
             "so nothing was timed"
         )
     print(f"  Threshold:       {fail_below:.2f}")
+    if calibration_mismatch:
+        print(f"  Calibration:     ⚠️  {calibration_mismatch}")
     print("─────────────────────────────────────────────")
 
     # An ungraded run is an infrastructure state (expired key, exhausted credit
@@ -1171,18 +1190,18 @@ def run_scorecard(
         if suite == "adversarial":
             failing = [r for r in results if not r.get("ok")]
         else:
-            failing = [r for r in results if r["score"] < fail_below]
-        # A judge call that ERRORED and a rationale the judge genuinely scored
-        # 0.00 both land here as `score=0.00`, and an errored call has no
-        # quality_notes — so a broken judge printed twelve identical blank
-        # lines and read as "the app failed every case". Show the error.
+            failing = [
+                r for r in results
+                if r.get("error") or (r.get("score") is not None and r["score"] < fail_below)
+            ]
+        # A judge call that ERRORED has no verdict; show it explicitly so a
+        # broken judge is never confused with a quality regression.
         errored = [r for r in failing if r.get("error")]
         if errored:
             print(
                 f"\n  ⚠️  {len(errored)} of {len(failing)} case(s) did not get a verdict — "
                 f"the judge call itself failed.\n"
-                f"      These are NOT quality failures; the score is 0.00 because no "
-                f"grade came back.\n"
+                f"      These are NOT quality failures; no grade came back.\n"
                 f"      First error: {errored[0]['error']}"
             )
 
@@ -1190,7 +1209,12 @@ def run_scorecard(
             print(f"\n  Failing cases ({len(failing)}):")
             for r in failing:
                 detail = r.get("error") or r["quality_notes"] or "(no notes returned)"
-                print(f"    • [{r['case_id']}] score={r['score']:.2f}: {detail}")
+                score_str = (
+                    "no verdict"
+                    if r.get("error") or r.get("score") is None
+                    else f"score={r['score']:.2f}"
+                )
+                print(f"    • [{r['case_id']}] {score_str}: {detail}")
         else:
             # A suite can fail on something no individual case owns — a missed
             # positive control fails the run while every per-case score is fine.

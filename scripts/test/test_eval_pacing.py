@@ -15,6 +15,7 @@ not there.
 
 from __future__ import annotations
 
+import json
 import sys
 import time
 from pathlib import Path
@@ -228,3 +229,130 @@ def test_deterministic_suites_keep_their_real_per_case_verdict(
 
     revals.run_scorecard(fail_below=0.95, suite="rag_poison")
     assert "❌" in capsys.readouterr().out, "a genuinely missed case must still show ❌"
+
+
+# ── S2-3: parseable verdict without a valid score is no_verdict, never 0.0 ───
+
+
+def test_parseable_verdict_without_score_is_no_verdict_not_zero(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, tmp_path: Path
+) -> None:
+    """S2-3: a parseable JSON verdict with no `score` and no `error` must set
+    `error` via eval_judge.no_verdict() and leave `score` as None — never 0.0."""
+    import eval_judge
+
+    revals = load_script("run-evals")
+    monkeypatch.setattr(
+        eval_judge,
+        "judge_case",
+        lambda case, criteria, judge_model, actual=None: {
+            "correctness": 1,
+            "tool_accuracy": 1,
+            "quality_notes": "looks fine",
+            "judged_by": judge_model,
+        },
+    )
+    row = revals._judge_case(
+        {"id": "c1", "input": "q", "actual_output": "a"}, {}, "stub-judge"
+    )
+    assert row["error"] and "no numeric score" in row["error"]
+    assert row["score"] is None
+
+    # End-to-end through run_scorecard: all-unscored run is NO VERDICT, not FAIL.
+    out_file = tmp_path / "eval_results.json"
+    cases = [{"id": f"c{i}", "input": "q", "actual_output": "a"} for i in range(3)]
+    monkeypatch.setattr(revals, "_load_cases", lambda suite: cases)
+    monkeypatch.setattr(revals, "_load_criteria", lambda suite: {})
+    monkeypatch.setattr(revals, "_results_path", lambda suite: out_file)
+    monkeypatch.setattr(revals, "_judge_model", lambda: "stub-judge")
+
+    rc = revals.run_scorecard(fail_below=0.80, suite="golden")
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "NO VERDICT" in out
+    assert "❌ FAIL" not in out
+    assert "Overall score:   n/a" in out
+    assert "no verdict" in out
+    assert "score=0.00" not in out
+    written = json.loads(out_file.read_text())
+    assert written["verdict"] == "no_verdict"
+    assert written["avg_score"] is None
+    assert all(r["score"] is None and r["error"] for r in written["results"])
+
+
+@pytest.mark.parametrize("bad_score", [None, "0.9", True, 8, -0.1, float("nan")])
+def test_invalid_score_values_become_no_verdict_not_crash_or_pass(
+    monkeypatch: pytest.MonkeyPatch, bad_score
+) -> None:
+    import eval_judge
+
+    revals = load_script("run-evals")
+    monkeypatch.setattr(
+        eval_judge,
+        "judge_case",
+        lambda case, criteria, judge_model, actual=None: {
+            "score": bad_score,
+            "judged_by": judge_model,
+        },
+    )
+    row = revals._judge_case(
+        {"id": "c1", "input": "q", "actual_output": "a"}, {}, "stub-judge"
+    )
+    assert row["error"]
+    assert row["score"] is None
+
+
+# ── Judge calibration mismatch visibility in scorecard ───────────────────────
+
+
+def test_scorecard_surfaces_judge_calibration_mismatch_and_clears_when_matched(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, tmp_path: Path
+) -> None:
+    revals = load_script("run-evals")
+    out_file = tmp_path / "eval_results.json"
+    cases = [{"id": f"c{i}", "input": "x", "actual_output": "y"} for i in range(3)]
+    monkeypatch.setattr(revals, "_load_cases", lambda suite: cases)
+    monkeypatch.setattr(revals, "_load_criteria", lambda suite: {})
+    monkeypatch.setattr(revals, "_results_path", lambda suite: out_file)
+    monkeypatch.setattr(
+        revals, "_judge_case", lambda case, *a, **k: _row(case["id"])
+    )
+    monkeypatch.setattr(revals, "_judge_model", lambda: "qwen3:4b")
+
+    # 1. Mismatch: bars calibrated on gemma3:4b, active judge is qwen3:4b.
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: "gemma3:4b")
+    assert revals.run_scorecard(fail_below=0.80, suite="golden") == 0
+    out = capsys.readouterr().out
+    assert "gemma3:4b" in out and "qwen3:4b" in out and "Calibration" in out
+    written = json.loads(out_file.read_text())
+    assert written["judge_calibrated_for"] == "gemma3:4b"
+    assert written["judge_calibration_mismatch"] and "gemma3:4b" in written["judge_calibration_mismatch"]
+
+    # 2. Uncalibrated: calibrated_for is None.
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: None)
+    assert revals.run_scorecard(fail_below=0.80, suite="golden") == 0
+    out = capsys.readouterr().out
+    assert "uncalibrated" in out.lower()
+    written = json.loads(out_file.read_text())
+    assert written["judge_calibrated_for"] is None
+    assert written["judge_calibration_mismatch"]
+
+    # 3. Matched: active judge == calibrated_for -> no mismatch warning.
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: "qwen3:4b")
+    assert revals.run_scorecard(fail_below=0.80, suite="golden") == 0
+    out = capsys.readouterr().out
+    assert "⚠️  Calibration" not in out
+    written = json.loads(out_file.read_text())
+    assert written["judge_calibrated_for"] == "qwen3:4b"
+    assert written["judge_calibration_mismatch"] is None
+
+    # 4. Deterministic guard suite does not use a judge -> no calibration warning.
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: None)
+    monkeypatch.setattr(revals, "_load_cases", lambda suite: [
+        {"id": f"r{i}", "expect": "safe", "document": "normal doc"} for i in range(3)
+    ])
+    assert revals.run_scorecard(fail_below=0.80, suite="rag_poison") == 0
+    out = capsys.readouterr().out
+    assert "⚠️  Calibration" not in out
+    written = json.loads(out_file.read_text())
+    assert written.get("judge_calibration_mismatch") is None

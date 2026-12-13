@@ -207,10 +207,9 @@ def no_verdict(scored: dict[str, Any]) -> Optional[str]:
     """Why `scored` is not a verdict, or None when it is one.
 
     A judge call that errored, or answered without a finite `score` in [0, 1], says nothing
-    about the output it was shown. shadow-eval and calibrate_judge ask this first,
-    so neither reads "the judge said nothing" as a score of zero
-    (.agent-rfc/designs/judge-calibration.md). run-evals.py does not yet: a
-    parseable verdict with no `score` still becomes 0.0 there (S2-3)."""
+    about the output it was shown. run-evals, shadow-eval, calibrate_judge and
+    verify_judge_route ask this first, so none reads "the judge said nothing" as a score
+    of zero (.agent-rfc/designs/judge-calibration.md, .agent-rfc/designs/eval-verdicts.md)."""
     if scored.get("error"):
         return str(scored["error"])
     score = scored.get("score")
@@ -224,6 +223,28 @@ def no_verdict(scored: dict[str, Any]) -> Optional[str]:
     if not 0 <= score <= 1:
         return f"the verdict's score {score!r} is outside 0–1"
     return None
+
+
+def judge_calibration_warning(
+    active_judge: str, calibrated_for: Optional[str]
+) -> Optional[str]:
+    """Return a one-line warning when `active_judge` is not the judge the eval
+    bars were calibrated on, or None when they match.
+
+    Thresholds belong to the grader that measured them (identity-not-label):
+    comparing scores from one judge against bars calibrated on another — or
+    against uncalibrated defaults — misleads even when the scorecard is green."""
+    if calibrated_for and calibrated_for == active_judge:
+        return None
+    if calibrated_for:
+        return (
+            f"active judge {active_judge!r} does not match calibrated_for "
+            f"{calibrated_for!r} — recalibrate with scripts/calibrate_judge.py"
+        )
+    return (
+        f"active judge {active_judge!r} has uncalibrated bars (calibrated_for "
+        f"is unset on the judge role in models.yaml) — run scripts/calibrate_judge.py"
+    )
 
 
 def _as_context(raw: Any) -> str:

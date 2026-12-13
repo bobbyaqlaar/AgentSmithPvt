@@ -576,3 +576,31 @@ def test_suite_without_run_is_refused(tmp_path, provider_env):
     done = subprocess.run([*PROVIDER.split(), "--suite", "golden"], cwd=tmp_path, input="",
                           capture_output=True, text=True, check=False, timeout=60)
     assert done.returncode == 2 and "--suite goes with run" in done.stderr
+
+
+def test_launcher_warns_on_judge_calibration_mismatch_in_ci_and_local(tmp_path):
+    """When a scorecard carries judge_calibration_mismatch, the launcher surfaces
+    it in CI annotations and locally without changing the pass/fail exit code,
+    and collapses newlines so untrusted text cannot inject workflow commands."""
+    root = _launcher_tenant(tmp_path, "pass")
+    provider = tmp_path / "provider.py"
+    card = {
+        "schema": 1,
+        "suite": "golden",
+        "verdict": "pass",
+        "reason": "ok",
+        "judge_calibration_mismatch": "active judge 'qwen3:4b' != 'gemma3:4b'\n::error::injected",
+    }
+    provider.write_text(f"import sys\nsys.stdin.read()\nprint({json.dumps(card)!r})\nsys.exit(0)\n")
+
+    done_ci = _launch(root, ci=True)
+    assert done_ci.returncode == 0, done_ci.stdout + done_ci.stderr
+    warnings = [line for line in done_ci.stdout.splitlines() if line.startswith("::")]
+    assert warnings == [
+        "::warning title=Evals (golden)::judge calibration mismatch — "
+        "active judge 'qwen3:4b' != 'gemma3:4b' ::error::injected"
+    ]
+
+    done_local = _launch(root, ci=False)
+    assert done_local.returncode == 0, done_local.stdout + done_local.stderr
+    assert "judge calibration mismatch" in done_local.stderr and "gemma3:4b" in done_local.stderr

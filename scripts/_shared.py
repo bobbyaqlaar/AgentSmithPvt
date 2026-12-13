@@ -255,6 +255,22 @@ def judge_model() -> str:
     return env or DEFAULT_JUDGE_MODEL
 
 
+def judge_calibrated_for() -> Optional[str]:
+    """The judge model id the `judge` role's thresholds were calibrated on, or None.
+
+    Declared as `calibrated_for: <model-id>` on the `judge` role in models.yaml
+    (printed by `scripts/calibrate_judge.py`). Returns None when unset, blank,
+    or when the registry cannot be read — callers treat None as uncalibrated,
+    never as matching."""
+    registry = load_registry()
+    if not registry:
+        return None
+    raw = (registry.get(JUDGE_ROLE) or {}).get("calibrated_for")
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    return None
+
+
 def _repo_root(start: Optional[Path] = None) -> Path:
     """Nearest ancestor holding `.agenticframework/` or `.git/`; else cwd.
 

@@ -44,7 +44,7 @@ Gates run: the suites above; ruff; mypy; the process gate against the commit.
 
 Levers reviewed: `failure-is-not-a-result`, `test-that-cannot-fail`, `implemented-not-invoked`.
 
-KG query: kg:5e20ddfa6eb0
+KG query: kg:7e56276fafb7
 
 ## Pass 5 — findings: 0
 
@@ -59,3 +59,7 @@ A review by the author of the ruff-s-rules change (branch `feat/ruff-s-rules`), 
 Evidence: on the branch's original tree (before the rebuild below), the full suite gave 3048 passed, 17 skipped, 0 failed, and the curated mutation suites CI selects for the branch gave 270 of 270 caught.
 
 Rebuilt on PR #117's head `c2583ff` (2026-11-24; `.agent-rfc/reviews/ruff-s-rules.md` Pass 15). The claims above were re-read against the rebuilt files. They hold: #117's edits to `agentsmith/cli.py` (`_gate_kg` rebuilds the trace graph; `ops vector-claim`) gain `# noqa: S603`/`S607` reasons only and do not touch the evals port. On the rebuilt head the full suite gave 3420 passed, 21 skipped; the one failure was a stale trace-graph fixture, rebuilt.
+
+## Pass 6 — findings: 0
+
+A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

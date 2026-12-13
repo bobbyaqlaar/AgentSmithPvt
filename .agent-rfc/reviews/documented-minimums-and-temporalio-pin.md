@@ -52,4 +52,8 @@ Gates run locally:         in a Python 3.11 venv from `requirements.lock`: full 
 
 Levers reviewed: `pin-unremovable-duplicates`, `single-source-of-truth`, `supply-chain-is-pinned`, `security-gates-in-ci`, `runnable-docs`, `every-line-earns-its-place`, `search-before-writing`, `guards-must-be-able-to-fail`, `test-that-cannot-fail`, `docs-match-behaviour`, `prove-it-fails-first`, `run-the-gates-ci-lists`
 
-KG query: kg:4ebb7b5f1ab8
+KG query: kg:7e56276fafb7
+
+## Pass 4 — findings: 0
+
+A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

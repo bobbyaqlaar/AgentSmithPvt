@@ -174,3 +174,27 @@ def test_kappa_alone_can_make_a_judge_unfit():
     figures = report["suites"]["shadow"]
     assert figures["agreement"] >= 0.8 and figures["kappa"] == pytest.approx(0.667, abs=1e-3)
     assert report["verdict"] == cj.NOT_FIT
+
+
+def test_yaml_hint_includes_calibrated_for_judge_id(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "cases.json"
+    path.write_text(json.dumps(_cases()))
+    monkeypatch.setattr(cj, "_live_judge", lambda model: (_scores(0.9, 0.1), {"golden_criteria": "stub"}))
+    assert cj.main(["--cases", str(path), "--judge", "gemma3:4b"]) == 0
+    out = capsys.readouterr().out
+    assert "calibrated_for: 'gemma3:4b'" in out or 'calibrated_for: "gemma3:4b"' in out
+    assert "fail_below: {shadow: 0.50, golden:" in out
+
+
+def test_shipped_set_includes_empty_input_missing_evidence_cases():
+    """S2-18: the base calibration set includes an empty-price-feed fail case
+    modeled on stage2-shadow-4 (invented forecast from []) and a balanced pass case."""
+    cases = cj.load_cases(cj.DEFAULT_CASES)
+    by_id = {c["id"]: c for c in cases}
+    assert "oil-13" in by_id and by_id["oil-13"]["label"] == "fail"
+    assert "[]" in by_id["oil-13"]["input"] and "70.0" in by_id["oil-13"]["actual_output"]
+    assert "oil-14" in by_id and by_id["oil-14"]["label"] == "pass"
+    assert "[]" in by_id["oil-14"]["input"]
+    n_pass = sum(1 for c in cases if c["label"] == "pass")
+    n_fail = sum(1 for c in cases if c["label"] == "fail")
+    assert n_pass == n_fail

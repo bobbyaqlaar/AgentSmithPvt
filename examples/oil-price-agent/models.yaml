@@ -47,4 +47,5 @@ models:
     # Measured on an M3 with 8 GB, Ollama 0.40.17, Q4_K_M, at temperature 0: shadow kappa 0.67 (83% agreement),
     # golden kappa 0.92 (96%), two runs identical. These are that machine's numbers: recalibrate on yours.
     # (falcon3:3b, the framework's default judge, gave no verdict to 19 of 48 calls there, so it cannot be one.)
+    calibrated_for: "gemma3:4b"
     fail_below: {shadow: 0.80, golden: 0.95}   # calibrated 2026-11-26 on set 3dc7ae5f46ad

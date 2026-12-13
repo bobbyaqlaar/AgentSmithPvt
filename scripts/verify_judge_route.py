@@ -97,26 +97,33 @@ def main() -> int:
     snippet = raw.strip()[:200]
     print(f"  response:      {snippet!r}")
 
-    # An empty or non-JSON reply is a FAILURE, not a pass. eval_judge scores a
-    # verdict it cannot parse as 0.0 with no error set — which reads as "the
-    # application failed every case" rather than "the judge said nothing".
+    # An empty, non-JSON, or scoreless reply is a FAILURE, not a pass.
+    # eval_judge.no_verdict() rejects any verdict without a finite score in [0, 1].
     import re
+    from eval_judge import no_verdict
 
     m = re.search(r"\{.*\}", raw, re.DOTALL)
     if not m:
         print(
             "\n  ❌ Reachable, but returned no JSON object"
             f"{' (empty response)' if not raw.strip() else ''}.\n"
-            "     eval_judge scores an unparseable verdict as 0.0 with no error "
-            "set, so this\n     judge would report a perfect run as a total "
-            "failure. Check the model is\n     pulled/available and honours a "
-            "JSON-only instruction."
+            "     eval_judge treats an unparseable verdict as no_verdict, so this\n"
+            "     judge cannot grade a scorecard. Check the model is\n"
+            "     pulled/available and honours a JSON-only instruction."
         )
         return 1
     try:
         verdict = json.loads(m.group(0))
     except Exception as exc:
         print(f"\n  ❌ Found a JSON-looking block that does not parse: {exc}")
+        return 1
+    missing = (
+        no_verdict(verdict)
+        if isinstance(verdict, dict)
+        else f"expected a JSON object (got {type(verdict).__name__})"
+    )
+    if missing:
+        print(f"\n  ❌ Reachable, but verdict is unusable: {missing}")
         return 1
 
     print(f"  ✅ Parseable verdict {verdict} — this judge can score a scorecard.")

@@ -16,10 +16,6 @@ Against `docs/review-levers.md`, after the fixes.
 - Decided, not fixed: with no language suite of the app's own the Arabic check is `not_applicable`, not `fail`. The evals job already refuses those suites; a `fail` here would add no fact and would turn the `dubai-gov` scratch tenant red for a reason its expectation script does not recognise. The design says so.
 - Not run: the purge, stop and vector statements against Postgres (they are read and exercised against a recording fake); the new template steps for npm and Go on a runner (YAML parses; the Python step and the final "Something was scanned" step are run by the tests); Temporal itself (the gate runs against the module's stand-in, as before).
 
-## Pass 6 — findings: 0
-
-A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workflow.py — deduplicated missing-temporalio error string to name agentsmith-runtime[temporal] / hashed requirements.lock. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
-
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one `_append` for every record; one `FRAMEWORK_KINDS`; one terminal confirmation for resume and purge.
@@ -68,8 +64,16 @@ Gates run: the scratch build; the knowledge-graph check; the process gate agains
 
 Levers reviewed: `fixture-truth`, `gate-integrity`.
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:7e56276fafb7
 
 ## Pass 5 — findings: 0
 
 Re-read `agentsmith/cli.py` after `.agent-rfc/designs/pr123-review-fixes.md` (PR #123 review fixes, reviewed in `.agent-rfc/reviews/pr123-review-fixes.md`). The only change is `agentsmith promote --source`, passed through to `promote-learning.py`; no profile check, compliance record or `dubai-gov` path is touched (`git diff agentsmith/cli.py`: the `promote` parser and `_cmd_promote` only). Nothing new.
+
+## Pass 6 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workflow.py — deduplicated missing-temporalio error string to name agentsmith-runtime[temporal] / hashed requirements.lock. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 7 — findings: 0
+
+A4 (`eval-verdicts`): `.githooks/process-gate` `evals` subcommand surfaces `judge_calibration_mismatch` as a warning without altering compliance subcommand or exit codes. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

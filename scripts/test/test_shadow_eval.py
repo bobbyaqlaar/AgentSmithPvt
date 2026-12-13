@@ -253,3 +253,21 @@ def test_a_staging_run_annotates_its_verdicts_as_staging(monkeypatch):
     stats, annotations, _ = _run_with(monkeypatch, {"score": 0.1}, None, environment="staging")
     assert len(annotations) == 1
     assert stats["failed"] == 1 and stats["annotated_as"] == ["staging"]
+
+
+def test_shadow_eval_warns_when_judge_calibration_mismatches(monkeypatch, capsys):
+    se = _load_shadow_eval()
+    monkeypatch.setattr(se, "_fetch_spans", lambda since_hours, environment: [])
+    monkeypatch.setattr(se, "_resolve_judge_model", lambda: "qwen3:4b")
+    monkeypatch.setattr(se, "_judge_calibrated_for", lambda: "gemma3:4b")
+    from _shared import load_script
+    monkeypatch.setattr(load_script("run-evals"), "_registry_fail_below", lambda suite: 0.80)
+
+    se.run_shadow_eval(sample_rate=1.0)
+    out = capsys.readouterr().out
+    assert "gemma3:4b" in out and "qwen3:4b" in out
+
+    monkeypatch.setattr(se, "_judge_calibrated_for", lambda: "qwen3:4b")
+    se.run_shadow_eval(sample_rate=1.0)
+    out = capsys.readouterr().out
+    assert "⚠️" not in out

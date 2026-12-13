@@ -523,14 +523,14 @@ def test_judge_case_row_contract_full_row(monkeypatch) -> None:
 
 def test_a_missing_verdict_field_defaults_rather_than_raising(monkeypatch) -> None:
     """A judge that answers with a partial object must not crash the run — the
-    suite's job is to report a bad verdict, not to die on one."""
+    suite's job is to report a bad verdict (no_verdict, not 0.0: S2-3), not to die on one."""
     revals = load_script("run-evals")
     import eval_judge
     monkeypatch.setattr(eval_judge, "judge_case", lambda *a, **k: {})
     row = revals._judge_case(
         {"id": "c", "input": "x", "actual_output": "o"}, {}, "j", project_response="o")
     assert row["correctness"] == 0 and row["tool_accuracy"] == 0
-    assert row["score"] == 0.0
+    assert row["score"] is None and row["error"]
     assert row["quality_notes"] == ""
     assert row["judged_by"] is None
 

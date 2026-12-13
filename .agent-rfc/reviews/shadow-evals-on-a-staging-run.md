@@ -88,4 +88,8 @@ Gates run: `ruff check .` (0.15.20) clean; `pytest agentsmith/test/test_referenc
 
 Levers reviewed: `screens-tell-the-truth`, `grep-for-siblings`, `declared-vs-enforced`, `fix-the-class-not-the-case`, `guards-must-be-able-to-fail`, `docs-match-behaviour`, `runnable-docs`, `outage-is-not-a-finding`, `prove-it-fails-first`.
 
-KG query: kg:4ebb7b5f1ab8
+KG query: kg:7e56276fafb7
+
+## Pass 9 — findings: 0
+
+A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

@@ -330,3 +330,40 @@ def test_the_dedicated_key_still_wins_when_populated(tmp_path, monkeypatch) -> N
     monkeypatch.setenv("ANTHROPIC_API_KEY", "actor-key")
     monkeypatch.setenv("ANTHROPIC_API_KEY_JUDGE", "judge-key")
     assert cost_router._route_for_model("claude-opus-4-8").api_key == "judge-key"
+
+
+def test_verify_judge_route_rejects_scoreless_json_verdict(tmp_path, monkeypatch, capsys) -> None:
+    """S2-3 sibling: verify_judge_route must apply eval_judge.no_verdict() so a
+    parseable JSON reply without a valid numeric score in [0, 1] fails."""
+    import verify_judge_route
+
+    _tenant_registry(
+        tmp_path, monkeypatch,
+        "models:\n  judge:\n    id: local-judge\n    provider: ollama\n",
+    )
+    monkeypatch.setattr("sys.argv", ["verify_judge_route.py", "--model", "local-judge"])
+    _fake_call(monkeypatch, '{"status": "ok"}')
+    assert verify_judge_route.main() == 1
+    assert "unusable" in capsys.readouterr().out
+
+    _fake_call(monkeypatch, '{"score": 1.0}')
+    assert verify_judge_route.main() == 0
+    assert "can score a scorecard" in capsys.readouterr().out
+
+
+def test_judge_calibrated_for_reads_registry_and_detects_mismatch(tmp_path, monkeypatch) -> None:
+    import _shared
+    import eval_judge
+
+    _tenant_registry(
+        tmp_path, monkeypatch,
+        "models:\n  judge:\n    id: qwen3:4b\n    provider: ollama\n"
+        "    calibrated_for: gemma3:4b\n",
+    )
+    _shared._REGISTRY_CACHE.clear()
+    cal = _shared.judge_calibrated_for()
+    assert cal == "gemma3:4b"
+    warn = eval_judge.judge_calibration_warning("qwen3:4b", cal)
+    assert warn and "gemma3:4b" in warn and "qwen3:4b" in warn
+    assert eval_judge.judge_calibration_warning("gemma3:4b", cal) is None
+    assert eval_judge.judge_calibration_warning("qwen3:4b", None) is not None

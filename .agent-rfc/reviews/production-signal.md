@@ -69,8 +69,12 @@ Gates run locally:         Python 3.11 venv from `requirements.lock`: full suite
 
 Levers reviewed: `single-source-of-truth`, `no-copy-paste`, `two-owners-two-cadences`, `ambiguous-signals`, `pin-unremovable-duplicates`, `classify-and-minimise`, `prove-it-fails-first`, `every-line-earns-its-place`, `delete-before-optimise`, `read-once`, `grep-for-siblings`, `docs-match-behaviour`, `test-the-contract`, `fixture-truth`, `run-the-gates-ci-lists`
 
-KG query: kg:7e56276fafb7
+KG query: kg:1a4292a6ecc6
 
 ## Pass 6 — findings: 0
 
 A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 7 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

@@ -1173,6 +1173,25 @@ def cmd_commit_msg(message_file: str, amend: bool = False) -> int:
     return code
 
 
+def _mcp_problems(root: Path, read: Reader) -> List[str]:
+    """MCP server pin/drift check for every tenant (Gap 3, Phase A A5).
+
+    Loads the co-located `agentsmith/mcp_pin.py` by file path first so a live
+    checkout is never shadowed by an older `agentsmith` wheel in the hook venv."""
+    import importlib.util
+
+    local = Path(__file__).resolve().parent.parent / "agentsmith" / "mcp_pin.py"
+    if local.is_file():
+        spec = importlib.util.spec_from_file_location("_agentsmith_mcp_pin_local", local)
+        if spec is not None and spec.loader is not None:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return list(mod.static_problems(root, read=read))
+    from agentsmith import mcp_pin
+
+    return mcp_pin.static_problems(root, read=read)
+
+
 def _guardrail_errors(root: Path, files: List[str], read: Reader, message: str) -> List[str]:
     """What the machine-wide pre-commit and commit-msg hooks guarded, over the
     staged files the tenant wrote (.agent-rfc/designs/vendoring-retired.md)."""
@@ -1241,6 +1260,7 @@ def commit_verdict(message: str, amend: bool = False) -> Tuple[int, List[str], L
     _log_declaration_change(root, *_declaration_change(files, message, read, previous))
     if config.guardrails_mode == "on":
         errors.extend(_guardrail_errors(root, files, read, message))
+    errors.extend(_mcp_problems(root, read))
 
     # A commit that skipped the gate blocks the next commit — unless the next
     # commit is the repair. pre-commit cannot decide that (no message yet), so
@@ -1656,13 +1676,17 @@ def ci_verdict(base: str, head: str, record: bool = False, json_path: Optional[s
         report.append(f"- ℹ️ `{commit[:10]}` {subject} — before this repo adopted the gates; not checked")
     art_code, art_lines = artifacts_report(root, head_config)
     report.extend(f"- {'❌' if art_code else 'ℹ️'} {line}" for line in art_lines)
-    if not failures and not range_problems and not changelog_error and not art_code:
+    mcp_errors = _mcp_problems(root, _reader_at(root, head))
+    for problem in mcp_errors:
+        report.append(f"- ❌ {problem}")
+    if not failures and not range_problems and not changelog_error and not art_code and not mcp_errors:
         report.append("- ✅ every gated commit carries a resolving Design and a clean, same-commit Review")
     annotations = [f"::error title=Process gate {c[:10]}::{e}" for c, _s, errs in failures for e in errs]
     annotations.extend(f"::error title=Process gate (range)::{problem}" for _start, problem in range_problems)
     if changelog_error:
         annotations.append(f"::error title=Process gate::{changelog_error}")
-    failed = failures or range_problems or changelog_error or art_code
+    annotations.extend(f"::error title=Process gate (MCP)::{problem}" for problem in mcp_errors)
+    failed = failures or range_problems or changelog_error or art_code or mcp_errors
     return (1 if failed else 0), report, annotations, document
 
 

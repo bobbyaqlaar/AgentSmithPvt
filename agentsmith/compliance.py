@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
 import time
 from collections import deque
@@ -27,10 +28,15 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from agentsmith.version import app_commit
 
+logger = logging.getLogger(__name__)
+
 DECLARATION_FILE = ".agenticframework/compliance.json"
 ATTESTATIONS_FILE = ".agenticframework/attestations.jsonl"
 PATH_ENV = "AGENTSMITH_COMPLIANCE_FILE"
 PROFILE_ENV = "COMPLIANCE_PROFILE"
+STOP_ENV = "AGENTSMITH_STOP"
+_FALSY_STOP_VALUES = frozenset({"", "0", "false", "no", "off"})
+_TRUTHY_STOP_VALUES = frozenset({"1", "true", "yes", "on"})
 PLACEHOLDER = "REPLACE_ME"
 PROFILES = ("dubai-gov",)
 
@@ -517,12 +523,32 @@ def clear_stop(tenant_id: str, scope: str, actor: str, *, dsn: Optional[str] = N
     _recorded_change(tenant_id, "stop_control", {"action": "resume", "scope": scope, "actor": actor}, resume, dsn)
 
 
+def _env_stop_reason() -> Optional[str]:
+    """Non-None reason when AGENTSMITH_STOP is set to a non-falsy value (D2)."""
+    raw = os.environ.get(STOP_ENV, "").strip()
+    if raw.lower() in _FALSY_STOP_VALUES:
+        return None
+    if raw.lower() in _TRUTHY_STOP_VALUES:
+        return f"stopped by {STOP_ENV} environment flag"
+    return f"stopped by {STOP_ENV}: {raw}"
+
+
 def require_running(tenant_id: str, workflow_id: Optional[str] = None, *, dsn: Optional[str] = None) -> None:
-    """Raise if this app or this run has been stopped, or if nobody can tell."""
-    if not profile_active():
+    """Raise if this app or this run has been stopped.
+
+    On a compliance profile: fail-closed — requires the Ops DB stop flag to be readable.
+    Off a compliance profile (D2): checks AGENTSMITH_STOP first; if DATABASE_URL (or `dsn`)
+    is declared, checks `compliance_stop` and refuses when stopped; if the DB is unreachable
+    off-profile, warns and allows (owner decision 2026-12-12)."""
+    env_reason = _env_stop_reason()
+    if env_reason is not None:
+        raise ComplianceRefused("OB-STOP", env_reason)
+    on_profile = profile_active()
+    resolved_dsn = (dsn or os.environ.get("DATABASE_URL") or "").strip()
+    if not on_profile and not resolved_dsn:
         return
     try:
-        connection = _connect(dsn)
+        connection = _connect(resolved_dsn or None)
         try:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -533,8 +559,18 @@ def require_running(tenant_id: str, workflow_id: Optional[str] = None, *, dsn: O
         finally:
             connection.close()
     except ComplianceRefused:
+        if not on_profile:
+            logger.warning("kill switch check skipped (off-profile, DB unavailable)")
+            return
         raise
     except Exception as exc:
+        if not on_profile:
+            logger.warning(
+                "kill switch check skipped (off-profile, DB unreachable): %s: %s",
+                type(exc).__name__,
+                exc,
+            )
+            return
         raise ComplianceRefused("OB-STOP", f"the stop flag could not be read ({type(exc).__name__})") from exc
     if row:
         raise ComplianceRefused("OB-STOP", f"stopped ({row[0]}): {row[1]}")

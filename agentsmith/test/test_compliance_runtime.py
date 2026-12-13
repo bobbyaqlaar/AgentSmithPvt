@@ -1082,3 +1082,97 @@ def test_ops_vector_claim_counts_and_asks_before_it_moves_anything(monkeypatch, 
     assert run() == 0 and calls == [False] and not asked
     assert "Would move 3" in capsys.readouterr().out
     assert run("--apply") == 1 and asked and calls == [False, False]  # declined: nothing moved
+
+
+# ── Phase A A5: Kill switch off the profile (Gap 4, D2) ──────────────────────
+
+
+def test_off_profile_env_stop_flag_refuses_calls(monkeypatch):
+    """D2: where there is no flag store, AGENTSMITH_STOP stops the app off-profile."""
+    monkeypatch.setattr(c, "profile_active", lambda: False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("AGENTSMITH_STOP", raising=False)
+    c.require_running("acme", "wf-1")
+
+    for falsy in ("", "0", "false", "FALSE", "no", "off"):
+        monkeypatch.setenv("AGENTSMITH_STOP", falsy)
+        c.require_running("acme", "wf-1")
+
+    monkeypatch.setenv("AGENTSMITH_STOP", "1")
+    with pytest.raises(c.ComplianceRefused, match="AGENTSMITH_STOP"):
+        c.require_running("acme", "wf-1")
+
+    monkeypatch.setenv("AGENTSMITH_STOP", "incident-42")
+    with pytest.raises(c.ComplianceRefused, match="incident-42"):
+        c.require_running("acme", "wf-1")
+
+
+def test_off_profile_db_stop_flag_stops_and_db_unreachable_warns_and_allows(monkeypatch, caplog):
+    """D2 + locked 2026-12-12 decision: off-profile with DATABASE_URL checks compliance_stop;
+    stopped row refuses, unreachable DB warns and allows (while on-profile stays fail-closed)."""
+    monkeypatch.setattr(c, "profile_active", lambda: False)
+    monkeypatch.delenv("AGENTSMITH_STOP", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://stub/ops")
+
+    class _FakeCursor:
+        def __init__(self, row):
+            self._row = row
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def execute(self, sql, params):
+            self.sql = sql
+
+        def fetchone(self):
+            return self._row
+
+    class _FakeConn:
+        def __init__(self, row):
+            self._row = row
+
+        def cursor(self):
+            return _FakeCursor(self._row)
+
+        def close(self):
+            pass
+
+    # 1. Stopped row in Ops DB -> refuses even off the profile.
+    monkeypatch.setattr(c, "_connect", lambda dsn=None: _FakeConn(("*", "emergency halt")))
+    with pytest.raises(c.ComplianceRefused, match="emergency halt"):
+        c.require_running("acme", "wf-1")
+
+    # 2. No stopped row -> allows.
+    monkeypatch.setattr(c, "_connect", lambda dsn=None: _FakeConn(None))
+    c.require_running("acme", "wf-1")
+
+    # 3. DB unreachable off-profile -> warns and allows.
+    def _boom(dsn=None):
+        raise ConnectionError("db down")
+
+    monkeypatch.setattr(c, "_connect", _boom)
+    caplog.clear()
+    with caplog.at_level("WARNING", logger="agentsmith.compliance"):
+        c.require_running("acme", "wf-1")
+    assert any("kill switch" in r.message.lower() and "ConnectionError" in r.message for r in caplog.records)
+
+    # 4. On-profile DB unreachable -> still fails closed!
+    monkeypatch.setattr(c, "profile_active", lambda: True)
+    with pytest.raises(c.ComplianceRefused, match="stop flag could not be read"):
+        c.require_running("acme", "wf-1")
+
+
+def test_gateway_complete_stream_honors_kill_switch(monkeypatch):
+    """Sibling of complete(): complete_stream() must also refuse calls when stopped."""
+    import asyncio
+    from agentsmith.llm_gateway import LLMGateway
+
+    monkeypatch.setattr(c, "profile_active", lambda: False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("AGENTSMITH_STOP", "1")
+    gw = LLMGateway(tenant_id="acme")
+    with pytest.raises(c.ComplianceRefused, match="AGENTSMITH_STOP"):
+        asyncio.run(gw.complete_stream("hello"))

@@ -45,7 +45,7 @@ Gates run: the suites above; ruff; mypy; `scripts/verify_system.py --check-kg`; 
 
 Levers reviewed: `gate-integrity`, `aggregates-name-their-scope`, `grep-for-siblings`, `docs-match-behaviour`, `test-that-cannot-fail`
 
-KG query: kg:3aabc9a15e62
+KG query: kg:1a4292a6ecc6
 
 ## Pass 3 — findings: 0
 
@@ -54,3 +54,7 @@ A review by the author of the ruff-s-rules change (PR #120, branch `feat/ruff-s-
 - `agentsmith/mcp_pin.py` `_fetch_stdio`'s `ask()`: `assert process.stdin is not None` is now an explicit `ConnectionError`, as at the function's other two checks, because `python -O` strips asserts (Ruff S101). Unreachable with the pipes it opens; no answer changes.
 - `mcp_pin.pin`: a server reached by URL that cannot be asked is now named by its error's type, its HTTP status and its address without userinfo or query (`compliance.display_url`), not httpx's text, which printed the whole URL, password and `api_key=` query included (the independent review's finding 4). A stdio server's error is printed whole, as before. What is read, pinned and verified is unchanged. Test: `test_a_server_mcp_pin_cannot_ask_is_named_without_its_secrets` (a 401 and a connection error), failing on the old line; three hand mutants (no status, the raw URL, the stdio branch for every server), all killed.
 - `scripts/test/test_compliance_checks.py`: 90 passed.
+
+## Pass 4 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

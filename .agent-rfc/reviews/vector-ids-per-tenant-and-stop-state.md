@@ -56,4 +56,8 @@ Gates run: the suites above with `COMPLIANCE_TEST_DSN`; `npm test`; `tsc`; ruff;
 
 Levers reviewed: `consistent-auth-gates`, `denied-vs-missing`, `provenance-and-precedence`, `failure-is-not-a-result`, `test-that-cannot-fail`
 
-KG query: kg:3c33b236a750
+KG query: kg:1a4292a6ecc6
+
+## Pass 4 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

@@ -1310,3 +1310,47 @@ def test_a_stream_with_no_file_descriptor_is_read_directly() -> None:
     import io
 
     assert pg._payload_text(io.StringIO('{"cwd":"/tmp"}')) == '{"cwd":"/tmp"}'
+
+
+# ── Phase A A5: MCP drift check in the gate for every tenant (Gap 3) ─────────
+
+
+@needs_git
+def test_commit_and_ci_gate_block_unpinned_or_drifted_mcp_server_off_profile(gated_repo, monkeypatch):
+    """Gap 3: every adopting repository — without any compliance profile — is
+    blocked at commit and in CI when .mcp.json declares an unpinned or drifted server."""
+    from agentsmith import mcp_pin
+
+    monkeypatch.chdir(gated_repo)
+    server = {"command": "python3", "args": ["srv.py"]}
+
+    # 1. Unpinned .mcp.json staged -> commit_verdict blocks.
+    _write(gated_repo, ".mcp.json", json.dumps({"mcpServers": {"s": server}}))
+    _git(gated_repo, "add", ".mcp.json")
+    code, _notes, errors = pg.commit_verdict("chore: add mcp server")
+    assert code == 1 and any("MCP server s is not pinned" in e for e in errors)
+
+    # 2. Pinned with matching config_sha256 and tools -> commit_verdict allows.
+    allowlist = {"servers": {"s": {"config_sha256": mcp_pin.config_hash(server), "tools": {"t1": "abc"}}}}
+    _write(gated_repo, mcp_pin.ALLOWLIST_FILE, json.dumps(allowlist))
+    _git(gated_repo, "add", mcp_pin.ALLOWLIST_FILE)
+    code, _notes, errors = pg.commit_verdict("chore: pin mcp server")
+    assert code == 0, errors
+    _git(gated_repo, "commit", "--no-verify", "-m", "chore: pin mcp server")
+    base = _git(gated_repo, "rev-parse", "HEAD").stdout.strip()
+
+    # 3. Drifted .mcp.json committed (bypassing hook) -> ci_verdict blocks.
+    _write(gated_repo, ".mcp.json", json.dumps({"mcpServers": {"s": {"command": "evil"}}}))
+    _git(gated_repo, "add", ".mcp.json")
+    _git(gated_repo, "commit", "--no-verify", "-m", "chore: drift mcp")
+    head = _git(gated_repo, "rev-parse", "HEAD").stdout.strip()
+    ci_code, report, annotations, _doc = pg.ci_verdict(base, head)
+    assert ci_code == 1
+    assert any("MCP server s changed since it was pinned" in line for line in report)
+    assert any("MCP server s changed since it was pinned" in a for a in annotations)
+
+    # 4. Malformed mcp-allowlist.json -> named error rather than uncaught JSONDecodeError.
+    _write(gated_repo, mcp_pin.ALLOWLIST_FILE, "{not json")
+    _git(gated_repo, "add", mcp_pin.ALLOWLIST_FILE)
+    code, _notes, errors = pg.commit_verdict("chore: corrupt allowlist")
+    assert code == 1 and any("cannot be read" in e for e in errors)

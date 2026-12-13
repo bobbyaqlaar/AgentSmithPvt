@@ -562,6 +562,13 @@ def call(
         else route(prompt, task_type=task_type)
     )
     # This path does not go through the gateway, and the judge model is named here.
+    from _shared import display_url, is_web_url, web_url_refusal
+
+    if not is_web_url(route_result.base_url):
+        raise ValueError(
+            f"Model endpoint {display_url(route_result.base_url)!r} "
+            f"refused: {web_url_refusal(route_result.base_url)}"
+        )
     _compliance().require_inside_boundary(route_result.base_url)
 
     # Build messages

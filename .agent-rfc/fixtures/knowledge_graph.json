@@ -1167,6 +1167,7 @@
         "cmd_session_start",
         "_without_comments",
         "cmd_commit_msg",
+        "_mcp_problems",
         "_guardrail_errors",
         "_log_declaration_change",
         "commit_verdict",
@@ -1225,7 +1226,7 @@
         "read",
         "checked"
       ],
-      "last_modified": "2026-12-03T12:14:46Z",
+      "last_modified": "2026-12-13T19:37:02Z",
       "id": "scripts/process_gate.py"
     },
     {
@@ -1581,6 +1582,7 @@
         "forward",
         "set_stop",
         "clear_stop",
+        "_env_stop_reason",
         "require_running",
         "HumanDecision",
         "find_decision",
@@ -1609,7 +1611,7 @@
         "resume",
         "redirect_request"
       ],
-      "last_modified": "2026-12-03T12:14:46Z",
+      "last_modified": "2026-12-13T17:58:06Z",
       "id": "agentsmith/compliance.py"
     },
     {
@@ -1892,6 +1894,7 @@
         "_list_request",
         "_digest",
         "_without_comments",
+        "_read_text",
         "_read",
         "_servers_and_problems",
         "_servers",
@@ -1911,7 +1914,7 @@
         "verify",
         "ask"
       ],
-      "last_modified": "2026-12-03T12:14:46Z",
+      "last_modified": "2026-12-13T17:27:24Z",
       "id": "agentsmith/mcp_pin.py"
     },
     {
@@ -2727,6 +2730,9 @@
         "test_legacy_documents_are_claimed_into_a_tenant_with_a_record",
         "test_a_vector_claim_is_a_framework_record",
         "test_ops_vector_claim_counts_and_asks_before_it_moves_anything",
+        "test_off_profile_env_stop_flag_refuses_calls",
+        "test_off_profile_db_stop_flag_stops_and_db_unreachable_warns_and_allows",
+        "test_gateway_complete_stream_honors_kill_switch",
         "__init__",
         "execute_activity",
         "wait_condition",
@@ -2745,12 +2751,15 @@
         "execute",
         "fetchone",
         "claim",
+        "_FakeCursor",
+        "_FakeConn",
+        "_boom",
         "post",
         "_Cursor",
         "failing",
         "fetchall"
       ],
-      "last_modified": "2026-12-03T12:14:46Z",
+      "last_modified": "2026-12-13T17:25:49Z",
       "id": "agentsmith/test/test_compliance_runtime.py"
     },
     {
@@ -4946,9 +4955,10 @@
         "test_a_closed_pipe_answers_at_once_and_says_nothing",
         "test_a_payload_that_arrives_is_used_whoever_holds_the_pipe",
         "test_a_stream_with_no_file_descriptor_is_read_directly",
+        "test_commit_and_ci_gate_block_unpinned_or_drifted_mcp_server_off_profile",
         "context"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-13T19:02:29Z",
       "id": "scripts/test/test_process_gate.py"
     },
     {
@@ -11669,11 +11679,15 @@
         "test_intake_says_a_bad_port",
         "test_a_conformance_receiver_with_a_bad_port_is_said_by_name",
         "test_the_conformance_cli_does_not_swallow_a_harness_bug",
+        "test_llm_gateway_resolve_endpoint_refuses_plain_http_to_remote_host",
+        "test_llm_gateway_resolve_endpoint_allows_https_and_loopback",
+        "test_provider_dispatch_build_cloud_request_refuses_plain_http_remote",
+        "test_cost_router_call_refuses_plain_http_remote",
         "refusing",
         "refuse",
         "broken"
       ],
-      "last_modified": "2026-12-03T12:14:46Z",
+      "last_modified": "2026-12-13T17:57:21Z",
       "id": "agentsmith/test/test_https_only_egress.py"
     },
     {
@@ -12028,6 +12042,22 @@
       "pillar": null,
       "created_at": "2026-12-13T14:21:52Z",
       "id": "rfc:reviews/eval-verdicts.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Safety switches for every tenant: off-profile kill switch, MCP drift gate, and https-or-loopback model egress (Phase A, A5)",
+      "source_file": ".agent-rfc/designs/safety-switches.md",
+      "pillar": null,
+      "created_at": "2026-12-13T19:02:47Z",
+      "id": "rfc:designs/safety-switches.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review: safety-switches",
+      "source_file": ".agent-rfc/reviews/safety-switches.md",
+      "pillar": null,
+      "created_at": "2026-12-13T19:38:01Z",
+      "id": "rfc:reviews/safety-switches.md"
     }
   ],
   "edges": [
@@ -12575,6 +12605,16 @@
       "edge_type": "IMPORTS",
       "source": "scripts/multi_agent_system.py",
       "target": "scripts/local_agent_stack.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "agentsmith/mcp_pin.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13149,17 +13189,17 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/prompt_guard.py"
     },
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/input_guardrail.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/compliance.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13375,6 +13415,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/temporal_replay.py",
       "target": "agentsmith/dead_letter.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/provider_dispatch.py",
+      "target": "agentsmith/compliance.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -14615,6 +14660,16 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_process_gate.py",
       "target": "scripts/process_gate.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "agentsmith/mcp_pin.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -18245,6 +18300,21 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_https_only_egress.py",
       "target": "scripts/verify_sovereign_endpoint.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_https_only_egress.py",
+      "target": "agentsmith/llm_gateway.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_https_only_egress.py",
+      "target": "agentsmith/provider_dispatch.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_https_only_egress.py",
+      "target": "scripts/cost_router.py"
     },
     {
       "edge_type": "IMPORTS",

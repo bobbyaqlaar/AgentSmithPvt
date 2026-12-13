@@ -108,7 +108,7 @@ Gates run: the suites above; `npm test`; `tsc`; ruff; mypy; `scripts/verify_syst
 
 Levers reviewed: `guards-must-be-able-to-fail`, `consistent-auth-gates`, `retry-bounds`, `implemented-not-invoked`, `single-source-of-truth`, `test-that-cannot-fail`, `grep-for-siblings`
 
-KG query: kg:311097f7d55d
+KG query: kg:1a4292a6ecc6
 
 ## Pass 9 — findings: 0
 
@@ -120,3 +120,7 @@ A review by the author of the ruff-s-rules change (PR #120, branch `feat/ruff-s-
 - Its git calls gain `# noqa: S603, S607` reasons. The `--since` probe was checked by the reviewer: `rev-parse --verify -q '<dash-led>^{commit}'` fails for every option-shaped value it tried, so a range is used only once it resolved as a commit.
 - `scripts/process_gate.py` `_range_starts` gains `--end-of-options` (recorded in `pass4-majors.md` Pass 7); `cli._gate_kg` keeps this design's whole rebuild with the trace graph, with reasons on its calls.
 - `scripts/test/test_trace_graph.py` and `scripts/test/test_process_gate.py` passed on the branch's head after the fixtures were rebuilt.
+
+## Pass 10 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

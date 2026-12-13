@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Optional
 
 SERVERS_FILE = ".mcp.json"
 # Each file an agent or editor reads servers from, and the key it keeps them under.
@@ -91,30 +91,45 @@ def _without_comments(text: str) -> str:
     return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
 
 
-def _read(path: Path) -> dict[str, Any]:
-    text = path.read_text(encoding="utf-8")
-    if path.suffix == ".toml":
+def _read_text(rel: str, text: str) -> dict[str, Any]:
+    if rel.endswith(".toml"):
         import tomllib
 
         return tomllib.loads(text)
     return json.loads(_without_comments(text))
 
 
-def _servers_and_problems(root: Path) -> tuple[dict[str, dict[str, Any]], list[str]]:
+def _read(path: Path) -> dict[str, Any]:
+    return _read_text(path.name, path.read_text(encoding="utf-8"))
+
+
+def _servers_and_problems(
+    root: Path, *, read: Optional[Callable[[str], Optional[str]]] = None
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
     """Every declared server, and every server file that could not be read. A file that
     cannot be read is named, never raised: one comment used to stop the whole check
     (the 4.1.0 review's second pass, P2-R11)."""
     found: dict[str, dict[str, Any]] = {}
     problems: list[str] = []
     for rel, key in SERVER_FILES:
-        path = root / rel
-        if not path.is_file():
-            continue
-        try:
-            document = _read(path)
-        except Exception as exc:  # named in the result: a server we cannot read is not pinned
-            problems.append(f"{rel} cannot be read ({type(exc).__name__}), so its MCP servers cannot be pinned")
-            continue
+        if read is not None:
+            raw = read(rel)
+            if raw is None:
+                continue
+            try:
+                document = _read_text(rel, raw)
+            except Exception as exc:  # named in the result: a server we cannot read is not pinned
+                problems.append(f"{rel} cannot be read ({type(exc).__name__}), so its MCP servers cannot be pinned")
+                continue
+        else:
+            path = root / rel
+            if not path.is_file():
+                continue
+            try:
+                document = _read(path)
+            except Exception as exc:  # named in the result: a server we cannot read is not pinned
+                problems.append(f"{rel} cannot be read ({type(exc).__name__}), so its MCP servers cannot be pinned")
+                continue
         declared = document.get(key) if isinstance(document, dict) else None
         for name, server in declared.items() if isinstance(declared, dict) else []:
             if isinstance(server, dict):
@@ -149,9 +164,26 @@ def _pages(ask: Any) -> list[dict[str, Any]]:
     raise ValueError(f"the server gave more than {MAX_PAGES} pages of tools")
 
 
-def _allowlist(root: Path) -> dict[str, Any]:
-    path = root / ALLOWLIST_FILE
-    return json.loads(path.read_text(encoding="utf-8")).get("servers", {}) if path.is_file() else {}
+def _allowlist(
+    root: Path, *, read: Optional[Callable[[str], Optional[str]]] = None
+) -> tuple[dict[str, Any], Optional[str]]:
+    if read is not None:
+        raw = read(ALLOWLIST_FILE)
+        if raw is None:
+            return {}, None
+    else:
+        path = root / ALLOWLIST_FILE
+        if not path.is_file():
+            return {}, None
+        raw = path.read_text(encoding="utf-8")
+    try:
+        doc = json.loads(raw)
+        servers = doc.get("servers", {}) if isinstance(doc, dict) else None
+        if not isinstance(servers, dict):
+            return {}, f"{ALLOWLIST_FILE} is malformed (expected object with `servers` mapping)"
+        return servers, None
+    except Exception as exc:
+        return {}, f"{ALLOWLIST_FILE} cannot be read ({type(exc).__name__})"
 
 
 def config_hash(server: dict[str, Any]) -> str:
@@ -257,10 +289,12 @@ def fetch_tools(server: dict[str, Any]) -> list[dict[str, Any]]:
     return _fetch_http(server) if server.get("url") else _fetch_stdio(server)
 
 
-def static_problems(root: Path) -> list[str]:
+def static_problems(root: Path, *, read: Optional[Callable[[str], Optional[str]]] = None) -> list[str]:
     """What can be judged without running anything."""
-    servers, problems = _servers_and_problems(root)
-    pinned = _allowlist(root)
+    servers, problems = _servers_and_problems(root, read=read)
+    pinned, allowlist_error = _allowlist(root, read=read)
+    if allowlist_error and (servers or read is not None):
+        problems.append(allowlist_error)
     for name, server in sorted(servers.items()):
         entry = pinned.get(name)
         if not isinstance(entry, dict):
@@ -314,7 +348,7 @@ def pin(root: Path) -> int:
 
 def verify(root: Path) -> int:
     problems = static_problems(root)
-    pinned = _allowlist(root)
+    pinned, _ = _allowlist(root)
     for name, server in sorted(_servers(root).items()):
         if not isinstance(pinned.get(name), dict):
             continue

@@ -792,11 +792,11 @@ class HuaweiModelArtsAdapter:
         import hmac
         from datetime import datetime, timezone
 
-        endpoint = cfg["endpoint"]
+        endpoint = cfg["endpoint"].rstrip("/")
         path = cfg.get("path_template", self._DEFAULT_PATH_TEMPLATE).format(
             model_id=model_id
         )
-        url = f"https://{endpoint}{path}"
+        url = f"{endpoint}{path}" if "://" in endpoint else f"https://{endpoint}{path}"
         body = {
             "messages": messages,
             "max_tokens": max_tokens,
@@ -873,9 +873,17 @@ def build_cloud_request(
     temperature: float,
 ) -> tuple[str, dict, dict]:
     """Returns (full_url, headers, body) for a cloud-native provider."""
-    return get_cloud_adapter(provider).build_request(
+    url, headers, body = get_cloud_adapter(provider).build_request(
         model_id, messages, cfg, max_tokens, temperature
     )
+    from agentsmith.compliance import display_url, is_web_url, web_url_refusal
+
+    if not is_web_url(url):
+        raise ValueError(
+            f"Model endpoint {display_url(url)!r} for provider {provider!r} "
+            f"refused: {web_url_refusal(url)}"
+        )
+    return url, headers, body
 
 
 def parse_cloud_response(provider: str, data: dict) -> tuple[str, Optional[int], Optional[int]]:

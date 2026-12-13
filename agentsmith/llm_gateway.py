@@ -33,7 +33,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, cast
 
 # Already a runtime dependency (requirements.lock; agentsmith/structured_output.py
 # imports it too) — the idempotency row is validated on the receiving side.
@@ -878,7 +878,7 @@ class LLMGateway:
                         error_summary=error_summary[: ops_contract.TEXT_LIMIT] if error_summary else None,
                         input_tokens=input_tokens, output_tokens=output_tokens, cost_usd=cost_usd,
                         framework_version=framework_version(), app_commit=app_commit(),
-                        environment=get_environment()),
+                        environment=cast(ops_contract.RunEnvironment, get_environment())),
                     headers=inject_context({}),
                 )
             except Exception as exc:  # fail-open: a malformed report never fails the call it reports on

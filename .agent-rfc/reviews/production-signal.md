@@ -33,6 +33,16 @@ Re-read the full diff after Pass 2's fixes:
 - `ruff check .` (0.15.20), portal `npm test` (27/27 suites), `npx tsc --noEmit`, and all 4 previously failing Python test files (284 passed) are green.
 Nothing new.
 
+## Pass 4 — findings: 1
+
+From CI `Python scripts/runtime/examples` (`mypy 1.14.1`):
+
+1. **`agentsmith/llm_gateway.py:881` passed `get_environment()` (`str`) to `RunMessage.environment` (`Literal['development', 'staging', 'production'] | None`)** (`run-the-gates-ci-lists`). Fixed: cast `get_environment()` to `ops_contract.RunEnvironment` (safe by construction since `get_environment()` always returns one of the three canonical literals). Verified locally with `mypy` (`Success: no issues found in 52 source files`) and `ruff check .`.
+
+## Pass 5 — findings: 0
+
+Re-read the `agentsmith/llm_gateway.py` diff; `mypy 1.14.1` and `ruff 0.15.20` both clean. Nothing new.
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — one `scrub_payload()` helper in `agentsmith/trace_redactor.py` shared by `llm_gateway.py` and `TraceRedactor`; `RUN_ENVIRONMENTS` pinned between `contract/ops/v1/message.schema.json` and `portal/lib/opsIngest.ts` by `portal/test/opsContract.test.ts`; unused `@opentelemetry/exporter-trace-otlp-http` deleted.
@@ -59,4 +69,4 @@ Gates run locally:         Python 3.11 venv from `requirements.lock`: full suite
 
 Levers reviewed: `single-source-of-truth`, `no-copy-paste`, `two-owners-two-cadences`, `ambiguous-signals`, `pin-unremovable-duplicates`, `classify-and-minimise`, `prove-it-fails-first`, `every-line-earns-its-place`, `delete-before-optimise`, `read-once`, `grep-for-siblings`, `docs-match-behaviour`, `test-the-contract`, `fixture-truth`, `run-the-gates-ci-lists`
 
-KG query: kg:4ebb7b5f1ab8
+KG query: kg:7ad168bf0565

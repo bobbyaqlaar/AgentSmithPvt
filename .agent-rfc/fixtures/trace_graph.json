@@ -2140,6 +2140,25 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/safety-switches.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/compliance.py",
+    "agentsmith/llm_gateway.py",
+    "agentsmith/provider_dispatch.py",
+    "agentsmith/mcp_pin.py",
+    "scripts/cost_router.py",
+    "scripts/process_gate.py",
+    "agentsmith/test/**",
+    "scripts/test/**",
+    "docs/PRODUCT_BACKLOG.md",
+    "docs/PRODUCT_ARCHIVE.md",
+    "CHANGELOG.md"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/scaffold-graph-knows-its-own-records.md",
    "type": "design",
    "status": "done",
@@ -2931,6 +2950,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -3099,6 +3122,10 @@
     [
      25,
      0
+    ],
+    [
+     26,
+     0
     ]
    ],
    "signoff": true
@@ -3220,6 +3247,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -3258,6 +3289,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -3277,6 +3312,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -3291,6 +3330,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     3,
      0
     ]
    ],
@@ -3538,6 +3581,10 @@
     [
      2,
      0
+    ],
+    [
+     3,
+     0
     ]
    ],
    "signoff": true
@@ -3737,6 +3784,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -3919,6 +3970,10 @@
      0
     ],
     [
+     3,
+     0
+    ],
+    [
      4,
      0
     ],
@@ -3927,7 +3982,7 @@
      0
     ],
     [
-     3,
+     6,
      0
     ]
    ],
@@ -4187,6 +4242,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -4405,6 +4464,10 @@
     ],
     [
      36,
+     0
+    ],
+    [
+     37,
      0
     ]
    ],
@@ -4952,6 +5015,10 @@
     [
      9,
      0
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -5307,6 +5374,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -5812,10 +5883,6 @@
      0
     ],
     [
-     6,
-     0
-    ],
-    [
      3,
      1
     ],
@@ -5825,6 +5892,14 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -6010,6 +6085,29 @@
     ],
     [
      11,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/safety-switches.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
      0
     ]
    ],
@@ -6415,6 +6513,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -6768,6 +6870,10 @@
     ],
     [
      3,
+     0
+    ],
+    [
+     4,
      0
     ]
    ],
@@ -7802,9 +7908,9 @@
   {
    "id": "agentsmith/compliance.py",
    "type": "file",
-   "loc": 872,
+   "loc": 908,
    "in_kg": true,
-   "symbols": 54
+   "symbols": 55
   },
   {
    "id": "agentsmith/config.py",
@@ -7886,7 +7992,7 @@
   {
    "id": "agentsmith/llm_gateway.py",
    "type": "file",
-   "loc": 2320,
+   "loc": 2332,
    "in_kg": true,
    "symbols": 57
   },
@@ -7935,9 +8041,9 @@
   {
    "id": "agentsmith/mcp_pin.py",
    "type": "file",
-   "loc": 333,
+   "loc": 367,
    "in_kg": true,
-   "symbols": 21
+   "symbols": 22
   },
   {
    "id": "agentsmith/metrics.py",
@@ -7998,7 +8104,7 @@
   {
    "id": "agentsmith/provider_dispatch.py",
    "type": "file",
-   "loc": 883,
+   "loc": 891,
    "in_kg": true,
    "symbols": 24
   },
@@ -8117,9 +8223,9 @@
   {
    "id": "agentsmith/test/test_compliance_runtime.py",
    "type": "test",
-   "loc": 1084,
+   "loc": 1178,
    "in_kg": true,
-   "symbols": 116
+   "symbols": 122
   },
   {
    "id": "agentsmith/test/test_config.py",
@@ -8222,9 +8328,9 @@
   {
    "id": "agentsmith/test/test_https_only_egress.py",
    "type": "test",
-   "loc": 456,
+   "loc": 517,
    "in_kg": true,
-   "symbols": 38
+   "symbols": 42
   },
   {
    "id": "agentsmith/test/test_idempotency_boundary.py",
@@ -9965,7 +10071,7 @@
   {
    "id": "scripts/cost_router.py",
    "type": "file",
-   "loc": 772,
+   "loc": 779,
    "in_kg": true,
    "symbols": 19
   },
@@ -10119,9 +10225,9 @@
   {
    "id": "scripts/process_gate.py",
    "type": "file",
-   "loc": 2412,
+   "loc": 2436,
    "in_kg": true,
-   "symbols": 102
+   "symbols": 103
   },
   {
    "id": "scripts/promote-learning.py",
@@ -10903,9 +11009,9 @@
   {
    "id": "scripts/test/test_process_gate.py",
    "type": "test",
-   "loc": 1312,
+   "loc": 1356,
    "in_kg": true,
-   "symbols": 100
+   "symbols": 101
   },
   {
    "id": "scripts/test/test_promotion_loop.py",
@@ -11634,7 +11740,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 330
+   "resolves": 332
   },
   {
    "from": "REQ-B7",
@@ -12100,6 +12206,12 @@
   },
   {
    "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
    "to": "agentsmith/machine/__init__.py",
    "type": "exercises",
    "kind": "derived"
@@ -12118,7 +12230,19 @@
   },
   {
    "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "agentsmith/provider_dispatch.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
    "to": "scripts/_shared.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "scripts/cost_router.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -14152,6 +14276,18 @@
   },
   {
    "from": "scripts/test/test_process_gate.py",
+   "to": "agentsmith/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "agentsmith/mcp_pin.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
    "to": "scripts/process_gate.py",
    "type": "exercises",
    "kind": "derived"
@@ -15243,6 +15379,12 @@
    "kind": "derived"
   },
   {
+   "from": "agentsmith/provider_dispatch.py",
+   "to": "agentsmith/compliance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "agentsmith/replay_webhook_server.py",
    "to": "agentsmith/__init__.py",
    "type": "imports",
@@ -15796,6 +15938,12 @@
   },
   {
    "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
    "to": "agentsmith/machine/__init__.py",
    "type": "imports",
    "kind": "derived"
@@ -15814,7 +15962,19 @@
   },
   {
    "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "agentsmith/provider_dispatch.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
    "to": "scripts/_shared.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "scripts/cost_router.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -19882,6 +20042,18 @@
   },
   {
    "from": "scripts/process_gate.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
+   "to": "agentsmith/mcp_pin.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
    "to": "scripts/agent_tokens.py",
    "type": "imports",
    "kind": "derived"
@@ -21652,6 +21824,18 @@
   },
   {
    "from": "scripts/test/test_process_gate.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "agentsmith/mcp_pin.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
    "to": "scripts/process_gate.py",
    "type": "imports",
    "kind": "derived"
@@ -22310,13 +22494,13 @@
    "file": 297,
    "test": 239,
    "requirement": 65,
-   "design": 157,
-   "review": 167
+   "design": 158,
+   "review": 168
   },
   "edges": {
-   "imports:derived": 1270,
+   "imports:derived": 1278,
    "evidence:declared": 49,
-   "exercises:derived": 501
+   "exercises:derived": 506
   },
   "requirements": {
    "REQ-B1": {
@@ -22338,7 +22522,7 @@
     "evidence_files": 186,
     "designs": null,
     "code_files": 133,
-    "tests": 70
+    "tests": 71
    },
    "REQ-B4": {
     "title": "Security",
@@ -22356,7 +22540,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 330,
+    "evidence_files": 332,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -22380,7 +22564,7 @@
     "evidence_files": 314,
     "designs": null,
     "code_files": 185,
-    "tests": 143
+    "tests": 144
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",

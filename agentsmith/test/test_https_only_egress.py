@@ -454,3 +454,64 @@ def test_the_conformance_cli_does_not_swallow_a_harness_bug(monkeypatch):
     monkeypatch.setattr(conformance, "ops_case_message", broken)
     with pytest.raises(ValueError, match="a harness bug"):
         cli.main(["conformance", "--port", "ops", "--receiver", "http://127.0.0.1:9"])
+
+
+# ── Phase A A5: HTTPS or loopback only on the gateway's model path ───────────
+
+
+@pytest.mark.parametrize("bad_url", [
+    "http://10.0.0.5:11434/v1",
+    "http://vllm.lan.internal:8000/v1",
+    f"http://ops:{PW}@10.0.0.5:11434/v1",
+])
+def test_llm_gateway_resolve_endpoint_refuses_plain_http_to_remote_host(bad_url):
+    from agentsmith.llm_gateway import LLMGateway
+
+    with pytest.raises(ValueError, match="must be https") as exc_info:
+        LLMGateway._resolve_endpoint({"provider": "openai", "endpoint": bad_url})
+    assert PW not in str(exc_info.value)
+
+
+@pytest.mark.parametrize("ok_url", [
+    "https://vllm.example.com/v1",
+    "http://localhost:11434/v1",
+    "http://127.0.0.1:11434/v1",
+])
+def test_llm_gateway_resolve_endpoint_allows_https_and_loopback(ok_url):
+    from agentsmith.llm_gateway import LLMGateway
+
+    url, _key = LLMGateway._resolve_endpoint({"provider": "openai", "endpoint": ok_url})
+    assert url == ok_url
+
+
+def test_provider_dispatch_build_cloud_request_refuses_plain_http_remote(monkeypatch):
+    from agentsmith import provider_dispatch as pd
+
+    monkeypatch.setenv("HUAWEICLOUD_SDK_AK", "test-ak")
+    monkeypatch.setenv("HUAWEICLOUD_SDK_SK", "test-sk")
+    cfg = {
+        "provider": "huawei_modelarts",
+        "endpoint": f"http://ops:{PW}@modelarts.lan.internal",
+        "region": "me-east-1",
+    }
+    with pytest.raises(ValueError, match="must be https") as exc_info:
+        pd.build_cloud_request("huawei_modelarts", "m", [{"role": "user", "content": "hi"}], cfg, 64, 0.0)
+    assert PW not in str(exc_info.value)
+
+
+def test_cost_router_call_refuses_plain_http_remote(monkeypatch):
+    import sys
+
+    sys.path.insert(0, str(REPO / "scripts"))
+    import cost_router
+
+    route = cost_router.ModelRoute(
+        model="m",
+        base_url=f"http://ops:{PW}@10.0.0.5:11434/v1",
+        api_key="k",
+        tier="forced",
+    )
+    monkeypatch.setattr(cost_router, "_route_for_model", lambda m: route)
+    with pytest.raises(ValueError, match="must be https") as exc_info:
+        cost_router.call("hi", force_model="m")
+    assert PW not in str(exc_info.value)

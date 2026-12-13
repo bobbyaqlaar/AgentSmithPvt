@@ -34,10 +34,6 @@ showed the `||` refusal is load-bearing rather than redundant.
   CHANGELOG's earlier `OB-AUDIT-COVERAGE` sentence, the backlog's current state and three rows. Updated.
 - ruff 0.15.20 over `scripts` and `agentsmith`: clean. mypy 1.14.1 as CI runs it: clean.
 
-## Pass 6 — findings: 0
-
-A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workflow.py — deduplicated missing-temporalio error string to name agentsmith-runtime[temporal] / hashed requirements.lock. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
-
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one digest, computed in the activity; `_input_digest` and its pinning test removed.
@@ -55,7 +51,7 @@ Gates run: the suites above; the whole Python suite; ruff; mypy; the knowledge-g
 
 Levers reviewed: `guards-must-be-able-to-fail`, `grep-for-siblings`, `environment-parity`, `test-the-contract`, `implemented-not-invoked`, `aggregates-name-their-scope`, `test-that-cannot-fail`
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:1a4292a6ecc6
 
 ## Pass 3 — findings: 1
 
@@ -93,4 +89,12 @@ Gates run: `scripts/verify_system.py --check-kg`; `agentsmith gate kg check`; th
 
 Levers reviewed: `run-the-gates-ci-lists`, `fixture-truth`
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:1a4292a6ecc6
+
+## Pass 6 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workflow.py — deduplicated missing-temporalio error string to name agentsmith-runtime[temporal] / hashed requirements.lock. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 7 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch, MCP drift gate for every tenant, and https-or-loopback on model egress. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

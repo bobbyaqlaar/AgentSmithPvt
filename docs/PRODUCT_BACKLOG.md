@@ -163,9 +163,9 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
 4. **A4 Eval verdicts that do not mislead (s38). Done 2026-12-13 (`eval-verdicts`).** A verdict with no score is an error, not 0.0 (`S2-3`); the
    scorecard and launcher say when the judge is not the one the bars were calibrated on; an empty-input case in the
    judge's calibration set (`S2-18`). Default judge (`falcon3:3b`, `S2-15`) unchanged per owner decision.
-5. **A5 Safety switches for every tenant (s39).** The kill switch off the profile (gap 4, D2); the MCP drift check
+5. **A5 Safety switches for every tenant (s39). Done 2026-12-13 (`safety-switches`).** The kill switch off the profile (gap 4, D2, DB unreachable = warn and allow); the MCP drift check
    (`mcp_pin.static_problems`) in the gate for every tenant (gap 3); https or loopback only on the gateway's model
-   path (the smaller-items row on `_resolve_endpoint`).
+   path (`_resolve_endpoint`, `provider_dispatch.build_cloud_request`, `cost_router.call`).
 6. **A6 Code-health check v1 (s40).** Size and complexity budgets in the tenant CI templates (Ruff for Python, ESLint
    for TypeScript), warning only (D5).
 7. **A7 Article 50 marking in use (s41).** The templates and the reference example pass `marking_headers()` to
@@ -338,17 +338,8 @@ Each was checked absent from the code on 2026-11-03.
 
 1. **Four of the OWASP Agentic Top 10 have no control** (ASI03, ASI04, ASI05, ASI07). Evidence packs grade the list and say so; gaps 12 and 13 are what would close them.
 2. **The accountability chain needs a real deployment to prove it.** A run reports `APP_COMMIT`, and the portal links it to its commit, design and approvals. It has not yet carried a real production run. *Stage 2, with KYC staging.*
-3. **MCP and tool supply chain ungoverned.** Tool poisoning, rug-pulled definitions and shadow MCP are the concerns of
-   2026. Pinning a tool definition and blocking on drift is reported missing from at least one gateway, and signing is not
-   required by the protocol. **On the `dubai-gov` profile this is built:** `agentsmith/mcp_pin.py` pins servers and tool definitions and the compliance check fails on drift, not yet tested over HTTP. Off the profile AgentSmith checks nothing about a repository's `.mcp.json`. **Fix, without shipping a client:** the
-   repository declares its MCP servers and tool-definition hashes, and the gate fails on an undeclared server or a drifted
-   definition. Small, and ahead of most. *First after launch.* **Now Phase A item A5 (2026-12-12):** `agentsmith compliance
-   mcp-pin` and `mcp-verify` already run in any repository; what is left is calling `mcp_pin.static_problems` from the gate
-   for every tenant.
-4. **No kill switch off the profile.** On `dubai-gov` an app or run can be stopped from the portal or `agentsmith ops stop`, and the gateway refuses it; `compliance.require_running` does nothing for any other tenant. Listed "not covered" in `docs/agentic-42001-coverage.md` (F12, S10) for that case. `agentsmith mode off` meanwhile
-   records a state nothing reads (below): give it this meaning. *Stage 2.* **Owner's decision (2026-12-12, D2):** the
-   stop flag lives in the Ops database when one is declared, and an environment flag stops the app where there is no
-   flag store. Phase A item A5.
+3. **MCP and tool supply chain ungoverned.** **Closed 2026-12-13 (`safety-switches`, Phase A A5):** `scripts/process_gate.py` now runs `mcp_pin.static_problems` on every commit and in CI for every tenant (on or off a compliance profile). Live HTTP `mcp-verify` testing remains open.
+4. **No kill switch off the profile.** **Closed 2026-12-13 (`safety-switches`, Phase A A5, D2):** `compliance.require_running` (called by both `LLMGateway.complete` and `complete_stream`) now enforces `AGENTSMITH_STOP` everywhere and checks `compliance_stop` in `DATABASE_URL` when declared off-profile (warn-and-allow if DB unreachable; fail-closed on profile).
 5. **Gate verdicts are not signed.** Release builds are attested (`release.yml`), and the profile's run records are chained and keyed, but a gate record is still a JSON file and a commit. **Owner's decision (2026-11-10):** a CI step signs each verdict as an in-toto statement with a key the tenant holds (its key store, or an on-site HSM through a self-hosted runner, reached by federated login); the portal and `agentsmith verify` check it with the public key. Not GitHub attestations (Enterprise-only on private repositories) and not Sigstore keyless (a public log). *After 4.1.0.*
 6. **Who judged a change is not recorded.** Which agent wrote it is: since 4.1.0 a commit made from Claude Code carries `Agent:` and `Agent-Tokens:`. Still open: the gate's version in `contract/record/v1`, so a backfill judges old commits by the rules of their day, and the agent shown in the portal. *After 4.1.0.*
 7. **GenAI names are optional beside `llm.*`.** Emitted since 4.1.0, pinned to a development commit of `open-telemetry/semantic-conventions-genai`. **Trigger:** upstream marks them stable, then a telemetry contract version 2 makes them required.
@@ -572,7 +563,6 @@ before install, as the hook bundle was.
 | The framework environment assumes a POSIX venv layout; there is no Windows runner | The first native Windows install |
 | npm and pnpm only; pip and uv only. Yarn and bun fail by name, Poetry and Pipenv get a warning | A tenant on one; add a scratch app first |
 | `AGENT_SHARED_RFC_DIR`: specified once, never built, and now documented as such. Sharing stays within one organisation | A team asks for RFCs across repositories |
-| The gateway's model path does not yet enforce the https-or-loopback rule (owner's Q1, strict, 2026-11-21): `agentsmith/llm_gateway.py` model calls (`_resolve_endpoint`), `scripts/cost_router.py` and `agentsmith/provider_dispatch.py` (Vertex, Huawei) can send a provider credential over plain http to another host. `scripts/verify_sovereign_endpoint.py` and `templates/uae-sovereign/env.example` already follow the rule, so a plain-http LAN `OLLAMA_BASE_URL` is refused by the probe but still served by the gateway | A sovereign tenant puts a credential-bearing model server (a vLLM or OpenAI-compatible `endpoint` with a real key) on another host, or before `encrypted-in-transit` is claimed for the model path |
 | `agentsmith/mcp_pin.py::_fetch_http` sends the MCP config's `headers`, which can carry `Authorization`, with no transport rule. Loopback http MCP servers are common, so it needs a rule keyed on whether the headers carry a credential | The first MCP server configured with an `Authorization` header over http |
 | `agentsmith/llm_gateway.py::_report_run_status`'s deprecated shared-token route drops run status silently when `outbound_allowed` refuses the portal (outside the declared boundary); the scheme refusal next to it is said | The next change to `_report_run_status` |
 | `docker-compose.auth.yml` publishes the Phoenix auth sidecar (`${PHOENIX_AUTH_PORT:-6007}:80`) on all interfaces, so basic-auth credentials can cross the LAN in clear text when the TLS front in `docs/team-observability.md` › TLS / HTTPS is skipped. Binding it to `127.0.0.1` behind a host TLS front is a compose behaviour change that needs its own decision | The next change to `docker-compose.auth.yml`, or a team server deployed without §3 |

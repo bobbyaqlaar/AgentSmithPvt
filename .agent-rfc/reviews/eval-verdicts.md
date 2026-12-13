@@ -46,4 +46,8 @@ Gates run locally:         Python 3.11 venv (`requirements.lock` + `requirements
 
 Levers reviewed: `one-verdict`, `single-source-of-truth`, `ambiguous-signals`, `outage-is-not-a-finding`, `identity-not-label`, `grep-for-siblings`, `prove-it-fails-first`, `test-the-contract`, `every-line-earns-its-place`, `docs-match-behaviour`, `read-once`, `run-the-gates-ci-lists`
 
-KG query: kg:7e56276fafb7
+KG query: kg:1a4292a6ecc6
+
+## Pass 3 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

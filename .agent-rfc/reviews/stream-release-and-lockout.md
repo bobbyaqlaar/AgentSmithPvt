@@ -55,4 +55,8 @@ Gates run: the suites above; `npm test`; `tsc`; ruff; `scripts/verify_system.py 
 
 Levers reviewed: `early-exit-keeps-the-record`, `guards-must-be-able-to-fail`, `failure-is-not-a-result`, `retry-bounds`, `test-that-cannot-fail`
 
-KG query: kg:7ad168bf0565
+KG query: kg:1a4292a6ecc6
+
+## Pass 5 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

@@ -214,12 +214,12 @@ async def test_endpoint_resolution_shared_with_invoke(monkeypatch):
     streaming copy used to omit anthropic entirely."""
     monkeypatch.setenv("ANTHROPIC_API_KEY", "k1")
     monkeypatch.setenv("GROQ_API_KEY", "k2")
-    monkeypatch.setenv("OLLAMA_BASE_URL", "http://ollama.internal:11434")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "https://ollama.internal:11434")
     resolve = LLMGateway._resolve_endpoint
 
     assert resolve({"provider": "anthropic"}) == ("https://api.anthropic.com", "k1")
     assert resolve({"provider": "groq"}) == ("https://api.groq.com/openai/v1", "k2")
-    assert resolve({"provider": "ollama"}) == ("http://ollama.internal:11434/v1", "ollama")
+    assert resolve({"provider": "ollama"}) == ("https://ollama.internal:11434/v1", "ollama")
     # per-model override wins
     assert resolve({"provider": "anthropic", "endpoint": "https://proxy.internal"})[0] == "https://proxy.internal"
 

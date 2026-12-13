@@ -18,14 +18,6 @@ Against `docs/review-levers.md`, and against the conventions themselves, read fr
 
 Left for a later version: making the GenAI names required, once upstream marks them stable. On the backlog.
 
-## Pass 4 — findings: 0
-
-Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/llm_gateway.py, agentsmith/tracing.py, contract/telemetry/v1/attributes.json (added span-level environment and redacted input.value/output.value; gen_ai.* names unchanged).
-
-## Pass 5 — findings: 0
-
-Re-reviewed for A3 mypy fix in `agentsmith/llm_gateway.py` (`cast(ops_contract.RunEnvironment, get_environment())`); behaviour unchanged.
-
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one pin and one provider map in `agentsmith/telemetry_contract.py`.
@@ -43,7 +35,7 @@ Gates run: the telemetry suites; the whole Python suite; ruff; mypy; the process
 
 Levers reviewed: `single-source-of-truth`, `failure-is-not-a-result`, `test-that-cannot-fail`.
 
-KG query: kg:7ad168bf0565
+KG query: kg:1a4292a6ecc6
 
 ## Pass 3 — findings: 0
 
@@ -52,6 +44,18 @@ A review by the author of the ruff-s-rules change (branch `feat/ruff-s-rules`), 
 - Seven fail-open `except Exception` handlers on the tracing and attribute-write paths changed only their comment: each gains `# noqa: S110/S112 -- <reason>` and keeps its `fail-open:` text (`check_bare_except` is clean). Span names, GenAI attributes and their emission order are untouched.
 - `_report_run_status`'s deprecated shared-token route now refuses an `OPS_PORTAL_URL` that is not https (or http to this machine) before `httpx.post`, and says so once (`web_url_refusal`). That route sends the portal its run status, not telemetry; spans and `traceparent` injection are unchanged.
 - The suites that pin this design passed: `scripts/test/test_gen_ai_telemetry.py` and `telemetry_contract` (10/10 mutations caught).
+
+## Pass 4 — findings: 0
+
+Re-reviewed for Phase A slice A3 (`production-signal`, 2026-12-13) over agentsmith/llm_gateway.py, agentsmith/tracing.py, contract/telemetry/v1/attributes.json (added span-level environment and redacted input.value/output.value; gen_ai.* names unchanged).
+
+## Pass 5 — findings: 0
+
+Re-reviewed for A3 mypy fix in `agentsmith/llm_gateway.py` (`cast(ops_contract.RunEnvironment, get_environment())`); behaviour unchanged.
+
+## Pass 6 — findings: 0
+
+A5 (`safety-switches`): `agentsmith/llm_gateway.py` (`complete_stream` kill-switch check + `_resolve_endpoint` https-or-loopback). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
 
 Evidence: on the branch's original tree (before the rebuild below), the full suite gave 3048 passed, 17 skipped, 0 failed, and the curated mutation suites CI selects for the branch gave 270 of 270 caught.
 

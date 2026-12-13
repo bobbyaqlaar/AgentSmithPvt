@@ -1223,6 +1223,10 @@ class LLMGateway:
         data_class, user_id = kwargs.pop("data_class", None), kwargs.pop("user_id", None)
         del kwargs
 
+        from agentsmith import compliance
+
+        compliance.require_running(self.tenant_id, workflow_id)
+
         budget = self.get_budget_status()
         role, degrade_tier = self._resolve_role(model_hint, budget)
 
@@ -2182,7 +2186,15 @@ class LLMGateway:
         else:
             api_key = LLMGateway._lookup_api_key(cfg, key_env)
             base_url = cfg.get("endpoint") or "https://api.openai.com/v1"
-        return os.path.expandvars(base_url), api_key
+        resolved_url = os.path.expandvars(base_url)
+        from agentsmith.compliance import display_url, is_web_url, web_url_refusal
+
+        if not is_web_url(resolved_url):
+            raise ValueError(
+                f"Model endpoint {display_url(resolved_url)!r} for provider {provider!r} "
+                f"refused: {web_url_refusal(resolved_url)}"
+            )
+        return resolved_url, api_key
 
     @staticmethod
     def _lookup_api_key(cfg: dict, default_env: str) -> str:

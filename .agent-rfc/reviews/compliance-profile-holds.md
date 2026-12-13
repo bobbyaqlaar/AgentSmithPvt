@@ -64,7 +64,7 @@ Gates run: the scratch build; the knowledge-graph check; the process gate agains
 
 Levers reviewed: `fixture-truth`, `gate-integrity`.
 
-KG query: kg:7e56276fafb7
+KG query: kg:1a4292a6ecc6
 
 ## Pass 5 — findings: 0
 
@@ -77,3 +77,7 @@ A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workfl
 ## Pass 7 — findings: 0
 
 A4 (`eval-verdicts`): `.githooks/process-gate` `evals` subcommand surfaces `judge_calibration_mismatch` as a warning without altering compliance subcommand or exit codes. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 8 — findings: 0
+
+A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance_stop` when `DATABASE_URL` declared, warn-and-allow on DB unreachable; `complete_stream` parity), MCP drift check (`mcp_pin.static_problems`) in `process_gate.py` for every tenant, and https-or-loopback enforcement on model egress (`llm_gateway.py`, `provider_dispatch.py`, `cost_router.py`). Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

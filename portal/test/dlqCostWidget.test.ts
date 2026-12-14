@@ -218,12 +218,13 @@ await test("replay without a configured webhook raises ReplayNotConfiguredError"
 await test("replay HMAC-signs the edited payload for the tenant's own webhook", async () => {
   const captured: { url?: string; body?: string; sig?: string } = {};
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async (url: any, init: any) => {
+  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     captured.url = String(url);
-    captured.body = init.body;
-    captured.sig = init.headers["X-Replay-Signature"];
-    return { ok: true, status: 200, text: async () => "" };
-  }) as any;
+    captured.body = typeof init?.body === "string" ? init.body : undefined;
+    const headers = new Headers(init?.headers);
+    captured.sig = headers.get("X-Replay-Signature") ?? undefined;
+    return new Response("", { status: 200 });
+  }) as typeof fetch;
   try {
     await replayDlqEntry(tenantB, "task-3", { step: 3, fixed: true });
   } finally {
@@ -258,7 +259,7 @@ await test("a 409 from the receiver is 'already resolved', not a failure", async
 
 await test("a non-2xx webhook response raises ReplayWebhookError (DB stays pending)", async () => {
   const realFetch = globalThis.fetch;
-  globalThis.fetch = (async () => ({ ok: false, status: 500, text: async () => "worker down" })) as any;
+  globalThis.fetch = (async () => new Response("worker down", { status: 500 })) as typeof fetch;
   try {
     await assert.rejects(() => replayDlqEntry(tenantB, "task-3", {}), ReplayWebhookError);
   } finally {

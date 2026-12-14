@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { SpanStatusCode, context, propagation, trace } from "@opentelemetry/api";
+import { SpanStatusCode, context, propagation } from "@opentelemetry/api";
 import { InMemorySpanExporter, NodeTracerProvider, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-node";
 
 import { isPassthroughQuery, operationOf } from "../lib/db.ts";

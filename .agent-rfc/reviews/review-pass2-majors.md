@@ -51,7 +51,7 @@ Gates run: the suites above; the whole Python suite; ruff; mypy; the knowledge-g
 
 Levers reviewed: `guards-must-be-able-to-fail`, `grep-for-siblings`, `environment-parity`, `test-the-contract`, `implemented-not-invoked`, `aggregates-name-their-scope`, `test-that-cannot-fail`
 
-KG query: kg:1a4292a6ecc6
+KG query: kg:3324def8ae73
 
 ## Pass 3 — findings: 1
 
@@ -89,7 +89,7 @@ Gates run: `scripts/verify_system.py --check-kg`; `agentsmith gate kg check`; th
 
 Levers reviewed: `run-the-gates-ci-lists`, `fixture-truth`
 
-KG query: kg:1a4292a6ecc6
+KG query: kg:3324def8ae73
 
 ## Pass 6 — findings: 0
 
@@ -98,3 +98,7 @@ A2b (`documented-minimums-and-temporalio-pin`): agentsmith/workflows/base_workfl
 ## Pass 7 — findings: 0
 
 A5 (`safety-switches`): off-profile kill switch, MCP drift gate for every tenant, and https-or-loopback on model egress. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 8 — findings: 0
+
+A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

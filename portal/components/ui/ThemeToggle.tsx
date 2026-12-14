@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useIsDark } from "@/lib/useDarkMode";
 
 // Persisted in localStorage (not a cookie — no SSR personalization needed,
 // this is a single-operator-team dashboard, not a multi-visitor site) and
@@ -9,17 +9,12 @@ import { useEffect, useState } from "react";
 // stored preference before React hydrates, so there's no flash-of-wrong-
 // theme on reload — this component only needs to handle the toggle click.
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const isDark = useIsDark(null);
 
   function toggle() {
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("af-theme", next ? "dark" : "light");
-    setIsDark(next);
   }
 
   // Avoid rendering a guess before we know the real state (hydration-safe).

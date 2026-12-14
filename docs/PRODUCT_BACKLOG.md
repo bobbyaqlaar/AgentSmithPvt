@@ -1,6 +1,6 @@
 # AgentSmith — Remaining To-Do Items
 
-**Last reviewed:** 2026-12-12 for "Current state" and the launch plan; 2026-11-29 for the Stage 2 steps and the requirements table's Stage 2 entries; 2026-11-11 for the table's other entries; 2026-11-09 for the entries the `dubai-gov` profile changed; 2026-11-03 for the rest, when every entry was checked against the code and CI. What that closed is in
+**Last reviewed:** 2026-12-15 for "Current state", the launch plan, Stage 1/2, "Glaring gaps", and the `sys.stdin.read()` line numbers; 2026-11-11 for the requirements table's older entries; 2026-11-09 for the entries the `dubai-gov` profile changed; 2026-11-03 for the rest, when every entry was checked against the code and CI. What that closed is in
 `docs/PRODUCT_ARCHIVE.md`.
 
 > **Scope:** this document owns only *not-yet-done* work. Completed build history lives in
@@ -11,13 +11,17 @@
 > install works for anyone", on the strength of a 200 and a checksum. Run from scratch, a stranger's first commit
 > was refused.
 
-## Current state (2026-12-12)
+## Current state (2026-12-15)
 
-**Where to pick up:** the launch plan below (Phase A, then B, then C, with the owner's decisions D1 to D6). `main` is
-`b53046c`. Since the 4.1.0 cut, all merged by rebase: #143 (11 Dec, `DEP-1`: the developer pipeline moves off `orjson`
-to `meteorjson`), #142 (12 Dec, `AGENTIC-1` and `AGENTIC-2`: the OWASP Agentic tags reach every report) and #144
-(12 Dec, `DEP-1` closed: `meteorjson` 3.13.0 fixes PYSEC-2026-4405 too). The section below this paragraph is as of
-2026-12-10 except where the launch plan replaces it.
+**Where to pick up:** Phase A is complete through A8 (this refresh); next is **A9 (release 4.1.1, `s43`)**, then the
+second-machine test (`s26`) and the launch post (`s27`, `s28`). `main` is `f9726d4`. Since the 4.1.0 cut, all merged by
+rebase: #143/#144 (11–12 Dec, `DEP-1`: `meteorjson` 3.13.0), #142 (12 Dec, `AGENTIC-1`/`AGENTIC-2`), #145 (12 Dec,
+launch plan), #146/#147 (12–13 Dec, A2a/A2b: fresh install, `PG-1`, `DOCTOR-1`/`DOCTOR-2`, `S2-10`, `NODE-1`,
+`PIN-1` `temporalio`), #148 (13 Dec, A3: `S2-1`, `S2-11`, `S2-21`, `S2-22`), #149 (13 Dec, A4: `S2-3`, `S2-18`, judge
+`calibrated_for`), #150 (13 Dec, A5: off-profile kill switch D2, MCP drift gate, https-or-loopback egress), #153
+(14 Dec, A6: code-health v1 warning-only D5 + portal ESLint), and #154 (14 Dec, A7: Article 50 marking + example
+package imports + `trace_graph.py` `marks_output`). The historical summary below this paragraph is as of 2026-12-10
+except where the launch plan replaces it.
 
 **v4.1.0 is the latest release**, tagged on 2026-12-10 after #129 merged by rebase. The plan of 2026-11-23 (4.1.0
 with the invariants build, and Stage 2 on owned hardware) missed its Wednesday 25 November target: a weekly usage
@@ -69,17 +73,15 @@ moves to 4.2.0.
   replay webhook (S2-13), Phoenix's OTLP gRPC port, and the example worker's health server (S2-19).
 - Checked during the runs (2026-11-27): no worker, webhook, Ollama or Temporal socket had a peer outside the machine.
 - Open:
-  - shadow evals on the gateway's own production traces. S2-1's option A goes to 4.2.0, with S2-21 (runs carry no
-    environment) and S2-22 (`environment` is catalogued on the Resource only);
+  - a live production-trace shadow-eval run (the signal — `S2-1`, `S2-21`, `S2-22` — shipped in 4.1.1 A3 `#148`);
   - one case promoted into the golden suite with `agentsmith promote` (the owner's call);
-  - the second-machine test (above);
-  - KYC Sentinel on the stack (not in 4.1.0);
-  - the kill switch (gap 4, not in 4.1.0).
-- The open findings are in Stage 2 › "What standing up Stage 2 on one Mac found". The fixed ones (S2-2, S2-5…S2-8,
-  S2-13, S2-16, S2-19) are in `docs/PRODUCT_ARCHIVE.md`. Among the open ones:
-  - S2-18: the judge passed a forecast made from an empty price feed;
+  - the second-machine test (`s26`, on 4.1.1);
+  - KYC Sentinel on the stack (not in 4.1.0).
+- The open findings are in Stage 2 › "What standing up Stage 2 on one Mac found". Fixed `S2-*` rows (`S2-1`…`S2-3`,
+  `S2-5`…`S2-8`, `S2-10`, `S2-11`, `S2-13`, `S2-16`, `S2-18`, `S2-19`, `S2-21`, `S2-22`) are in
+  `docs/PRODUCT_ARCHIVE.md`. Among the open ones:
   - S2-20: the commit gate reads `Design:` and `Review:` on any line, but git reads trailers only from the last
-    paragraph.
+    paragraph (Phase B).
 
 ### State on 2026-11-11 (superseded where the section above differs)
 
@@ -118,12 +120,12 @@ standards and laws; and do both on the tenant's own machines with local open-wei
 |---|---|---|---|
 | Design before code, review before done | Shipped: edit, stop, commit and CI gates; designs answer 14 pillars; reviews run until a pass finds 0 | `docs/process-gates.md`, `scripts/process_gate.py` | Edit-time only on Claude Code and Cursor; other agents are stopped at commit and in CI (gap 11, waiting on real sessions) |
 | Observability, build side | Shipped: gate spans, dev records per commit | `scripts/process_gate.py`, `scripts/send_dev_record.py` | Spans spool locally when no OTLP endpoint is set |
-| Observability, production | Shipped: OTel traces with `llm.*` and GenAI names, run records, portal Ops (preview) | `agentsmith/llm_gateway.py`, `portal/` | GenAI names pinned to a development commit (gap 7); the chain is shown on one owned machine on a labelled staging run (4.1.0, #123), not yet on production traces (S2-1, Phase A item A3) or on a second machine |
-| Security | Shipped: security harness and `SEC-*` controls, supply-chain template, OWASP LLM and Agentic grading in evidence packs. 4.1.0: `SEC-CIAGENT-001` accepts only an author guard that restricts, and reads whole event objects; 4.1.1 (A6): ESLint (`eslint-config-next`, `npm run lint`) wired into `portal/` and Self-Test | `docs/security-framework-map.md` | ASI03, ASI04, ASI05, ASI07 (gaps 1, 12, 13); MCP and tool supply chain off the profile (gap 3; Phase A item A5, done); kill switch off the profile (gap 4; Phase A item A5, D2, done) |
+| Observability, production | Shipped: OTel traces with `llm.*` and GenAI names, run records, portal Ops (preview). 4.1.1 (A3, `#148`): redacted input/output on LLM spans and `environment` on spans and the Ops wire (`S2-1`, `S2-21`, `S2-22`) | `agentsmith/llm_gateway.py`, `portal/` | GenAI names pinned to a development commit (gap 7); the chain is shown on one owned machine on a labelled staging run (4.1.0, #123), not yet on a live production-trace run or a second machine (`s26`) |
+| Security | Shipped: security harness and `SEC-*` controls, supply-chain template, OWASP LLM and Agentic grading in evidence packs. 4.1.0: `SEC-CIAGENT-001` accepts only an author guard that restricts, and reads whole event objects; 4.1.1 (A5 `#150`, A6 `#153`): MCP drift check in the gate for every tenant (gap 3), off-profile kill switch (gap 4, D2), https-or-loopback on model egress, and ESLint (`eslint-config-next`, `npm run lint`) wired into `portal/` and Self-Test | `docs/security-framework-map.md` | ASI03, ASI04, ASI05, ASI07 (gaps 1, 12, 13); live HTTP `mcp-verify` testing (gap 3 rest) |
 | Cost and token use | Shipped: cost budgets in the gateway. 4.1.0: per-role input and output caps (each fallback tier held to its own), per-run token and tool-call limits, trajectory `max_tokens` (`not_gradable` when a trace reports no usage), per-commit `Agent-Tokens:` counted per session, from the main checkout or a linked worktree, rule-file and session-start budgets | `agentsmith/token_limits.py`, `scripts/agent_tokens.py` | Cache, summarisation, routing by difficulty, per-run and per-agent aggregation ("Use fewer tokens, the rest") |
 | Explainability | Shipped: commit, design, review and approvals linked; a run reports `APP_COMMIT`. 4.1.0: `Agent:` on each commit made from Claude Code; other agents' commits carry none, and CI does not check it (gap 6) | `.agent-rfc/`, portal run view | Gate verdicts unsigned (gap 5, tenant-held key); who judged a change (gap 6, rest) |
 | Guards against AI slop | Shipped: review levers, curated and hand mutation checks, knowledge-graph impact, design-tree and drift tests, code-health check v1 (4.1.1 A6, warning-only per D5) | `docs/review-levers.md`, `scripts/mutation_check.py` | Code-health check moving from warning to failure (Phase B item B7, D5) |
-| Monitoring against standards | Shipped: six eval suites, evidence packs, the opt-in `dubai-gov` profile (DESC ISR, NIST AI RMF, ISO 42001, UAE laws), a preview in 4.1.0 with the third review's open minors as its known limits (CHANGELOG); 4.1.0: its checks read what the evidence does, recurring signatures expire on the catalogue's period, and leaving an enforced profile needs an approval | `contract/compliance/v1/`, `scripts/compliance_checks.py` | Trajectory approvals and CI (gap 9); EU AI Act Articles 50 and 19 (gap 8); a calibrated in-border judge by default (`gemma3:4b` is calibrated for the reference example in 4.1.0 with `scripts/calibrate_judge.py`; the framework default, `falcon3:3b`, could not be, S2-15); `OB-AUDIT-COVERAGE` cites a route, not a test: it is the one named known gap in AgentSmith's provider evidence (`scripts/compliance_port.py provider-evidence`, run by Self-Test and attached to each release), and a tenant reads it as `pending`, until a test proves every sign-in and human action is audited; attestation lines are unsigned (gap 5) |
+| Monitoring against standards | Shipped: six eval suites, evidence packs, the opt-in `dubai-gov` profile (DESC ISR, NIST AI RMF, ISO 42001, UAE laws), a preview in 4.1.0 with the third review's open minors as its known limits (CHANGELOG); 4.1.0: its checks read what the evidence does, recurring signatures expire on the catalogue's period, and leaving an enforced profile needs an approval; 4.1.1 (A4 `#149`, A7 `#154`): judge `calibrated_for` mismatch visibility and Article 50 marking wired into runtime server, reference example and `dubai-gov` scratch tenant | `contract/compliance/v1/`, `scripts/compliance_checks.py` | Trajectory approvals and CI (gap 9); EU AI Act Article 19 gate-read retention period (gap 8 rest); a calibrated in-border judge by default (`gemma3:4b` is calibrated for the reference example in 4.1.0 with `scripts/calibrate_judge.py`; the framework default, `falcon3:3b`, could not be, S2-15); `OB-AUDIT-COVERAGE` cites a route, not a test: it is the one named known gap in AgentSmith's provider evidence (`scripts/compliance_port.py provider-evidence`, run by Self-Test and attached to each release), and a tenant reads it as `pending`, until a test proves every sign-in and human action is audited; attestation lines are unsigned (gap 5) |
 | Human in the loop | Shipped: HITL v1 in the portal and runtime. 4.1.0: on the profile, a decision answers only the request it names (its record and its input's digest), on the Temporal and store paths alike, and `requested_by` must be a sign-in email; one real round trip through the portal on owned hardware (#123, `docs/assets/stage2/`) | `agentsmith/`, `portal/` | The queue's query is held by a text test, its database test not yet written |
 | Sovereign: own machines, local models | Shipped: Compose stack, Ollama route, sovereign template. Build side: the CI runner as a setting (4.1.0), and the manual names what the workflows still reach outside. 4.1.0: the reference example on one owned machine with local models and a calibrated local judge, its listeners on loopback (#123) | `docker-compose.yml`, `workflow-templates/`, `docs/UserManual.md` | The second-machine test, on the Phase A release; the promotion and KYC Sentinel (step 17); no air-gapped runner: the templates name GitHub-hosted actions and the AgentSmith repository with no mirror setting, the CD templates push images to `ghcr.io` (not yet named in the manual), and read PyPI, npm and the Go proxy; no Compose file starts Ollama or Temporal; the named coding agents still use vendor cloud models (said in the README) |
 
@@ -155,29 +157,31 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
    `AGENT_OWNER_NAME` though the installer resolves the owner from `tenant.yaml` or git (`DOCTOR-2`); a release install
    has no `requirements-pipeline.lock` though `doctor`'s hint asks for it; `agentsmith check` fails until three local
    models are pulled, which the installer never says.
-2. **A2 The install and the stack (s36). Done 2026-12-12 (A2a #146 + A2b).** `PG-1` (D3), `DOCTOR-1`, `DOCTOR-2`, the
+2. **A2 The install and the stack (s36). Done 2026-12-13 (A2a #146 + A2b #147).** `PG-1` (D3), `DOCTOR-1`, `DOCTOR-2`, the
    pipeline lock in a release install, the model-pull step, `S2-10`, Compose services for Ollama and Temporal, `NODE-1`,
    `PIN-1`'s `temporalio` wording, and the on-prem template's floating `envoyproxy/envoy` tag.
-3. **A3 Production signal (s37). Done 2026-12-13 (`production-signal`).** Redacted input and output on LLM spans, and
+3. **A3 Production signal (s37). Done 2026-12-13 (`production-signal`, #148).** Redacted input and output on LLM spans, and
    `environment` on the span and on the Ops wire (`S2-1`, `S2-21`, `S2-22`); the Phoenix export errors (`S2-11`).
-4. **A4 Eval verdicts that do not mislead (s38). Done 2026-12-13 (`eval-verdicts`).** A verdict with no score is an error, not 0.0 (`S2-3`); the
+4. **A4 Eval verdicts that do not mislead (s38). Done 2026-12-13 (`eval-verdicts`, #149).** A verdict with no score is an error, not 0.0 (`S2-3`); the
    scorecard and launcher say when the judge is not the one the bars were calibrated on; an empty-input case in the
    judge's calibration set (`S2-18`). Default judge (`falcon3:3b`, `S2-15`) unchanged per owner decision.
-5. **A5 Safety switches for every tenant (s39). Done 2026-12-13 (`safety-switches`).** The kill switch off the profile (gap 4, D2, DB unreachable = warn and allow); the MCP drift check
+5. **A5 Safety switches for every tenant (s39). Done 2026-12-13 (`safety-switches`, #150).** The kill switch off the profile (gap 4, D2, DB unreachable = warn and allow); the MCP drift check
    (`mcp_pin.static_problems`) in the gate for every tenant (gap 3); https or loopback only on the gateway's model
    path (`_resolve_endpoint`, `provider_dispatch.build_cloud_request`, `cost_router.call`).
-6. **A6 Code-health check v1 (s40). Done 2026-12-14 (`code-health-v1`).** Size and complexity budgets in the tenant CI
+6. **A6 Code-health check v1 (s40). Done 2026-12-14 (`code-health-v1`, #153).** Size and complexity budgets in the tenant CI
    templates (`workflow-templates/ci-python-fastapi.yml` via Ruff `C901`/`PLR0911`/`PLR0912`/`PLR0913`/`PLR0915`;
    `workflow-templates/ci-ts-react.yml` via pinned `eslint@9.39.5` + `typescript-eslint@8.56.0`), warning only (D5),
    plus ESLint (`eslint-config-next`, `npm run lint`, D5 code-health rules at `warn`) wired into `portal/` and Self-Test.
-7. **A7 Article 50 marking in use (s41). Done 2026-12-14 (`article50-marking`).** `agentsmith/runtime_server.py`
+7. **A7 Article 50 marking in use (s41). Done 2026-12-14 (`article50-marking`, #154).** `agentsmith/runtime_server.py`
    (`POST /v1/complete`), `examples/oil-price-agent/` (`run_prediction_activity` and `decide_action_activity`), and
    `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py` pass `compliance.marking_headers()` (`X-AI-Generated`,
    `X-AI-Provenance`) alongside completions (gap 8); `examples/oil-price-agent/` moves to `agentsmith.*` package imports;
    `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges in `.agent-rfc/fixtures/trace_graph.json`.
-8. **A8 Backlog refresh (s42).** Move `AGENTIC-1`, `AGENTIC-2` and `DEP-1` to the archive; mark what the launch-plan
-   review found partly built in "Glaring gaps"; tick Stage 2 step 19 for the profile; close Stage 1 steps 13 and 14
-   into the burn-down; refresh the `sys.stdin.read()` line numbers.
+8. **A8 Backlog refresh (s42). Done 2026-12-15.** Moved `AGENTIC-1`, `AGENTIC-2`, `DEP-1`, `PG-1`, `DOCTOR-1`, `NODE-1`,
+   `S2-10`, the example checkout-import item, and the closed judge-calibration-mismatch item to `docs/PRODUCT_ARCHIVE.md`;
+   marked what the launch-plan review found partly built in "Glaring gaps"; ticked Stage 2 step 19 (profile + off-profile
+   A5); closed Stage 1 steps 13 and 14 into the burn-down (`s25`/`s26` and `s27`/`s28`); refreshed the `sys.stdin.read()`
+   line numbers against `f9726d4`.
 9. **A9 The Phase A release (s43), then the second-machine test on it (s26), then the launch post (s27, s28).**
 
 **Phase B, 4.2.0.** The invariants build (#121's PR-2 to PR-4, with the parallel full-suite push stamp); the
@@ -221,8 +225,8 @@ labelled preview.
 | 10 | ✅ README leads with the three audiences and states its limits: edit-time enforcement on Claude Code and Cursor only (rule files and CI elsewhere), Windows untested, yarn, bun and Poetry unsupported, Ops in preview | Claude | Thu 5 |
 | 11 | Confirm with counsel: copyright holder in `NOTICE` (Aqlaar Tech FZE LLC, assigned?), `TRADEMARK.md` (names Bobby Rajagopal), and what AGPL means for a tenant importing the runtime. Counsel's answer does not hold the launch (owner, 6 Nov). Naming answered 6 Nov: KYC stays named; the other private tenant and the GCP project are not named, and `scripts/test/test_private_names.py` keeps them out | Owner | Thu 5 |
 | 12 | ✅ Set the repository's description and topics to what it does; `eu-ai-act` and `iso-42001` left out, as coverage is partial | Owner, or say go | Thu 5 |
-| 13 | Rehearsal: `check_release_install.sh` on the final release, then the README followed by hand on a clean machine or account | Claude and owner | Fri 6 |
-| 14 | Publish the announcement. The honest story is the strongest: what building a real tenant found in the framework | Owner | Fri 6 |
+| 13 | ✅ Closed into the Phase A burn-down (2026-12-15): `check_release_install.sh` passed on 4.1.0 (A1 / `s25`, 2026-12-12); second-machine walkthrough tracked on 4.1.1 as `s26` | Claude and owner | Fri 6 |
+| 14 | ✅ Closed into the Phase A burn-down (2026-12-15): launch post waits for Phase A and 4.1.1 (owner decision D1), tracked as `s27` / `s28` | Owner | Fri 6 |
 
 ### Stage 2: "the DevOps platform for AI-infused and agent apps"
 
@@ -234,9 +238,9 @@ no closed-weight model. The earlier plan used KYC Sentinel's cloud staging (Clou
 |---|---|---|
 | 15 | Provide a machine or server for the local stack | Owner |
 | 16 | ✅ Stand it up: portal, Phoenix and Postgres from `docker-compose.yml`, plus Temporal and Ollama, with open-weight models for every role, the judge included; calibrate the local judge and set the eval thresholds against it. Falcon 3 could not be calibrated (S2-15); the reference example's judge is `gemma3:4b` (#123) | Claude |
-| 17 | One real HITL round trip through the portal, a run linked to its commit, shadow evals, and one production case promoted, with screenshots; then KYC Sentinel run on the same stack. **Done (#123):** the round trip, the run linked to its commit, and shadow evals on a labelled staging run (production traces wait on S2-1, 4.2.0). **Open:** the promotion (owner) and KYC Sentinel | Claude and owner |
+| 17 | One real HITL round trip through the portal, a run linked to its commit, shadow evals, and one production case promoted, with screenshots; then KYC Sentinel run on the same stack. **Done (#123):** the round trip, the run linked to its commit, and shadow evals on a labelled staging run (`S2-1` production-trace signal shipped in 4.1.1 A3 `#148`). **Open:** live production-trace run, the promotion (owner) and KYC Sentinel | Claude and owner |
 | 18 | ✅ **The accountability chain (gap 2):** a run carries its commit, so a production run links to its commit, design and approvals | Claude |
-| 19 | **A kill switch (gap 4):** an app or agent stopped from the portal, the gateway refusing its calls | Claude |
+| 19 | ✅ **A kill switch (gap 4):** an app or agent stopped from the portal, the gateway refusing its calls — shipped on the `dubai-gov` profile in 4.1.0 (`compliance-build`) and off-profile in 4.1.1 (`safety-switches`, A5 `#150`, D2) | Claude |
 | 20 | Publish the article, with the screenshots from step 17 | Owner |
 
 #### What standing up Stage 2 on one Mac found (2026-11-23, track B)
@@ -250,7 +254,6 @@ findings on one Mac", with the design that fixed each. Numbers are never reused.
 |---|---|---|---|
 | S2-4 | The eval judge is reached through `scripts/cost_router.py`, not `agentsmith/llm_gateway.py`: same registry and boundary check, different code path | eval scripts | Open — decide whether evals move onto the gateway |
 | S2-9 | A single-machine install cannot declare its replay webhook through the Ops `settings` message (https only), so the URL is set in the database by hand; a portal in Docker reaches the host as `host.docker.internal` | `agentsmith/ops_contract.py`, `docs/UserManual.md` | Open |
-| S2-10 | The portal refuses every audit write, and so every HITL decision, without `AUDIT_LOG_HMAC_KEY`; the Compose stack starts without one and nothing says so until a decision fails | `docker-compose.yml`, `portal/lib/auditSignature.ts` | Fixed by A2a, not yet merged: the stack refuses to start without the key, and `agentsmith dashboard start` writes one once (`fresh-install-says-what-it-needs`) |
 | S2-12 | The edit gate refused a write to `.agenticframework/compliance.json` in a directory outside this repository that has no gates: it matches by path name | `scripts/process_gate.py` (pre-edit) | Open |
 | S2-14 | The shared portal database holds about thirty `audit-test-*` apps written by test runs | portal DB tests | Open |
 | S2-15 | The framework's default judge, `falcon3:3b`, cannot be calibrated on Ollama 0.40.17: it gave no verdict to 19 of 48 calibration calls at temperature 0; a trial at 0.2 with a fixed seed still left 15 of 48 empty (identical across runs), so it was not kept. `gemma3:4b` calibrated (shadow kappa 0.67, golden 0.92, two identical runs) and is the reference example's judge; the framework default is unchanged | `agentsmith/models.yaml` (judge), `scripts/eval_judge.py` | Open |
@@ -339,23 +342,26 @@ is reported as such; CI re-checks what the IDE hook checked; self-hosted, with s
 
 ### Glaring gaps, in order
 
-Each was checked absent from the code on 2026-11-03.
+Each was checked absent from the code on 2026-11-03. Re-checked in the 2026-12-12 launch-plan review (`b53046c`) and
+updated after Phase A (2026-12-15): gaps 3, 4 and Article 50 of gap 8 were found partly built in 4.1.0 and closed in
+Phase A (4.1.1); gaps 6, 7, 8 (Article 19), 9, 10, 11 and 14 are partly built.
 
 1. **Four of the OWASP Agentic Top 10 have no control** (ASI03, ASI04, ASI05, ASI07). Evidence packs grade the list and say so; gaps 12 and 13 are what would close them.
-2. **The accountability chain needs a real deployment to prove it.** A run reports `APP_COMMIT`, and the portal links it to its commit, design and approvals. It has not yet carried a real production run. *Stage 2, with KYC staging.*
-3. **MCP and tool supply chain ungoverned.** **Closed 2026-12-13 (`safety-switches`, Phase A A5):** `scripts/process_gate.py` now runs `mcp_pin.static_problems` on every commit and in CI for every tenant (on or off a compliance profile). Live HTTP `mcp-verify` testing remains open.
-4. **No kill switch off the profile.** **Closed 2026-12-13 (`safety-switches`, Phase A A5, D2):** `compliance.require_running` (called by both `LLMGateway.complete` and `complete_stream`) now enforces `AGENTSMITH_STOP` everywhere and checks `compliance_stop` in `DATABASE_URL` when declared off-profile (warn-and-allow if DB unreachable; fail-closed on profile).
-5. **Gate verdicts are not signed.** Release builds are attested (`release.yml`), and the profile's run records are chained and keyed, but a gate record is still a JSON file and a commit. **Owner's decision (2026-11-10):** a CI step signs each verdict as an in-toto statement with a key the tenant holds (its key store, or an on-site HSM through a self-hosted runner, reached by federated login); the portal and `agentsmith verify` check it with the public key. Not GitHub attestations (Enterprise-only on private repositories) and not Sigstore keyless (a public log). *After 4.1.0.*
-6. **Who judged a change is not recorded.** Which agent wrote it is: since 4.1.0 a commit made from Claude Code carries `Agent:` and `Agent-Tokens:`. Still open: the gate's version in `contract/record/v1`, so a backfill judges old commits by the rules of their day, and the agent shown in the portal. *After 4.1.0.*
-7. **GenAI names are optional beside `llm.*`.** Emitted since 4.1.0, pinned to a development commit of `open-telemetry/semantic-conventions-genai`. **Trigger:** upstream marks them stable, then a telemetry contract version 2 makes them required.
+2. **The accountability chain needs a real production run to prove it.** **Partly built:** a run reports `APP_COMMIT`, the portal links it to its commit, design and approvals (Stage 2 step 18 ✅, `#123` on owned hardware on a labelled staging run), and A3 (`#148`) wired production-trace signal (`S2-1`/`S2-21`/`S2-22`). Still open: a live production run and KYC Sentinel on the local stack. *Stage 2, step 17.*
+3. **MCP and tool supply chain ungoverned.** **Partly built in 4.1.0 on `dubai-gov`; closed off-profile 2026-12-13 (`safety-switches`, Phase A A5 `#150`):** `scripts/process_gate.py` now runs `mcp_pin.static_problems` on every commit and in CI for every tenant (on or off a compliance profile). Live HTTP `mcp-verify` testing remains open.
+4. **No kill switch off the profile.** **Partly built in 4.1.0 on `dubai-gov`; closed off-profile 2026-12-13 (`safety-switches`, Phase A A5 `#150`, D2):** `compliance.require_running` (called by both `LLMGateway.complete` and `complete_stream`) now enforces `AGENTSMITH_STOP` everywhere and checks `compliance_stop` in `DATABASE_URL` when declared off-profile (warn-and-allow if DB unreachable; fail-closed on profile).
+5. **Gate verdicts are not signed.** **Partly built:** release builds are attested (`release.yml`), and the profile's run records are chained and keyed, but a gate record is still a JSON file and a commit. **Owner's decision (2026-11-10):** a CI step signs each verdict as an in-toto statement with a key the tenant holds (its key store, or an on-site HSM through a self-hosted runner, reached by federated login); the portal and `agentsmith verify` check it with the public key. Not GitHub attestations (Enterprise-only on private repositories) and not Sigstore keyless (a public log). *Phase C.*
+6. **Who judged a change is not recorded.** **Partly built:** which agent wrote it is — since 4.1.0 a commit made from Claude Code carries `Agent:` and `Agent-Tokens:`. Still open: the gate's version in `contract/record/v1`, so a backfill judges old commits by the rules of their day, and the agent shown in the portal. *Phase B.*
+7. **GenAI names are optional beside `llm.*`.** **Partly built:** emitted since 4.1.0, pinned to a development commit of `open-telemetry/semantic-conventions-genai`. **Trigger:** upstream marks them stable, then a telemetry contract version 2 makes them required.
 8. **EU AI Act Article 50 and Article 19: part done.** Mapped in `docs/security-framework-map.md`, dates confirmed in
-   Regulation (EU) 2026/1744. Every gateway completion now carries an Article 50(2) mark (`provenance`, `agentsmith/compliance.py`),
-   on or off the profile, and tenants have it from 4.1.0. **Article 50 marking in templates and reference example closed
-   2026-12-14 (`article50-marking`, Phase A A7):** `agentsmith/runtime_server.py` (`POST /v1/complete`),
-   `examples/oil-price-agent/`, and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py` emit
-   `compliance.marking_headers()`, and `scripts/trace_graph.py` surfaces `marking_callers`. Still open: for Article 19,
-   the profile declares `retention_days` and `agentsmith ops purge` applies it to run history, but that obligation is
-   attested and no gate reads the period. **Fix:** a declared retention period the gate reads. *After launch.*
+   Regulation (EU) 2026/1744. **Partly built in 4.1.0 (`compliance.marking_headers()` existed without template callers);
+   Article 50 marking in templates and reference example closed 2026-12-14 (`article50-marking`, Phase A A7 `#154`):**
+   every gateway completion carries an Article 50(2) mark (`provenance`, `agentsmith/compliance.py`) on or off the
+   profile, `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/`, and
+   `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py` emit `compliance.marking_headers()`, and
+   `scripts/trace_graph.py` surfaces `marking_callers`. Still open: for Article 19, the profile declares
+   `retention_days` and `agentsmith ops purge` applies it to run history, but that obligation is attested and no gate
+   reads the period. **Fix:** a declared retention period the gate reads. *After launch.*
 9. **Trajectory evals stop short of approvals and CI.** The `trajectory` suite grades a run's tool calls (order, required, forbidden, count). Still open: "approved before", which needs human decisions on spans, and a template CI job that runs the suite. **Trigger:** a tenant with a trajectory dataset.
 10. **Text laundered past `SEC-CIAGENT-001`.** The control reads workflows for attacker-controlled event text reaching a coding agent. It does not follow step outputs, files or scripts a workflow calls. **Trigger:** a report of one of those routes in use.
 11. **Edit-time enforcement on two of six IDEs.** Copilot, Codex, Gemini CLI and Antigravity read the rule files and are stopped at commit and in CI. **Owner's decision (2026-11-10):** wait for real sessions to confirm each hook format, and say so in the documentation (done in 4.1.0). The token trailer waits for the same confirmation. **Trigger:** a real session of one of them.
@@ -433,15 +439,16 @@ than one that blocks on it.
 ### Seven more unbounded `sys.stdin.read()` calls, same defect as the gate's
 
 Raised 2026-11-01 in Pass 2 of `hook-answers-without-its-payload`, by sweeping the
-data rather than the directory. Recounted 2026-11-09: the four in `agentsmith/cli.py`
-are gone, and two more arrived in the hook.
+data rather than the directory. Recounted 2026-11-09 (the four in `agentsmith/cli.py`
+are gone, and two more arrived in the hook) and line numbers refreshed 2026-12-15
+against `origin/main` (`f9726d4`):
 
 | file | lines |
 |---|---|
 | `scripts/rules_port.py` | 211 |
-| `scripts/security_port.py` | 234 |
-| `scripts/evals_port.py` | 238 |
-| `.githooks/process-gate` | 221, 409, 499, 548 (inline `python3 -`) |
+| `scripts/security_port.py` | 237 |
+| `scripts/evals_port.py` | 370 |
+| `.githooks/process-gate` | 221, 409, 512, 561 (inline `python3 -`) |
 
 Each waits for an EOF its caller may never send. The three ports are contract
 endpoints the launcher invokes with a pipe it closes, so none is known to hang
@@ -510,17 +517,10 @@ failure-driven rather than uncertainty-driven (no active learning); no linkage
 from eval scores to business outcomes. The first is cheap and worth doing; the
 last needs holdouts and traffic volume this project does not have.
 
-**Open — a judge that is not the one the bars were calibrated for is not flagged (found 2026-10-07,
-KYC).** A tenant's bars are calibrated against one grader (KYC's 0.95 / 0.95 / 0.75 against
-`gemini-3-flash-preview`), but the judge a run uses is whatever the machine's mode selects: on a
-machine in `local` mode KYC's judge resolves to `falcon3:3b`, which its own `models.yaml` calls
-uncalibrated, and the provider grades against the same bars without a word. The scorecard records
-the judge that answered (`judge_models_used`) but not the judge the bars belong to. Fix: the judge
-role in `models.yaml` names the grader its `fail_below` was calibrated on; when the answering judge
-differs, the scorecard says so in its reason and the launcher warns — a pass against a borrowed bar
-is not the pass the bar describes (`failure-is-not-a-result`). **Also from the same move:** an
-over-quota contract run raises two warnings, the launcher's and `run-evals.py`'s own annotation
-fired inside the provider — one verdict should speak once.
+**Open — over-quota contract run emits duplicate warnings (found 2026-10-07, KYC).** (The judge calibration-mismatch
+half of this item closed in 4.1.1 A4 `#149` `87f15ba` and is in `docs/PRODUCT_ARCHIVE.md`.) An over-quota contract run
+still raises two warnings: the launcher's and `run-evals.py`'s own annotation fired inside the provider — one verdict
+should speak once.
 
 **Open — evals-port suites for live latency and shadow comparison (found 2026-10-13, C9).**
 `eval-ttft-live.yml` and `shadow-eval.yml` left the templates in 3.0.0: they ran `verify_ttft.py` and
@@ -629,26 +629,6 @@ scheduled job with an `Administration: read` token that compares the protection'
 names, with a missing token reported as a named skip; or a line in the release checklist to read the setting back.
 Trigger: the owner's choice of shape.
 
-### `NODE-1` Nothing holds the documented minimums to what ships (2026-12-06)
-
-The portal needs Node 22.6 or later: `portal/package.json` runs `db:migrate` and `test` with
-`node --experimental-strip-types`, `portal/Dockerfile` builds on `node:22-alpine`, and `self-test.yml` uses Node 22 for
-the portal. The documents copy that minimum by hand: the 4.1.x row in `CHANGELOG.md` and its mirror in `docs/DESIGN.md`,
-the 4.1.0 section's dependencies bullet, and the prerequisites table in `docs/UserManual.md`. No test ties them together,
-and `portal/package.json` declares no `engines`. The 4.1.0 release review found the stale "Node 20" three times (Passes
-3, 5 and 6 of `.agent-rfc/reviews/release-4-1-0.md`). The matrix's "Min LangGraph" went stale the same way: 4.1.0
-raised the pipeline to `langgraph>=1.2,<2.0` (`requirements-pipeline.txt`) while the row and `docs/DESIGN.md` said 0.2
-(Pass 9). Only the pipeline's two error messages are held to that file
-(`scripts/test/test_multi_agent_system_guard.py`), and the three files that declare ranges to each other
-(`scripts/test/test_requirement_ranges.py`). **Fix:** an `engines` field in `portal/package.json`, and a test
-that reads it and `requirements-pipeline.txt` and fails when the manual's table, the matrix row's minimums or the
-Dockerfile's base image disagrees. **Trigger:** the next change to the portal's Node version, its base image or the
-pipeline's LangGraph floor, whichever is first.
-**Status (2026-12-12):** fixed by Phase A item A2b (`.agent-rfc/designs/documented-minimums-and-temporalio-pin.md`):
-`portal/package.json` declares `"engines": { "node": ">=22.6.0" }`, and `scripts/test/test_requirement_ranges.py`
-parses it and `requirements-pipeline.txt` against `portal/Dockerfile`, `self-test.yml`, `docs/UserManual.md`,
-`CHANGELOG.md` and `docs/DESIGN.md`.
-
 ### `PIN-1` Installs outside the locks that predate 4.1.0 (2026-12-07)
 
 The 4.1.0 release review (Passes 10 and 11 of `.agent-rfc/reviews/release-4-1-0.md`) moved the manual's "production
@@ -656,10 +636,6 @@ runtime extras", the developer pipeline's errors and `verify_system.py`'s hints 
 of the same kind are older than 4.1.0 (each is in `v4.0.1`) and were left, on the owner's call (2026-12-07), out of the
 release:
 
-- **Bare `pip install temporalio`, eleven places:** `agentsmith/workflows/base_workflow.py` (docstring and three
-  `RuntimeError`s), the reference example (`examples/oil-price-agent/worker.py`, `trigger_workflow.py`,
-  `resolve_hitl.py`, `workflows/oil_price_workflow.py`) and `docs/UserManual.md`'s three lines (the oil-price
-  walkthrough, the recoverable-step test server, the HITL-gate example).
 - **CI steps with unpinned tools:** `.github/workflows/eval-security.yml:37` (pytest, pytest-asyncio, pyyaml, pydantic,
   jsonschema); `.github/workflows/self-test.yml:93` (after the hashed install, so a no-op when the lock already holds
   them) and `:205` (pytest, pyyaml); `pip install --upgrade pip` in `.github/actions/install-python-deps/action.yml:21`;
@@ -673,33 +649,11 @@ Considered and left: the runtime's hints that name a bounded range (`agentsmith/
 messages would name an extra (`temporal`: `temporalio>=1.5,<2.0`, held to the lock's range by
 `scripts/test/test_requirement_ranges.py`); the checkout's own instructions and CI would name `requirements.lock`.
 **Fix:** those wordings, and a test that finds a `pip install` of a package with no bounded range, or a CI step outside
-the lock, across `*.py`, `*.md`, `*.sh` and `*.yml`. **Trigger:** the next change to any file listed here, or
-`NODE-1`'s test, whichever is first.
-**Status (2026-12-12):** partial — Phase A item A2b (`.agent-rfc/designs/documented-minimums-and-temporalio-pin.md`)
+the lock, across `*.py`, `*.md`, `*.sh` and `*.yml`. **Trigger:** the next change to any file listed here.
+**Status (2026-12-13):** partial — Phase A item A2b (PR #147 `880a1a4`, `.agent-rfc/designs/documented-minimums-and-temporalio-pin.md`)
 replaced all eleven bare `pip install temporalio` wordings with `agentsmith-runtime[temporal]` / hashed
 `requirements.lock` and added the repo-wide test in `scripts/test/test_requirement_ranges.py` (zero bare
 `temporalio`; remaining CI steps and `networkx>=3.0` held on a shrinking baseline).
-
-### `PG-1` The pipeline lock's psycopg needs libpq on the machine (2026-12-09)
-
-`requirements-pipeline.lock` pins the pure-Python `psycopg` (3.3.8), with no `psycopg-binary`, so
-`scripts/multi_agent_system.py`'s staging/production checkpointer imports only where libpq is installed. At `v4.0.1`
-there was no pipeline lock: the same unbundled `psycopg` (3.3.5) was in `requirements.lock`, which every install got. Since the 4.1.0
-release review (Pass 14) the error says so and the manual names the need. **Fix:** `psycopg[binary]` in
-`requirements-pipeline.txt` and a rebuilt lock, or keep libpq as a stated prerequisite. **Trigger:** the next change
-to the pipeline's requirements, or a report of the error.
-**Status (2026-12-12):** fixed by Phase A item A2a (`.agent-rfc/designs/fresh-install-says-what-it-needs.md`), not yet merged. The owner chose `psycopg[binary]`;
-the lock adds `psycopg-binary` 3.3.8 and loads in `python:3.11-slim`, where main's failed with "libpq library not found".
-
-### `DOCTOR-1` `agentsmith doctor` fails every correct install on `phoenix` (2026-12-07)
-
-`scripts/verify_system.py` counts a missing `phoenix` module as a hard failure, while `requirements.txt` says nothing
-installs `arize-phoenix`: Phoenix is a server, run by `agentsmith dashboard start` or `uvx --from arize-phoenix`. So the
-doctor reports a failure on an install that is correct. Present in `v4.0.1`. The 4.1.0 review (Pass 11) changed only
-the hint, which now says Phoenix is a server. **Fix:** check that Phoenix answers on its endpoint instead of importing
-it. **Trigger:** the next change to `verify_system.py`'s package checks, or a report of the false failure.
-**Status (2026-12-12):** fixed by Phase A item A2a (`.agent-rfc/designs/fresh-install-says-what-it-needs.md`), not yet merged. A1 found doctor also failed on
-`AGENT_OWNER_ID`/`AGENT_OWNER_NAME`, which the installer no longer exports; it now resolves the owner as the records do.
 
 ### `IMG-1` Floating container tags in the stack and the on-prem template (2026-12-12)
 
@@ -713,43 +667,6 @@ because `docker load` on Docker's classic image store keeps a tag but not a dige
 test to the on-prem overlays and the Helm values; run the opt-in `ollama` service as a user of its own (its image runs
 as root, and its model volume is created root-owned). **Trigger:** the next change to any of those images, or before the
 on-prem template is offered to a customer.
-
-### `AGENTIC-1` `agentsmith security check` reports no OWASP Agentic tags (2026-12-10)
-
-`fixtures/security/control_registry.json` tags controls with `owasp_agentic` (`SEC-PROMPT-001` → `ASI01`), and the
-evidence pack reads them, but `scripts/security_port.py` drops the tag twice: `_row` builds each result's
-`frameworks` without it, and a tenant's own controls are copied without it. So every row the security port answers
-carries `"owasp_agentic": []`. Introduced in 4.1.0 with the tags. Found re-running the demo script's Ch 6 against
-4.1.0. **Fix:** pass `owasp_agentic` in both places, with a test that a tagged control's row keeps its tag.
-**Trigger:** next change to the security port; before the demo is recorded.
-**Status (2026-12-12):** fixed by PR #142, merged by rebase (`36fe3de`).
-
-### `AGENTIC-2` A smoke evidence pack says agentic entries are "not covered by any control" (2026-12-10)
-
-`scripts/security/report.py`'s agentic page lists only the controls that ran. A `--mode smoke` pack runs three
-(`SEC-AUDIT-001`, `SEC-PII-001`, `SEC-PII-002`), so nine of the ten entries read "not covered by any control",
-where the full registry leaves four untagged (ASI03, ASI04, ASI05, ASI07): five entries a control covers in part
-read as covered by none. The page should say a control was not in
-this run, not that none exists (`aggregates-name-their-scope`). Introduced in 4.1.0. **Fix:** take the tags from the
-whole registry and mark controls outside the run as "not run in this mode". **Trigger:** with `AGENTIC-1`.
-**Status (2026-12-12):** fixed by PR #142 (`36fe3de`), with `AGENTIC-1`.
-
-### `DEP-1` `scan` fails: four advisories against `orjson 3.13.0`, with no fixed release (2026-12-11)
-
-pip-audit reports PYSEC-2026-4403, -4404, -4405 and -4406 against `orjson==3.13.0`, which `requirements-pipeline.lock`
-pins for `langsmith`, `langgraph-sdk` and `langgraph-checkpoint-postgres`. `scan` went red on PR #142 with no change
-to the locks, and main's next run will fail the same way. No orjson release fixes them, and upstream has pushed nothing
-since 2026-10-07. The lock cannot just leave orjson out: `langgraph` 1.2.20 imports `langgraph_sdk`, which imports
-orjson, so `import langgraph.graph` fails without it (tried 2026-12-12).
-**Status (2026-12-12):** fixed by PR #143 (`ecc2ad4`, `.agent-rfc/designs/dep-1-orjson.md`). The three
-packages move to their first releases on `meteorjson`, Trail of Bits' fork of orjson: `langsmith` 0.16.12,
-`langgraph-sdk` 0.4.16 and `langgraph-checkpoint-postgres` 3.3.0. `orjson` leaves the lock, and pip-audit reports
-nothing. The fork's changelog fixes 4403, 4404 and 4406 but does not name 4405, a use-after-free when `loads` reads
-a released memoryview. **Closed (2026-12-12):** 4405 is fixed in `meteorjson` 3.13.0 too. The fork's PR #67 ("Reject
-released memoryviews before parsing", closing its issue #24) merged 2026-11-02 as `20b2e23`, and the `v3.13.0` tag
-is 27 commits ahead of it, 0 behind. Checked in the pipeline lock's venv: `meteorjson.loads` on a released memoryview,
-plain or over a closed `mmap`, raises `JSONDecodeError` instead of reading freed memory. The OSV entry still lists
-only `orjson` (<= 3.13.0) as affected.
 
 ### Compliance gap status boards (pointers, not copies)
 
@@ -765,7 +682,7 @@ Live status for the two compliance tracks is maintained in one place each — do
   auditor demands a licensed clause-ID matrix beyond the thematic pack.
 - **Government readiness (DESC ISR, OWASP LLM 2025, NIST, ISO/IEC 42001, UAE instruments):**
   the programme is `.agent-rfc/designs/compliance-readiness.md`. The opt-in `dubai-gov` profile is built (`.agent-rfc/designs/compliance-build.md`).
-  Backlog gaps 3, 4, 5 and 14 below are closed on the profile only, and only in part for 3 and 5.
+  Backlog gaps 5 (in part) and 14 above are closed on the profile only; gaps 3 and 4 are closed off-profile too in 4.1.1 (A5, `#150`).
   **Owner's to close:** AgentSmith's own declaration and signatures, the Dubai AI Security Policy, a licensed ISO/IEC 42001, counsel and a penetration test.
   **In-border judge model.** Eval suites on the profile fail until they are judged, so a passing eval run needs datasets and a judge model inside the boundary. The scratch tenant asserts the refusal instead (`.github/scratch-tenants/expect-ungraded.sh`); a passing run is unproven.
   **Trigger:** the owner directs each phase, or provides an in-border judge endpoint.
@@ -781,14 +698,6 @@ Live status for the two compliance tracks is maintained in one place each — do
 which nothing AgentSmith ships calls since `scripts/sync-portal-history.py` was retired. A new app's unresolved-issues
 view stays empty. **Fix:** a `history` message on the Ops contract, sent with the app's Ops token. **Trigger:** the first
 app that wants its agents' MAJOR/CRITICAL entries in the portal, or Stage 2's HITL round trip. Found by
-`repo-review-and-archive`.
-
-### The reference example imports the runtime from a checkout
-
-`examples/oil-price-agent` puts `$AGENTSMITH_DIR/agentsmith` on `sys.path` and imports `llm_gateway` and `idempotency`
-as top-level modules, while the manual tells a tenant to `from agentsmith.llm_gateway import LLMGateway` from the
-installed package. It works, but a reader copying it learns the old shape. **Fix:** package imports, run once against
-Temporal. **Trigger:** the next change to the example, or KYC's live run, whichever is first. Found by
 `repo-review-and-archive`.
 
 ### Tool Orchestration — provider function-calling wire-up
@@ -852,7 +761,7 @@ out of framework scope — tenants declare a `moderation.hook`.
 **Settled design decisions (do not re-open without a concrete reason):**
 - MCP integration stays tenant-owned (BYO): the framework ships no MCP client or server. Rationale in
   docs/DESIGN.md › Architecture by Layer. **Governing a repository's MCP declarations is a different thing,
-  and is proposed below (gap 3).**
+  and shipped in 4.1.1 (gap 3, A5 `#150`).**
 - LLM self-correction is a separate opt-in method
   (`run_with_self_correction`), never inserted in front of the human DLQ path.
 - The default model registry is local-only. Cloud tiers are a deliberate

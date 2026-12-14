@@ -7,6 +7,19 @@ has been identified. Active work lives in `docs/PRODUCT_BACKLOG.md`.
 
 ---
 
+## Closed — Phase A backlog refresh (2026-12-15)
+
+Moved from `docs/PRODUCT_BACKLOG.md` in Phase A item A8 (`s42`) once merged by rebase onto `main`:
+
+- **`AGENTIC-1` — `agentsmith security check` reports no OWASP Agentic tags (2026-12-10).** Closed 2026-12-12 by PR #142 (`36fe3de`, merged by rebase). `scripts/security_port.py` passes `owasp_agentic` in `_row` and tenant-control copies, with test coverage verifying tagged rows keep their tags.
+- **`AGENTIC-2` — Smoke evidence pack says agentic entries are "not covered by any control" (2026-12-10).** Closed 2026-12-12 by PR #142 (`36fe3de`, merged by rebase). `scripts/security/report.py` reads tags from the full control registry and marks controls outside the run as "not run in this mode".
+- **`DEP-1` — `scan` fails on four `orjson 3.13.0` advisories (PYSEC-2026-4403…4406) (2026-12-11).** Fixed 2026-12-12 by PR #143 (`ecc2ad4`, `.agent-rfc/designs/dep-1-orjson.md`) and closed 2026-12-12 by PR #144. `langsmith` 0.16.12, `langgraph-sdk` 0.4.16 and `langgraph-checkpoint-postgres` 3.3.0 move to `meteorjson` 3.13.0 (Trail of Bits' fork; PYSEC-2026-4405 fixed in upstream PR #67 `20b2e23`, verified against released memoryviews and closed `mmap` in the pipeline lock's venv); `orjson` leaves `requirements-pipeline.lock` and `pip-audit` is clean.
+- **`PG-1` — Pipeline lock's `psycopg` needs `libpq` on the machine (2026-12-09).** Closed 2026-12-12 by PR #146 (`4de6d6e`, `.agent-rfc/designs/fresh-install-says-what-it-needs.md`, Phase A A2a, owner decision D3). `requirements-pipeline.txt` specifies `psycopg[binary]`; `requirements-pipeline.lock` adds `psycopg-binary` 3.3.8 and loads in `python:3.11-slim`.
+- **`DOCTOR-1` / `DOCTOR-2` — `agentsmith doctor` fails every correct install on `phoenix` and unset `AGENT_OWNER_ID`/`AGENT_OWNER_NAME` (2026-12-07).** Closed 2026-12-12 by PR #146 (`4de6d6e`, `.agent-rfc/designs/fresh-install-says-what-it-needs.md`, Phase A A2a). `scripts/verify_system.py` probes Phoenix on its endpoint and resolves owner identity from `tenant.yaml` or git.
+- **`NODE-1` — Nothing holds documented minimums to what ships (2026-12-06).** Closed 2026-12-13 by PR #147 (`880a1a4`, `.agent-rfc/designs/documented-minimums-and-temporalio-pin.md`, Phase A A2b). `portal/package.json` declares `"engines": { "node": ">=22.6.0" }`, and `scripts/test/test_requirement_ranges.py` checks it and `requirements-pipeline.txt` against `portal/Dockerfile`, `.github/workflows/self-test.yml`, `docs/UserManual.md`, `CHANGELOG.md` and `docs/DESIGN.md`.
+- **Judge calibration mismatch unflagged (`Evals credibility`, 2026-10-07).** Closed 2026-12-13 by PR #149 (`87f15ba`, `.agent-rfc/designs/eval-verdicts.md`, Phase A A4). `calibrated_for` and mismatch visibility wired across `scripts/calibrate_judge.py`, `scripts/run-evals.py`, `scripts/shadow-eval.py` and `.githooks/process-gate`.
+- **Reference example imports the runtime from a checkout.** Closed 2026-12-14 by PR #154 (`f9726d4`, `.agent-rfc/designs/article50-marking.md`, Phase A A7). `examples/oil-price-agent/` migrated to `agentsmith.*` package imports (removing bare-import `sys.path` hacks and adding `ENV PYTHONPATH=/app` in `examples/oil-price-agent/Dockerfile`).
+
 ## Fixed — Stage 2 findings on one Mac (2026-11-29)
 
 Moved from `docs/PRODUCT_BACKLOG.md` › Stage 2 › "What standing up Stage 2 on one Mac found" when the independent
@@ -33,6 +46,7 @@ the reference example on owned hardware (track B, 2026-11-23…27) and fixed on 
 | A6 / Portal ESLint | Code-health v1 size & complexity budgets (warning-only per D5) in `ci-python-fastapi.yml` (Ruff) and `ci-ts-react.yml` (pinned ESLint), plus `eslint-config-next` (`npm run lint`) wired into `portal/` and Self-Test | `workflow-templates/ci-python-fastapi.yml`, `workflow-templates/ci-ts-react.yml`, `portal/eslint.config.mjs`, `portal/package.json`, `.github/workflows/self-test.yml` | Fixed 2026-12-14 (`code-health-v1`, Phase A A6) |
 | A7 / Gap 8 | Article 50 `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges | `agentsmith/runtime_server.py`, `examples/oil-price-agent/`, `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`, `scripts/trace_graph.py` | Fixed 2026-12-14 (`article50-marking`, Phase A A7) |
 | S2-19 | Two listeners on every interface beside S2-13's: Compose publishes Phoenix's OTLP gRPC port as `${PHOENIX_GRPC_PORT:-4317}:4317`, so anyone on the laptop's network can write spans that shadow evals then judge; the example worker's health server listens on `*:8081` | `docker-compose.yml`, `examples/oil-price-agent/worker.py` | Fixed (`listeners-on-loopback`) |
+| S2-10 | The portal refuses every audit write, and so every HITL decision, without `AUDIT_LOG_HMAC_KEY`; the Compose stack starts without one and nothing says so until a decision fails | `docker-compose.yml`, `portal/lib/auditSignature.ts`, `agentsmith/machine/ops.py` | Fixed 2026-12-12 (`fresh-install-says-what-it-needs`, Phase A A2a, PR #146 `4de6d6e`) |
 
 ## Release 4.0.1 (2026-11-07)
 

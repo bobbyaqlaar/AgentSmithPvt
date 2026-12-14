@@ -28,6 +28,7 @@ COPY agentsmith/ /app/agentsmith/
 COPY examples/oil-price-agent/ /app/tenant/
 
 ENV AGENTSMITH_DIR=/app
+ENV PYTHONPATH=/app
 WORKDIR /app/tenant
 
 # The health server binds loopback unless told otherwise; a container probe

@@ -108,7 +108,7 @@ Gates run: the suites above; `npm test`; `tsc`; ruff; mypy; `scripts/verify_syst
 
 Levers reviewed: `guards-must-be-able-to-fail`, `consistent-auth-gates`, `retry-bounds`, `implemented-not-invoked`, `single-source-of-truth`, `test-that-cannot-fail`, `grep-for-siblings`
 
-KG query: kg:975a5b0a5919
+KG query: kg:503a434f46e9
 
 ## Pass 9 — findings: 0
 
@@ -128,3 +128,7 @@ A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance
 ## Pass 11 — findings: 0
 
 A5 follow-up (`safety-switches`): extracted `load_module_from_path` in `scripts/_shared.py` so `scripts/process_gate.py::_mcp_problems` keeps `spec_from_file_location` single-sourced in `_shared.py`. Checked against `docs/review-levers.md`; no regressions. Nothing new.
+
+## Pass 12 — findings: 0
+
+A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

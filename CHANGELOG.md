@@ -91,6 +91,12 @@ version table being consulted.
 
 ## [Unreleased]
 
+- **Article 50 marking in use, reference example package imports, and trace graph surfacing** (Phase A, A7; Gap 8).
+  - **HTTP sidecar (`agentsmith/runtime_server.py`):** `POST /v1/complete` now emits `X-AI-Generated: true` and `X-AI-Provenance` HTTP response headers via `compliance.marking_headers(result.provenance)` alongside `provenance` in the JSON body (`contract/runtime/v1/protocol.md`).
+  - **Reference example (`examples/oil-price-agent/`):** moves all runtime imports from bare module names (`llm_gateway`, `idempotency`, `dead_letter`, `base_workflow`) to `agentsmith.*` package imports (dropping bare-import `sys.path` hacks and adding `ENV PYTHONPATH=/app` in `Dockerfile`), and propagates `provenance` and `marking_headers` through `run_prediction_activity` and `decide_action_activity`.
+  - **Compliance scratch template (`.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`):** `summarise()` now returns `(result.text, marking_headers(result.provenance))`.
+  - **Traceability graph (`scripts/trace_graph.py`):** adds derived `marks_output` edges (`file → agentsmith/compliance.py`, `symbol: "marking_headers"`) and `summary.marking_callers` using AST call detection over KG-indexed compliance importers.
+
 - **Code-health check v1 (warning only, D5) and Ops Portal ESLint** (Phase A, A6).
   - **Tenant CI size and complexity budgets (warning only in 4.1.1 per D5; failing from 4.2.0):** `workflow-templates/ci-python-fastapi.yml` adds a non-blocking Ruff check (`C901`, `PLR0911`, `PLR0912`, `PLR0913`, `PLR0915`), and `workflow-templates/ci-ts-react.yml` runs pinned `eslint@9.39.5` + `typescript-eslint@8.56.0` in `$RUNNER_TEMP` checking `complexity` (10), `max-lines` (300), `max-lines-per-function` (60), `max-depth` (4), `max-params` (5), and `max-statements` (50) without modifying the tenant's repository or dependencies. Breaches emit a `::warning title=Code health budget exceeded::` annotation without failing CI.
   - **Ops Portal ESLint (`portal/`):** restores `npm run lint` (`eslint .`) using `eslint@9.39.5`, `eslint-config-next@16.4.5`, and `portal/eslint.config.mjs` (code-health budgets at `warn` per D5), wires `npm run lint` into `.github/workflows/self-test.yml`'s `portal` job (`# agentsmith:gate no-services`), deduplicates `CostChart` / `ThemeToggle` dark-mode observation into `portal/lib/useDarkMode.ts`, fixes pre-existing React/TS lint findings, and refreshes `THIRD_PARTY_LICENSES.md`.

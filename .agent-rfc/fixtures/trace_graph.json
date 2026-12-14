@@ -135,6 +135,26 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/article50-marking.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/runtime_server.py",
+    "agentsmith/test/test_compliance_runtime.py",
+    "agentsmith/test/test_reference_example.py",
+    "contract/runtime/v1/protocol.md",
+    "examples/oil-price-agent/**",
+    ".github/scratch-tenants/apps/python-dubai-gov/app/workflows.py",
+    "scripts/trace_graph.py",
+    "scripts/test/test_trace_graph.py",
+    "docs/PRODUCT_BACKLOG.md",
+    "docs/PRODUCT_ARCHIVE.md",
+    "docs/UserManual.md",
+    "CHANGELOG.md"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/artifact-consolidation.md",
    "type": "design",
    "status": "done",
@@ -2883,6 +2903,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/article50-marking.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/artifact-consolidation.md",
    "type": "review",
    "passes": [
@@ -3298,6 +3333,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -3344,6 +3383,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -3367,6 +3410,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -3389,6 +3436,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -3599,6 +3650,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -3655,6 +3710,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -3862,6 +3921,10 @@
     ],
     [
      10,
+     0
+    ],
+    [
+     11,
      0
     ]
    ],
@@ -4552,6 +4615,10 @@
     [
      39,
      0
+    ],
+    [
+     40,
+     0
     ]
    ],
    "signoff": true
@@ -4805,6 +4872,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -5109,6 +5180,10 @@
     ],
     [
      11,
+     0
+    ],
+    [
+     12,
      0
     ]
    ],
@@ -5474,6 +5549,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -5608,6 +5687,10 @@
     ],
     [
      14,
+     0
+    ],
+    [
+     15,
      0
     ]
    ],
@@ -6004,6 +6087,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -6223,6 +6310,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -6464,6 +6555,10 @@
     ],
     [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -6994,6 +7089,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -7159,7 +7258,7 @@
   {
    "id": ".github/scratch-tenants/apps/python-dubai-gov/app/workflows.py",
    "type": "file",
-   "loc": 19,
+   "loc": 22,
    "in_kg": false,
    "symbols": 0
   },
@@ -8237,7 +8336,7 @@
   {
    "id": "agentsmith/runtime_server.py",
    "type": "file",
-   "loc": 224,
+   "loc": 229,
    "in_kg": true,
    "symbols": 17
   },
@@ -8342,9 +8441,9 @@
   {
    "id": "agentsmith/test/test_compliance_runtime.py",
    "type": "test",
-   "loc": 1178,
+   "loc": 1222,
    "in_kg": true,
-   "symbols": 122
+   "symbols": 126
   },
   {
    "id": "agentsmith/test/test_config.py",
@@ -8643,9 +8742,9 @@
   {
    "id": "agentsmith/test/test_reference_example.py",
    "type": "test",
-   "loc": 252,
+   "loc": 294,
    "in_kg": true,
-   "symbols": 26
+   "symbols": 27
   },
   {
    "id": "agentsmith/test/test_registry_shapes.py",
@@ -8867,14 +8966,14 @@
   {
    "id": "examples/oil-price-agent/trigger_workflow.py",
    "type": "file",
-   "loc": 123,
+   "loc": 119,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "examples/oil-price-agent/worker.py",
    "type": "file",
-   "loc": 179,
+   "loc": 172,
    "in_kg": true,
    "symbols": 5
   },
@@ -8888,14 +8987,14 @@
   {
    "id": "examples/oil-price-agent/workflows/activities.py",
    "type": "file",
-   "loc": 275,
+   "loc": 281,
    "in_kg": true,
    "symbols": 11
   },
   {
    "id": "examples/oil-price-agent/workflows/oil_price_workflow.py",
    "type": "file",
-   "loc": 181,
+   "loc": 178,
    "in_kg": true,
    "symbols": 5
   },
@@ -11366,9 +11465,9 @@
   {
    "id": "scripts/test/test_trace_graph.py",
    "type": "test",
-   "loc": 118,
+   "loc": 180,
    "in_kg": true,
-   "symbols": 11
+   "symbols": 13
   },
   {
    "id": "scripts/test/test_trajectory_evals.py",
@@ -11443,9 +11542,9 @@
   {
    "id": "scripts/trace_graph.py",
    "type": "file",
-   "loc": 311,
+   "loc": 337,
    "in_kg": true,
-   "symbols": 14
+   "symbols": 15
   },
   {
    "id": "scripts/verify_judge_route.py",
@@ -11873,7 +11972,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 334
+   "resolves": 336
   },
   {
    "from": "REQ-B7",
@@ -12742,6 +12841,24 @@
   {
    "from": "agentsmith/test/test_rag_poison_guard.py",
    "to": "agentsmith/vector_store.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_reference_example.py",
+   "to": "agentsmith/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_reference_example.py",
+   "to": "agentsmith/compliance.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_reference_example.py",
+   "to": "agentsmith/llm_gateway.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -16502,6 +16619,24 @@
    "kind": "derived"
   },
   {
+   "from": "agentsmith/test/test_reference_example.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_reference_example.py",
+   "to": "agentsmith/compliance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_reference_example.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "agentsmith/test/test_registry_shapes.py",
    "to": "agentsmith/input_guardrail.py",
    "type": "imports",
@@ -17054,8 +17189,26 @@
    "kind": "derived"
   },
   {
+   "from": "examples/oil-price-agent/worker.py",
+   "to": "agentsmith/workflows/base_workflow.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "examples/oil-price-agent/workflows/activities.py",
+   "to": "agentsmith/compliance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "examples/oil-price-agent/workflows/activities.py",
    "to": "agentsmith/config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "examples/oil-price-agent/workflows/activities.py",
+   "to": "agentsmith/dead_letter.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -17067,7 +17220,25 @@
   },
   {
    "from": "examples/oil-price-agent/workflows/activities.py",
+   "to": "agentsmith/idempotency.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "examples/oil-price-agent/workflows/activities.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "examples/oil-price-agent/workflows/activities.py",
    "to": "agentsmith/tracing.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "examples/oil-price-agent/workflows/oil_price_workflow.py",
+   "to": "agentsmith/workflows/base_workflow.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -22638,6 +22809,20 @@
    "to": "templates/onprem-deploy/scripts/_env.py",
    "type": "imports",
    "kind": "derived"
+  },
+  {
+   "from": "agentsmith/runtime_server.py",
+   "to": "agentsmith/compliance.py",
+   "type": "marks_output",
+   "kind": "derived",
+   "symbol": "marking_headers"
+  },
+  {
+   "from": "examples/oil-price-agent/workflows/activities.py",
+   "to": "agentsmith/compliance.py",
+   "type": "marks_output",
+   "kind": "derived",
+   "symbol": "marking_headers"
   }
  ],
  "summary": {
@@ -22645,13 +22830,14 @@
    "file": 299,
    "test": 239,
    "requirement": 65,
-   "design": 159,
-   "review": 169
+   "design": 160,
+   "review": 170
   },
   "edges": {
-   "imports:derived": 1281,
+   "imports:derived": 1290,
    "evidence:declared": 49,
-   "exercises:derived": 506
+   "exercises:derived": 509,
+   "marks_output:derived": 2
   },
   "requirements": {
    "REQ-B1": {
@@ -22673,7 +22859,7 @@
     "evidence_files": 188,
     "designs": null,
     "code_files": 135,
-    "tests": 71
+    "tests": 72
    },
    "REQ-B4": {
     "title": "Security",
@@ -22691,7 +22877,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 334,
+    "evidence_files": 336,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -23498,6 +23684,10 @@
    "templates/onprem-deploy/scripts/render-traefik-config.py"
   ],
   "files_no_design": null,
+  "marking_callers": [
+   "agentsmith/runtime_server.py",
+   "examples/oil-price-agent/workflows/activities.py"
+  ],
   "hot_fixes_since": null
  }
 }

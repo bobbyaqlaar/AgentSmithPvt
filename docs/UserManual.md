@@ -597,7 +597,7 @@ stopped, or classified data would leave the boundary. The rest of the app keeps 
 
 **MCP servers.** `agentsmith compliance mcp-pin` records each server in `.mcp.json` and a hash of every tool definition; `mcp-verify` asks again at deploy and fails on any change.
 
-**Marking AI output.** Every completion carries `provenance`: a machine-readable mark with the model, time and a digest, signed when `COMPLIANCE_RECORD_KEY` is set. `compliance.marking_headers()` renders it for HTTP. Passing it on to the end user is the application's job.
+**Marking AI output.** Every completion carries `provenance`: a machine-readable mark with the model, time and a digest, signed when `COMPLIANCE_RECORD_KEY` is set. `compliance.marking_headers()` renders it as `X-AI-Generated` and `X-AI-Provenance` HTTP headers. The runtime sidecar (`POST /v1/complete`), the reference example (`examples/oil-price-agent/`), and the `dubai-gov` scratch template emit these headers; passing them on to the end user is the application's job.
 
 **Evals need data and a judge before CI can go green.** On the profile a suite that was not judged fails, and the option to make it warn is removed. Add `golden_evals.json`, `hallucination_evals.json` and `fairness_evals.json` under `.agent-rfc/fixtures/`, and declare a `judge` role on a model inside your boundary. Datasets without a reachable judge end as `no_verdict`, which fails too.
 

@@ -170,8 +170,11 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
    templates (`workflow-templates/ci-python-fastapi.yml` via Ruff `C901`/`PLR0911`/`PLR0912`/`PLR0913`/`PLR0915`;
    `workflow-templates/ci-ts-react.yml` via pinned `eslint@9.39.5` + `typescript-eslint@8.56.0`), warning only (D5),
    plus ESLint (`eslint-config-next`, `npm run lint`, D5 code-health rules at `warn`) wired into `portal/` and Self-Test.
-7. **A7 Article 50 marking in use (s41).** The templates and the reference example pass `marking_headers()` to
-   users (gap 8); the example moves to package imports in the same change.
+7. **A7 Article 50 marking in use (s41). Done 2026-12-14 (`article50-marking`).** `agentsmith/runtime_server.py`
+   (`POST /v1/complete`), `examples/oil-price-agent/` (`run_prediction_activity` and `decide_action_activity`), and
+   `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py` pass `compliance.marking_headers()` (`X-AI-Generated`,
+   `X-AI-Provenance`) alongside completions (gap 8); `examples/oil-price-agent/` moves to `agentsmith.*` package imports;
+   `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges in `.agent-rfc/fixtures/trace_graph.json`.
 8. **A8 Backlog refresh (s42).** Move `AGENTIC-1`, `AGENTIC-2` and `DEP-1` to the archive; mark what the launch-plan
    review found partly built in "Glaring gaps"; tick Stage 2 step 19 for the profile; close Stage 1 steps 13 and 14
    into the burn-down; refresh the `sys.stdin.read()` line numbers.
@@ -347,11 +350,12 @@ Each was checked absent from the code on 2026-11-03.
 7. **GenAI names are optional beside `llm.*`.** Emitted since 4.1.0, pinned to a development commit of `open-telemetry/semantic-conventions-genai`. **Trigger:** upstream marks them stable, then a telemetry contract version 2 makes them required.
 8. **EU AI Act Article 50 and Article 19: part done.** Mapped in `docs/security-framework-map.md`, dates confirmed in
    Regulation (EU) 2026/1744. Every gateway completion now carries an Article 50(2) mark (`provenance`, `agentsmith/compliance.py`),
-   on or off the profile, and tenants have it from 4.1.0. Still open: each application must pass the mark to its
-   users (`marking_headers`). Marking was due by 2 December 2026 for systems already on the market. For Article 19, the profile
-   declares `retention_days` and `agentsmith ops purge` applies it to run history, but that obligation is attested and no gate
-   reads the period. **Fix:** a declared retention period the gate reads. *After launch.* `compliance.marking_headers()` is
-   shipped and tested; Phase A item A7 (2026-12-12) puts it in the templates and the reference example.
+   on or off the profile, and tenants have it from 4.1.0. **Article 50 marking in templates and reference example closed
+   2026-12-14 (`article50-marking`, Phase A A7):** `agentsmith/runtime_server.py` (`POST /v1/complete`),
+   `examples/oil-price-agent/`, and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py` emit
+   `compliance.marking_headers()`, and `scripts/trace_graph.py` surfaces `marking_callers`. Still open: for Article 19,
+   the profile declares `retention_days` and `agentsmith ops purge` applies it to run history, but that obligation is
+   attested and no gate reads the period. **Fix:** a declared retention period the gate reads. *After launch.*
 9. **Trajectory evals stop short of approvals and CI.** The `trajectory` suite grades a run's tool calls (order, required, forbidden, count). Still open: "approved before", which needs human decisions on spans, and a template CI job that runs the suite. **Trigger:** a tenant with a trajectory dataset.
 10. **Text laundered past `SEC-CIAGENT-001`.** The control reads workflows for attacker-controlled event text reaching a coding agent. It does not follow step outputs, files or scripts a workflow calls. **Trigger:** a report of one of those routes in use.
 11. **Edit-time enforcement on two of six IDEs.** Copilot, Codex, Gemini CLI and Antigravity read the rule files and are stopped at commit and in CI. **Owner's decision (2026-11-10):** wait for real sessions to confirm each hook format, and say so in the documentation (done in 4.1.0). The token trailer waits for the same confirmation. **Trigger:** a real session of one of them.

@@ -8,18 +8,20 @@ from __future__ import annotations
 import ast
 import asyncio
 import importlib.util
+import json
 import sys
-import types
 from pathlib import Path
 
 import pytest
+
+from agentsmith import compliance, llm_gateway
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAMPLE = ROOT / "examples" / "oil-price-agent"
 
 
 def _load(name: str, path: Path):
-    for p in (EXAMPLE, EXAMPLE / "workflows", ROOT / "agentsmith", ROOT / "agentsmith" / "workflows"):
+    for p in (ROOT, EXAMPLE, EXAMPLE / "workflows"):
         if str(p) not in sys.path:
             sys.path.insert(0, str(p))
     spec = importlib.util.spec_from_file_location(name, path)
@@ -72,6 +74,7 @@ def test_the_answer_is_read_from_its_json_object_or_asks_a_human(activities, tex
 
 def test_the_prediction_activity_states_its_data_class_and_carries_the_requester(activities, monkeypatch):
     calls: list[dict] = []
+    answer = '```json\n{"prediction": 71.0, "confidence": 0.8}\n```'
 
     class _Gateway:
         def __init__(self, tenant_id):
@@ -79,9 +82,11 @@ def test_the_prediction_activity_states_its_data_class_and_carries_the_requester
 
         async def complete(self, **kwargs):
             calls.append(kwargs)
-            return types.SimpleNamespace(text='```json\n{"prediction": 71.0, "confidence": 0.8}\n```', cost_usd=0.0)
+            return llm_gateway.CompletionResult(
+                text=answer, model_used="llama3.2:3b", input_tokens=1, output_tokens=1, cost_usd=0.0
+            )
 
-    monkeypatch.setitem(sys.modules, "llm_gateway", types.SimpleNamespace(LLMGateway=_Gateway))
+    monkeypatch.setattr(llm_gateway, "LLMGateway", _Gateway)
     monkeypatch.delenv("PREDICTION_DATA_CLASS", raising=False)
     payload = {"tenant_id": "t", "price_series": [70, 71, 69, 72, 95], "workflow_run_id": "wf-1",
                "requested_by": "requester@example.test"}
@@ -89,10 +94,45 @@ def test_the_prediction_activity_states_its_data_class_and_carries_the_requester
     assert calls[0]["data_class"] == "internal"
     assert out["requested_by"] == "requester@example.test"
     assert (out["prediction"], out["confidence"], out["is_anomaly"], out["needs_hitl"]) == (71.0, 0.8, True, True)
+    assert out["marking_headers"]["X-AI-Generated"] == "true"
+    header_mark = json.loads(out["marking_headers"]["X-AI-Provenance"])
+    assert header_mark == out["provenance"]
+    assert compliance.verify_marking(answer, header_mark)
+
+    decided = asyncio.run(activities.decide_action_activity(out))
+    assert decided["status"] == "success"
+    assert decided["provenance"] == out["provenance"]
+    assert decided["marking_headers"] == out["marking_headers"]
 
     monkeypatch.setenv("PREDICTION_DATA_CLASS", "confidential")
     asyncio.run(activities.run_prediction_activity({**payload, "workflow_run_id": "wf-2"}))
     assert calls[1]["data_class"] == "confidential"
+
+
+def test_the_example_uses_package_imports_not_bare_runtime_modules():
+    bare_runtime = {
+        "base_workflow",
+        "compliance",
+        "config",
+        "dead_letter",
+        "environment",
+        "idempotency",
+        "llm_gateway",
+        "moderation",
+        "temporal_client",
+        "tracing",
+    }
+    offenders: list[str] = []
+    for path in sorted(EXAMPLE.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module in bare_runtime:
+                offenders.append(f"{path.relative_to(ROOT)}:{node.lineno} from {node.module}")
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name in bare_runtime:
+                        offenders.append(f"{path.relative_to(ROOT)}:{node.lineno} import {alias.name}")
+    assert offenders == []
 
 
 # ── The prediction span shadow evals judge (.agent-rfc/designs/shadow-evals-on-a-staging-run.md) ──
@@ -106,9 +146,11 @@ def _predict(activities, monkeypatch, spans, environment: str, traced: str | Non
             self.tenant_id = tenant_id
 
         async def complete(self, **kwargs):
-            return types.SimpleNamespace(text=_ANSWER, cost_usd=0.0)
+            return llm_gateway.CompletionResult(
+                text=_ANSWER, model_used="llama3.2:3b", input_tokens=1, output_tokens=1, cost_usd=0.0
+            )
 
-    monkeypatch.setitem(sys.modules, "llm_gateway", types.SimpleNamespace(LLMGateway=_Gateway))
+    monkeypatch.setattr(llm_gateway, "LLMGateway", _Gateway)
     monkeypatch.setenv("ENVIRONMENT", environment)
     if traced is None:
         monkeypatch.delenv("PREDICTION_TRACE_PAYLOADS", raising=False)

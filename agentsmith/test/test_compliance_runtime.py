@@ -475,6 +475,50 @@ def test_a_blocked_answer_is_not_a_server_error(sidecar, monkeypatch):
     assert response.status_code == 422 and response.json()["blocked"] is True
 
 
+def test_sidecar_complete_emits_article50_marking_headers(sidecar, monkeypatch):
+    from agentsmith import runtime_server
+    from agentsmith.llm_gateway import CompletionResult
+
+    class _FakeGateway:
+        async def complete(self, prompt, **_kwargs):
+            return CompletionResult(
+                text=f"echo:{prompt}", model_used="m", input_tokens=1, output_tokens=1, cost_usd=0.0
+            )
+
+    monkeypatch.setattr(runtime_server, "_gateway", lambda _tenant: _FakeGateway())
+    response = _call(sidecar, "/v1/complete", {"prompt": "hello", "data_class": "open"})
+    assert response.status_code == 200
+    body = response.json()
+    assert response.headers["x-ai-generated"] == "true"
+    header_mark = json.loads(response.headers["x-ai-provenance"])
+    assert header_mark == body["provenance"]
+    assert c.verify_marking("echo:hello", header_mark)
+
+
+def test_dubai_gov_scratch_template_returns_marking_headers():
+    import asyncio
+    import importlib.util
+
+    from agentsmith.llm_gateway import CompletionResult
+
+    wf_path = Path(__file__).resolve().parents[2] / ".github/scratch-tenants/apps/python-dubai-gov/app/workflows.py"
+    spec = importlib.util.spec_from_file_location("scratch_dubai_workflows", wf_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    class _FakeGateway:
+        async def complete(self, text, **_kwargs):
+            return CompletionResult(
+                text=f"summary:{text}", model_used="m", input_tokens=1, output_tokens=1, cost_usd=0.0
+            )
+
+    text, headers = asyncio.run(mod.summarise(_FakeGateway(), "doc"))
+    assert text == "summary:doc"
+    assert headers["X-AI-Generated"] == "true"
+    assert c.verify_marking("summary:doc", json.loads(headers["X-AI-Provenance"]))
+
+
 def test_one_gateway_per_app(monkeypatch):
     from agentsmith import llm_gateway, runtime_server
 

@@ -13,26 +13,22 @@ will pause and wait for an approval signal (see resolve_hitl.py).
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 # ── Runtime path setup ────────────────────────────────────────────────────────
-# Prefer AGENTSMITH_DIR (set in ~/.zshrc); fall back to relative path from
-# inside the framework tree (examples/oil-price-agent/ → ../../agentsmith).
-_agentsmith_dir = os.environ.get("AGENTSMITH_DIR")
-if _agentsmith_dir:
-    _runtime_root = Path(_agentsmith_dir) / "agentsmith"
-else:
-    _runtime_root = Path(__file__).resolve().parent.parent.parent / "agentsmith"
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))  # tenant root
-sys.path.insert(
-    0, str(Path(__file__).resolve().parent / "workflows")
-)  # bare workflow/activity imports
-sys.path.insert(0, str(_runtime_root))  # framework runtime
-sys.path.insert(0, str(_runtime_root / "workflows"))  # base_workflow etc.
+# Ensure `agentsmith` is importable when running from a source checkout without
+# `pip install agentsmith-runtime`.
+if importlib.util.find_spec("agentsmith") is None:
+    _agentsmith_dir = os.environ.get("AGENTSMITH_DIR")
+    _framework_root = (
+        Path(_agentsmith_dir) if _agentsmith_dir else Path(__file__).resolve().parent.parent.parent
+    )
+    if str(_framework_root) not in sys.path:
+        sys.path.insert(0, str(_framework_root))
 # ─────────────────────────────────────────────────────────────────────────────
 
 try:

@@ -65,4 +65,8 @@ Gates run locally:         Python 3.11 venv (`requirements.lock` + `requirements
 
 Levers reviewed: `single-source-of-truth`, `one-catalog`, `grep-for-siblings`, `encrypted-in-transit-and-at-rest`, `validate-on-the-receiving-side`, `prove-it-fails-first`, `test-the-contract`, `fixture-truth`, `every-line-earns-its-place`, `run-the-gates-ci-lists`
 
-KG query: kg:975a5b0a5919
+KG query: kg:3324def8ae73
+
+## Pass 7 — findings: 0
+
+A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

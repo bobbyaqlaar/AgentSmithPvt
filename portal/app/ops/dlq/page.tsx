@@ -29,7 +29,7 @@ export default async function DLQPage() {
       {!dlq.wired ? (
         <p className="text-amber-700 dark:text-amber-400">
           Not wired — no worker has constructed a <code>DeadLetterQueue</code> against this database yet.
-          The table is created on first use, not by this portal's migration (see db/schema.sql).
+          The table is created on first use, not by this portal&apos;s migration (see db/schema.sql).
         </p>
       ) : (
         <>

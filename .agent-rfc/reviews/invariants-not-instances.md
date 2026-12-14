@@ -547,7 +547,7 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:975a5b0a5919
+KG query: kg:3324def8ae73
 
 ## Pass 36 — findings: 0
 
@@ -560,3 +560,7 @@ A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance
 ## Pass 38 — findings: 0
 
 A5 follow-up (`safety-switches`): extracted `load_module_from_path` in `scripts/_shared.py` so `scripts/process_gate.py::_mcp_problems` keeps `spec_from_file_location` single-sourced in `_shared.py`. Checked against `docs/review-levers.md`; no regressions. Nothing new.
+
+## Pass 39 — findings: 0
+
+A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

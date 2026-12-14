@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { CostByPeriod } from "@/lib/cost";
+import { useIsDark } from "@/lib/useDarkMode";
 
 export function CostChart({ history }: { history: CostByPeriod[] }) {
   // Recharts renders raw SVG presentational attributes (stroke/fill), which
@@ -10,13 +10,7 @@ export function CostChart({ history }: { history: CostByPeriod[] }) {
   // CSS does — read the `dark` class on <html> directly instead (same
   // source of truth as components/ui/ThemeToggle.tsx) for the few colors
   // that need to flip between light/dark.
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-    const observer = new MutationObserver(() => setIsDark(document.documentElement.classList.contains("dark")));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
+  const isDark = useIsDark(false);
 
   if (history.length === 0) {
     return (

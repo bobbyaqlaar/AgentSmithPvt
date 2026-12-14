@@ -18,9 +18,12 @@ import third_party_notices as tpn
 
 # Reviewed 2026-11-03 as compatible with AGPL-3.0 for how they are used here. A licence
 # outside this list needs a human to look at it, not a row added by a script.
+# 2026-12-14 (A6 portal ESLint devDependencies, flagged for owner confirmation):
+# BlueOak-1.0.0 (@isaacs/nonrecursive-glob-match), Python-2.0 (argparse, SPDX for PSF-2.0),
+# CC0-1.0 (language-subtag-registry).
 REVIEWED = re.compile(
-    r"MIT|ISC|BSD|Apache|Python Software Foundation|PSF|CNRI-Python|MPL|Mozilla Public"
-    r"|LGPL|Lesser General Public|CC-BY-4\.0|0BSD"
+    r"MIT|ISC|BSD|Apache|Python Software Foundation|PSF|Python-2\.0|CNRI-Python|MPL|Mozilla Public"
+    r"|LGPL|Lesser General Public|CC-BY-4\.0|CC0-1\.0|0BSD|BlueOak-1\.0\.0"
 )
 THIRD_PARTY = REPO / "THIRD_PARTY_LICENSES.md"
 

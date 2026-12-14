@@ -52,8 +52,12 @@ Gates run locally:         in a Python 3.11 venv from `requirements.lock`: full 
 
 Levers reviewed: `pin-unremovable-duplicates`, `single-source-of-truth`, `supply-chain-is-pinned`, `security-gates-in-ci`, `runnable-docs`, `every-line-earns-its-place`, `search-before-writing`, `guards-must-be-able-to-fail`, `test-that-cannot-fail`, `docs-match-behaviour`, `prove-it-fails-first`, `run-the-gates-ci-lists`
 
-KG query: kg:7e56276fafb7
+KG query: kg:3324def8ae73
 
 ## Pass 4 — findings: 0
 
 A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 5 — findings: 0
+
+A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

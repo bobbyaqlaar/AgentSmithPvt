@@ -91,7 +91,7 @@ Gates run: the full suites; ruff; the process gate against the commit.
 
 Levers reviewed: `docs-match-behaviour`.
 
-KG query: kg:a456cebfee82
+KG query: kg:3324def8ae73
 
 ## Pass 7 — findings: 0
 
@@ -102,3 +102,7 @@ KG query: kg:a456cebfee82
 cloud off, and Ollama reads it, not AgentSmith. Checked against `docs/review-levers.md` (`guards-must-be-able-to-fail`,
 `declared-vs-enforced`): the entry carries its reason; `test_allowlist_entries_are_still_orphans` still holds it to
 being read by nothing here, so if AgentSmith ever reads it the allowlist must shrink; both tests in the file pass.
+
+## Pass 8 — findings: 0
+
+A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

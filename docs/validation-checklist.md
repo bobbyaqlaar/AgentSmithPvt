@@ -163,6 +163,7 @@ CI stays the authority.
 | AgentSmith's own evidence for its provider obligations | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `python3 scripts/compliance_port.py provider-evidence --out provider-evidence.json` | needs services |
 | bash -n / zsh -n syntax check | `.github/workflows/self-test.yml` · Shell scripts | (script) | yes |
 | npx tsc --noEmit — the portal type-checks | `.github/workflows/self-test.yml` · Ops Portal (Next.js) | `npx tsc --noEmit` | yes |
+| npm run lint — the portal lints (code health warns per D5) | `.github/workflows/self-test.yml` · Ops Portal (Next.js) | `npm run lint` | yes |
 | npm test — cross-tenant isolation (no DB required) | `.github/workflows/self-test.yml` · Ops Portal (Next.js) | `npm test` | yes |
 | npm run test:db — audit log HMAC sign/verify + tamper detection | `.github/workflows/self-test.yml` · Ops Portal (Next.js) | `npm run test:db` | needs services |
 | npm run build — the portal builds | `.github/workflows/self-test.yml` · Ops Portal (Next.js) | `npm run build` | needs services |

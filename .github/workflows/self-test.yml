@@ -338,6 +338,9 @@ jobs:
         # `no-services` is the useful one here: a type check wants no database,
         # and npx ships wherever node does.
         run: npx tsc --noEmit
+      - name: "npm run lint — the portal lints (code health warns per D5)"
+        # agentsmith:gate no-services
+        run: npm run lint
       - run: npm run db:migrate
       - name: "npm test — cross-tenant isolation (no DB required)"
         # agentsmith:gate no-services

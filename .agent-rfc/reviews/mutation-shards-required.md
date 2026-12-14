@@ -186,4 +186,8 @@ The author's check of the fixes for Pass 6's R4 and R5, the two it left open, on
 
 All six findings of Pass 6 are now closed.
 
-KG query: kg:e260d53c7533
+KG query: kg:3324def8ae73
+
+## Pass 9 — findings: 0
+
+A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

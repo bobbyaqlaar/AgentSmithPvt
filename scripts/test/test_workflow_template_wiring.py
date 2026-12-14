@@ -28,6 +28,8 @@ ahead of the other silently again.
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -262,3 +264,57 @@ def test_a_template_does_not_state_the_provider_is_private(name: str) -> None:
     assert "agentsmith is private" not in text, (
         f"{name} states the provider's visibility as a fact — say what the secret is for instead"
     )
+
+
+# ── Code-health budgets (Phase A, A6, D5: warning only in 4.1.1) ────────────
+
+CODE_HEALTH_STEP = "Code health (size & complexity, warning only)"
+TS_HEALTH_RULES = ("complexity", "max-lines", "max-lines-per-function", "max-depth", "max-params", "max-statements")
+
+
+def _template_step(template: str, name: str) -> dict:
+    doc = yaml.safe_load((TEMPLATES / template).read_text(encoding="utf-8"))
+    for step in doc["jobs"]["guardrails"]["steps"]:
+        if step.get("name") == name:
+            return step
+    raise AssertionError(f"{template}: missing step {name!r}")
+
+
+@pytest.mark.parametrize("template", ("ci-python-fastapi.yml", "ci-ts-react.yml"))
+def test_code_health_step_is_warning_only_per_d5(template: str) -> None:
+    step = _template_step(template, CODE_HEALTH_STEP)
+    assert step.get("continue-on-error") is True, f"{template}: code-health must warn only in 4.1.1 (D5)"
+    assert "::warning title=Code health budget exceeded::" in step["run"]
+
+
+def test_python_code_health_step_catches_over_budget_and_passes_clean(tmp_path: Path) -> None:
+    ruff = shutil.which("ruff")
+    if ruff is None:
+        pytest.skip("ruff not installed")
+    step = _template_step("ci-python-fastapi.yml", CODE_HEALTH_STEP)
+    assert "ruff check --select C901,PLR0911,PLR0912,PLR0913,PLR0915 ." in step["run"]
+
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    (clean / "ok.py").write_text("def add(a: int, b: int) -> int:\n    return a + b\n", encoding="utf-8")
+    ok = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=clean, capture_output=True, text=True, check=False)
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    (bad / "too_many.py").write_text(
+        "def f(a: int, b: int, c: int, d: int, e: int, g: int) -> int:\n    return a + b + c + d + e + g\n",
+        encoding="utf-8",
+    )
+    warn = subprocess.run(["bash", "-e", "-c", step["run"]], cwd=bad, capture_output=True, text=True, check=False)
+    assert warn.returncode == 1
+    assert "PLR0913" in warn.stdout
+    assert "::warning title=Code health budget exceeded::" in warn.stdout
+
+
+def test_ts_code_health_step_pins_eslint_and_declares_all_six_budgets() -> None:
+    step = _template_step("ci-ts-react.yml", CODE_HEALTH_STEP)
+    run = step["run"]
+    assert '"eslint@9.39.5"' in run and '"typescript-eslint@8.56.0"' in run
+    for rule in TS_HEALTH_RULES:
+        assert rule in run, f"ci-ts-react.yml code-health config missing {rule}"

@@ -102,6 +102,38 @@ jobs:
         # agentsmith:gate
         run: '"$PM" run --if-present lint'
 
+      - name: "Code health (size & complexity, warning only)"
+        # Warning only in 4.1.1 (D5); promotes to a blocking gate in 4.2.0.
+        continue-on-error: true
+        run: |
+          TOOL_DIR="${RUNNER_TEMP:-/tmp}/agentsmith-eslint"
+          mkdir -p "$TOOL_DIR"
+          npm install --prefix "$TOOL_DIR" --no-save --no-package-lock --silent "eslint@9.39.5" "typescript-eslint@8.56.0"
+          cat > "$TOOL_DIR/eslint.config.mjs" <<'EOF'
+          import tseslint from "typescript-eslint";
+
+          export default [
+            { ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/coverage/**"] },
+            tseslint.configs.base,
+            {
+              files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+              languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+              rules: {
+                complexity: ["error", 10],
+                "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+                "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true, IIFEs: true }],
+                "max-depth": ["error", 4],
+                "max-params": ["error", 5],
+                "max-statements": ["error", 50],
+              },
+            },
+          ];
+          EOF
+          if ! "$TOOL_DIR/node_modules/.bin/eslint" --config "$TOOL_DIR/eslint.config.mjs" .; then
+            echo "::warning title=Code health budget exceeded::Size or complexity budget exceeded (warning only in 4.1.1; fails from 4.2.0)"
+            exit 1
+          fi
+
       - name: "Knowledge Graph is current (Pillar 2)"
         # agentsmith:gate
         # The committed graph against what the code maps to now, asked of the

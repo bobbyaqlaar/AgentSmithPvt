@@ -70,6 +70,15 @@ jobs:
         # agentsmith:gate
         run: ruff format --check .
 
+      - name: "Code health (size & complexity, warning only)"
+        # Warning only in 4.1.1 (D5); promotes to a blocking gate in 4.2.0.
+        continue-on-error: true
+        run: |
+          if ! ruff check --select C901,PLR0911,PLR0912,PLR0913,PLR0915 .; then
+            echo "::warning title=Code health budget exceeded::Size or complexity budget exceeded (warning only in 4.1.1; fails from 4.2.0)"
+            exit 1
+          fi
+
       - name: "Knowledge Graph is current (Pillar 2)"
         # agentsmith:gate
         # The committed graph against what the code maps to now, asked of the

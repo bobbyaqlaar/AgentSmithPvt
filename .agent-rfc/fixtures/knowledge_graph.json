@@ -4375,9 +4375,13 @@
         "test_every_stacks_ci_runs_the_security_port",
         "test_governance_steps_block_on_failure",
         "test_the_provider_checkout_falls_back_to_the_runs_own_token",
-        "test_a_template_does_not_state_the_provider_is_private"
+        "test_a_template_does_not_state_the_provider_is_private",
+        "_template_step",
+        "test_code_health_step_is_warning_only_per_d5",
+        "test_python_code_health_step_catches_over_budget_and_passes_clean",
+        "test_ts_code_health_step_pins_eslint_and_declares_all_six_budgets"
       ],
-      "last_modified": "2026-11-24T07:12:23Z",
+      "last_modified": "2026-12-14T13:56:06Z",
       "id": "scripts/test/test_workflow_template_wiring.py"
     },
     {
@@ -12059,6 +12063,31 @@
       "pillar": null,
       "created_at": "2026-12-13T19:38:01Z",
       "id": "rfc:reviews/safety-switches.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [
+        "useIsDark"
+      ],
+      "last_modified": "2026-12-13T21:24:09Z",
+      "id": "portal/lib/useDarkMode.ts"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Code-health check v1 (warning only, D5) and Ops Portal ESLint (Phase A, A6)",
+      "source_file": ".agent-rfc/designs/code-health-v1.md",
+      "pillar": null,
+      "created_at": "2026-12-14T12:37:46Z",
+      "id": "rfc:designs/code-health-v1.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review: code-health-v1",
+      "source_file": ".agent-rfc/reviews/code-health-v1.md",
+      "pillar": null,
+      "created_at": "2026-12-14T13:58:11Z",
+      "id": "rfc:reviews/code-health-v1.md"
     }
   ],
   "edges": [
@@ -16494,6 +16523,11 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "portal/components/CostChart.tsx",
+      "target": "portal/lib/useDarkMode.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "portal/components/DlqEntryCard.tsx",
       "target": "portal/components/ui/Badge.tsx"
     },
@@ -16876,6 +16910,11 @@
       "edge_type": "IMPORTS",
       "source": "portal/lib/promotions.ts",
       "target": "portal/lib/phoenix.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/components/ui/ThemeToggle.tsx",
+      "target": "portal/lib/useDarkMode.ts"
     },
     {
       "edge_type": "IMPORTS",

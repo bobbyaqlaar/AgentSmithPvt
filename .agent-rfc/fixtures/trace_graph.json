@@ -232,6 +232,33 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/code-health-v1.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "workflow-templates/ci-python-fastapi.yml",
+    "workflow-templates/ci-ts-react.yml",
+    "portal/package.json",
+    "portal/package-lock.json",
+    "portal/eslint.config.mjs",
+    "portal/lib/useDarkMode.ts",
+    "portal/components/CostChart.tsx",
+    "portal/components/ui/ThemeToggle.tsx",
+    "portal/app/ops/dlq/page.tsx",
+    "portal/postcss.config.mjs",
+    "portal/test/**",
+    ".github/workflows/self-test.yml",
+    "scripts/test/test_workflow_template_wiring.py",
+    "scripts/test/test_agpl_compliance.py",
+    "docs/PRODUCT_BACKLOG.md",
+    "docs/PRODUCT_ARCHIVE.md",
+    "docs/validation-checklist.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_LICENSES.md"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/code-volume-sweep.md",
    "type": "design",
    "status": "done",
@@ -2998,6 +3025,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/code-health-v1.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/code-volume-sweep.md",
    "type": "review",
    "passes": [
@@ -3298,6 +3340,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -3445,6 +3491,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -3545,6 +3595,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -3597,6 +3651,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -3800,6 +3858,10 @@
     ],
     [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -4486,6 +4548,10 @@
     [
      38,
      0
+    ],
+    [
+     39,
+     0
     ]
    ],
    "signoff": true
@@ -4885,6 +4951,10 @@
     ],
     [
      8,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -5399,6 +5469,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -5926,6 +6000,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -6141,6 +6219,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -6522,6 +6604,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -9278,7 +9364,7 @@
   {
    "id": "portal/components/CostChart.tsx",
    "type": "file",
-   "loc": 53,
+   "loc": 47,
    "in_kg": true,
    "symbols": 1
   },
@@ -9369,7 +9455,7 @@
   {
    "id": "portal/components/ui/ThemeToggle.tsx",
    "type": "file",
-   "loc": 38,
+   "loc": 33,
    "in_kg": true,
    "symbols": 1
   },
@@ -9379,6 +9465,13 @@
    "loc": 15,
    "in_kg": true,
    "symbols": 1
+  },
+  {
+   "id": "portal/eslint.config.mjs",
+   "type": "file",
+   "loc": 25,
+   "in_kg": false,
+   "symbols": 0
   },
   {
    "id": "portal/instrumentation.node.ts",
@@ -9696,6 +9789,13 @@
    "symbols": 8
   },
   {
+   "id": "portal/lib/useDarkMode.ts",
+   "type": "file",
+   "loc": 19,
+   "in_kg": true,
+   "symbols": 1
+  },
+  {
    "id": "portal/lib/widgetTokens.ts",
    "type": "file",
    "loc": 54,
@@ -9726,7 +9826,7 @@
   {
    "id": "portal/postcss.config.mjs",
    "type": "file",
-   "loc": 6,
+   "loc": 8,
    "in_kg": false,
    "symbols": 0
   },
@@ -9845,7 +9945,7 @@
   {
    "id": "portal/test/dlqCostWidget.test.ts",
    "type": "test",
-   "loc": 320,
+   "loc": 321,
    "in_kg": true,
    "symbols": 0
   },
@@ -9964,7 +10064,7 @@
   {
    "id": "portal/test/scripts.test.ts",
    "type": "test",
-   "loc": 18,
+   "loc": 81,
    "in_kg": true,
    "symbols": 0
   },
@@ -10503,7 +10603,7 @@
   {
    "id": "scripts/test/test_agpl_compliance.py",
    "type": "test",
-   "loc": 94,
+   "loc": 97,
    "in_kg": true,
    "symbols": 9
   },
@@ -11329,9 +11429,9 @@
   {
    "id": "scripts/test/test_workflow_template_wiring.py",
    "type": "test",
-   "loc": 264,
+   "loc": 320,
    "in_kg": true,
-   "symbols": 13
+   "symbols": 17
   },
   {
    "id": "scripts/third_party_notices.py",
@@ -11745,7 +11845,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 185
+   "resolves": 187
   },
   {
    "from": "REQ-B4",
@@ -11773,7 +11873,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 332
+   "resolves": 334
   },
   {
    "from": "REQ-B7",
@@ -11815,7 +11915,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 185
+   "resolves": 187
   },
   {
    "from": "agentsmith/test/_gateway_fixtures.py",
@@ -18562,6 +18662,12 @@
    "kind": "derived"
   },
   {
+   "from": "portal/components/CostChart.tsx",
+   "to": "portal/lib/useDarkMode.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "portal/components/DevBits.tsx",
    "to": "portal/components/ui/Badge.tsx",
    "type": "imports",
@@ -18636,6 +18742,12 @@
   {
    "from": "portal/components/StopControl.tsx",
    "to": "portal/lib/submitOnce.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/ui/ThemeToggle.tsx",
+   "to": "portal/lib/useDarkMode.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -22530,14 +22642,14 @@
  ],
  "summary": {
   "counts": {
-   "file": 297,
+   "file": 299,
    "test": 239,
    "requirement": 65,
-   "design": 158,
-   "review": 168
+   "design": 159,
+   "review": 169
   },
   "edges": {
-   "imports:derived": 1279,
+   "imports:derived": 1281,
    "evidence:declared": 49,
    "exercises:derived": 506
   },
@@ -22558,9 +22670,9 @@
    },
    "REQ-B3": {
     "title": "Observability, production",
-    "evidence_files": 186,
+    "evidence_files": 188,
     "designs": null,
-    "code_files": 133,
+    "code_files": 135,
     "tests": 71
    },
    "REQ-B4": {
@@ -22579,7 +22691,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 332,
+    "evidence_files": 334,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -22600,9 +22712,9 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 314,
+    "evidence_files": 316,
     "designs": null,
-    "code_files": 185,
+    "code_files": 187,
     "tests": 144
    },
    "REQ-B10": {
@@ -23359,6 +23471,7 @@
    "portal/lib/oidc.ts",
    "portal/lib/sessionRevocation.ts",
    "portal/lib/tokenRoutes.ts",
+   "portal/lib/useDarkMode.ts",
    "scripts/check_bare_except.py",
    "scripts/delivery_evidence.py",
    "scripts/delivery_model.py",

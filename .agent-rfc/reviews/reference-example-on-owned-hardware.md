@@ -116,8 +116,12 @@ Gates run: `ruff check .` clean; `pytest agentsmith/test/test_reference_example.
 
 Levers reviewed: `implemented-not-invoked`, `guards-must-be-able-to-fail`, `outage-is-not-a-finding`, `docs-match-behaviour`, `fix-the-class-not-the-case`, `screens-tell-the-truth`.
 
-KG query: kg:7e56276fafb7
+KG query: kg:503a434f46e9
 
 ## Pass 14 — findings: 0
 
 A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and `scripts/verify_judge_route.py`, judge calibration mismatch visibility (`calibrated_for`, `judge_calibration_warning`, launcher warning in `.githooks/process-gate`), and `S2-18` empty-input calibration cases in `fixtures/judge_calibration_base.json`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 15 — findings: 0
+
+A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

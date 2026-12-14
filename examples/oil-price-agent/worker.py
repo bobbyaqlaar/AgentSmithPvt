@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -21,28 +22,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "workflows"))
 
-# Locate the AgentSmith runtime — prefer AGENTSMITH_DIR env var (set in ~/.zshrc)
-# so this worker can run from any directory, not just from inside the framework tree.
-_agentsmith_dir = os.environ.get("AGENTSMITH_DIR")
-if _agentsmith_dir:
-    _runtime_root = Path(_agentsmith_dir) / "agentsmith"
-else:
-    # Fallback: assume worker.py is still inside examples/oil-price-agent/ (3 levels deep)
-    _runtime_root = Path(__file__).resolve().parent.parent.parent / "agentsmith"
+# Ensure the `agentsmith` package is importable when running from a source
+# checkout without `pip install agentsmith-runtime`.
+if importlib.util.find_spec("agentsmith") is None:
+    _agentsmith_dir = os.environ.get("AGENTSMITH_DIR")
+    _framework_root = (
+        Path(_agentsmith_dir) if _agentsmith_dir else Path(__file__).resolve().parent.parent.parent
+    )
+    if str(_framework_root) not in sys.path:
+        sys.path.insert(0, str(_framework_root))
 
-# oil_price_workflow.py subclasses BaseAgentWorkflow (agentsmith/workflows/) —
-# added here, not inside oil_price_workflow.py itself, because that file
-# defines the workflow class and gets re-imported by Temporal's sandbox
-# for determinism validation; a sys.path.insert(..., Path(...).resolve()...)
-# at THAT module's top level trips the sandbox's restriction on
-# pathlib.Path.resolve() (confirmed by running it — not a guess).
-sys.path.insert(0, str(_runtime_root))
-sys.path.insert(0, str(_runtime_root / "workflows"))
-
-from oil_price_workflow import OilPricePredictionWorkflow  # type: ignore  # noqa: E402
+from oil_price_workflow import OilPricePredictionWorkflow  # type: ignore
 # What the gate executes on a compliance profile (oil_price_workflow.py).
-from base_workflow import compliance_record_activity, dlq_enqueue_activity  # type: ignore  # noqa: E402
-from activities import (  # type: ignore  # noqa: E402
+from agentsmith.workflows.base_workflow import compliance_record_activity, dlq_enqueue_activity
+from activities import (  # type: ignore
     fetch_oil_price_activity,
     run_prediction_activity,
     decide_action_activity,

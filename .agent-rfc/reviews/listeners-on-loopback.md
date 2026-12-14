@@ -76,7 +76,7 @@ Gates run: `ruff check .` (0.15.20) clean; `pytest scripts/test/test_compose_por
 
 Levers reviewed: `declared-vs-enforced`, `guards-must-be-able-to-fail`, `ambiguous-signals`, `grep-for-siblings`, `docs-match-behaviour`, `runnable-docs`, `prove-it-fails-first`, `fix-the-class-not-the-case`.
 
-KG query: kg:ee2e61e6e2ac
+KG query: kg:503a434f46e9
 
 ## Pass 6 — findings: 0
 
@@ -96,3 +96,7 @@ services to `docker-compose.yml` and moves the Envoy overlay's image. Every new 
 containers both listen on every interface (`OLLAMA_HOST=0.0.0.0` from the image, Temporal's `--ip 0.0.0.0`), which a
 published port needs; the host side is loopback. Proven on alternate ports under a scratch project: each answered on
 `127.0.0.1`. In `templates/onprem-deploy/docker-compose.envoy.yml` only the image line changes; its listeners do not. The `KG query:` line names this change's scope, as the commit gate requires; it was `kg:40593bc79a03`.
+
+## Pass 9 — findings: 0
+
+A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

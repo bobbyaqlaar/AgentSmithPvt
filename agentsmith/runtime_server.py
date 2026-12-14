@@ -143,11 +143,13 @@ class Handler(BaseHTTPRequestHandler):
     tenant = ""
     token = ""
 
-    def _json(self, status: int, body: dict[str, Any]) -> None:
+    def _json(self, status: int, body: dict[str, Any], headers: Optional[dict[str, str]] = None) -> None:
         data = json.dumps(body, default=str).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(data)
 
@@ -177,7 +179,10 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}")
             if not isinstance(body, dict):
                 raise BadRequest("the body must be an object")
-            self._json(200, route(self.tenant, body))
+            result = route(self.tenant, body)
+            provenance = result.get("provenance") if self.path == "/v1/complete" else None
+            headers = compliance.marking_headers(provenance) if isinstance(provenance, dict) else None
+            self._json(200, result, headers=headers)
         except (BadRequest, json.JSONDecodeError) as exc:
             self._json(400, {"error": str(exc)})
         except compliance.ComplianceRefused as exc:

@@ -12,6 +12,7 @@ framework's agentsmith/ package rather than reaching into a sibling checkout.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import sys
@@ -29,36 +30,23 @@ except ImportError:
 
 
 def _ensure_runtime_on_path() -> None:
-    # Prefer AGENTSMITH_DIR (set in ~/.zshrc, or baked into a container
-    # image's ENV) — works regardless of where this file lives (inside the
-    # framework tree, copied to a tenant repo, or vendored into a container
-    # at a shallower depth than the framework tree, e.g. /app/workflows/).
+    if importlib.util.find_spec("agentsmith") is not None:
+        return
+    # Prefer AGENTSMITH_DIR (set in ~/.zshrc, or baked into a container image's
+    # ENV) so package imports (`agentsmith.*`) work without an editable install.
     agentsmith_dir = os.environ.get("AGENTSMITH_DIR")
     here = Path(__file__).resolve()
     candidates = []
     if agentsmith_dir:
-        candidates.append(Path(agentsmith_dir) / "agentsmith")
-    # Fallback 1: walk up from this file (works when inside framework tree:
-    # examples/oil-price-agent/workflows/ → parents[3] = framework root).
-    # Guarded — a container layout (/app/workflows/activities.py) has fewer
-    # than 4 parents and would otherwise raise IndexError before ever
-    # reaching the AGENTSMITH_DIR candidate above.
+        candidates.append(Path(agentsmith_dir))
     if len(here.parents) > 3:
-        candidates.append(here.parents[3] / "agentsmith")
-    # Fallback 2: vendored install location
-    candidates.append(Path.home() / ".agent-framework" / "agentsmith")
-    for candidate in candidates:
-        if not candidate.is_dir():
-            continue
-        if str(candidate) not in sys.path:
-            sys.path.insert(
-                0, str(candidate)
-            )  # bare imports, e.g. `from dead_letter import ...`
-        if str(candidate.parent) not in sys.path:
-            sys.path.insert(
-                0, str(candidate.parent)
-            )  # package imports, e.g. `import agentsmith.llm_gateway`
-        return
+        candidates.append(here.parents[3])
+    candidates.append(Path.home() / ".agent-framework")
+    for root in candidates:
+        if (root / "agentsmith").is_dir():
+            if str(root) not in sys.path:
+                sys.path.insert(0, str(root))
+            return
 
 
 _ensure_runtime_on_path()
@@ -153,9 +141,10 @@ async def run_prediction_activity(payload: dict) -> dict:
     observed price deviates more than ANOMALY_STD_DEV_THRESHOLD standard
     deviations from the trailing series, or when model confidence is low.
     """
-    from llm_gateway import LLMGateway  # type: ignore
-    from idempotency import make_key  # type: ignore
+    from agentsmith.compliance import marking_headers
     from agentsmith.environment import get_environment
+    from agentsmith.idempotency import make_key
+    from agentsmith.llm_gateway import LLMGateway
     from agentsmith.tracing import agent_span
 
     series = payload.get("price_series", [])
@@ -203,6 +192,7 @@ async def run_prediction_activity(payload: dict) -> dict:
     prediction, confidence = parse_prediction(result.text, latest)
 
     needs_hitl = is_anomaly or confidence < CONFIDENCE_HITL_THRESHOLD
+    provenance = result.provenance
     return {
         "tenant_id": tenant_id,
         "prediction": prediction,
@@ -210,6 +200,8 @@ async def run_prediction_activity(payload: dict) -> dict:
         "is_anomaly": is_anomaly,
         "needs_hitl": needs_hitl,
         "cost_usd": result.cost_usd,
+        "provenance": provenance,
+        "marking_headers": marking_headers(provenance) if isinstance(provenance, dict) else None,
         # Who asked for this run. On a compliance profile the portal refuses a
         # reviewer deciding a request they made themselves.
         "requested_by": payload.get("requested_by") or None,
@@ -234,7 +226,16 @@ async def decide_action_activity(payload: dict) -> dict:
         bad_keys = [
             k
             for k in payload
-            if k not in ("tenant_id", "is_anomaly", "needs_hitl", "cost_usd", "requested_by")
+            if k
+            not in (
+                "tenant_id",
+                "is_anomaly",
+                "needs_hitl",
+                "cost_usd",
+                "requested_by",
+                "provenance",
+                "marking_headers",
+            )
         ]
         raise ValueError(
             f"decide_action_activity payload missing required prediction/confidence fields "
@@ -242,17 +243,22 @@ async def decide_action_activity(payload: dict) -> dict:
         )
 
     # TODO (tenant implementation): place the order / fire the alert.
-    return {
+    result = {
         "status": "success",
         "prediction": payload.get("prediction"),
         "confidence": payload.get("confidence"),
     }
+    if "provenance" in payload:
+        result["provenance"] = payload["provenance"]
+    if "marking_headers" in payload:
+        result["marking_headers"] = payload["marking_headers"]
+    return result
 
 
 @activity.defn
 async def dead_letter_activity(payload: dict) -> dict:
     """Routed to when the HITL signal times out (24h) — see base_workflow.py."""
-    from dead_letter import DeadLetterQueue  # type: ignore
+    from agentsmith.dead_letter import DeadLetterQueue
 
     # Deterministic task_id (not a fresh uuid per call): if Temporal retries
     # THIS activity itself (e.g. a transient DB blip inside enqueue(), before

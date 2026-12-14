@@ -14,6 +14,9 @@ async def run_permit(workflow, tenant_id: str, request: dict, requested_by: str)
     )
 
 
-async def summarise(gateway, text: str) -> str:
+async def summarise(gateway, text: str) -> tuple[str, dict[str, str]]:
+    from agentsmith.compliance import marking_headers
+
     result = await gateway.complete(text, data_class="confidential")
-    return result.text
+    headers = marking_headers(result.provenance) if isinstance(result.provenance, dict) else {}
+    return result.text, headers

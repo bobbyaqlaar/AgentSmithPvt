@@ -49,18 +49,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import timedelta
 
-# agentsmith/ and agentsmith/workflows/ must already be on sys.path before this
-# module is imported — done by the importer (worker.py for real deployment;
-# test fixtures the same way), deliberately NOT here. This module defines
-# the workflow class, which Temporal's sandbox re-imports for determinism
-# validation — a sys.path.insert(..., Path(...).resolve()...) at this
-# module's top level trips the sandbox's restriction on
-# pathlib.Path.resolve() (confirmed by running it, not a guess).
-from base_workflow import (
+# `agentsmith` must already be importable before this module is loaded — set up
+# by the importer (worker.py or an installed `agentsmith-runtime` package), NOT
+# here. Temporal's sandbox re-imports workflow modules for determinism
+# validation, where top-level pathlib.Path.resolve() calls are disallowed.
+from agentsmith.workflows.base_workflow import (
     BaseAgentWorkflow,
     _HAS_TEMPORAL,
     workflow,
-)  # type: ignore
+)
 
 HITL_SIGNAL_TIMEOUT = timedelta(hours=24)
 

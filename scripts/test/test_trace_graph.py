@@ -116,3 +116,65 @@ def test_a_range_the_checkout_cannot_resolve_is_recorded_not_fatal(history_repo)
     document = trace_graph.Builder(history_repo).build("no-such-tag-anywhere", history=True)
     assert document["since"] is None and document["since_asked"] == "no-such-tag-anywhere"
     assert not any(n.get("in_range") for n in document["nodes"] if n["type"] == "commit")
+
+
+def test_marking_callers_surfaces_ast_call_sites_only(history_repo):
+    """Article 50 marking coverage: only real AST calls to marking_headers() count, never comments."""
+    def git(*args: str) -> None:
+        subprocess.run(["git", "-C", str(history_repo), *args], check=True, capture_output=True)
+
+    (history_repo / "agentsmith").mkdir(exist_ok=True)
+    (history_repo / "agentsmith/compliance.py").write_text("def marking_headers(m): return {}\n")
+    (history_repo / "app/marked.py").write_text(
+        "from agentsmith.compliance import marking_headers\n"
+        "def render(m): return marking_headers(m)\n"
+    )
+    (history_repo / "app/attr_marked.py").write_text(
+        "from agentsmith import compliance\n"
+        "def render(m): return compliance.marking_headers(m)\n"
+    )
+    (history_repo / "app/comment_only.py").write_text(
+        "from agentsmith import compliance\n"
+        "# TODO: call compliance.marking_headers(m)\n"
+        '"""mentions marking_headers() in a docstring only"""\n'
+    )
+    kg_path = history_repo / ".agent-rfc/fixtures/knowledge_graph.json"
+    kg = json.loads(kg_path.read_text())
+    kg["nodes"].extend([
+        {"id": "agentsmith/compliance.py", "node_type": "CodebaseFile", "symbols": ["marking_headers"]},
+        {"id": "app/marked.py", "node_type": "CodebaseFile", "symbols": ["render"]},
+        {"id": "app/attr_marked.py", "node_type": "CodebaseFile", "symbols": ["render"]},
+        {"id": "app/comment_only.py", "node_type": "CodebaseFile", "symbols": []},
+    ])
+    kg["edges"].extend([
+        {"source": "app/marked.py", "target": "agentsmith/compliance.py"},
+        {"source": "app/attr_marked.py", "target": "agentsmith/compliance.py"},
+        {"source": "app/comment_only.py", "target": "agentsmith/compliance.py"},
+    ])
+    kg_path.write_text(json.dumps(kg))
+    git("add", "-A")
+    document = trace_graph.Builder(history_repo).build()
+    assert document["summary"]["marking_callers"] == ["app/attr_marked.py", "app/marked.py"]
+    marks_edges = [e for e in document["edges"] if e["type"] == "marks_output"]
+    assert marks_edges == [
+        {
+            "from": "app/attr_marked.py",
+            "to": "agentsmith/compliance.py",
+            "type": "marks_output",
+            "kind": "derived",
+            "symbol": "marking_headers",
+        },
+        {
+            "from": "app/marked.py",
+            "to": "agentsmith/compliance.py",
+            "type": "marks_output",
+            "kind": "derived",
+            "symbol": "marking_headers",
+        },
+    ]
+
+
+def test_repo_marking_callers_includes_sidecar_and_reference_example():
+    document = _built()
+    callers = set(document["summary"]["marking_callers"])
+    assert {"agentsmith/runtime_server.py", "examples/oil-price-agent/workflows/activities.py"} <= callers

@@ -7,7 +7,7 @@ Bound to `127.0.0.1`. Every `POST` carries `Authorization: Bearer $AGENTSMITH_RU
 
 | Call | Body | Answer |
 |---|---|---|
-| `POST /v1/complete` | `prompt`, `data_class` (required), `model_hint`, `workflow_id`, `user_id`, `max_tokens`, `temperature` | The completion, with `ai_generated` and `provenance` |
+| `POST /v1/complete` | `prompt`, `data_class` (required), `model_hint`, `workflow_id`, `user_id`, `max_tokens`, `temperature` | The completion, with `ai_generated` and `provenance` in the JSON body and `X-AI-Generated` / `X-AI-Provenance` HTTP response headers (`compliance.marking_headers()`) |
 | `POST /v1/running` | `workflow_id` | `{"running": true}` |
 | `POST /v1/record` | `kind`, `payload` | `{"record_id": N}` |
 | `POST /v1/gate/request` | `gate_id`, `workflow_id`, `action`, `input`, `requested_by` (required) | `{"status": "pending"}` |

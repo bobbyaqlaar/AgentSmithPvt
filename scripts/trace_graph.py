@@ -21,6 +21,7 @@ here. Written by the third review of 4.1.0 as a throwaway, and kept at the owner
 from __future__ import annotations
 
 import argparse
+import ast
 import collections
 import fnmatch
 import json
@@ -47,6 +48,22 @@ ENTRY = re.compile(
 
 def is_test(path: str) -> bool:
     return bool(re.search(r"(^|/)(test|tests)/|(^|/)test_[^/]*\.py$|\.test\.tsx?$|(^|/)conftest\.py$", path))
+
+
+def _calls_symbol(path: Path, symbol: str) -> bool:
+    """True when `path` parses and contains a call expression targeting `symbol`."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, SyntaxError):
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            fn = node.func
+            if (isinstance(fn, ast.Name) and fn.id == symbol) or (
+                isinstance(fn, ast.Attribute) and fn.attr == symbol
+            ):
+                return True
+    return False
 
 
 class Builder:
@@ -233,6 +250,14 @@ class Builder:
         for source, targets in imports.items():
             for t in targets:
                 imported[t].add(source)
+        # Article 50 marking coverage: non-test Python files importing compliance.py that call marking_headers().
+        marking_callers = sorted(
+            f
+            for f in imported.get("agentsmith/compliance.py", ())
+            if f.endswith(".py") and not is_test(f) and _calls_symbol(self.root / f, "marking_headers")
+        )
+        for f in marking_callers:
+            self.edge(f, "agentsmith/compliance.py", "marks_output", "derived", symbol="marking_headers")
         sources = [f for f, n in self.nodes.items()
                    if n["type"] == "file" and not f.startswith(".github/scratch-tenants/")]
         hot = collections.Counter()
@@ -259,6 +284,7 @@ class Builder:
             "files_no_test": sorted(f for f in sources if f.endswith((".py", ".ts", ".tsx")) and not tests_of.get(f)
                                     and not ENTRY.search(f)),
             "files_no_design": sorted(f for f in sources if not designs_of.get(f)) if history else None,
+            "marking_callers": marking_callers,
             "hot_fixes_since": hot.most_common(30) if history else None,
         }
         about = {"about": __doc__.split("\n\n", 1)[0], "history": history}

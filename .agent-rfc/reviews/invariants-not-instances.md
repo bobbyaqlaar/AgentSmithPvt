@@ -547,7 +547,7 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:503a434f46e9
+KG query: kg:fcad9aa54700
 
 ## Pass 36 — findings: 0
 
@@ -568,3 +568,7 @@ A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `work
 ## Pass 40 — findings: 0
 
 A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 41 — findings: 0
+
+A9 (`release-4-1-1`): `.agent-rfc/fixtures/trace_graph.json` rebuilt for release 4.1.1 (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/trace_graph.py --check` passes; no regressions to this design's scope. Nothing new.

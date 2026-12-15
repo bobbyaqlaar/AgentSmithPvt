@@ -13,15 +13,7 @@
 
 ## Current state (2026-12-15)
 
-**Where to pick up:** Phase A is complete through A8 (this refresh); next is **A9 (release 4.1.1, `s43`)**, then the
-second-machine test (`s26`) and the launch post (`s27`, `s28`). `main` is `f9726d4`. Since the 4.1.0 cut, all merged by
-rebase: #143/#144 (11–12 Dec, `DEP-1`: `meteorjson` 3.13.0), #142 (12 Dec, `AGENTIC-1`/`AGENTIC-2`), #145 (12 Dec,
-launch plan), #146/#147 (12–13 Dec, A2a/A2b: fresh install, `PG-1`, `DOCTOR-1`/`DOCTOR-2`, `S2-10`, `NODE-1`,
-`PIN-1` `temporalio`), #148 (13 Dec, A3: `S2-1`, `S2-11`, `S2-21`, `S2-22`), #149 (13 Dec, A4: `S2-3`, `S2-18`, judge
-`calibrated_for`), #150 (13 Dec, A5: off-profile kill switch D2, MCP drift gate, https-or-loopback egress), #153
-(14 Dec, A6: code-health v1 warning-only D5 + portal ESLint), and #154 (14 Dec, A7: Article 50 marking + example
-package imports + `trace_graph.py` `marks_output`). The historical summary below this paragraph is as of 2026-12-10
-except where the launch plan replaces it.
+**Where to pick up:** Phase A is complete through **A9 (release 4.1.1, `s43`, release PR on `release/4.1.1`, base `e57f843`)**; once merged by rebase and tagged `v4.1.1` (with `release.yml` green), next is the second-machine test (`s26`) and the launch post (`s27`, `s28`), then Phase B (4.2.0, `s44`–`s51`). Since the 4.1.0 cut, all merged by rebase: #143/#144 (11–12 Dec, `DEP-1`: `meteorjson` 3.13.0), #142 (12 Dec, `AGENTIC-1`/`AGENTIC-2`), #145 (12 Dec, launch plan), #146/#147 (12–13 Dec, A2a/A2b: fresh install, `PG-1`, `DOCTOR-1`/`DOCTOR-2`, `S2-10`, `NODE-1`, `PIN-1` `temporalio`), #148 (13 Dec, A3: `S2-1`, `S2-21`, `S2-22`, `S2-11`), #149 (13 Dec, A4: `S2-3`, `S2-18`, judge `calibrated_for`), #150 (13 Dec, A5: off-profile kill switch D2, MCP drift gate, https-or-loopback egress), #153 (14 Dec, A6: code-health v1 warning-only D5 + portal ESLint), #154 (14 Dec, A7: Article 50 marking + example package imports + `trace_graph.py` `marks_output`), and #155 (15 Dec, `e57f843`, A8: backlog refresh). The historical summary below this paragraph is as of 2026-12-10 except where the launch plan replaces it.
 
 **v4.1.0 is the latest release**, tagged on 2026-12-10 after #129 merged by rebase. The plan of 2026-11-23 (4.1.0
 with the invariants build, and Stage 2 on owned hardware) missed its Wednesday 25 November target: a weekly usage
@@ -177,12 +169,12 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
    `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py` pass `compliance.marking_headers()` (`X-AI-Generated`,
    `X-AI-Provenance`) alongside completions (gap 8); `examples/oil-price-agent/` moves to `agentsmith.*` package imports;
    `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges in `.agent-rfc/fixtures/trace_graph.json`.
-8. **A8 Backlog refresh (s42). Done 2026-12-15.** Moved `AGENTIC-1`, `AGENTIC-2`, `DEP-1`, `PG-1`, `DOCTOR-1`, `NODE-1`,
+8. **A8 Backlog refresh (s42). Done 2026-12-15 (`#155`, `e57f843`).** Moved `AGENTIC-1`, `AGENTIC-2`, `DEP-1`, `PG-1`, `DOCTOR-1`, `NODE-1`,
    `S2-10`, the example checkout-import item, and the closed judge-calibration-mismatch item to `docs/PRODUCT_ARCHIVE.md`;
    marked what the launch-plan review found partly built in "Glaring gaps"; ticked Stage 2 step 19 (profile + off-profile
    A5); closed Stage 1 steps 13 and 14 into the burn-down (`s25`/`s26` and `s27`/`s28`); refreshed the `sys.stdin.read()`
    line numbers against `f9726d4`.
-9. **A9 The Phase A release (s43), then the second-machine test on it (s26), then the launch post (s27, s28).**
+9. **A9 The Phase A release — 4.1.1 (s43). Cut 2026-12-15 (`release-4-1-1`, awaiting owner merge + `v4.1.1` tag).** Version bumped to `4.1.1` across `pyproject.toml`, `install-ai-stack.sh`, `docs/DESIGN.md`, and `README.md`; `CHANGELOG.md` `[4.1.1]` finalized and `4.1.x` compatibility row aligned with `docs/DESIGN.md`; `docs/PRODUCT_ARCHIVE.md` updated. Next once `v4.1.1` is tagged and `release.yml` is green: the second-machine test on it (`s26`), then the launch post (`s27`, `s28`).
 
 **Phase B, 4.2.0.** The invariants build (#121's PR-2 to PR-4, with the parallel full-suite push stamp); the
 `approval-binding` design; the gate's version in the record (gap 6); one bounded stdin reader for the seven callers;

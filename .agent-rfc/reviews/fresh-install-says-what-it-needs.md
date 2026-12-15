@@ -72,7 +72,7 @@ Claims, each CHANGELOG bullet and its test: doctor passes a correct install — 
 
 Levers reviewed: `runnable-docs`, `screens-tell-the-truth`, `single-source-of-truth`, `one-verdict`, `secrets-have-one-home`, `supply-chain-is-pinned`, `identity-not-label`, `pin-unremovable-duplicates`, `containers-run-unprivileged`, `fix-the-class-not-the-case`, `aggregates-name-their-scope`, `grep-for-siblings`, `prove-it-fails-first`, `run-the-gates-ci-lists`, `docs-match-behaviour`
 
-KG query: kg:503a434f46e9
+KG query: kg:fcad9aa54700
 
 ## Pass 8 — findings: 0
 
@@ -89,3 +89,7 @@ A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `work
 ## Pass 11 — findings: 0
 
 A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 12 — findings: 0
+
+A9 (`release-4-1-1`): bumped `FRAMEWORK_VERSION` to `4.1.1` in `install-ai-stack.sh` (overlapping this design's scope). Checked against `docs/review-levers.md`; `test_version_consistency.py` and `test_release_artifact_contract.py` pass; no regressions to this design's scope. Nothing new.

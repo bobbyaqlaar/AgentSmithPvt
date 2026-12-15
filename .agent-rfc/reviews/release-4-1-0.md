@@ -502,7 +502,7 @@ Levers reviewed: `docs-match-behaviour`, `two-owners-two-cadences`, `runnable-do
 
 The KG query below is `agentsmith gate kg impact --staged` for this commit, Pass 19 on `4ccbe7e`: `test_lock_install.py`, this record, the design, the trace-graph fixture and Pass 30 of `.agent-rfc/reviews/invariants-not-instances.md`. The Pass 4–18 commit's query was `kg:7d529951416b`.
 
-KG query: kg:975a5b0a5919
+KG query: kg:fcad9aa54700
 
 ## Pass 24 — findings: 0
 
@@ -511,3 +511,7 @@ A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and
 ## Pass 25 — findings: 0
 
 A5 follow-up (`safety-switches`): extracted `load_module_from_path` in `scripts/_shared.py` so `scripts/process_gate.py::_mcp_problems` keeps `spec_from_file_location` single-sourced in `_shared.py`. Checked against `docs/review-levers.md`; no regressions. Nothing new.
+
+## Pass 26 — findings: 0
+
+A9 (`release-4-1-1`): bumped `pyproject.toml`, `install-ai-stack.sh`, `docs/DESIGN.md`, `README.md`, and `CHANGELOG.md` to `4.1.1` and rebuilt `.agent-rfc/fixtures/trace_graph.json` (overlapping this design's scope). Checked against `docs/review-levers.md`; `test_version_consistency.py`, `test_requirement_ranges.py`, and `test_release_artifact_contract.py` pass; no regressions. Nothing new.

@@ -186,8 +186,12 @@ The author's check of the fixes for Pass 6's R4 and R5, the two it left open, on
 
 All six findings of Pass 6 are now closed.
 
-KG query: kg:3324def8ae73
+KG query: kg:fcad9aa54700
 
 ## Pass 9 — findings: 0
 
 A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `workflow-templates/ci-python-fastapi.yml` and `workflow-templates/ci-ts-react.yml` (D5), plus `portal/` ESLint (`eslint-config-next`, `npm run lint`, code-health rules at `warn`) wired into `.github/workflows/self-test.yml` and `THIRD_PARTY_LICENSES.md`. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 10 — findings: 0
+
+A9 (`release-4-1-1`): `.agent-rfc/fixtures/trace_graph.json` rebuilt for release 4.1.1 (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/trace_graph.py --check` passes; no regressions to this design's scope. Nothing new.

@@ -36,12 +36,12 @@ from its first commit.
 A governed repository points at a **provider**, not at AgentSmith's files, so the coupling is to a
 published contract rather than to a file layout — see *How a repository is governed* below.
 
-**Where AgentSmith stands (2026-12-10).**
+**Where AgentSmith stands (2026-12-15).**
 
-- **Latest release:** 4.1.0 (2026-12-10); [CHANGELOG.md](CHANGELOG.md) has its section.
-- **In 4.1.0:** the opt-in `dubai-gov` compliance profile (a preview); the sovereign build side (the CI runner as a setting, and a reference example on local models); fewer tokens per coding session, with each commit recording its agent and spend; OpenTelemetry GenAI names; the OWASP Agentic Top 10 in evidence packs; a trajectory eval suite; the security controls `SEC-CIAGENT-001` and `SEC-HITL-002`.
-- **Moved to 4.2.0:** the invariants build and the approval-binding design (see [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md), "Current state").
-- **Not yet:** KYC Sentinel on the stack, the kill switch, and shadow evals on production traces.
+- **Latest release:** 4.1.1 (2026-12-15); [CHANGELOG.md](CHANGELOG.md) has its section.
+- **In 4.1.1 (Phase A):** fresh-install and doctor fixes (`PG-1` `psycopg[binary]`, `DOCTOR-1`/`DOCTOR-2`, `AUDIT_LOG_HMAC_KEY` bootstrap, opt-in Compose Ollama & Temporal, `NODE-1`/`PIN-1`); redacted LLM span payloads and `environment` on spans and the Ops wire; `no_verdict` eval guard and judge `calibrated_for` mismatch warnings; off-profile kill switch (`AGENTSMITH_STOP` / `compliance_stop`), MCP drift check in the gate for every tenant, and https-or-loopback model egress; warning-only code-health check v1 and Ops Portal ESLint; Article 50 marking headers (`X-AI-Generated`, `X-AI-Provenance`) wired into the HTTP sidecar, reference example, and `dubai-gov` scratch tenant; `orjson` → `meteorjson` (`DEP-1`) and OWASP Agentic tag fixes (`AGENTIC-1`/`AGENTIC-2`).
+- **Moved to 4.2.0 (Phase B):** the invariants build, the approval-binding design, scope-derived pillar subsets, and enforcing code-health budgets as CI failures (see [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md), "Current state").
+- **Not yet:** KYC Sentinel on the stack, a live production-trace shadow-eval run, and the second-machine rehearsal on 4.1.1.
 
 **Where the portal stands.** One portal with three areas. **Dev** shows, for
 every app, how each change was designed, reviewed and gated — sent by the app's
@@ -189,7 +189,7 @@ A governed repository holds one declaration — `.agenticframework/providers.jso
     "gate": {
       "command": "agentsmith gate",
       "version": "^3",
-      "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v4.1.0"
+      "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v4.1.1"
     },
     "rules":    { "command": "agentsmith rules",    "version": "^3", "contract": 1 },
     "evals":    { "command": "agentsmith evals",    "version": "^3", "contract": 1 },

@@ -7,6 +7,10 @@ has been identified. Active work lives in `docs/PRODUCT_BACKLOG.md`.
 
 ---
 
+## Release 4.1.1 (2026-12-15)
+
+Phase A release (owner decision D1; `.agent-rfc/designs/release-4-1-1.md`, burn-down `s43`), carrying post-4.1.0 fixes (`AGENTIC-1`/`AGENTIC-2` #142, `DEP-1` `orjson` → `meteorjson` #143/#144, `upgrade-noop`, `docs-sync`) and Phase A slices A1–A8: fresh-install and doctor fixes (`PG-1` `psycopg[binary]`, `DOCTOR-1`/`DOCTOR-2`, `AUDIT_LOG_HMAC_KEY` bootstrap `S2-10`, opt-in Compose Ollama/Temporal, `NODE-1`, `PIN-1` #146/#147), production signal (`S2-1`, `S2-11`, `S2-21`, `S2-22` #148), eval verdicts (`S2-3`, `S2-18`, judge `calibrated_for` #149), off-profile safety switches (D2 kill switch, MCP drift gate, https-or-loopback model egress #150), warning-only code-health v1 and Ops Portal ESLint (D5 #153), Article 50 marking and example package imports (#154), and the backlog refresh (#155 `e57f843`). See `CHANGELOG.md`.
+
 ## Closed — Phase A backlog refresh (2026-12-15)
 
 Moved from `docs/PRODUCT_BACKLOG.md` in Phase A item A8 (`s42`) once merged by rebase onto `main`:

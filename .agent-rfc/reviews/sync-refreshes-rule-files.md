@@ -35,7 +35,7 @@ Gates run: the sync tests; the tenant-upgrade check; ruff; mypy; the process gat
 
 Levers reviewed: `implemented-not-invoked`, `test-that-cannot-fail`.
 
-KG query: kg:5fa67d1fbe5f
+KG query: kg:fcad9aa54700
 
 ## Pass 3 — findings: 0
 
@@ -48,3 +48,7 @@ A review by the author of the ruff-s-rules change (branch `feat/ruff-s-rules`), 
 Evidence: on the branch's original tree (before the rebuild below), the full suite gave 3048 passed, 17 skipped, 0 failed, and the curated mutation suites CI selects for the branch gave 270 of 270 caught.
 
 Rebuilt on PR #117's head `c2583ff` (2026-11-24; `.agent-rfc/reviews/ruff-s-rules.md` Pass 15). The claims above were re-read against the rebuilt files. They hold: #117 did not change `agentsmith/sync.py`. On the rebuilt head the full suite gave 3420 passed, 21 skipped; the one failure was a stale trace-graph fixture, rebuilt.
+
+## Pass 4 — findings: 0
+
+A9 (`release-4-1-1`): `.agent-rfc/fixtures/knowledge_graph.json` updated with the two new RFC nodes (`rfc:designs/release-4-1-1.md`, `rfc:reviews/release-4-1-1.md`, preserving `origin/main` timestamps on all unchanged nodes). Checked against `docs/review-levers.md`; `scripts/verify_system.py --check-kg` passes; no regressions to this design's scope. Nothing new.

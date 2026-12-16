@@ -1421,6 +1421,7 @@
         "resource_attributes",
         "AgentIdentityProcessor",
         "configure_tracing",
+        "flush_tracing",
         "configure_telemetry",
         "current_trace_id",
         "traceparent",
@@ -1434,7 +1435,7 @@
         "start_as_current_span",
         "on_start"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-16T19:09:28Z",
       "id": "agentsmith/tracing.py"
     },
     {
@@ -2848,13 +2849,19 @@
         "test_a_reference_stack_keeps_the_documented_session_attribute",
         "test_configure_tracing_installs_the_redactor_and_the_identity_processor",
         "test_the_noop_tracer_survives_the_way_callers_use_it",
+        "test_flush_tracing_delegates_to_real_tracer_provider",
+        "test_flush_tracing_returns_false_for_proxy_or_raising_provider",
         "adder",
         "sanctions",
         "registry_lookup",
         "wire_transfer",
-        "solo"
+        "solo",
+        "_spy",
+        "_Proxy",
+        "_Broken",
+        "force_flush"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-16T19:08:33Z",
       "id": "agentsmith/test/test_tracing.py"
     },
     {
@@ -11943,9 +11950,10 @@
         "_registry_control",
         "test_a_result_row_keeps_the_agentic_tag_the_registry_declares",
         "test_a_tenant_control_keeps_its_agentic_tag",
-        "test_the_ports_evidence_pack_names_covering_controls_and_what_did_not_run"
+        "test_the_ports_evidence_pack_names_covering_controls_and_what_did_not_run",
+        "test_security_check_does_not_hang_on_open_pipe_stdin"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-16T19:10:35Z",
       "id": "scripts/test/test_security_port_agentic.py"
     },
     {
@@ -11975,9 +11983,10 @@
         "test_every_stack_image_is_pinned_by_digest",
         "test_the_airgapped_bundle_carries_the_envoy_the_overlay_runs",
         "test_no_document_gives_ollama_pull_several_models",
-        "test_the_installer_says_to_pull_the_models_and_ships_the_pipeline_lock"
+        "test_the_installer_says_to_pull_the_models_and_ships_the_pipeline_lock",
+        "test_release_install_ships_contract_and_checks_gate_conformance"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-16T19:08:33Z",
       "id": "scripts/test/test_fresh_install.py"
     },
     {
@@ -12128,6 +12137,22 @@
       "pillar": null,
       "created_at": "2026-12-15T08:10:00Z",
       "id": "rfc:reviews/release-4-1-1.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Install Conformance, Trace Flush, and Security Open-Pipe Fix (P1, 4.1.2)",
+      "source_file": ".agent-rfc/designs/install-conformance-and-trace-flush.md",
+      "pillar": null,
+      "created_at": "2026-12-16T19:11:50Z",
+      "id": "rfc:designs/install-conformance-and-trace-flush.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 install conformance, trace flush, and security open-pipe fix (P1)",
+      "source_file": ".agent-rfc/reviews/install-conformance-and-trace-flush.md",
+      "pillar": null,
+      "created_at": "2026-12-16T19:11:50Z",
+      "id": "rfc:reviews/install-conformance-and-trace-flush.md"
     }
   ],
   "edges": [

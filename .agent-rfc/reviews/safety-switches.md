@@ -65,7 +65,7 @@ Gates run locally:         Python 3.11 venv (`requirements.lock` + `requirements
 
 Levers reviewed: `single-source-of-truth`, `one-catalog`, `grep-for-siblings`, `encrypted-in-transit-and-at-rest`, `validate-on-the-receiving-side`, `prove-it-fails-first`, `test-the-contract`, `fixture-truth`, `every-line-earns-its-place`, `run-the-gates-ci-lists`
 
-KG query: kg:503a434f46e9
+KG query: kg:07cf56db021e
 
 ## Pass 7 — findings: 0
 
@@ -74,3 +74,7 @@ A6 (`code-health-v1`): warning-only code-health size/complexity budgets in `work
 ## Pass 8 — findings: 0
 
 A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 9 — findings: 0
+
+P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.

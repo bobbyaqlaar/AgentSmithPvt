@@ -66,4 +66,8 @@ Gates run: the security, delivery-model, telemetry-contract, workflow-wiring, de
 
 Levers reviewed: `test-the-contract`, `grep-for-siblings`, `aggregates-name-their-scope`, `failure-is-not-a-result`, `test-that-cannot-fail`, `prove-it-fails-first`.
 
-KG query: kg:eea5b5a0ef34
+KG query: kg:07cf56db021e
+
+## Pass 4 — findings: 0
+
+P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.

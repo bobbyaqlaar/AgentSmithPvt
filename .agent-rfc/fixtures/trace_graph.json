@@ -1054,6 +1054,25 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/install-conformance-and-trace-flush.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "scripts/build_release_assets.sh",
+    "scripts/check_release_install.sh",
+    "scripts/test/test_fresh_install.py",
+    "scripts/test/test_release_artifact_contract.py",
+    "agentsmith/tracing.py",
+    "agentsmith/test/test_tracing.py",
+    "agentsmith/cli.py",
+    "scripts/security_port.py",
+    "scripts/test/test_security_port_agentic.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/installed-architectures.md",
    "type": "design",
    "status": "done",
@@ -2837,6 +2856,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -3349,6 +3372,10 @@
     [
      9,
      0
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -3727,6 +3754,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -3942,6 +3973,10 @@
     [
      12,
      0
+    ],
+    [
+     13,
+     0
     ]
    ],
    "signoff": true
@@ -4137,6 +4172,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -4405,6 +4444,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/install-conformance-and-trace-flush.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/installed-architectures.md",
    "type": "review",
    "passes": [
@@ -4638,6 +4692,10 @@
     ],
     [
      41,
+     0
+    ],
+    [
+     42,
      0
     ]
    ],
@@ -5051,6 +5109,10 @@
     [
      10,
      0
+    ],
+    [
+     11,
+     0
     ]
    ],
    "signoff": true
@@ -5212,6 +5274,10 @@
     ],
     [
      13,
+     0
+    ],
+    [
+     14,
      0
     ]
    ],
@@ -5580,6 +5646,10 @@
     ],
     [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -6019,6 +6089,10 @@
     [
      26,
      0
+    ],
+    [
+     27,
+     0
     ]
    ],
    "signoff": true
@@ -6041,6 +6115,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -6369,6 +6447,10 @@
     ],
     [
      8,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -6892,6 +6974,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -7034,6 +7120,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -7151,6 +7241,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -8178,7 +8272,7 @@
   {
    "id": "agentsmith/cli.py",
    "type": "file",
-   "loc": 2117,
+   "loc": 2123,
    "in_kg": true,
    "symbols": 72
   },
@@ -8920,9 +9014,9 @@
   {
    "id": "agentsmith/test/test_tracing.py",
    "type": "test",
-   "loc": 230,
+   "loc": 272,
    "in_kg": true,
-   "symbols": 19
+   "symbols": 25
   },
   {
    "id": "agentsmith/test/test_ttft_stream.py",
@@ -8962,9 +9056,9 @@
   {
    "id": "agentsmith/tracing.py",
    "type": "file",
-   "loc": 537,
+   "loc": 560,
    "in_kg": true,
-   "symbols": 22
+   "symbols": 23
   },
   {
    "id": "agentsmith/vector_store.py",
@@ -10327,7 +10421,7 @@
   {
    "id": "scripts/check_release_install.sh",
    "type": "file",
-   "loc": 85,
+   "loc": 90,
    "in_kg": false,
    "symbols": 0
   },
@@ -10691,7 +10785,7 @@
   {
    "id": "scripts/security_port.py",
    "type": "file",
-   "loc": 266,
+   "loc": 271,
    "in_kg": true,
    "symbols": 11
   },
@@ -11006,9 +11100,9 @@
   {
    "id": "scripts/test/test_fresh_install.py",
    "type": "test",
-   "loc": 95,
+   "loc": 106,
    "in_kg": true,
-   "symbols": 8
+   "symbols": 9
   },
   {
    "id": "scripts/test/test_gate_artifacts.py",
@@ -11328,7 +11422,7 @@
   {
    "id": "scripts/test/test_release_artifact_contract.py",
    "type": "test",
-   "loc": 146,
+   "loc": 151,
    "in_kg": true,
    "symbols": 13
   },
@@ -11440,9 +11534,9 @@
   {
    "id": "scripts/test/test_security_port_agentic.py",
    "type": "test",
-   "loc": 62,
+   "loc": 102,
    "in_kg": true,
-   "symbols": 4
+   "symbols": 5
   },
   {
    "id": "scripts/test/test_security_prompt_guard_enforcement.py",
@@ -12031,7 +12125,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 338
+   "resolves": 340
   },
   {
    "from": "REQ-B7",
@@ -22889,8 +22983,8 @@
    "file": 299,
    "test": 239,
    "requirement": 65,
-   "design": 161,
-   "review": 171
+   "design": 162,
+   "review": 172
   },
   "edges": {
    "imports:derived": 1290,
@@ -22936,7 +23030,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 338,
+    "evidence_files": 340,
     "designs": null,
     "code_files": 0,
     "tests": 0

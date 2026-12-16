@@ -42,6 +42,7 @@ if grep -q "Not running from a local checkout" "$work/install.log"; then
 fi
 # The pipeline lock lands where doctor's langgraph hint points (_shared.lock_install).
 [ -f "$HOME/.agent-framework/requirements-pipeline.lock" ] || fail "the installer left out requirements-pipeline.lock"
+[ -f "$HOME/.agent-framework/contract/gate/v1/cases.json" ] || fail "the installer left out contract/gate/v1/cases.json"
 
 # The commit a command prints is the one a user runs: `git add -- … && git commit …`.
 printed_commit() { grep -E '^ *git add ' "$1" | tail -1; }
@@ -71,6 +72,10 @@ step "doctor passes on the fresh install"
 # Phoenix stopped and models not pulled are warnings; the owner resolves from git (DOCTOR-1, DOCTOR-2).
 (cd "$work/new" && agentsmith doctor) > "$work/doctor.log" 2>&1 \
   || { cat "$work/doctor.log" >&2; fail "agentsmith doctor failed on a fresh install"; }
+
+step "gate conformance passes without AGENTSMITH_DIR"
+(cd "$work/new" && agentsmith conformance --port gate --provider "agentsmith gate") </dev/null > "$work/conformance.log" 2>&1 \
+  || { cat "$work/conformance.log" >&2; fail "agentsmith conformance --port gate failed on a fresh install"; }
 
 step "an existing repository: tenant adopt, then the commit it prints"
 mkdir "$work/old" && cd "$work/old" && git init -q || fail "git init"

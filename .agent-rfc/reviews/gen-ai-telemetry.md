@@ -35,7 +35,7 @@ Gates run: the telemetry suites; the whole Python suite; ruff; mypy; the process
 
 Levers reviewed: `single-source-of-truth`, `failure-is-not-a-result`, `test-that-cannot-fail`.
 
-KG query: kg:1a4292a6ecc6
+KG query: kg:07cf56db021e
 
 ## Pass 3 — findings: 0
 
@@ -60,3 +60,7 @@ A5 (`safety-switches`): `agentsmith/llm_gateway.py` (`complete_stream` kill-swit
 Evidence: on the branch's original tree (before the rebuild below), the full suite gave 3048 passed, 17 skipped, 0 failed, and the curated mutation suites CI selects for the branch gave 270 of 270 caught.
 
 Rebuilt on PR #117's head `c2583ff` (2026-11-24; `.agent-rfc/reviews/ruff-s-rules.md` Pass 15). The claims above were re-read against the rebuilt files. They hold: the seven handlers and the scheme refusal are unchanged. Not named above: `agentsmith/tracing.py`, also in this design's scope, gains five comment-only `# noqa: S110` reasons on its fail-open handlers; no span or attribute changes. On the rebuilt head the full suite gave 3420 passed, 21 skipped; the one failure was a stale trace-graph fixture, rebuilt.
+
+## Pass 7 — findings: 0
+
+P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.

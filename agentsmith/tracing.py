@@ -398,6 +398,10 @@ def configure_tracing(
     changes — which is the only case `resource_attributes` leaves to the caller.
     A long-lived worker serving many tenants must not use it; that is what
     `AgentIdentityProcessor` stamps per span.
+
+    When `exporter` is supplied, spans ship through `BatchSpanProcessor`;
+    short-lived scripts should call `flush_tracing()` before exit so buffered
+    spans are delivered before the process terminates.
     """
     try:
         from opentelemetry import trace
@@ -423,6 +427,25 @@ def configure_tracing(
 
     trace.set_tracer_provider(provider)
     return trace.get_tracer_provider()
+
+
+def flush_tracing(timeout_millis: int = 5000) -> bool:
+    """Flush buffered spans on the active TracerProvider before a script exits.
+
+    Returns `True` when a flushable provider reports flush success, and `False`
+    when OpenTelemetry is unavailable, no flushable provider is installed (e.g.
+    proxy/no-op provider), or `force_flush` raises.
+    """
+    try:
+        from opentelemetry import trace
+
+        provider = trace.get_tracer_provider()
+        force_flush = getattr(provider, "force_flush", None)
+        if not callable(force_flush):
+            return False
+        return bool(force_flush(timeout_millis))
+    except Exception:  # fail-open: tracing flush must never crash caller exit
+        return False
 
 
 

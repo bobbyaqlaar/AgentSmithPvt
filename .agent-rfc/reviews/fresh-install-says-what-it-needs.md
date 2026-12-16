@@ -72,7 +72,7 @@ Claims, each CHANGELOG bullet and its test: doctor passes a correct install — 
 
 Levers reviewed: `runnable-docs`, `screens-tell-the-truth`, `single-source-of-truth`, `one-verdict`, `secrets-have-one-home`, `supply-chain-is-pinned`, `identity-not-label`, `pin-unremovable-duplicates`, `containers-run-unprivileged`, `fix-the-class-not-the-case`, `aggregates-name-their-scope`, `grep-for-siblings`, `prove-it-fails-first`, `run-the-gates-ci-lists`, `docs-match-behaviour`
 
-KG query: kg:fcad9aa54700
+KG query: kg:07cf56db021e
 
 ## Pass 8 — findings: 0
 
@@ -93,3 +93,7 @@ A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/
 ## Pass 12 — findings: 0
 
 A9 (`release-4-1-1`): bumped `FRAMEWORK_VERSION` to `4.1.1` in `install-ai-stack.sh` (overlapping this design's scope). Checked against `docs/review-levers.md`; `test_version_consistency.py` and `test_release_artifact_contract.py` pass; no regressions to this design's scope. Nothing new.
+
+## Pass 13 — findings: 0
+
+P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.

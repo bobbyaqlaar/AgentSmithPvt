@@ -1036,8 +1036,11 @@ def _stdin_request(wait_seconds: float = 1.0) -> str:
 
     if sys.stdin.isatty():
         return ""
+    try:
+        descriptor = sys.stdin.fileno()
+    except (OSError, ValueError):
+        return sys.stdin.read()
     chunks: list[bytes] = []
-    descriptor = sys.stdin.fileno()
     while select.select([descriptor], [], [], wait_seconds)[0]:
         chunk = os.read(descriptor, 65536)
         if not chunk:
@@ -1337,8 +1340,11 @@ def _cmd_security(args: argparse.Namespace) -> int:
             return 2
         request = json.dumps({**body, **given})
     # stderr is the person's report; stdout is the result.
-    done = sp.run([sys.executable, str(scripts / "security_port.py"), args.verb], input=request or "{}",  # noqa: S603 -- this interpreter on a framework script whose path is resolved here; argv list, no shell; the verb is an argparse choice
-                  stdout=sp.PIPE, text=True, check=False)
+    cmd = [sys.executable, str(scripts / "security_port.py"), args.verb]
+    if request.strip():
+        done = sp.run(cmd, input=request, stdout=sp.PIPE, text=True, check=False)  # noqa: S603 -- this interpreter on a framework script whose path is resolved here; argv list, no shell; the verb is an argparse choice
+    else:
+        done = sp.run(cmd, stdin=sp.DEVNULL, stdout=sp.PIPE, text=True, check=False)  # noqa: S603 -- this interpreter on a framework script whose path is resolved here; argv list, no shell; the verb is an argparse choice
     sys.stdout.write(done.stdout)
     return done.returncode
 

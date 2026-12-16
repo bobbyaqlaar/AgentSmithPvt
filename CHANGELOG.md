@@ -91,6 +91,13 @@ version table being consulted.
 
 ## [Unreleased]
 
+### Added
+- `agentsmith.tracing.flush_tracing(timeout_millis: int = 5000) -> bool`: flushes buffered `BatchSpanProcessor` spans on the active OpenTelemetry `TracerProvider` before short-lived scripts exit, returning `False` cleanly when no flushable provider is installed or flush fails (`agentsmith/tracing.py`, `agentsmith/test/test_tracing.py`).
+
+### Fixed
+- **Release install `contract/` & gate conformance verification:** `scripts/build_release_assets.sh` now asserts `contract/gate/v1/cases.json` in `agentsmith-source.tar.gz`, and `scripts/check_release_install.sh` verifies `$HOME/.agent-framework/contract/gate/v1/cases.json` and runs `agentsmith conformance --port gate --provider "agentsmith gate"` without `AGENTSMITH_DIR` (`scripts/test/test_fresh_install.py`, `scripts/test/test_release_artifact_contract.py`).
+- **Open-pipe stdin hang on security checks:** `agentsmith/cli.py::_cmd_security()` passes `stdin=subprocess.DEVNULL` to `scripts/security_port.py` when no payload is supplied, `_stdin_request()` handles non-fd streams cleanly, and `scripts/security_port.py` reuses `_stdin_request()` so neither `agentsmith security check` nor direct `security_port.py` invocations block waiting for EOF on an open pipe (`scripts/test/test_security_port_agentic.py`).
+
 ## [4.1.1] — 2026-12-15
 
 - **Phase A backlog and archive refresh** (Phase A, A8; PR #155).

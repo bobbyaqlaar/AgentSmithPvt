@@ -437,7 +437,7 @@ It confirmed:
   are identical at `c2583ff`, `762a935` and `d2280a9`;
 - the record passes `check_review` once a closing pass is added;
 - the sign-off is complete;
-- `KG query: kg:4bdac5512815` matches `gate kg impact --base d2280a9` over the commit's four files.
+- `KG query: kg:07cf56db021e` matches `gate kg impact --base d2280a9` over the commit's four files.
 
 ## Pass 27 — findings: 0
 
@@ -547,7 +547,7 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:fcad9aa54700
+KG query: kg:07cf56db021e
 
 ## Pass 36 — findings: 0
 
@@ -572,3 +572,7 @@ A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/
 ## Pass 41 — findings: 0
 
 A9 (`release-4-1-1`): `.agent-rfc/fixtures/trace_graph.json` rebuilt for release 4.1.1 (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/trace_graph.py --check` passes; no regressions to this design's scope. Nothing new.
+
+## Pass 42 — findings: 0
+
+P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.

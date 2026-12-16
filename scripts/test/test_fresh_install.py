@@ -93,3 +93,14 @@ def test_the_installer_says_to_pull_the_models_and_ships_the_pipeline_lock():
     installer = (REPO / "install-ai-stack.sh").read_text()
     assert 'echo "     for m in \\$(agentsmith models --ollama); do ollama pull \\"\\$m\\"; done"' in installer
     assert 'cp "$INSTALLER_DIR/requirements-pipeline.lock" "$FRAMEWORK_DIR/requirements-pipeline.lock"' in installer
+
+
+def test_release_install_ships_contract_and_checks_gate_conformance():
+    """`agentsmith conformance --port gate` must work from a release install without AGENTSMITH_DIR."""
+    installer = (REPO / "install-ai-stack.sh").read_text(encoding="utf-8")
+    assert 'cp -r "$INSTALLER_DIR/contract/." "$FRAMEWORK_DIR/contract/"' in installer
+    build = (REPO / "scripts" / "build_release_assets.sh").read_text(encoding="utf-8")
+    assert "contract/gate/v1/cases.json" in build
+    check = (REPO / "scripts" / "check_release_install.sh").read_text(encoding="utf-8")
+    assert "$HOME/.agent-framework/contract/gate/v1/cases.json" in check
+    assert 'agentsmith conformance --port gate --provider "agentsmith gate"' in check

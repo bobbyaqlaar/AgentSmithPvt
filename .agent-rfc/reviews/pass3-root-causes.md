@@ -108,7 +108,7 @@ Gates run: the suites above; `npm test`; `tsc`; ruff; mypy; `scripts/verify_syst
 
 Levers reviewed: `guards-must-be-able-to-fail`, `consistent-auth-gates`, `retry-bounds`, `implemented-not-invoked`, `single-source-of-truth`, `test-that-cannot-fail`, `grep-for-siblings`
 
-KG query: kg:fcad9aa54700
+KG query: kg:07cf56db021e
 
 ## Pass 9 — findings: 0
 
@@ -136,3 +136,7 @@ A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/
 ## Pass 13 — findings: 0
 
 A9 (`release-4-1-1`): `.agent-rfc/fixtures/trace_graph.json` rebuilt for release 4.1.1 (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/trace_graph.py --check` passes; no regressions to this design's scope. Nothing new.
+
+## Pass 14 — findings: 0
+
+P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.

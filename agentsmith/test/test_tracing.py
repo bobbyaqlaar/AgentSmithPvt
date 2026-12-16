@@ -228,3 +228,45 @@ def test_the_noop_tracer_survives_the_way_callers_use_it() -> None:
         span.set_status("ok")
         span.record_exception(ValueError("x"))
         assert span.is_recording() is False
+
+
+def test_flush_tracing_delegates_to_real_tracer_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Short-lived scripts flush BatchSpanProcessor via flush_tracing() before exit."""
+    from opentelemetry import trace
+    from opentelemetry.sdk.trace import TracerProvider
+
+    from agentsmith.tracing import flush_tracing
+
+    provider = TracerProvider()
+    seen: list[int] = []
+    real_flush = provider.force_flush
+
+    def _spy(timeout_millis: int = 30000) -> bool:
+        seen.append(timeout_millis)
+        return real_flush(timeout_millis)
+
+    monkeypatch.setattr(provider, "force_flush", _spy)
+    monkeypatch.setattr(trace, "get_tracer_provider", lambda: provider)
+
+    assert flush_tracing(timeout_millis=1234) is True
+    assert seen == [1234]
+
+
+def test_flush_tracing_returns_false_for_proxy_or_raising_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No-op/proxy providers (no force_flush) and raising providers return False, never raise."""
+    from opentelemetry import trace
+
+    from agentsmith.tracing import flush_tracing
+
+    class _Proxy:
+        pass
+
+    class _Broken:
+        def force_flush(self, timeout_millis: int = 5000) -> bool:
+            raise RuntimeError("collector unreachable")
+
+    monkeypatch.setattr(trace, "get_tracer_provider", lambda: _Proxy())
+    assert flush_tracing() is False
+
+    monkeypatch.setattr(trace, "get_tracer_provider", lambda: _Broken())
+    assert flush_tracing() is False

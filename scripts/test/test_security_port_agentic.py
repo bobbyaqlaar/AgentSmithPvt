@@ -60,3 +60,43 @@ def test_the_ports_evidence_pack_names_covering_controls_and_what_did_not_run(tm
     report = json.loads((tmp_path / "pack" / "security_report.json").read_text(encoding="utf-8"))
     tags = {row["id"]: row["frameworks"]["owasp_agentic"] for row in report["registry"]}
     assert tags["SEC-PROMPT-001"] == ["ASI01"]
+
+
+def test_security_check_does_not_hang_on_open_pipe_stdin(tmp_path):
+    """Scripted invocations that leave stdin as an open pipe (no EOF) must exit cleanly."""
+    import os
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "PYTHONPATH": str(repo), "AGENTSMITH_DIR": str(repo)}
+
+    for argv in (
+        [sys.executable, "-m", "agentsmith.cli", "security", "check"],
+        [sys.executable, str(repo / "scripts" / "security_port.py"), "check"],
+    ):
+        proc = subprocess.Popen(
+            argv,
+            cwd=tmp_path,
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        try:
+            # Keep proc.stdin open (no write, no close) to reproduce an open-pipe caller.
+            rc = proc.wait(timeout=8)
+            out = proc.stdout.read() if proc.stdout else ""
+            err = proc.stderr.read() if proc.stderr else ""
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            raise AssertionError(f"{argv} hung waiting for EOF on an open stdin pipe") from None
+        finally:
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream:
+                    stream.close()
+        assert rc == 0, err
+        payload = json.loads(out)
+        assert "verdict" in payload and "controls" in payload

@@ -58,12 +58,6 @@ function DlqCardHeader({ entry }: { entry: DLQEntry }) {
   );
 }
 
-async function postDiscard(taskId: string): Promise<void> {
-  const resp = await fetch(`/api/dlq/${taskId}/discard`, { method: "POST" });
-  const data = await resp.json();
-  if (!resp.ok) throw new Error(data.error ?? `HTTP ${resp.status}`);
-}
-
 function DlqActionsBar({
   busy,
   canReplay,
@@ -168,4 +162,10 @@ export function DlqEntryCard({ entry }: { entry: DLQEntry }) {
       />
     </div>
   );
+}
+
+async function postDiscard(taskId: string): Promise<void> {
+  const resp = await fetch(`/api/dlq/${taskId}/discard`, { method: "POST" });
+  const data = await resp.json();
+  if (!resp.ok) throw new Error(data.error ?? `HTTP ${resp.status}`);
 }

@@ -140,3 +140,8 @@ A9 (`release-4-1-1`): `.agent-rfc/fixtures/trace_graph.json` rebuilt for release
 ## Pass 14 — findings: 0
 
 P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.
+
+
+## Pass 15 — findings: 0
+
+Re-reviewed `portal/test/authz.test.ts` (extracted `portal/test/authzSweeps.ts`, both static sweeps still invoked from `authz.test.ts`) and rebuilt `.agent-rfc/fixtures/trace_graph.json` against `docs/review-levers.md` for P3 (`portal-code-health-cleanup`, `.agent-rfc/designs/portal-code-health-cleanup.md`). `portal` `npm test` (29/29), `scripts/trace_graph.py --check`, and `scripts/verify_system.py --check-kg` pass with no regressions.

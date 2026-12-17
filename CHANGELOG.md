@@ -91,6 +91,9 @@ version table being consulted.
 
 ## [Unreleased]
 
+### Changed
+- **Portal code-health cleanup (`portal-code-health-cleanup`, P3, 4.2.0 prep):** eliminated all 44 D5 ESLint code-health warnings (`max-lines-per-function`, `complexity`, `max-lines`) across 29 files in `portal/` so `npm run lint` passes with 0 errors and 0 warnings ahead of `B7` promoting budgets to errors. Extracted focused request/field parsers (`portal/lib/intakeParse.ts`, API route parsers, `lib/` validators), presentational sub-components (`portal/components/IntakeFormFields.tsx`, `portal/components/TenantDetailSections.tsx`, page sections), and `portal/test/authzSweeps.ts` while preserving all RBAC, audit, and unit-test contracts.
+
 ## [4.1.2] — 2026-12-18
 
 ### Added

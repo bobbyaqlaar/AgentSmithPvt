@@ -57,17 +57,94 @@ const SECONDARY =
   "px-3 py-1.5 text-sm rounded-md border border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-50";
 const DANGER = "px-3 py-1.5 text-sm rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-50";
 
-export function IngestTokenPanel({
-  appId,
-  active,
+type CredentialSpec = (typeof KINDS)[CredentialKind];
+
+function IssuedCredentialBanner({
+  spec,
+  token,
+  copied,
+  onCopy,
+  origin,
   repoSecretsUrl,
-  kind = "ingest",
 }: {
+  spec: CredentialSpec;
+  token: string;
+  copied: boolean;
+  onCopy: () => void;
+  origin: string;
+  repoSecretsUrl: string | null;
+}) {
+  const secretsLink = repoSecretsUrl ? (
+    <>
+      {" "}(
+      <a className="text-blue-700 dark:text-blue-400 hover:underline" href={repoSecretsUrl} rel="noreferrer" target="_blank">
+        Settings › Secrets › Actions
+      </a>
+      )
+    </>
+  ) : null;
+  return (
+    <div className="border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 rounded-lg p-3 space-y-2" role="status">
+      <p className="font-medium">Copy this {spec.noun} now — it is not shown again.</p>
+      <div className="flex items-center gap-2">
+        <code className="font-mono text-xs break-all flex-1">{token}</code>
+        <button type="button" className={SECONDARY} onClick={onCopy} aria-label={`Copy the ${spec.noun}`}>
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <p>{spec.where(origin, secretsLink)}</p>
+    </div>
+  );
+}
+
+function ConfirmCredentialBox({
+  spec,
+  confirming,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  spec: CredentialSpec;
+  confirming: "rotate" | "revoke";
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const isRotate = confirming === "rotate";
+  const prompt = isRotate
+    ? `The current ${spec.noun} stops working at once. ${spec.holder} is refused until it holds the new one.`
+    : `Every ${spec.noun} of this kind for this app stops working, and none replaces it. ${spec.holder} is refused until a new one is issued.`;
+  const label = busy ? "Working…" : isRotate ? `Rotate — the old ${spec.noun} stops working` : "Revoke — it is refused";
+  return (
+    <div className="border border-black/10 dark:border-white/10 rounded-lg p-3 space-y-2">
+      <p>{prompt}</p>
+      <div className="flex gap-2">
+        <button type="button" className={DANGER} disabled={busy} onClick={onConfirm}>
+          {label}
+        </button>
+        <button type="button" className={SECONDARY} disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+async function mutateCredential(appId: string, path: string, method: "POST" | "DELETE"): Promise<string | null> {
+  const resp = await fetch(`/api/admin/apps/${appId}/${path}`, { method });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error ?? `HTTP ${resp.status}`);
+  return method === "POST" ? (data.token as string) : null;
+}
+
+interface IngestTokenPanelProps {
   appId: string;
   active: boolean;
   repoSecretsUrl: string | null;
   kind?: CredentialKind;
-}) {
+}
+
+export function IngestTokenPanel({ appId, active, repoSecretsUrl, kind = "ingest" }: IngestTokenPanelProps) {
   const spec = KINDS[kind];
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -80,10 +157,7 @@ export function IngestTokenPanel({
     setBusy(true);
     setError(null);
     try {
-      const resp = await fetch(`/api/admin/apps/${appId}/${spec.path}`, { method });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data.error ?? `HTTP ${resp.status}`);
-      setToken(method === "POST" ? data.token : null);
+      setToken(await mutateCredential(appId, spec.path, method));
       setConfirming(null);
       router.refresh();
     } catch (err) {
@@ -100,35 +174,15 @@ export function IngestTokenPanel({
   }
 
   const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const primaryLabel = busy ? "Working…" : active ? `Rotate ${spec.noun}` : `Issue ${spec.noun}`;
 
   return (
     <div className="space-y-3 text-sm">
-      {token && (
-        <div className="border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 rounded-lg p-3 space-y-2" role="status">
-          <p className="font-medium">Copy this {spec.noun} now — it is not shown again.</p>
-          <div className="flex items-center gap-2">
-            <code className="font-mono text-xs break-all flex-1">{token}</code>
-            <button type="button" className={SECONDARY} onClick={copy} aria-label={`Copy the ${spec.noun}`}>
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-          <p>
-            {spec.where(
-              origin,
-              repoSecretsUrl ? (
-                <>
-                  {" "}(<a className="text-blue-700 dark:text-blue-400 hover:underline" href={repoSecretsUrl} rel="noreferrer" target="_blank">Settings › Secrets › Actions</a>)
-                </>
-              ) : null,
-            )}
-          </p>
-        </div>
-      )}
-
-      {!confirming && (
+      {token && <IssuedCredentialBanner spec={spec} token={token} copied={copied} onCopy={copy} origin={origin} repoSecretsUrl={repoSecretsUrl} />}
+      {!confirming ? (
         <div className="flex gap-2">
           <button type="button" className={PRIMARY} disabled={busy} onClick={() => (active ? setConfirming("rotate") : call("POST"))}>
-            {busy ? "Working…" : active ? `Rotate ${spec.noun}` : `Issue ${spec.noun}`}
+            {primaryLabel}
           </button>
           {active && spec.revocable && (
             <button type="button" className={SECONDARY} disabled={busy} onClick={() => setConfirming("revoke")}>
@@ -136,26 +190,15 @@ export function IngestTokenPanel({
             </button>
           )}
         </div>
+      ) : (
+        <ConfirmCredentialBox
+          spec={spec}
+          confirming={confirming}
+          busy={busy}
+          onConfirm={() => call(confirming === "rotate" ? "POST" : "DELETE")}
+          onCancel={() => setConfirming(null)}
+        />
       )}
-
-      {confirming && (
-        <div className="border border-black/10 dark:border-white/10 rounded-lg p-3 space-y-2">
-          <p>
-            {confirming === "rotate"
-              ? `The current ${spec.noun} stops working at once. ${spec.holder} is refused until it holds the new one.`
-              : `Every ${spec.noun} of this kind for this app stops working, and none replaces it. ${spec.holder} is refused until a new one is issued.`}
-          </p>
-          <div className="flex gap-2">
-            <button type="button" className={DANGER} disabled={busy} onClick={() => call(confirming === "rotate" ? "POST" : "DELETE")}>
-              {busy ? "Working…" : confirming === "rotate" ? `Rotate — the old ${spec.noun} stops working` : "Revoke — it is refused"}
-            </button>
-            <button type="button" className={SECONDARY} disabled={busy} onClick={() => setConfirming(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
       {error && <p role="alert" className="text-red-700 dark:text-red-400">{error}</p>}
     </div>
   );

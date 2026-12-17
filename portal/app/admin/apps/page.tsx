@@ -13,6 +13,36 @@ import { listTenants } from "@/lib/tenants";
 
 export const dynamic = "force-dynamic";
 
+type TenantItem = Awaited<ReturnType<typeof listTenants>>[number];
+type TokenItem = Awaited<ReturnType<typeof ingestTokenStatus>>[number];
+
+function AdminAppRow({ app, token }: { app: TenantItem; token: TokenItem | undefined }) {
+  return (
+    <tr className="border-t border-black/10 dark:border-white/10">
+      <td className="py-2.5 px-4">
+        <Link className="text-blue-700 dark:text-blue-400 hover:underline" href={`/admin/apps/${app.tenantId}`}>
+          {app.name}
+        </Link>
+        <span className="ml-2 text-black/40 dark:text-white/40">({app.tenantId})</span>
+      </td>
+      <td className="py-2.5 px-4 text-black/70 dark:text-white/70">
+        {app.repoUrl ? `${app.repoUrl.replace(/^https?:\/\//, "")} · ${app.defaultBranch ?? "no branch"}` : "none registered"}
+      </td>
+      <td className="py-2.5 px-4">
+        {token && token.active > 0 ? (
+          <span className="text-black/60 dark:text-white/60">
+            <Badge tone="success">issued</Badge>{" "}
+            {token.issuedAt && <Timestamp value={token.issuedAt} />}
+            {token.issuedBy && ` by ${token.issuedBy}`}
+          </span>
+        ) : (
+          <Badge tone="neutral">none — CI cannot send</Badge>
+        )}
+      </td>
+    </tr>
+  );
+}
+
 export default async function AdminAppsPage() {
   const all = await listTenants();
   const visible = new Set(appsWith(await currentAccess(), "admin.apps", all.map((t) => t.tenantId)));
@@ -36,33 +66,7 @@ export default async function AdminAppsPage() {
                 </tr>
               </thead>
               <tbody>
-                {apps.map((a) => {
-                  const token = tokens.get(a.tenantId);
-                  return (
-                    <tr key={a.tenantId} className="border-t border-black/10 dark:border-white/10">
-                      <td className="py-2.5 px-4">
-                        <Link className="text-blue-700 dark:text-blue-400 hover:underline" href={`/admin/apps/${a.tenantId}`}>
-                          {a.name}
-                        </Link>
-                        <span className="ml-2 text-black/40 dark:text-white/40">({a.tenantId})</span>
-                      </td>
-                      <td className="py-2.5 px-4 text-black/70 dark:text-white/70">
-                        {a.repoUrl ? `${a.repoUrl.replace(/^https?:\/\//, "")} · ${a.defaultBranch ?? "no branch"}` : "none registered"}
-                      </td>
-                      <td className="py-2.5 px-4">
-                        {token && token.active > 0 ? (
-                          <span className="text-black/60 dark:text-white/60">
-                            <Badge tone="success">issued</Badge>{" "}
-                            {token.issuedAt && <Timestamp value={token.issuedAt} />}
-                            {token.issuedBy && ` by ${token.issuedBy}`}
-                          </span>
-                        ) : (
-                          <Badge tone="neutral">none — CI cannot send</Badge>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {apps.map((a) => <AdminAppRow key={a.tenantId} app={a} token={tokens.get(a.tenantId)} />)}
               </tbody>
             </table>
           </div>

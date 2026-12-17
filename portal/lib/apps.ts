@@ -34,6 +34,31 @@ function optional(value: unknown): string | null {
   return text === "" ? null : text;
 }
 
+function validateRepoFields(
+  repoUrl: string | null,
+  provider: string | null,
+  branch: string | null,
+): string | null {
+  if ((repoUrl === null) !== (provider === null)) {
+    return "repoUrl and repoProvider go together — give both, or neither";
+  }
+  if (repoUrl !== null && !isSafeHttpUrl(repoUrl)) return "repoUrl must be an http(s) URL";
+  if (provider !== null && !(REPO_PROVIDERS as readonly string[]).includes(provider)) {
+    return `repoProvider must be one of ${REPO_PROVIDERS.join(", ")}`;
+  }
+  if (branch !== null && !BRANCH.test(branch)) return "defaultBranch is not a branch name";
+  return null;
+}
+
+function parseAppId(b: Record<string, unknown>, mode: "create" | "update"): Parsed<string | undefined> {
+  if (mode !== "create") return { ok: true, value: undefined };
+  const id = typeof b.id === "string" ? b.id.trim() : "";
+  if (!APP_ID.test(id)) {
+    return { ok: false, error: "id must be lower-case letters, digits and dashes, 1–63 characters, not starting or ending with a dash" };
+  }
+  return { ok: true, value: id };
+}
+
 /**
  * A registration (`create`, which names the id) or an edit (`update`, where the
  * URL names the app and any id in the body is ignored). Pure, so the test runs
@@ -42,29 +67,18 @@ function optional(value: unknown): string | null {
 export function parseAppInput(body: unknown, mode: "create" | "update"): Parsed<AppInput> {
   if (typeof body !== "object" || body === null) return { ok: false, error: "the body must be a JSON object" };
   const b = body as Record<string, unknown>;
-  let id: string | undefined;
-  if (mode === "create") {
-    id = typeof b.id === "string" ? b.id.trim() : "";
-    if (!APP_ID.test(id)) {
-      return { ok: false, error: "id must be lower-case letters, digits and dashes, 1–63 characters, not starting or ending with a dash" };
-    }
-  }
+  const id = parseAppId(b, mode);
+  if (!id.ok) return id;
   const name = typeof b.name === "string" ? b.name.trim() : "";
   if (name.length < 1 || name.length > 200) return { ok: false, error: "name must be 1–200 characters" };
   const repoUrl = optional(b.repoUrl);
   const provider = optional(b.repoProvider);
   const branch = optional(b.defaultBranch);
-  if ((repoUrl === null) !== (provider === null)) {
-    return { ok: false, error: "repoUrl and repoProvider go together — give both, or neither" };
-  }
-  if (repoUrl !== null && !isSafeHttpUrl(repoUrl)) return { ok: false, error: "repoUrl must be an http(s) URL" };
-  if (provider !== null && !(REPO_PROVIDERS as readonly string[]).includes(provider)) {
-    return { ok: false, error: `repoProvider must be one of ${REPO_PROVIDERS.join(", ")}` };
-  }
-  if (branch !== null && !BRANCH.test(branch)) return { ok: false, error: "defaultBranch is not a branch name" };
+  const repoErr = validateRepoFields(repoUrl, provider, branch);
+  if (repoErr) return { ok: false, error: repoErr };
   return {
     ok: true,
-    value: { ...(id ? { id } : {}), name, repoUrl, repoProvider: provider as RepoProvider | null, defaultBranch: branch },
+    value: { ...(id.value ? { id: id.value } : {}), name, repoUrl, repoProvider: provider as RepoProvider | null, defaultBranch: branch },
   };
 }
 

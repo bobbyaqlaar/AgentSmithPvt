@@ -18,6 +18,15 @@ import { can, roleFor } from "@/lib/authz";
 import { currentAccess } from "@/lib/currentAccess";
 import { portalSpan, withIdentity } from "@/lib/tracing";
 
+function replayErrorResponse(err: unknown): NextResponse {
+  if (err instanceof ReplayNotConfiguredError) return NextResponse.json({ error: err.message }, { status: 503 });
+  // 409 through, unchanged: the entry moved on between the page render and
+  // the click. Not a 502 — the receiver answered, and its answer was "no".
+  if (err instanceof ReplayAlreadyResolvedError) return NextResponse.json({ error: err.message }, { status: 409 });
+  if (err instanceof ReplayWebhookError) return NextResponse.json({ error: err.message }, { status: 502 });
+  return NextResponse.json({ error: err instanceof Error ? err.message : "replay failed" }, { status: 500 });
+}
+
 export async function POST(request: Request, props: { params: Promise<{ taskId: string }> }) {
   const params = await props.params;
   const access = await currentAccess();
@@ -26,12 +35,9 @@ export async function POST(request: Request, props: { params: Promise<{ taskId: 
   }
 
   const entry = await getDlqEntry(params.taskId);
-  if (!entry) {
-    return NextResponse.json({ error: `Unknown DLQ entry ${params.taskId}` }, { status: 404 });
-  }
   // Treat out-of-scope identically to nonexistent — same posture as the
   // tenant detail page (a 403 would itself leak "this entry exists").
-  if (!can(access, "ops.dlq", entry.tenantId)) {
+  if (!entry || !can(access, "ops.dlq", entry.tenantId)) {
     return NextResponse.json({ error: `Unknown DLQ entry ${params.taskId}` }, { status: 404 });
   }
   if (entry.status !== "pending") {
@@ -43,6 +49,7 @@ export async function POST(request: Request, props: { params: Promise<{ taskId: 
     return NextResponse.json({ error: "payload is required" }, { status: 400 });
   }
 
+  const resumable = Boolean(entry.workflowId && entry.gateId);
   try {
     // A replay POSTs a human-edited payload to the tenant's own webhook — the
     // portal's only outbound write, and the action an auditor asks about
@@ -52,23 +59,12 @@ export async function POST(request: Request, props: { params: Promise<{ taskId: 
     await withIdentity({ tenantId: entry.tenantId, actorRole: roleFor(access, "ops.dlq", entry.tenantId) }, () =>
       portalSpan(
         "portal.dlq.replay",
-        { attributes: { "dlq.task_id": entry.taskId, "dlq.resumable": Boolean(entry.workflowId && entry.gateId) } },
+        { attributes: { "dlq.task_id": entry.taskId, "dlq.resumable": resumable } },
         () => replayDlqEntry(entry.tenantId, entry.taskId, body.payload),
       ),
     );
   } catch (err) {
-    if (err instanceof ReplayNotConfiguredError) {
-      return NextResponse.json({ error: err.message }, { status: 503 });
-    }
-    // 409 through, unchanged: the entry moved on between the page render and
-    // the click. Not a 502 — the receiver answered, and its answer was "no".
-    if (err instanceof ReplayAlreadyResolvedError) {
-      return NextResponse.json({ error: err.message }, { status: 409 });
-    }
-    if (err instanceof ReplayWebhookError) {
-      return NextResponse.json({ error: err.message }, { status: 502 });
-    }
-    return NextResponse.json({ error: err instanceof Error ? err.message : "replay failed" }, { status: 500 });
+    return replayErrorResponse(err);
   }
 
   await appendAuditEvent({ eventType: "dlq_replay", actorId: access.actor ?? "unknown", tenantId: entry.tenantId, details: { taskId: entry.taskId } });
@@ -81,5 +77,5 @@ export async function POST(request: Request, props: { params: Promise<{ taskId: 
   // logs a warning and no-ops on a live signal when these are missing —
   // "ok":true alone would otherwise read as "resumed," which isn't
   // necessarily true here.
-  return NextResponse.json({ ok: true, resumable: Boolean(entry.workflowId && entry.gateId) });
+  return NextResponse.json({ ok: true, resumable });
 }

@@ -19,50 +19,44 @@ export interface AppFormValues {
   defaultBranch: string;
 }
 
-export function AppForm({ mode, initial }: { mode: "create" | "update"; initial?: AppFormValues }) {
-  const router = useRouter();
-  const [values, setValues] = useState<AppFormValues>(
-    initial ?? { id: "", name: "", repoUrl: "", repoProvider: "github", defaultBranch: "main" },
-  );
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const set = (key: keyof AppFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-    setValues((v) => ({ ...v, [key]: e.target.value }));
+function buildAppPayload(mode: "create" | "update", values: AppFormValues) {
+  return {
+    ...(mode === "create" ? { id: values.id } : {}),
+    name: values.name,
+    repoUrl: values.repoUrl || null,
+    repoProvider: values.repoUrl ? values.repoProvider || null : null,
+    defaultBranch: values.defaultBranch || null,
+  };
+}
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setMessage(null);
-    const body = {
-      ...(mode === "create" ? { id: values.id } : {}),
-      name: values.name,
-      repoUrl: values.repoUrl || null,
-      repoProvider: values.repoUrl ? values.repoProvider || null : null,
-      defaultBranch: values.defaultBranch || null,
-    };
-    try {
-      const resp = await fetch(mode === "create" ? "/api/admin/apps" : `/api/admin/apps/${initial?.id}`, {
-        method: mode === "create" ? "POST" : "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data.error ?? `HTTP ${resp.status}`);
-      if (mode === "create") {
-        router.push(`/admin/apps/${data.app}`);
-      } else {
-        setMessage({ kind: "ok", text: "Saved." });
-        router.refresh();
-      }
-    } catch (err) {
-      setMessage({ kind: "error", text: err instanceof Error ? err.message : String(err) });
-    } finally {
-      setBusy(false);
-    }
-  }
+async function postAppForm(mode: "create" | "update", values: AppFormValues, initialId?: string) {
+  const url = mode === "create" ? "/api/admin/apps" : `/api/admin/apps/${initialId}`;
+  const resp = await fetch(url, {
+    method: mode === "create" ? "POST" : "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(buildAppPayload(mode, values)),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data.error ?? `HTTP ${resp.status}`);
+  return data as { app?: string };
+}
 
+function submitLabel(mode: "create" | "update", busy: boolean): string {
+  if (busy) return mode === "create" ? "Registering…" : "Saving…";
+  return mode === "create" ? "Register app" : "Save";
+}
+
+function AppFormFields({
+  mode,
+  values,
+  set,
+}: {
+  mode: "create" | "update";
+  values: AppFormValues;
+  set: (key: keyof AppFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+}) {
   return (
-    <form onSubmit={submit} className="space-y-3 max-w-xl" aria-busy={busy}>
+    <>
       {mode === "create" && (
         <label className="block text-sm space-y-1">
           <span>App id — lower-case letters, digits and dashes; used in URLs</span>
@@ -90,9 +84,45 @@ export function AppForm({ mode, initial }: { mode: "create" | "update"; initial?
           <input className={FIELD} value={values.defaultBranch} onChange={set("defaultBranch")} />
         </label>
       </div>
+    </>
+  );
+}
+
+export function AppForm({ mode, initial }: { mode: "create" | "update"; initial?: AppFormValues }) {
+  const router = useRouter();
+  const [values, setValues] = useState<AppFormValues>(
+    initial ?? { id: "", name: "", repoUrl: "", repoProvider: "github", defaultBranch: "main" },
+  );
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const set = (key: keyof AppFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setValues((v) => ({ ...v, [key]: e.target.value }));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      const data = await postAppForm(mode, values, initial?.id);
+      if (mode === "create") {
+        router.push(`/admin/apps/${data.app}`);
+      } else {
+        setMessage({ kind: "ok", text: "Saved." });
+        router.refresh();
+      }
+    } catch (err) {
+      setMessage({ kind: "error", text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3 max-w-xl" aria-busy={busy}>
+      <AppFormFields mode={mode} values={values} set={set} />
       <div className="flex items-center gap-3">
         <button type="submit" className={PRIMARY} disabled={busy}>
-          {busy ? (mode === "create" ? "Registering…" : "Saving…") : mode === "create" ? "Register app" : "Save"}
+          {submitLabel(mode, busy)}
         </button>
         {message && (
           <p role="status" className={`text-sm ${message.kind === "ok" ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}>

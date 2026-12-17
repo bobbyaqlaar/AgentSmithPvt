@@ -1644,6 +1644,25 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/portal-code-health-cleanup.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "portal/app/admin/**",
+    "portal/app/api/**",
+    "portal/app/dev/**",
+    "portal/app/ops/**",
+    "portal/components/**",
+    "portal/lib/**",
+    "portal/test/authz.test.ts",
+    "portal/test/authzSweeps.ts",
+    "CHANGELOG.md",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/portal-compliance-holds.md",
    "type": "design",
    "status": "done",
@@ -3167,6 +3186,10 @@
     ],
     [
      3,
+     0
+    ],
+    [
+     4,
      0
     ]
    ],
@@ -5378,6 +5401,10 @@
     [
      14,
      0
+    ],
+    [
+     15,
+     0
     ]
    ],
    "signoff": true
@@ -5447,6 +5474,10 @@
     [
      2,
      0
+    ],
+    [
+     3,
+     0
     ]
    ],
    "signoff": true
@@ -5469,6 +5500,21 @@
     ],
     [
      4,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/portal-code-health-cleanup.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
      0
     ]
    ],
@@ -5783,6 +5829,10 @@
     ],
     [
      11,
+     0
+    ],
+    [
+     12,
      0
     ]
    ],
@@ -9328,14 +9378,14 @@
   {
    "id": "portal/app/admin/apps/[id]/page.tsx",
    "type": "file",
-   "loc": 114,
+   "loc": 141,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "portal/app/admin/apps/page.tsx",
    "type": "file",
-   "loc": 78,
+   "loc": 82,
    "in_kg": true,
    "symbols": 2
   },
@@ -9454,7 +9504,7 @@
   {
    "id": "portal/app/api/compliance/[app]/attest/route.ts",
    "type": "file",
-   "loc": 32,
+   "loc": 46,
    "in_kg": true,
    "symbols": 1
   },
@@ -9475,7 +9525,7 @@
   {
    "id": "portal/app/api/dev/intakes/route.ts",
    "type": "file",
-   "loc": 50,
+   "loc": 57,
    "in_kg": true,
    "symbols": 1
   },
@@ -9503,7 +9553,7 @@
   {
    "id": "portal/app/api/dlq/[taskId]/replay/route.ts",
    "type": "file",
-   "loc": 85,
+   "loc": 81,
    "in_kg": true,
    "symbols": 1
   },
@@ -9517,14 +9567,14 @@
   {
    "id": "portal/app/api/hitl/decide/route.ts",
    "type": "file",
-   "loc": 27,
+   "loc": 39,
    "in_kg": true,
    "symbols": 1
   },
   {
    "id": "portal/app/api/incidents/route.ts",
    "type": "file",
-   "loc": 29,
+   "loc": 42,
    "in_kg": true,
    "symbols": 1
   },
@@ -9538,7 +9588,7 @@
   {
    "id": "portal/app/api/ops/stop/route.ts",
    "type": "file",
-   "loc": 26,
+   "loc": 37,
    "in_kg": true,
    "symbols": 1
   },
@@ -9552,7 +9602,7 @@
   {
    "id": "portal/app/api/sync/history/route.ts",
    "type": "file",
-   "loc": 93,
+   "loc": 92,
    "in_kg": true,
    "symbols": 1
   },
@@ -9580,7 +9630,7 @@
   {
    "id": "portal/app/api/tenants/route.ts",
    "type": "file",
-   "loc": 122,
+   "loc": 136,
    "in_kg": true,
    "symbols": 2
   },
@@ -9601,14 +9651,14 @@
   {
    "id": "portal/app/dev/apps/[app]/commits/[sha]/page.tsx",
    "type": "file",
-   "loc": 155,
+   "loc": 193,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "portal/app/dev/apps/[app]/designs/[...path]/page.tsx",
    "type": "file",
-   "loc": 146,
+   "loc": 178,
    "in_kg": true,
    "symbols": 2
   },
@@ -9622,7 +9672,7 @@
   {
    "id": "portal/app/dev/apps/[app]/gates/page.tsx",
    "type": "file",
-   "loc": 91,
+   "loc": 114,
    "in_kg": true,
    "symbols": 2
   },
@@ -9636,7 +9686,7 @@
   {
    "id": "portal/app/dev/apps/[app]/page.tsx",
    "type": "file",
-   "loc": 159,
+   "loc": 188,
    "in_kg": true,
    "symbols": 2
   },
@@ -9657,7 +9707,7 @@
   {
    "id": "portal/app/dev/page.tsx",
    "type": "file",
-   "loc": 95,
+   "loc": 98,
    "in_kg": true,
    "symbols": 2
   },
@@ -9692,14 +9742,14 @@
   {
    "id": "portal/app/ops/apps/[id]/page.tsx",
    "type": "file",
-   "loc": 293,
+   "loc": 103,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "portal/app/ops/audit/page.tsx",
    "type": "file",
-   "loc": 82,
+   "loc": 84,
    "in_kg": true,
    "symbols": 2
   },
@@ -9748,7 +9798,7 @@
   {
    "id": "portal/app/ops/page.tsx",
    "type": "file",
-   "loc": 144,
+   "loc": 154,
    "in_kg": true,
    "symbols": 2
   },
@@ -9769,7 +9819,7 @@
   {
    "id": "portal/components/AppForm.tsx",
    "type": "file",
-   "loc": 105,
+   "loc": 135,
    "in_kg": true,
    "symbols": 2
   },
@@ -9804,7 +9854,7 @@
   {
    "id": "portal/components/DlqEntryCard.tsx",
    "type": "file",
-   "loc": 141,
+   "loc": 171,
    "in_kg": true,
    "symbols": 1
   },
@@ -9832,16 +9882,23 @@
   {
    "id": "portal/components/IngestTokenPanel.tsx",
    "type": "file",
-   "loc": 162,
+   "loc": 205,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "portal/components/IntakeForm.tsx",
    "type": "file",
-   "loc": 375,
+   "loc": 148,
    "in_kg": true,
    "symbols": 1
+  },
+  {
+   "id": "portal/components/IntakeFormFields.tsx",
+   "type": "file",
+   "loc": 288,
+   "in_kg": true,
+   "symbols": 12
   },
   {
    "id": "portal/components/LoginForm.tsx",
@@ -9870,6 +9927,13 @@
    "loc": 60,
    "in_kg": true,
    "symbols": 1
+  },
+  {
+   "id": "portal/components/TenantDetailSections.tsx",
+   "type": "file",
+   "loc": 247,
+   "in_kg": true,
+   "symbols": 5
   },
   {
    "id": "portal/components/WorkspaceSwitcher.tsx",
@@ -9930,7 +9994,7 @@
   {
    "id": "portal/lib/apps.ts",
    "type": "file",
-   "loc": 193,
+   "loc": 207,
    "in_kg": true,
    "symbols": 11
   },
@@ -9979,7 +10043,7 @@
   {
    "id": "portal/lib/complianceState.ts",
    "type": "file",
-   "loc": 119,
+   "loc": 158,
    "in_kg": true,
    "symbols": 9
   },
@@ -10014,7 +10078,7 @@
   {
    "id": "portal/lib/devIngest.ts",
    "type": "file",
-   "loc": 277,
+   "loc": 283,
    "in_kg": true,
    "symbols": 14
   },
@@ -10096,11 +10160,18 @@
    "symbols": 7
   },
   {
+   "id": "portal/lib/intakeParse.ts",
+   "type": "file",
+   "loc": 135,
+   "in_kg": true,
+   "symbols": 5
+  },
+  {
    "id": "portal/lib/intakes.ts",
    "type": "file",
-   "loc": 400,
+   "loc": 284,
    "in_kg": true,
-   "symbols": 12
+   "symbols": 7
   },
   {
    "id": "portal/lib/isolation.ts",
@@ -10140,7 +10211,7 @@
   {
    "id": "portal/lib/opsIngest.ts",
    "type": "file",
-   "loc": 232,
+   "loc": 235,
    "in_kg": true,
    "symbols": 10
   },
@@ -10154,7 +10225,7 @@
   {
    "id": "portal/lib/promotions.ts",
    "type": "file",
-   "loc": 145,
+   "loc": 153,
    "in_kg": true,
    "symbols": 3
   },
@@ -10343,9 +10414,16 @@
   {
    "id": "portal/test/authz.test.ts",
    "type": "test",
-   "loc": 503,
+   "loc": 368,
    "in_kg": true,
    "symbols": 0
+  },
+  {
+   "id": "portal/test/authzSweeps.ts",
+   "type": "test",
+   "loc": 119,
+   "in_kg": true,
+   "symbols": 3
   },
   {
    "id": "portal/test/brand.test.ts",
@@ -12306,7 +12384,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 194
+   "resolves": 198
   },
   {
    "from": "REQ-B4",
@@ -12334,7 +12412,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 346
+   "resolves": 348
   },
   {
    "from": "REQ-B7",
@@ -12376,7 +12454,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 194
+   "resolves": 198
   },
   {
    "from": "agentsmith/test/_gateway_fixtures.py",
@@ -18884,13 +18962,13 @@
   },
   {
    "from": "portal/app/ops/apps/[id]/page.tsx",
-   "to": "portal/components/CostChart.tsx",
+   "to": "portal/components/StopControl.tsx",
    "type": "imports",
    "kind": "derived"
   },
   {
    "from": "portal/app/ops/apps/[id]/page.tsx",
-   "to": "portal/components/StopControl.tsx",
+   "to": "portal/components/TenantDetailSections.tsx",
    "type": "imports",
    "kind": "derived"
   },
@@ -18908,19 +18986,7 @@
   },
   {
    "from": "portal/app/ops/apps/[id]/page.tsx",
-   "to": "portal/components/ui/Timestamp.tsx",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "portal/app/ops/apps/[id]/page.tsx",
    "to": "portal/lib/authz.ts",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "portal/app/ops/apps/[id]/page.tsx",
-   "to": "portal/lib/cappedList.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -18968,19 +19034,7 @@
   },
   {
    "from": "portal/app/ops/apps/[id]/page.tsx",
-   "to": "portal/lib/safeUrl.ts",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "portal/app/ops/apps/[id]/page.tsx",
    "to": "portal/lib/tenants.ts",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "portal/app/ops/apps/[id]/page.tsx",
-   "to": "portal/lib/wireContract.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -19358,12 +19412,24 @@
   },
   {
    "from": "portal/components/IntakeForm.tsx",
-   "to": "portal/components/ui/Timestamp.tsx",
+   "to": "portal/components/IntakeFormFields.tsx",
    "type": "imports",
    "kind": "derived"
   },
   {
    "from": "portal/components/IntakeForm.tsx",
+   "to": "portal/lib/intakeCatalog.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/IntakeFormFields.tsx",
+   "to": "portal/components/ui/Timestamp.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/IntakeFormFields.tsx",
    "to": "portal/lib/intakeCatalog.ts",
    "type": "imports",
    "kind": "derived"
@@ -19389,6 +19455,78 @@
   {
    "from": "portal/components/StopControl.tsx",
    "to": "portal/lib/submitOnce.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/components/CostChart.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/components/ui/Badge.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/components/ui/Timestamp.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/cappedList.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/cost.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/issues.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/phoenix.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/promotions.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/runStatus.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/safeUrl.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/tenants.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/TenantDetailSections.tsx",
+   "to": "portal/lib/wireContract.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -19669,8 +19807,20 @@
    "kind": "derived"
   },
   {
-   "from": "portal/lib/intakes.ts",
+   "from": "portal/lib/intakeParse.ts",
    "to": "portal/lib/apps.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/intakeParse.ts",
+   "to": "portal/lib/intakeCatalog.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/intakeParse.ts",
+   "to": "portal/lib/isolation.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -19707,6 +19857,12 @@
   {
    "from": "portal/lib/intakes.ts",
    "to": "portal/lib/intakeCatalog.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/intakes.ts",
+   "to": "portal/lib/intakeParse.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -20055,6 +20211,12 @@
   {
    "from": "portal/test/authz.test.ts",
    "to": "portal/lib/workspaces.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/authz.test.ts",
+   "to": "portal/test/authzSweeps.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -23369,14 +23531,14 @@
  ],
  "summary": {
   "counts": {
-   "file": 304,
-   "test": 241,
+   "file": 307,
+   "test": 242,
    "requirement": 65,
-   "design": 165,
-   "review": 175
+   "design": 166,
+   "review": 176
   },
   "edges": {
-   "imports:derived": 1315,
+   "imports:derived": 1329,
    "evidence:declared": 49,
    "exercises:derived": 514,
    "marks_output:derived": 2
@@ -23398,10 +23560,10 @@
    },
    "REQ-B3": {
     "title": "Observability, production",
-    "evidence_files": 195,
+    "evidence_files": 199,
     "designs": null,
-    "code_files": 140,
-    "tests": 74
+    "code_files": 143,
+    "tests": 75
    },
    "REQ-B4": {
     "title": "Security",
@@ -23419,7 +23581,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 346,
+    "evidence_files": 348,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -23440,10 +23602,10 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 323,
+    "evidence_files": 327,
     "designs": null,
-    "code_files": 192,
-    "tests": 146
+    "code_files": 195,
+    "tests": 147
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",
@@ -24182,10 +24344,12 @@
    "portal/components/IncidentForm.tsx",
    "portal/components/IngestTokenPanel.tsx",
    "portal/components/IntakeForm.tsx",
+   "portal/components/IntakeFormFields.tsx",
    "portal/components/LoginForm.tsx",
    "portal/components/NavLinks.tsx",
    "portal/components/SignOutButton.tsx",
    "portal/components/StopControl.tsx",
+   "portal/components/TenantDetailSections.tsx",
    "portal/components/WorkspaceSwitcher.tsx",
    "portal/components/ui/Badge.tsx",
    "portal/components/ui/Card.tsx",
@@ -24197,6 +24361,7 @@
    "portal/lib/constantTime.ts",
    "portal/lib/currentAccess.ts",
    "portal/lib/devStore.ts",
+   "portal/lib/intakeParse.ts",
    "portal/lib/oidc.ts",
    "portal/lib/sessionRevocation.ts",
    "portal/lib/tokenRoutes.ts",

@@ -94,3 +94,8 @@ P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json`
 ## Pass 11 — findings: 0
 
 Re-reviewed `portal/package.json, portal/test/auditCoverage.test.ts, scripts/test/test_compliance_port.py` against `docs/review-levers.md` for P2 (`portal-audit-coverage-evidence`, `.agent-rfc/designs/portal-audit-coverage-evidence.md`): `portal/test/auditCoverage.test.ts` (0 ESLint errors/warnings, wired into `portal/package.json` `npm test`) closes `OB-AUDIT-COVERAGE` and `KNOWN_PROVIDER_GAPS` in `scripts/compliance_port.py` with updated regression tests in `scripts/test/test_compliance_port.py` (42 passed). No regressions to this design's invariants.
+
+
+## Pass 12 — findings: 0
+
+Re-reviewed `portal/lib/opsIngest.ts`, `portal/lib/promotions.ts`, `portal/app/ops/apps/[id]/page.tsx` (`portal/components/TenantDetailSections.tsx`), and `portal/test/authz.test.ts` against `docs/review-levers.md` for P3 (`portal-code-health-cleanup`, `.agent-rfc/designs/portal-code-health-cleanup.md`): pure modular extraction preserving all wire-contract, environment, and unmeasured-vs-zero semantics; `portal` `npm test` (29/29), `npx tsc --noEmit`, and `npm run lint` (0 errors, 0 warnings) pass.

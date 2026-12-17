@@ -15,8 +15,7 @@
 // templates/in-app-widget/test/widget.test.mjs.
 
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -49,6 +48,7 @@ import {
 import { scopeAuditEvents } from "../lib/auditSignature.ts";
 
 import { WORKSPACES, workspacesFor } from "../lib/workspaces.ts";
+import { assertNoDirectCredentialComparison, assertRbacHandlersScopeTenants, withEnv } from "./authzSweeps.ts";
 
 const PORTAL_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -123,19 +123,14 @@ test("SECURITY: wrong password is rejected even for a real username", () => {
 // ── Roles and permissions ────────────────────────────────────────────────────
 
 test("the access review lists Basic and SSO users, and never a password", () => {
-  const saved = { basic: process.env.OPS_PORTAL_USERS, sso: process.env.OPS_PORTAL_SSO_USERS };
-  process.env.OPS_PORTAL_USERS = JSON.stringify([{ username: "bob", password: "s3cret", grants: [{ role: "operator", apps: ["a"] }] }]);
-  process.env.OPS_PORTAL_SSO_USERS = JSON.stringify([{ email: "Rita@X", grants: [{ role: "hitl_reviewer", apps: ["a"] }] }]);
-  try {
+  withEnv({
+    OPS_PORTAL_USERS: JSON.stringify([{ username: "bob", password: "s3cret", grants: [{ role: "operator", apps: ["a"] }] }]),
+    OPS_PORTAL_SSO_USERS: JSON.stringify([{ email: "Rita@X", grants: [{ role: "hitl_reviewer", apps: ["a"] }] }]),
+  }, () => {
     const listed = configuredGrants();
     assert.deepEqual(listed.map((g) => g.user), ["bob", "rita@x"]);
     assert.ok(!JSON.stringify(listed).includes("s3cret"));
-  } finally {
-    process.env.OPS_PORTAL_USERS = saved.basic;
-    process.env.OPS_PORTAL_SSO_USERS = saved.sso;
-    if (saved.basic === undefined) delete process.env.OPS_PORTAL_USERS;
-    if (saved.sso === undefined) delete process.env.OPS_PORTAL_SSO_USERS;
-  }
+  });
 });
 
 test("audit events: a reader sees their own apps, and app-less events only with the permission everywhere", () => {
@@ -347,156 +342,26 @@ test("missing or unreadable grants header decodes to no grants (deny by default)
   assert.deepEqual(getAccessFromHeaderValue(null), { grants: [], actor: null });
 });
 
-// ── Every RBAC route scopes to a tenant ─────────────────────────────────────
-//
-// The rule the routes are supposed to follow, checked over the routes rather
-// than trusted. It was NOT followed: POST /api/tenants gated on the role and
-// not the scope, so an operator scoped to one tenant could upsert ANOTHER
-// tenant's row — its name, its isolation, its budget cap, and the replay
-// webhook URL and secret the portal signs outgoing payloads with. Both DLQ
-// actions, both widget-token actions and every tenant read had the check; the
-// one route that creates and overwrites tenants did not.
-//
-// The invariant: a handler that resolves a human's Access must also decide
-// WHICH APPS that human may act on — `can(access, permission, app)` for one app,
-// `appsWith` for a list. An app-less `can(access, permission)` alone is a role
-// check, and does not count. Machine-to-machine routes (requireBearer) are
-// out of scope by construction: they have no Access to scope.
-
-function routeFiles(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...routeFiles(full));
-    else if (entry.name === "route.ts") out.push(full);
-  }
-  return out;
-}
-
-/**
- * One route file, split into its exported HTTP handlers.
- *
- * Per handler, not per file — and that distinction is not hypothetical. The
- * first version of this check tested whole files, and when the missing scope
- * check was deleted from POST /api/tenants again to see the test fail, it
- * PASSED: the GET handler in the same file calls `filterTenantIds`, which
- * satisfied a file-level rule while the mutating handler had no check at all.
- * A sweep that cannot fail for the defect it was written for is the finding.
- */
-function handlers(source: string): Array<{ name: string; body: string }> {
-  const pattern = /export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE)\b/g;
-  const starts = [...source.matchAll(pattern)];
-  return starts.map((m, i) => ({
-    name: m[1],
-    body: source.slice(m.index!, i + 1 < starts.length ? starts[i + 1].index! : source.length),
-  }));
-}
-
-/**
- * Handlers that may ask ONE permission with no app, and why. Each entry names the
- * permission; the handler must ask exactly that one app-less, and an entry that
- * matches no handler fails — so this table cannot go stale or grow quietly.
- * Every entry is a place the rule below is deliberately not applied.
- */
-const APP_LESS: Record<string, { permission: string; because: string }> = {
-  "app/api/admin/access-export/route.ts:GET": {
-    permission: "admin.org",
-    because: "an access review covers the whole organisation, so the permission is the organisation-wide one only a Super user holds",
-  },
-  "app/api/dev/intakes/route.ts:POST": {
-    permission: "dev.create",
-    because:
-      "it starts a tenant that is not an app yet, so there is no app to scope to; lib/intakes.ts " +
-      "refuses any id that IS a registered app, which test/intakesDb.test.ts proves — stronger than " +
-      "scoping to the caller's apps (.agent-rfc/designs/intake-dev-create.md)",
-  },
-};
+// ── Every RBAC route scopes to a tenant & no secret is compared with === ────
 
 test("every HANDLER that reads an operator's Access also scopes it to tenants", () => {
-  const routes = routeFiles(join(PORTAL_DIR, "app", "api"));
-  // Without this the loop below could pass over an empty list — the failure
-  // mode the middleware import-graph walker already shipped once.
-  assert.ok(routes.length >= 10, `expected the API tree to have routes, found ${routes.length}`);
-
-  let checked = 0;
-  const used = new Set<string>();
-  for (const file of routes) {
-    for (const handler of handlers(readFileSync(file, "utf8"))) {
-      if (!handler.body.includes("currentAccess(")) continue; // machine-to-machine
-      checked += 1;
-      const exempt = APP_LESS[`${file.replace(`${PORTAL_DIR}/`, "")}:${handler.name}`];
-      if (exempt) {
-        used.add(`${file.replace(`${PORTAL_DIR}/`, "")}:${handler.name}`);
-        const asksIt = new RegExp(`\\b(?:can|roleFor)\\(\\s*access\\s*,\\s*"${exempt.permission.replace(".", "\\.")}"\\s*\\)`);
-        assert.ok(asksIt.test(handler.body), `${handler.name} in ${file} is exempt for ${exempt.permission} but does not ask it`);
-        continue;
-      }
-      const scoped = /\bcan\(\s*access\s*,\s*"[\w.]+"\s*,/.test(handler.body) || handler.body.includes("appsWith(");
-      assert.ok(
-        scoped,
-        `${handler.name} in ${file.replace(`${PORTAL_DIR}/`, "")} resolves Access but never ` +
-          `scopes it to an app — a permission check with no app lets a user act on apps ` +
-          `outside their grants`,
-      );
-    }
-  }
-  assert.ok(checked >= 8, `expected several RBAC handlers, examined ${checked} — the split is broken, not the routes`);
-  for (const key of Object.keys(APP_LESS)) assert.ok(used.has(key), `APP_LESS names ${key}, which is not a handler — remove it`);
+  assertRbacHandlersScopeTenants(PORTAL_DIR);
 });
 
-// ── No secret is compared with === ──────────────────────────────────────────
-//
-// The multi-user path was made constant-time and the single-user fallback in
-// proxy.ts — the DEFAULT configuration — kept `reqPass === pass` for
-// three more months. This is that fix, made permanent: a grep, run every time,
-// over the files where a credential comparison can appear.
-
-const CREDENTIAL_COMPARE = /(?:pass|password|secret|token)\w*\s*[!=]==(?!=)\s*(?!undefined\b|null\b)|[!=]==(?!=)\s*\w*(?:pass|password|secret|token)\b/i;
-
 test("no credential is compared with === or !==", () => {
-  const files = [
-    "proxy.ts",
-    "lib/authz.ts",
-    "lib/bearerAuth.ts",
-    "lib/sessionToken.ts",
-    "lib/widgetTokens.ts",
-  ];
-  let scanned = 0;
-  for (const rel of files) {
-    const source = readFileSync(join(PORTAL_DIR, rel), "utf8")
-      // Comments stripped, because this file and those explain the rule in
-      // prose — the same trap test/edgeSafety.test.ts documents, where a guard
-      // fired on the sentence describing what it guards.
-      .replace(/^\s*\/\/.*$/gm, "")
-      .replace(/\/\*[\s\S]*?\*\//g, "");
-    scanned += 1;
-    for (const line of source.split("\n")) {
-      assert.ok(
-        !CREDENTIAL_COMPARE.test(line),
-        `${rel}: \`${line.trim()}\` compares a credential with ===/!== — use ` +
-          `constantTimeEquals from lib/constantTime`,
-      );
-    }
-  }
-  assert.equal(scanned, files.length, "the scan did not read every file it names");
+  assertNoDirectCredentialComparison(PORTAL_DIR);
 });
 
 
 // ── P3-R6: the sign-in lockout counts only names that have an account ──
 test("isBasicAccount knows the single user and every multi-user name, and nothing else", () => {
-  const saved = { one: process.env.OPS_PORTAL_USER, many: process.env.OPS_PORTAL_USERS };
-  try {
-    delete process.env.OPS_PORTAL_USERS;
-    process.env.OPS_PORTAL_USER = "ops";
+  withEnv({ OPS_PORTAL_USERS: undefined, OPS_PORTAL_USER: "ops" }, () => {
     assert.equal(isBasicAccount("ops"), true);
     assert.equal(isBasicAccount("invented"), false);
     process.env.OPS_PORTAL_USERS = JSON.stringify([{ username: "alice", password: "x", grants: [{ role: "operator", apps: "*" }] }]);
     assert.equal(isBasicAccount("alice"), true);
     assert.equal(isBasicAccount("ops"), false);
-  } finally {
-    if (saved.one === undefined) delete process.env.OPS_PORTAL_USER; else process.env.OPS_PORTAL_USER = saved.one;
-    if (saved.many === undefined) delete process.env.OPS_PORTAL_USERS; else process.env.OPS_PORTAL_USERS = saved.many;
-  }
+  });
 });
 
 console.log(`\n${passed} passed`);

@@ -33,45 +33,44 @@ import { syncHistoryEntries, type SyncEntryInput } from "@/lib/issues";
 import { upsertTenant, getTenant } from "@/lib/tenants";
 import { portalSpan, withIdentity } from "@/lib/tracing";
 
+interface SyncHistoryInput {
+  tenantId: string;
+  entries: SyncEntryInput[];
+  budgetCapUsd: number | null;
+}
+
+function parseSyncBody(body: unknown): SyncHistoryInput | null {
+  if (!body || typeof body !== "object") return null;
+  const raw = body as { tenantId?: unknown; entries?: unknown; budgetCapUsd?: unknown };
+  if (!raw.tenantId || typeof raw.tenantId !== "string" || !Array.isArray(raw.entries)) return null;
+  const budgetCapUsd = typeof raw.budgetCapUsd === "number" && Number.isFinite(raw.budgetCapUsd) ? raw.budgetCapUsd : null;
+  return { tenantId: raw.tenantId, entries: raw.entries as SyncEntryInput[], budgetCapUsd };
+}
+
 export async function POST(request: Request) {
   const denied = requireBearer(request, { envVar: "OPS_PORTAL_SYNC_TOKEN", purpose: "sync ingestion" });
   if (denied) return denied;
 
-
-  const body = await request.json().catch(() => null);
-  if (!body?.tenantId || !Array.isArray(body?.entries)) {
+  const parsed = parseSyncBody(await request.json().catch(() => null));
+  if (!parsed) {
     return NextResponse.json({ error: "tenantId and entries[] are required" }, { status: 400 });
   }
+  const { tenantId, entries, budgetCapUsd } = parsed;
 
-  const tenantId: string = body.tenantId;
-  const entries: SyncEntryInput[] = body.entries;
-  const budgetCapUsd: number | null =
-    typeof body.budgetCapUsd === "number" && Number.isFinite(body.budgetCapUsd) ? body.budgetCapUsd : null;
-  // Same scheme check as POST /api/tenants — this is the OTHER writer of the
-  // URL the portal later POSTs a replayed payload to, and a validation that
-  // lands at one of two writers is not a validation.
-  // Nor a replay webhook URL. Under the one token every tenant shares, this
-  // route would let any holder point another tenant's replays — a person's fix,
-  // signed with that tenant's key — at an address of its choosing. The URL is
-  // the app's own to declare, by the Ops contract with its own Ops token.
-  const replayWebhookUrl = null;
-  // A replay secret in the body is never stored. The replay key is the
-  // portal's to issue (Administration › Apps, contract/ops/v1): this shared-
-  // token route could otherwise overwrite the issued key with whatever a
-  // caller sends, and the secret it carried came from a committed tenant.yaml.
-  const hasUpdate = budgetCapUsd !== null || replayWebhookUrl !== null;
-
+  // replayWebhookUrl and replayWebhookSecret are never stored from this
+  // shared-token route (see header comment): pass null so only budgetCapUsd
+  // updates when present.
   const existingTenant = await getTenant(tenantId);
   if (!existingTenant) {
     // Auto-register on first sync so a tenant doesn't need a separate
     // provisioning step before its CD pipeline can push history.
-    await upsertTenant({ tenantId, name: tenantId, budgetCapUsd, replayWebhookUrl });
-  } else if (hasUpdate) {
+    await upsertTenant({ tenantId, name: tenantId, budgetCapUsd, replayWebhookUrl: null });
+  } else if (budgetCapUsd !== null) {
     // upsertTenant's UPDATE sets name unconditionally (not COALESCE) — pass
     // the tenant's own current name back, not tenantId, or this would
     // silently clobber a real display name (e.g. "Acme") to the raw id on
     // every sync that happens to carry any of these optional fields.
-    await upsertTenant({ tenantId, name: existingTenant.name, budgetCapUsd, replayWebhookUrl });
+    await upsertTenant({ tenantId, name: existingTenant.name, budgetCapUsd, replayWebhookUrl: null });
   }
 
   // Both counts, because they are different numbers: syncHistoryEntries

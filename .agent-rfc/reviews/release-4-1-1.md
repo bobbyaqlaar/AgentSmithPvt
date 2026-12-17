@@ -69,8 +69,12 @@ Levers reviewed: `docs-match-behaviour`, `pin-unremovable-duplicates`, `two-owne
 
 Gates run on the staged tree (Python 3.11.15 venv, `NO_PROXY=127.0.0.1,localhost`): full `pytest -q` (`3640 passed, 23 skipped, 0 failed` in 944.27s, including `test_version_consistency.py`, `test_release_artifact_contract.py`, `test_requirement_ranges.py`, `test_trace_graph.py`, `test_gate_artifacts.py`, `test_process_gate.py`); `ruff check .` (0.15.20, all checks passed); `mypy` (1.14.1, 0 issues in 52 source files); `scripts/compliance_port.py provider-evidence` (`verdict: "pass"`, `known_gaps: ["OB-AUDIT-COVERAGE"]`); `scripts/trace_graph.py --check` (passed); `scripts/verify_system.py --check-kg` (passed, 824 nodes / 1290 edges, fixture timestamps preserved from `origin/main`).
 
-KG query: kg:07cf56db021e
+KG query: kg:629814b609dc
 
 ## Pass 5 — findings: 0
 
 P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.
+
+## Pass 6 — findings: 0
+
+Release `4.1.2` (`release-4-1-2`): bumped `pyproject.toml`, `install-ai-stack.sh`, `docs/DESIGN.md`, `README.md`, and `CHANGELOG.md` to `4.1.2` and refreshed `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` (overlapping this design's scope). Checked against `docs/review-levers.md`; `test_version_consistency.py`, `test_requirement_ranges.py`, `test_release_artifact_contract.py`, and full `pytest -q` pass; no regressions. Nothing new.

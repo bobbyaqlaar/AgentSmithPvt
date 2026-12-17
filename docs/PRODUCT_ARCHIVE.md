@@ -7,6 +7,10 @@ has been identified. Active work lives in `docs/PRODUCT_BACKLOG.md`.
 
 ---
 
+## Release 4.1.2 (2026-12-18)
+
+Launch patch release (owner decisions D7 & D8; `.agent-rfc/designs/release-4-1-2.md`), shipping P1 (`#157`, `9e1023e`: `contract/gate/v1/cases.json` asset check + `agentsmith conformance --port gate` in `check_release_install.sh`, `agentsmith.tracing.flush_tracing()`, open-pipe stdin hang fix in `agentsmith security check` / `scripts/security_port.py`), P2 (`#158`, `92696fc`: AST symbol-level `portal/test/auditCoverage.test.ts` wired into `npm test`, missing `config_change` audits on tenant & widget-token routes, `OB-AUDIT-COVERAGE` closed with 0 known provider gaps in `provider-evidence`), and P2b (`#159`, `314224c`, D8: cookie-backed HTML `/login` form & header sign-out for non-SSO local portal mode, `mode: "local" | "sso"` JWT isolation, CSRF + lockout parity, Basic Auth preserved for API/CLI, `COMPLIANCE_PROFILE` strictly SSO-only). See `CHANGELOG.md`.
+
 ## Release 4.1.1 (2026-12-15)
 
 Phase A release (owner decision D1; `.agent-rfc/designs/release-4-1-1.md`, burn-down `s43`), carrying post-4.1.0 fixes (`AGENTIC-1`/`AGENTIC-2` #142, `DEP-1` `orjson` → `meteorjson` #143/#144, `upgrade-noop`, `docs-sync`) and Phase A slices A1–A8: fresh-install and doctor fixes (`PG-1` `psycopg[binary]`, `DOCTOR-1`/`DOCTOR-2`, `AUDIT_LOG_HMAC_KEY` bootstrap `S2-10`, opt-in Compose Ollama/Temporal, `NODE-1`, `PIN-1` #146/#147), production signal (`S2-1`, `S2-11`, `S2-21`, `S2-22` #148), eval verdicts (`S2-3`, `S2-18`, judge `calibrated_for` #149), off-profile safety switches (D2 kill switch, MCP drift gate, https-or-loopback model egress #150), warning-only code-health v1 and Ops Portal ESLint (D5 #153), Article 50 marking and example package imports (#154), and the backlog refresh (#155 `e57f843`). See `CHANGELOG.md`.

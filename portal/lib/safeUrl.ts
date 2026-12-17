@@ -62,3 +62,27 @@ export function isSafeHttpUrl(value: unknown): value is string {
     return false;
   }
 }
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+function expectedRequestOrigin(headers: Headers, requestUrl: string): string {
+  const parsed = new URL(requestUrl);
+  const host = headers.get("x-forwarded-host")?.split(",")[0]?.trim() || headers.get("host")?.trim();
+  if (!host) return parsed.origin;
+  const proto = headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || parsed.protocol.replace(":", "");
+  return `${proto}://${host}`;
+}
+
+/** True when a state-changing request arrives from another origin (CSRF). */
+export function isCrossSiteRequest(request: { method: string; headers: Headers; url: string }): boolean {
+  if (SAFE_METHODS.has(request.method.toUpperCase())) return false;
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return true;
+  const origin = request.headers.get("origin");
+  if (!origin || fetchSite === "same-origin") return false;
+  try {
+    return new URL(origin).origin !== expectedRequestOrigin(request.headers, request.url);
+  } catch {
+    return true;
+  }
+}

@@ -4,8 +4,8 @@
 
 import { NextResponse } from "next/server";
 import { cookies as nextCookies } from "next/headers";
-import { getOidcSettings, handleCallback, createSessionToken, SESSION_COOKIE_NAME, secureCookies } from "@/lib/oidc";
-import { sessionLimits } from "@/lib/sessionToken";
+import { getOidcSettings, handleCallback, createSessionToken, SESSION_COOKIE_NAME } from "@/lib/oidc";
+import { sessionCookieOptions } from "@/lib/sessionToken";
 import { appendAuditEvent } from "@/lib/auditLog";
 import { safeRedirectPath } from "@/lib/safeUrl";
 
@@ -42,13 +42,7 @@ export async function GET(request: Request) {
     await appendAuditEvent({ eventType: "session_signin", actorId: identity.email ?? identity.sub, tenantId: null, details: {} });
 
     const res = NextResponse.redirect(new URL(redirectTo, url.origin));
-    res.cookies.set(SESSION_COOKIE_NAME, sessionToken, {
-      httpOnly: true,
-      secure: secureCookies(),
-      sameSite: "lax",
-      maxAge: sessionLimits().absoluteSeconds, // must match sessionToken.ts's JWT expiration — a hardcoded duplicate here would silently drift if that constant ever changes
-      path: "/",
-    });
+    res.cookies.set(SESSION_COOKIE_NAME, sessionToken, sessionCookieOptions());
     res.cookies.delete("oidc_state");
     res.cookies.delete("oidc_verifier");
     res.cookies.delete("oidc_redirect_to");

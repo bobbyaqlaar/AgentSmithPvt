@@ -42,4 +42,12 @@ Levers reviewed: `no-copy-paste`, `parameterize-dont-clone`, `every-line-earns-i
 
 Gates run on the staged tree: `portal` `npm run lint` (0 errors, 0 warnings), `npx tsc --noEmit` (0 errors), `npm test` (29/29 suites), `scripts/trace_graph.py --check`, `scripts/verify_system.py --check-kg`, `scripts/process_gate.py ci --base origin/main --head HEAD`.
 
-KG query: kg:fa2f988f8be8
+KG query: kg:8d06004fade1
+
+## Pass 3 — findings: 1
+
+1. `run-the-gates-ci-lists` — **PR #161 CI failed `scripts/test/test_launch_small_fixes.py::test_discard_asks_before_it_acts` (and `evals_contract` mutation shard 1/4 baseline):** extracting `postDiscard()` above `DlqEntryCard` in `portal/components/DlqEntryCard.tsx` placed the `/discard\`` literal before `async function discard()`, causing `body.index("/discard\`")` to raise `ValueError`. **Fix:** moved `postDiscard()` below `DlqEntryCard` so `window.confirm(...)` precedes `/discard\`` in source order while keeping `DlqEntryCard` under 60 lines and 0 ESLint warnings.
+
+## Pass 4 — findings: 0
+
+Verified `pytest scripts/test/test_launch_small_fixes.py` (4/4 passed), `portal` `npx eslint components/DlqEntryCard.tsx` (0 errors, 0 warnings), `npx tsc --noEmit` (0 errors), `scripts/trace_graph.py --check`, `scripts/verify_system.py --check-kg`, and `scripts/process_gate.py ci --base origin/main --head HEAD`.

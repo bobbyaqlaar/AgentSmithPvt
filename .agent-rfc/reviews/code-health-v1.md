@@ -20,6 +20,10 @@ Re-read the full diff after Pass 1's fixes:
 - `ruff 0.15.20`, `mypy 1.14.1`, `portal` `npm run lint` (0 errors, 47 D5 code-health warnings), `npx tsc --noEmit`, `npm test`, and `npm run build` all pass.
 Nothing new.
 
+## Pass 3 — findings: 0
+
+Re-reviewed `portal/package.json, portal/test/auditCoverage.test.ts` against `docs/review-levers.md` for P2 (`portal-audit-coverage-evidence`, `.agent-rfc/designs/portal-audit-coverage-evidence.md`): `portal/test/auditCoverage.test.ts` (0 ESLint errors/warnings, wired into `portal/package.json` `npm test`) closes `OB-AUDIT-COVERAGE` and `KNOWN_PROVIDER_GAPS` in `scripts/compliance_port.py` with updated regression tests in `scripts/test/test_compliance_port.py` (42 passed). No regressions to this design's invariants.
+
 ## Sign-off
 
 Group 1 · DRY & shared code           [x] checked — `portal/lib/useDarkMode.ts` deduplicates `CostChart.tsx` and `ThemeToggle.tsx` DOM `dark` class observation; `portal/test/scripts.test.ts` pins the 6 TypeScript code-health budgets between `portal/eslint.config.mjs` and `workflow-templates/ci-ts-react.yml`.

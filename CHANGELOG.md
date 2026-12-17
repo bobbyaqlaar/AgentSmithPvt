@@ -93,10 +93,12 @@ version table being consulted.
 
 ### Added
 - `agentsmith.tracing.flush_tracing(timeout_millis: int = 5000) -> bool`: flushes buffered `BatchSpanProcessor` spans on the active OpenTelemetry `TracerProvider` before short-lived scripts exit, returning `False` cleanly when no flushable provider is installed or flush fails (`agentsmith/tracing.py`, `agentsmith/test/test_tracing.py`).
+- **Portal audit-coverage CI test (`portal/test/auditCoverage.test.ts`, P2):** AST-based symbol-level coverage test wired into `portal/package.json` (`npm test`) asserting every mutating portal API route handler (`POST`, `PUT`, `PATCH`, `DELETE`) invokes `appendAuditEvent()` with `actorId` (or is explicitly listed in a machine-ingest allowlist verified to be excluded from human auth in `portal/proxy.ts`), plus coverage of sign-in, sign-out, lockout, and access-export audit events.
 
 ### Fixed
 - **Release install `contract/` & gate conformance verification:** `scripts/build_release_assets.sh` now asserts `contract/gate/v1/cases.json` in `agentsmith-source.tar.gz`, and `scripts/check_release_install.sh` verifies `$HOME/.agent-framework/contract/gate/v1/cases.json` and runs `agentsmith conformance --port gate --provider "agentsmith gate"` without `AGENTSMITH_DIR` (`scripts/test/test_fresh_install.py`, `scripts/test/test_release_artifact_contract.py`).
 - **Open-pipe stdin hang on security checks:** `agentsmith/cli.py::_cmd_security()` passes `stdin=subprocess.DEVNULL` to `scripts/security_port.py` when no payload is supplied, `_stdin_request()` handles non-fd streams cleanly, and `scripts/security_port.py` reuses `_stdin_request()` so neither `agentsmith security check` nor direct `security_port.py` invocations block waiting for EOF on an open pipe (`scripts/test/test_security_port_agentic.py`).
+- **Close `OB-AUDIT-COVERAGE` provider gap & missing human-route audits (P2):** added `appendAuditEvent` (`config_change`) calls to `POST /api/tenants` (`portal/app/api/tenants/route.ts`) and `POST`/`DELETE /api/tenants/[id]/widget-token` (`portal/app/api/tenants/[id]/widget-token/route.ts`), pointed `OB-AUDIT-COVERAGE` in `fixtures/compliance/catalogue.json` (and synced `portal/lib/complianceCatalogue.json` + `docs/UserManual.md`) at `release:portal/test/auditCoverage.test.ts`, and removed `OB-AUDIT-COVERAGE` from `KNOWN_PROVIDER_GAPS` in `scripts/compliance_port.py` so `provider-evidence` passes with zero known gaps (`scripts/test/test_compliance_port.py`).
 
 ## [4.1.1] — 2026-12-15
 

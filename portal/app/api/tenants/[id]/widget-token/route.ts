@@ -11,6 +11,7 @@
 // tenant app's embed snippet.
 
 import { NextResponse } from "next/server";
+import { appendAuditEvent } from "@/lib/auditLog";
 import { createWidgetToken, revokeWidgetTokensForTenant } from "@/lib/widgetTokens";
 import { getTenant } from "@/lib/tenants";
 import { can } from "@/lib/authz";
@@ -31,6 +32,12 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
     return NextResponse.json({ error: `Unknown tenant ${params.id}` }, { status: 404 });
   }
   const token = await createWidgetToken(params.id);
+  await appendAuditEvent({
+    eventType: "config_change",
+    actorId: access.actor ?? "unknown",
+    tenantId: params.id,
+    details: { action: "widget_token_issued" },
+  });
   return NextResponse.json({
     token,
     note: "Store this now — it will not be shown again. Embed it via the <agent-status token=\"...\"> attribute.",
@@ -55,5 +62,11 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
     return NextResponse.json({ error: `Unknown tenant ${params.id}` }, { status: 404 });
   }
   const revoked = await revokeWidgetTokensForTenant(params.id);
+  await appendAuditEvent({
+    eventType: "config_change",
+    actorId: access.actor ?? "unknown",
+    tenantId: params.id,
+    details: { action: "widget_tokens_revoked", revoked },
+  });
   return NextResponse.json({ ok: true, revoked });
 }

@@ -1612,6 +1612,25 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/portal-audit-coverage-evidence.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "portal/test/auditCoverage.test.ts",
+    "portal/app/api/tenants/route.ts",
+    "portal/app/api/tenants/[id]/widget-token/route.ts",
+    "portal/package.json",
+    "fixtures/compliance/catalogue.json",
+    "portal/lib/complianceCatalogue.json",
+    "scripts/compliance_port.py",
+    "scripts/test/test_compliance_port.py",
+    "CHANGELOG.md",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/portal-brand.md",
    "type": "design",
    "status": "done",
@@ -3105,6 +3124,10 @@
     [
      2,
      0
+    ],
+    [
+     3,
+     0
     ]
    ],
    "signoff": true
@@ -3376,6 +3399,10 @@
     [
      10,
      0
+    ],
+    [
+     11,
+     0
     ]
    ],
    "signoff": true
@@ -3425,6 +3452,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -3479,6 +3510,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -3584,6 +3619,10 @@
     ],
     [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -3693,6 +3732,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -3757,6 +3800,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -3976,6 +4023,10 @@
     ],
     [
      13,
+     0
+    ],
+    [
+     14,
      0
     ]
    ],
@@ -4697,6 +4748,10 @@
     [
      42,
      0
+    ],
+    [
+     43,
+     0
     ]
    ],
    "signoff": true
@@ -5338,6 +5393,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/portal-audit-coverage-evidence.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/portal-brand.md",
    "type": "review",
    "passes": [
@@ -5650,6 +5720,10 @@
     ],
     [
      10,
+     0
+    ],
+    [
+     11,
      0
     ]
    ],
@@ -6224,6 +6298,10 @@
     [
      9,
      0
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -6451,6 +6529,10 @@
     ],
     [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -7637,7 +7719,7 @@
    "title": "Audit every sign-in and human action",
    "source": "fixtures/compliance/catalogue.json",
    "layer": "provider",
-   "mechanism": "release:portal/app/api/audit/export/route.ts",
+   "mechanism": "release:portal/test/auditCoverage.test.ts",
    "blocks": [
     "production"
    ]
@@ -9406,14 +9488,14 @@
   {
    "id": "portal/app/api/tenants/[id]/widget-token/route.ts",
    "type": "file",
-   "loc": 59,
+   "loc": 72,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "portal/app/api/tenants/route.ts",
    "type": "file",
-   "loc": 115,
+   "loc": 122,
    "in_kg": true,
    "symbols": 2
   },
@@ -10125,6 +10207,13 @@
    "symbols": 0
   },
   {
+   "id": "portal/test/auditCoverage.test.ts",
+   "type": "test",
+   "loc": 339,
+   "in_kg": true,
+   "symbols": 0
+  },
+  {
    "id": "portal/test/auditLog.test.ts",
    "type": "test",
    "loc": 139,
@@ -10449,7 +10538,7 @@
   {
    "id": "scripts/compliance_port.py",
    "type": "file",
-   "loc": 494,
+   "loc": 491,
    "in_kg": true,
    "symbols": 20
   },
@@ -10939,7 +11028,7 @@
   {
    "id": "scripts/test/test_compliance_port.py",
    "type": "test",
-   "loc": 375,
+   "loc": 385,
    "in_kg": true,
    "symbols": 37
   },
@@ -11838,7 +11927,7 @@
   },
   {
    "from": "OB-AUDIT-COVERAGE",
-   "to": "portal/app/api/audit/export/route.ts",
+   "to": "portal/test/auditCoverage.test.ts",
    "type": "evidence",
    "kind": "declared",
    "resolves": 1
@@ -12097,7 +12186,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 187
+   "resolves": 188
   },
   {
    "from": "REQ-B4",
@@ -12125,7 +12214,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 340
+   "resolves": 342
   },
   {
    "from": "REQ-B7",
@@ -12167,7 +12256,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 187
+   "resolves": 188
   },
   {
    "from": "agentsmith/test/_gateway_fixtures.py",
@@ -18039,6 +18128,12 @@
   },
   {
    "from": "portal/app/api/tenants/[id]/widget-token/route.ts",
+   "to": "portal/lib/auditLog.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/api/tenants/[id]/widget-token/route.ts",
    "to": "portal/lib/authz.ts",
    "type": "imports",
    "kind": "derived"
@@ -18058,6 +18153,12 @@
   {
    "from": "portal/app/api/tenants/[id]/widget-token/route.ts",
    "to": "portal/lib/widgetTokens.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/api/tenants/route.ts",
+   "to": "portal/lib/auditLog.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -22981,13 +23082,13 @@
  "summary": {
   "counts": {
    "file": 299,
-   "test": 239,
+   "test": 240,
    "requirement": 65,
-   "design": 162,
-   "review": 172
+   "design": 163,
+   "review": 173
   },
   "edges": {
-   "imports:derived": 1290,
+   "imports:derived": 1292,
    "evidence:declared": 49,
    "exercises:derived": 509,
    "marks_output:derived": 2
@@ -23009,10 +23110,10 @@
    },
    "REQ-B3": {
     "title": "Observability, production",
-    "evidence_files": 188,
+    "evidence_files": 189,
     "designs": null,
     "code_files": 135,
-    "tests": 72
+    "tests": 73
    },
    "REQ-B4": {
     "title": "Security",
@@ -23030,7 +23131,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 340,
+    "evidence_files": 342,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -23051,10 +23152,10 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 316,
+    "evidence_files": 317,
     "designs": null,
     "code_files": 187,
-    "tests": 144
+    "tests": 145
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",
@@ -23417,8 +23518,8 @@
     "title": "Audit every sign-in and human action",
     "evidence_files": 1,
     "designs": null,
-    "code_files": 1,
-    "tests": 0
+    "code_files": 0,
+    "tests": 1
    },
    "OB-AI-DISCLOSURE": {
     "title": "Tell people they are reading AI output",
@@ -23455,7 +23556,6 @@
    "OB-AGENCY",
    "OB-AI-DISCLOSURE",
    "OB-AI-SECURITY-POLICY",
-   "OB-AUDIT-COVERAGE",
    "OB-BCP",
    "OB-BRANCH",
    "OB-CHARTER",

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { appendAuditEvent } from "@/lib/auditLog";
 import { listTenants, upsertTenant } from "@/lib/tenants";
 import { getAllTenantsCurrentSpend } from "@/lib/cost";
 import { getUnresolvedCountByTenant } from "@/lib/issues";
@@ -110,6 +111,12 @@ export async function POST(request: Request) {
     phoenixBaseUrl: body.phoenixBaseUrl,
     budgetCapUsd: body.budgetCapUsd ?? null,
     replayWebhookUrl: body.replayWebhookUrl ?? null,
+  });
+  await appendAuditEvent({
+    eventType: "config_change",
+    actorId: access.actor ?? "unknown",
+    tenantId: body.tenantId,
+    details: { action: "tenant_upsert", name: body.name, isolation: body.isolation ?? "shared" },
   });
   return NextResponse.json({ ok: true });
 }

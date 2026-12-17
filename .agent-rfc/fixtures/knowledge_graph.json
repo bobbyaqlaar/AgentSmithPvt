@@ -4757,7 +4757,7 @@
         "test_an_enforced_profile_without_its_declaration_fails",
         "test_a_release_row_passes_only_on_a_test_ci_runs",
         "test_a_portal_test_no_script_runs_is_not_evidence",
-        "test_agentsmiths_own_evidence_is_produced_and_names_its_known_gap",
+        "test_agentsmiths_own_evidence_passes_with_zero_known_gaps",
         "test_a_provider_row_that_fails_and_is_not_a_known_gap_fails_the_evidence",
         "test_the_provider_evidence_command_exits_on_a_new_failure",
         "test_a_tenant_reads_where_the_provider_evidence_is_and_a_known_gap_as_pending",
@@ -12153,6 +12153,29 @@
       "pillar": null,
       "created_at": "2026-12-16T19:11:50Z",
       "id": "rfc:reviews/install-conformance-and-trace-flush.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [],
+      "last_modified": "2026-12-17T01:42:50Z",
+      "id": "portal/test/auditCoverage.test.ts"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Portal Audit Coverage Evidence (`OB-AUDIT-COVERAGE`, P2, 4.1.2)",
+      "source_file": ".agent-rfc/designs/portal-audit-coverage-evidence.md",
+      "pillar": null,
+      "created_at": "2026-12-16T21:46:25Z",
+      "id": "rfc:designs/portal-audit-coverage-evidence.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 portal audit coverage evidence (`OB-AUDIT-COVERAGE`, P2)",
+      "source_file": ".agent-rfc/reviews/portal-audit-coverage-evidence.md",
+      "pillar": null,
+      "created_at": "2026-12-17T02:43:56Z",
+      "id": "rfc:reviews/portal-audit-coverage-evidence.md"
     }
   ],
   "edges": [
@@ -17699,6 +17722,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "portal/app/api/tenants/route.ts",
+      "target": "portal/lib/auditLog.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/tenants/route.ts",
       "target": "portal/lib/tenants.ts"
     },
     {
@@ -18015,6 +18043,11 @@
       "edge_type": "IMPORTS",
       "source": "portal/app/api/tenants/[id]/cost/route.ts",
       "target": "portal/lib/tracing.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/tenants/[id]/widget-token/route.ts",
+      "target": "portal/lib/auditLog.ts"
     },
     {
       "edge_type": "IMPORTS",

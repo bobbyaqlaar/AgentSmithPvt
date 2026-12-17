@@ -37,10 +37,7 @@ PROVIDER_EVIDENCE = ("AgentSmith's own evidence: `scripts/compliance_port.py pro
 # publish them and still fail on anything new. Adding one is the owner's decision
 # (2026-11-12, the 4.1.0 review's second pass, P2-R22); a gap that starts passing must
 # leave this list, or the step fails.
-KNOWN_PROVIDER_GAPS = {
-    "OB-AUDIT-COVERAGE": "it cites a route file, not a test; a test that every sign-in and human action is "
-                         "audited is open work (docs/PRODUCT_BACKLOG.md)",
-}
+KNOWN_PROVIDER_GAPS: dict[str, str] = {}
 
 
 def load_catalogue(path: Path = CATALOGUE) -> list[c.Obligation]:

@@ -1725,7 +1725,7 @@
     "phases": [
       "operate"
     ],
-    "mechanism": "release:portal/app/api/audit/export/route.ts",
+    "mechanism": "release:portal/test/auditCoverage.test.ts",
     "owner_role": "soc",
     "recurrence_days": null,
     "instructions": "Export the audit log to your SIEM from /api/audit/export.",

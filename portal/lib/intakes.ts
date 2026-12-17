@@ -17,15 +17,23 @@
 // drives the handlers end to end exactly as the routes do.
 
 import { randomBytes } from "node:crypto";
+import type { PoolClient } from "pg";
 
-import { APP_ID, type Parsed } from "./apps";
 import { appendAuditEvent } from "./auditLog";
 import type { AnyRole } from "./authz";
 import { getPool, withTransaction } from "./db";
 import { formatUtc } from "./formatTime";
 import { bearerToken, hashToken } from "./ingestTokens";
-import { ISOLATION_VALUES, type Isolation } from "./isolation";
+import type { Isolation } from "./isolation";
 import { portalSpan } from "./tracing";
+import {
+  ARCHITECTURE,
+  parseIntakeInput,
+  type IntakeInput,
+  type IntakeRecord,
+  type IntakeRfc,
+} from "./intakeParse";
+export { ARCHITECTURE, parseIntakeInput, type IntakeInput, type IntakeRecord, type IntakeRfc };
 
 // The catalogue lives in lib/intakeCatalog.ts, which the browser can load; it is
 // re-exported here so nothing that imported it from this module changes.
@@ -38,122 +46,6 @@ import {
   type IntakeStack,
 } from "./intakeCatalog";
 export { INTAKE_ARCHITECTURES, INTAKE_IDES, INTAKE_LIMITS, INTAKE_STACKS, type IntakeIde, type IntakeStack };
-
-// A structural style's shape — the contract's pattern, pinned by test/intakes.test.ts.
-// Which ids exist is INTAKE_ARCHITECTURES, a pinned mirror of
-// templates/architectures.yaml: the form's select cannot render without the list,
-// so it is checked here too, where the author typed it, not first at tenant init.
-export const ARCHITECTURE = /^[a-z][a-z-]{0,39}$/;
-// Newline and tab are the only control characters a paragraph needs; the rest
-// have no business in a Markdown file an agent will read.
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
-
-export interface IntakeRfc {
-  objective: string;
-  acceptance_criteria: string[];
-  files_to_modify: string[];
-}
-
-export interface IntakeInput {
-  tenant_id: string;
-  stack: IntakeStack;
-  isolation: Isolation;
-  architecture: string | null;
-  agentic: boolean;
-  ides: IntakeIde[];
-  rfc: IntakeRfc;
-}
-
-/** contract/intake/v1/record.schema.json — what the CLI receives. */
-export interface IntakeRecord extends IntakeInput {
-  schema_version: 1;
-  intake_id: string;
-  expires_at: string;
-}
-
-function text(value: unknown, max: number): string | null {
-  if (typeof value !== "string") return null;
-  const cleaned = value.replace(CONTROL, "").trim();
-  return cleaned.length >= 1 && cleaned.length <= max ? cleaned : null;
-}
-
-function lines(value: unknown, min: number, max: number): string[] | null {
-  if (value === undefined || value === null) return min === 0 ? [] : null;
-  if (!Array.isArray(value) || value.length < min || value.length > max) return null;
-  const out = value.map((v) => text(v, INTAKE_LIMITS.item));
-  return out.every((v): v is string => v !== null) ? out : null;
-}
-
-/** An author's intake, or why not. Pure, so the test runs what the route runs. */
-export function parseIntakeInput(body: unknown): Parsed<IntakeInput> {
-  if (typeof body !== "object" || body === null) return { ok: false, error: "the body must be a JSON object" };
-  const b = body as Record<string, unknown>;
-
-  const tenantId = typeof b.tenant_id === "string" ? b.tenant_id.trim() : "";
-  if (!APP_ID.test(tenantId)) {
-    return {
-      ok: false,
-      error: "tenant_id must be lower-case letters, digits and dashes, 1–63 characters, not starting or ending with a dash — the rule a portal app id follows, so the tenant can register",
-    };
-  }
-  if (!(INTAKE_STACKS as readonly unknown[]).includes(b.stack)) {
-    return { ok: false, error: `stack must be one of ${INTAKE_STACKS.join(", ")}` };
-  }
-  const isolation = b.isolation ?? "shared";
-  if (!(ISOLATION_VALUES as readonly unknown[]).includes(isolation)) {
-    return { ok: false, error: `isolation must be one of ${ISOLATION_VALUES.join(", ")}` };
-  }
-  const architecture = b.architecture === undefined || b.architecture === null || b.architecture === "" ? null : b.architecture;
-  if (
-    architecture !== null &&
-    (typeof architecture !== "string" ||
-      !ARCHITECTURE.test(architecture) ||
-      !INTAKE_ARCHITECTURES.some((a) => a.id === architecture))
-  ) {
-    return {
-      ok: false,
-      error: `architecture must be one of ${INTAKE_ARCHITECTURES.map((a) => a.id).join(", ")}, or omitted`,
-    };
-  }
-  if (b.agentic !== undefined && typeof b.agentic !== "boolean") return { ok: false, error: "agentic must be true or false" };
-  const ides = b.ides ?? [];
-  if (
-    !Array.isArray(ides) ||
-    !ides.every((i) => (INTAKE_IDES as readonly unknown[]).includes(i)) ||
-    new Set(ides).size !== ides.length
-  ) {
-    return {
-      ok: false,
-      error: `ides must list IDEs with a verified config schema, each once: ${INTAKE_IDES.join(", ")} — or be empty for all of them`,
-    };
-  }
-
-  if (typeof b.rfc !== "object" || b.rfc === null) return { ok: false, error: "rfc is required: objective and acceptance_criteria" };
-  const r = b.rfc as Record<string, unknown>;
-  const objective = text(r.objective, INTAKE_LIMITS.objective);
-  if (objective === null) return { ok: false, error: `rfc.objective must be 1–${INTAKE_LIMITS.objective} characters` };
-  const criteria = lines(r.acceptance_criteria, 1, INTAKE_LIMITS.criteria);
-  if (criteria === null) {
-    return { ok: false, error: `rfc.acceptance_criteria must be 1–${INTAKE_LIMITS.criteria} items of 1–${INTAKE_LIMITS.item} characters` };
-  }
-  const files = lines(r.files_to_modify, 0, INTAKE_LIMITS.files);
-  if (files === null) {
-    return { ok: false, error: `rfc.files_to_modify must be at most ${INTAKE_LIMITS.files} items of 1–${INTAKE_LIMITS.item} characters` };
-  }
-
-  return {
-    ok: true,
-    value: {
-      tenant_id: tenantId,
-      stack: b.stack as IntakeStack,
-      isolation: isolation as Isolation,
-      architecture: architecture as string | null,
-      agentic: b.agentic === true,
-      ides: ides as IntakeIde[],
-      rfc: { objective, acceptance_criteria: criteria, files_to_modify: files },
-    },
-  };
-}
 
 /** A new intake token and the hash that is all the portal keeps of it. */
 export function newIntakeToken(): { token: string; hash: string } {
@@ -183,14 +75,46 @@ export class IntakeTakenError extends Error {
   }
 }
 
+async function handleOpenIntakeConflict(
+  client: PoolClient,
+  tenantId: string,
+  actor: string,
+  role: AnyRole,
+  replace?: string,
+): Promise<void> {
+  const open = await client.query(
+    `SELECT intake_id, created_by, expires_at FROM tenant_intakes
+      WHERE tenant_id = $1 AND consumed_at IS NULL AND expires_at > now()
+      ORDER BY intake_id LIMIT 1`,
+    [tenantId],
+  );
+  if (!open.rowCount) return;
+  const held = open.rows[0];
+  const heldId = String(held.intake_id);
+  const mine = held.created_by === actor;
+  if (!(mine && replace === heldId)) {
+    throw new IntakeTakenError(
+      mine
+        ? `you already started ${tenantId} as intake ${heldId}, open until ${formatUtc(held.expires_at)} — use it, or replace it if you no longer have its token`
+        : `intake ${heldId} already names ${tenantId} until ${formatUtc(held.expires_at)} — use that one, or wait for it to expire`,
+      { intakeId: heldId, mine },
+    );
+  }
+  await client.query(`UPDATE tenant_intakes SET expires_at = now() WHERE intake_id = $1`, [held.intake_id]);
+  await appendAuditEvent(
+    {
+      eventType: "config_change",
+      actorId: actor,
+      tenantId: null,
+      details: { action: "intake_withdrawn", intake_id: heldId, tenant_id: tenantId, role },
+    },
+    client,
+  );
+}
+
 /**
  * Stores an intake and returns its token — the only time the token exists
  * outside the caller. `role` is the one that authorised it (`roleFor`).
- *
- * An intake can only name a tenant that does not exist yet. That is what makes
- * `dev.create` safe to ask app-less (.agent-rfc/designs/intake-dev-create.md):
- * an intake never names an app the caller could lack a grant on, and never
- * starts a second repository claiming an id someone already holds.
  */
 export async function createIntake(
   input: IntakeInput,
@@ -200,8 +124,6 @@ export async function createIntake(
 ): Promise<IssuedIntake> {
   const { token, hash } = newIntakeToken();
   return withTransaction("intake_create", async (client) => {
-    // One tenant id at a time, for the life of this transaction: without it, two
-    // people filing the same id at once would both pass the checks below.
     await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`tenant_intake:${input.tenant_id}`]);
     const registered = await client.query(`SELECT 1 FROM tenants WHERE tenant_id = $1`, [input.tenant_id]);
     if (registered.rowCount) {
@@ -209,42 +131,7 @@ export async function createIntake(
         `${input.tenant_id} is already a registered app — an intake starts a new tenant, and changing an existing one is not what it does`,
       );
     }
-    const open = await client.query(
-      `SELECT intake_id, created_by, expires_at FROM tenant_intakes
-        WHERE tenant_id = $1 AND consumed_at IS NULL AND expires_at > now()
-        ORDER BY intake_id LIMIT 1`,
-      [input.tenant_id],
-    );
-    if (open.rowCount) {
-      const held = open.rows[0];
-      const heldId = String(held.intake_id);
-      const mine = held.created_by === actor;
-      // Replacing is for the author who lost their token — the commonest mistake
-      // a one-time token invites — so it is theirs alone, for that intake alone,
-      // and it happens in this transaction or not at all
-      // (.agent-rfc/designs/intake-form.md).
-      if (!(mine && replace === heldId)) {
-        throw new IntakeTakenError(
-          mine
-            ? `you already started ${input.tenant_id} as intake ${heldId}, open until ${formatUtc(held.expires_at)} — use it, or replace it if you no longer have its token`
-            : `intake ${heldId} already names ${input.tenant_id} until ${formatUtc(held.expires_at)} — use that one, or wait for it to expire`,
-          { intakeId: heldId, mine },
-        );
-      }
-      // Withdrawn by expiring it now: every reader already treats a past expiry
-      // as "unusable — ask for a new intake", so the old token's holder is told
-      // exactly that, and no new column or state is needed.
-      await client.query(`UPDATE tenant_intakes SET expires_at = now() WHERE intake_id = $1`, [held.intake_id]);
-      await appendAuditEvent(
-        {
-          eventType: "config_change",
-          actorId: actor,
-          tenantId: null,
-          details: { action: "intake_withdrawn", intake_id: heldId, tenant_id: input.tenant_id, role },
-        },
-        client,
-      );
-    }
+    await handleOpenIntakeConflict(client, input.tenant_id, actor, role, replace);
     const { rows } = await client.query(
       `INSERT INTO tenant_intakes (token_hash, tenant_id, stack, isolation, architecture, agentic, ides, rfc, created_by, expires_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() + make_interval(hours => $10))
@@ -253,9 +140,6 @@ export async function createIntake(
         JSON.stringify(input.ides), JSON.stringify(input.rfc), actor, INTAKE_LIMITS.ttlHours],
     );
     const intakeId = String(rows[0].intake_id);
-    // Issuing a credential is audited as ingest tokens are (lib/apps.ts
-    // ingest_token_issued). tenantId is null: audit_log.tenant_id references
-    // tenants, and this tenant is not registered yet.
     await appendAuditEvent(
       {
         eventType: "config_change",

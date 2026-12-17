@@ -43,3 +43,8 @@ Levers reviewed: `prove-it-fails-first`, `gate-integrity`, `test-that-cannot-fai
 Gates run on the staged tree: `npm test` (28/28 portal unit tests including `auditCoverage.test.ts`), `npx tsc --noEmit`, `npm run lint` (0 errors; 0 warnings on `portal/test/auditCoverage.test.ts`), `ruff check .`, `python3 scripts/generate-ide-config.py --compliance --check`, `python3 scripts/compliance_port.py provider-evidence` (8/8 pass, 0 known gaps), `pytest scripts/test/test_compliance_port.py -q` (42 passed), `scripts/trace_graph.py --check`, `scripts/verify_system.py --check-kg`, `scripts/process_gate.py ci --base origin/main --head HEAD`.
 
 KG query: kg:a2221d7e1dcd
+
+
+## Pass 3 — findings: 0
+
+Re-reviewed `portal/app/api/tenants/route.ts` and all 8 refactored API routes against `docs/review-levers.md` for P3 (`portal-code-health-cleanup`, `.agent-rfc/designs/portal-code-health-cleanup.md`): `appendAuditEvent` with `actorId` and `can(access, ...)` tenant-scope checks remain intact and verified by `portal/test/auditCoverage.test.ts` (4/4 passed) and `portal/test/authz.test.ts`.

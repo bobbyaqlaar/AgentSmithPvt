@@ -77,6 +77,34 @@ async function phoenixGet<T>(
   return (await resp.json()) as PhoenixPage<T>;
 }
 
+function extractItems<T>(payload: T[] | { data?: T[] }): T[] {
+  return Array.isArray(payload) ? payload : payload.data ?? [];
+}
+
+function stringOrNull(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function toSuggestedPromotion(
+  ann: PhoenixAnnotation,
+  spanById: Map<string, PhoenixSpan>,
+): SuggestedPromotion | null {
+  const result = ann.result;
+  if (!result || result.label !== "fail") return null;
+  const span = spanById.get(ann.span_id);
+  const attrs = span?.attributes ?? {};
+  const metaEnv = ann.metadata ? stringOrNull(ann.metadata.environment) : null;
+  return {
+    spanId: ann.span_id,
+    traceId: span ? span.context.trace_id : null,
+    score: typeof result.score === "number" ? result.score : 0,
+    explanation: result.explanation ?? "",
+    inputValue: stringOrNull(attrs["input.value"]),
+    outputValue: stringOrNull(attrs["output.value"]),
+    environment: metaEnv ?? stringOrNull(attrs["environment"]),
+  };
+}
+
 /**
  * Returns shadow_eval annotations scored below the passing threshold over
  * the last `sinceHours`, for a human to review in the suggested-promotion
@@ -100,7 +128,7 @@ export async function getSuggestedPromotions(
     const start = new Date(Date.now() - sinceHours * 60 * 60 * 1000);
     const spanParams = new URLSearchParams({ start_time: start.toISOString(), limit: "1000" });
     const spanData = await phoenixGet<PhoenixSpan>(phoenixBaseUrl, `/v1/projects/${project}/spans`, spanParams);
-    const spans: PhoenixSpan[] = Array.isArray(spanData) ? spanData : spanData.data ?? [];
+    const spans = extractItems(spanData);
     // Non-null next_cursor means Phoenix has more for this window than one page.
     const truncated = !Array.isArray(spanData) && Boolean(spanData?.next_cursor);
     if (spans.length === 0) return { failures: [], spansScanned: 0, truncated };
@@ -115,29 +143,9 @@ export async function getSuggestedPromotions(
       `/v1/projects/${project}/span_annotations`,
       annotationParams,
     );
-    const annotations: PhoenixAnnotation[] = Array.isArray(annotationData) ? annotationData : annotationData.data ?? [];
-
-    const failures: SuggestedPromotion[] = [];
-    for (const ann of annotations) {
-      const result = ann.result ?? {};
-      if (result.label !== "fail") continue;
-      const span = spanById.get(ann.span_id);
-      const attrs = span?.attributes ?? {};
-      failures.push({
-        spanId: ann.span_id,
-        traceId: span?.context.trace_id ?? null,
-        score: typeof result.score === "number" ? result.score : 0,
-        explanation: result.explanation ?? "",
-        inputValue: typeof attrs["input.value"] === "string" ? (attrs["input.value"] as string) : null,
-        outputValue: typeof attrs["output.value"] === "string" ? (attrs["output.value"] as string) : null,
-        environment:
-          typeof ann.metadata?.environment === "string"
-            ? ann.metadata.environment
-            : typeof attrs["environment"] === "string"
-              ? (attrs["environment"] as string)
-              : null,
-      });
-    }
+    const failures = extractItems(annotationData)
+      .map((ann) => toSuggestedPromotion(ann, spanById))
+      .filter((item): item is SuggestedPromotion => item !== null);
     return { failures, spansScanned: spans.length, truncated };
   } catch {
     return null;

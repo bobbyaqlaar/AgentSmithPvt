@@ -13,6 +13,49 @@ import { listTenants } from "@/lib/tenants";
 
 export const dynamic = "force-dynamic";
 
+type DevAppRowData = Awaited<ReturnType<typeof listDevApps>>[number];
+
+function DevAppRow({ item }: { item: DevAppRowData }) {
+  const { tenant, lastGated, activeDesigns, awaitingApproval, unrepaired, lastRun } = item;
+  const received = lastRun !== null;
+  return (
+    <tr className="border-t border-black/10 dark:border-white/10 align-top">
+      <td className="py-2.5 px-4">
+        <Link className="text-blue-700 dark:text-blue-400 hover:underline" href={`/dev/apps/${tenant.tenantId}`}>
+          {tenant.name}
+        </Link>
+        <div className="text-xs text-black/40 dark:text-white/40">
+          {tenant.repoUrl ? tenant.repoUrl.replace(/^https?:\/\//, "") : "no repository registered"}
+        </div>
+      </td>
+      <td className="py-2.5 px-4">
+        {lastGated ? (
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <VerdictBadge verdict={lastGated.verdict} />
+              <ShortSha sha={lastGated.sha} href={commitUrl(tenant, lastGated.sha)} />
+            </div>
+            <div className="text-black/70 dark:text-white/70">{lastGated.subject}</div>
+          </div>
+        ) : (
+          <span className="text-black/40 dark:text-white/40">—</span>
+        )}
+      </td>
+      {/* Counts only mean something once data has arrived; before that they are unknown, not zero. */}
+      <td className="py-2.5 px-4">{received ? activeDesigns : "—"}</td>
+      <td className="py-2.5 px-4">
+        {!received ? "—" : awaitingApproval > 0 ? <Badge tone="warning">{awaitingApproval}</Badge> : 0}
+      </td>
+      <td className="py-2.5 px-4">
+        {!received ? "—" : unrepaired > 0 ? <Badge tone="danger">{unrepaired}</Badge> : 0}
+      </td>
+      <td className="py-2.5 px-4 text-sm">
+        <Freshness lastReceived={lastRun?.receivedAt ?? null} provider={tenant.repoProvider} />
+      </td>
+    </tr>
+  );
+}
+
 export default async function DevAppsPage() {
   const access = await currentAccess();
   const allIds = (await listTenants()).map((t) => t.tenantId);
@@ -21,7 +64,6 @@ export default async function DevAppsPage() {
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-medium">Apps</h2>
-
       {apps.length === 0 ? (
         <div className="space-y-1">
           <p className="text-black/60 dark:text-white/60">No apps yet.</p>
@@ -46,46 +88,7 @@ export default async function DevAppsPage() {
               </tr>
             </thead>
             <tbody>
-              {apps.map(({ tenant, lastGated, activeDesigns, awaitingApproval, unrepaired, lastRun }) => {
-                const received = lastRun !== null;
-                return (
-                  <tr key={tenant.tenantId} className="border-t border-black/10 dark:border-white/10 align-top">
-                    <td className="py-2.5 px-4">
-                      <Link className="text-blue-700 dark:text-blue-400 hover:underline" href={`/dev/apps/${tenant.tenantId}`}>
-                        {tenant.name}
-                      </Link>
-                      <div className="text-xs text-black/40 dark:text-white/40">
-                        {tenant.repoUrl ? tenant.repoUrl.replace(/^https?:\/\//, "") : "no repository registered"}
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-4">
-                      {lastGated ? (
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <VerdictBadge verdict={lastGated.verdict} />
-                            <ShortSha sha={lastGated.sha} href={commitUrl(tenant, lastGated.sha)} />
-                          </div>
-                          <div className="text-black/70 dark:text-white/70">{lastGated.subject}</div>
-                        </div>
-                      ) : (
-                        <span className="text-black/40 dark:text-white/40">—</span>
-                      )}
-                    </td>
-                    {/* Counts only mean something once data has arrived; before
-                        that they are unknown, not zero. */}
-                    <td className="py-2.5 px-4">{received ? activeDesigns : "—"}</td>
-                    <td className="py-2.5 px-4">
-                      {!received ? "—" : awaitingApproval > 0 ? <Badge tone="warning">{awaitingApproval}</Badge> : 0}
-                    </td>
-                    <td className="py-2.5 px-4">
-                      {!received ? "—" : unrepaired > 0 ? <Badge tone="danger">{unrepaired}</Badge> : 0}
-                    </td>
-                    <td className="py-2.5 px-4 text-sm">
-                      <Freshness lastReceived={lastRun?.receivedAt ?? null} provider={tenant.repoProvider} />
-                    </td>
-                  </tr>
-                );
-              })}
+              {apps.map((item) => <DevAppRow key={item.tenant.tenantId} item={item} />)}
             </tbody>
           </table>
         </div>

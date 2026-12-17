@@ -73,100 +73,103 @@ function count(body: Record<string, unknown>, key: string, integer: boolean): nu
   return value;
 }
 
+function parseRunEnvironment(envRaw: unknown): RunEnvironment | null {
+  if (envRaw === undefined || envRaw === null) return null;
+  if (typeof envRaw !== "string" || !(RUN_ENVIRONMENTS as readonly string[]).includes(envRaw)) {
+    throw new Refused(`environment must be one of: ${RUN_ENVIRONMENTS.join(", ")}`);
+  }
+  return envRaw as RunEnvironment;
+}
+
+function parseRunMessage(body: Record<string, unknown>): OpsMessage {
+  const status = body.status;
+  if (typeof status !== "string" || !(AGENT_RUN_STATUSES as readonly string[]).includes(status)) {
+    throw new Refused(`status must be one of: ${AGENT_RUN_STATUSES.join(", ")}`);
+  }
+  const traceId = text(body, "trace_id", 32);
+  if (traceId !== null && (!/^[0-9a-f]{32}$/.test(traceId) || /^0+$/.test(traceId))) {
+    throw new Refused("trace_id must be 32 lowercase hex characters, not all zero");
+  }
+  const appCommit = text(body, "app_commit", 40);
+  if (appCommit !== null && !/^[0-9a-f]{7,40}$/.test(appCommit)) {
+    throw new Refused("app_commit must be 7 to 40 lowercase hex characters");
+  }
+  return {
+    kind: "run",
+    runId: text(body, "run_id", OPS_LIMITS.id, true) as string,
+    status: status as AgentRunStatus,
+    workflowId: text(body, "workflow_id", OPS_LIMITS.id),
+    traceId,
+    errorSummary: text(body, "error_summary", OPS_LIMITS.text),
+    inputTokens: count(body, "input_tokens", true),
+    outputTokens: count(body, "output_tokens", true),
+    costUsd: count(body, "cost_usd", false),
+    frameworkVersion: text(body, "framework_version", OPS_LIMITS.version),
+    appCommit,
+    environment: parseRunEnvironment(body.environment),
+  };
+}
+
+function parseDeadLetterMessage(body: Record<string, unknown>): OpsMessage {
+  if (!("payload" in body)) throw new Refused("payload is required");
+  return {
+    kind: "dead_letter",
+    taskId: text(body, "task_id", OPS_LIMITS.id, true) as string,
+    error: text(body, "error", OPS_LIMITS.text, true) as string,
+    payload: body.payload,
+    reason: text(body, "reason", OPS_LIMITS.reason),
+    workflowId: text(body, "workflow_id", OPS_LIMITS.id),
+    gateId: text(body, "gate_id", OPS_LIMITS.id),
+  };
+}
+
+function parseSettingsMessage(body: Record<string, unknown>): OpsMessage {
+  const url = text(body, "replay_webhook_url", OPS_LIMITS.url);
+  // https only: the portal POSTs a human's fix there, signed.
+  if (url !== null && (!url.startsWith("https://") || !isSafeHttpUrl(url))) {
+    throw new Refused("replay_webhook_url must be an https URL");
+  }
+  if ("replay_webhook_secret" in body) {
+    throw new Refused("a settings message carries no secret — the replay key is issued by the portal");
+  }
+  return { kind: "settings", budgetCapUsd: count(body, "budget_cap_usd", false), replayWebhookUrl: url };
+}
+
+function parseComplianceRecordMessage(body: Record<string, unknown>): OpsMessage {
+  const id = body.record_id;
+  if (!Number.isSafeInteger(id) || (id as number) < 1) throw new Refused("record_id must be a positive integer");
+  if (typeof body.payload !== "object" || body.payload === null || Array.isArray(body.payload)) {
+    throw new Refused("payload must be an object");
+  }
+  const createdAt = text(body, "created_at", 64, true) as string;
+  if (Number.isNaN(Date.parse(createdAt))) throw new Refused("created_at must be a date");
+  return {
+    kind: "compliance_record",
+    recordId: id as number,
+    recordKind: text(body, "record_kind", 64, true) as string,
+    payload: body.payload as Record<string, unknown>,
+    createdAt,
+    prevHash: text(body, "prev_hash", 128, true) as string,
+    recordHash: text(body, "record_hash", 128, true) as string,
+  };
+}
+
+const OPS_PARSERS: Record<string, (body: Record<string, unknown>) => OpsMessage> = {
+  run: parseRunMessage,
+  dead_letter: parseDeadLetterMessage,
+  settings: parseSettingsMessage,
+  compliance_record: parseComplianceRecordMessage,
+};
+
 /** One message, validated whole. Pure: no database, no Next. */
 export function parseOpsMessage(raw: unknown): Parsed {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { ok: false, error: "the body is not an object" };
   const body = raw as Record<string, unknown>;
   try {
     if (body.schema !== 1) throw new Refused("schema must be 1");
-    switch (body.kind) {
-      case "run": {
-        const status = body.status;
-        if (typeof status !== "string" || !(AGENT_RUN_STATUSES as readonly string[]).includes(status)) {
-          throw new Refused(`status must be one of: ${AGENT_RUN_STATUSES.join(", ")}`);
-        }
-        const traceId = text(body, "trace_id", 32);
-        if (traceId !== null && (!/^[0-9a-f]{32}$/.test(traceId) || /^0+$/.test(traceId))) {
-          throw new Refused("trace_id must be 32 lowercase hex characters, not all zero");
-        }
-        const appCommit = text(body, "app_commit", 40);
-        if (appCommit !== null && !/^[0-9a-f]{7,40}$/.test(appCommit)) {
-          throw new Refused("app_commit must be 7 to 40 lowercase hex characters");
-        }
-        const envRaw = body.environment;
-        let environment: RunEnvironment | null = null;
-        if (envRaw !== undefined && envRaw !== null) {
-          if (typeof envRaw !== "string" || !(RUN_ENVIRONMENTS as readonly string[]).includes(envRaw)) {
-            throw new Refused(`environment must be one of: ${RUN_ENVIRONMENTS.join(", ")}`);
-          }
-          environment = envRaw as RunEnvironment;
-        }
-        return {
-          ok: true,
-          value: {
-            kind: "run",
-            runId: text(body, "run_id", OPS_LIMITS.id, true) as string,
-            status: status as AgentRunStatus,
-            workflowId: text(body, "workflow_id", OPS_LIMITS.id),
-            traceId,
-            errorSummary: text(body, "error_summary", OPS_LIMITS.text),
-            inputTokens: count(body, "input_tokens", true),
-            outputTokens: count(body, "output_tokens", true),
-            costUsd: count(body, "cost_usd", false),
-            frameworkVersion: text(body, "framework_version", OPS_LIMITS.version),
-            appCommit,
-            environment,
-          },
-        };
-      }
-      case "dead_letter": {
-        if (!("payload" in body)) throw new Refused("payload is required");
-        return {
-          ok: true,
-          value: {
-            kind: "dead_letter",
-            taskId: text(body, "task_id", OPS_LIMITS.id, true) as string,
-            error: text(body, "error", OPS_LIMITS.text, true) as string,
-            payload: body.payload,
-            reason: text(body, "reason", OPS_LIMITS.reason),
-            workflowId: text(body, "workflow_id", OPS_LIMITS.id),
-            gateId: text(body, "gate_id", OPS_LIMITS.id),
-          },
-        };
-      }
-      case "settings": {
-        const url = text(body, "replay_webhook_url", OPS_LIMITS.url);
-        // https only: the portal POSTs a human's fix there, signed.
-        if (url !== null && (!url.startsWith("https://") || !isSafeHttpUrl(url))) {
-          throw new Refused("replay_webhook_url must be an https URL");
-        }
-        if ("replay_webhook_secret" in body) {
-          throw new Refused("a settings message carries no secret — the replay key is issued by the portal");
-        }
-        return { ok: true, value: { kind: "settings", budgetCapUsd: count(body, "budget_cap_usd", false), replayWebhookUrl: url } };
-      }
-      case "compliance_record": {
-        const id = body.record_id;
-        if (!Number.isSafeInteger(id) || (id as number) < 1) throw new Refused("record_id must be a positive integer");
-        if (typeof body.payload !== "object" || body.payload === null || Array.isArray(body.payload)) throw new Refused("payload must be an object");
-        const createdAt = text(body, "created_at", 64, true) as string;
-        if (Number.isNaN(Date.parse(createdAt))) throw new Refused("created_at must be a date");
-        return {
-          ok: true,
-          value: {
-            kind: "compliance_record",
-            recordId: id as number,
-            recordKind: text(body, "record_kind", 64, true) as string,
-            payload: body.payload as Record<string, unknown>,
-            createdAt,
-            prevHash: text(body, "prev_hash", 128, true) as string,
-            recordHash: text(body, "record_hash", 128, true) as string,
-          },
-        };
-      }
-      default:
-        throw new Refused("kind must be one of: run, dead_letter, settings, compliance_record");
-    }
+    const parser = typeof body.kind === "string" ? OPS_PARSERS[body.kind] : undefined;
+    if (!parser) throw new Refused("kind must be one of: run, dead_letter, settings, compliance_record");
+    return { ok: true, value: parser(body) };
   } catch (err) {
     if (err instanceof Refused) return { ok: false, error: err.message };
     throw err;

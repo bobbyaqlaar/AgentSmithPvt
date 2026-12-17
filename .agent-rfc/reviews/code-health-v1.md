@@ -51,3 +51,8 @@ Gates run locally:         Python 3.11 venv (`requirements.lock` + `requirements
 Levers reviewed: `prove-it-fails-first`, `pin-unremovable-duplicates`, `single-source-of-truth`, `every-line-earns-its-place`, `supply-chain-is-pinned`, `run-the-gates-ci-lists`, `test-the-contract`, `ambiguous-signals`, `gate-integrity`
 
 KG query: kg:3324def8ae73
+
+
+## Pass 4 — findings: 0
+
+Re-reviewed `portal/test/authz.test.ts` and `portal/test/authzSweeps.ts` against `docs/review-levers.md` for P3 (`portal-code-health-cleanup`, `.agent-rfc/designs/portal-code-health-cleanup.md`): all 44 D5 ESLint warnings across `portal/` eliminated via modular refactoring with zero `eslint-disable` suppressions and zero budget changes in `portal/eslint.config.mjs`; `npm run lint` passes with 0 errors and 0 warnings, and `portal/test/scripts.test.ts` (4/4) passes unchanged.

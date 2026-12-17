@@ -75,6 +75,63 @@ function text(value: unknown, max: number): string | null {
   return typeof value === "string" && value.length > 0 && value.length <= max ? value : null;
 }
 
+function parseRequiredFields(r: Record<string, unknown>) {
+  const fields = {
+    id: text(r.id, LIMITS.id),
+    obligation: text(r.obligation, LIMITS.id),
+    actor: text(r.actor, LIMITS.actor),
+    role: text(r.role, LIMITS.role),
+    evidence: text(r.evidence, LIMITS.evidence),
+    attestedAt: text(r.attested_at, 64),
+    note: r.note === undefined || r.note === "" ? "" : text(r.note, LIMITS.note),
+  };
+  if (Object.values(fields).some((v) => v === null)) return null;
+  return fields as { [K in keyof typeof fields]: string };
+}
+
+function parseAttestationDates(
+  attestedAt: string,
+  rawExpiry: unknown,
+  index: number,
+): { ok: true; expiresAt: string | null } | { ok: false; error: string } {
+  const hasExpiry = rawExpiry !== null && rawExpiry !== undefined;
+  const expiresAt = hasExpiry ? text(rawExpiry, 64) : null;
+  if (hasExpiry && expiresAt === null) return { ok: false, error: `attestation ${index}: expires_at is not a date` };
+  if (Number.isNaN(Date.parse(attestedAt)) || (expiresAt !== null && Number.isNaN(Date.parse(expiresAt)))) {
+    return { ok: false, error: `attestation ${index}: a date does not parse` };
+  }
+  return { ok: true, expiresAt };
+}
+
+function parseAttestationItem(
+  item: unknown,
+  index: number,
+  known: Set<string>,
+): { ok: true; value: AttestationRecord } | { ok: false; error: string } {
+  if (!item || typeof item !== "object") return { ok: false, error: `attestation ${index} is incomplete` };
+  const r = item as Record<string, unknown>;
+  const req = parseRequiredFields(r);
+  if (!req) return { ok: false, error: `attestation ${index} is incomplete` };
+  if (!known.has(req.obligation)) return { ok: false, error: `attestation ${index}: unknown obligation ${req.obligation}` };
+  if (r.channel !== "tty") return { ok: false, error: `attestation ${index}: a repository's record has channel "tty"` };
+  const dates = parseAttestationDates(req.attestedAt, r.expires_at, index);
+  if (!dates.ok) return dates;
+  return {
+    ok: true,
+    value: {
+      id: req.id,
+      obligation: req.obligation,
+      actor: req.actor,
+      role: req.role,
+      evidence: req.evidence,
+      attested_at: req.attestedAt,
+      expires_at: dates.expiresAt,
+      note: req.note,
+      channel: "tty",
+    },
+  };
+}
+
 /** A batch of signatures from a repository. One bad record refuses the batch. */
 export function parseAttestations(raw: unknown, known: Set<string>): { ok: true; value: AttestationRecord[] } | { ok: false; error: string } {
   const list = (raw as { attestations?: unknown })?.attestations;
@@ -82,27 +139,9 @@ export function parseAttestations(raw: unknown, known: Set<string>): { ok: true;
   if (list.length > LIMITS.batch) return { ok: false, error: `more than ${LIMITS.batch} attestations` };
   const value: AttestationRecord[] = [];
   for (const [index, item] of list.entries()) {
-    const r = item as Record<string, unknown>;
-    const id = text(r?.id, LIMITS.id);
-    const obligation = text(r?.obligation, LIMITS.id);
-    const actor = text(r?.actor, LIMITS.actor);
-    const role = text(r?.role, LIMITS.role);
-    const evidence = text(r?.evidence, LIMITS.evidence);
-    const attestedAt = text(r?.attested_at, 64);
-    const expiresAt = r?.expires_at === null || r?.expires_at === undefined ? null : text(r.expires_at, 64);
-    const note = r?.note === undefined || r?.note === "" ? "" : text(r.note, LIMITS.note);
-    if (!id || !obligation || !actor || !role || !evidence || !attestedAt || note === null) {
-      return { ok: false, error: `attestation ${index} is incomplete` };
-    }
-    if (!known.has(obligation)) return { ok: false, error: `attestation ${index}: unknown obligation ${obligation}` };
-    if (r.channel !== "tty") return { ok: false, error: `attestation ${index}: a repository's record has channel "tty"` };
-    if (Number.isNaN(Date.parse(attestedAt)) || (expiresAt !== null && Number.isNaN(Date.parse(expiresAt)))) {
-      return { ok: false, error: `attestation ${index}: a date does not parse` };
-    }
-    if (r.expires_at !== null && r.expires_at !== undefined && expiresAt === null) {
-      return { ok: false, error: `attestation ${index}: expires_at is not a date` };
-    }
-    value.push({ id, obligation, actor, role, evidence, attested_at: attestedAt, expires_at: expiresAt, note, channel: "tty" });
+    const parsed = parseAttestationItem(item, index, known);
+    if (!parsed.ok) return parsed;
+    value.push(parsed.value);
   }
   return { ok: true, value };
 }

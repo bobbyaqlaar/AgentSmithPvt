@@ -12,6 +12,15 @@ import { roleFor } from "@/lib/authz";
 import { currentAccess } from "@/lib/currentAccess";
 import { createIntake, IntakeTakenError, parseIntakeInput } from "@/lib/intakes";
 
+function parseReplaceId(body: unknown): { ok: true; value: string | undefined } | { ok: false } {
+  // `replace`: the id of an open intake this author issued and lost the token
+  // for. Only meaningful when it names theirs; createIntake decides that.
+  const replace = (body as { replace?: unknown } | null)?.replace;
+  if (replace === undefined) return { ok: true, value: undefined };
+  if (typeof replace === "string" && /^[0-9]{1,19}$/.test(replace)) return { ok: true, value: replace };
+  return { ok: false };
+}
+
 export async function POST(request: Request) {
   const access = await currentAccess();
   const role = roleFor(access, "dev.create");
@@ -21,16 +30,14 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const parsed = parseIntakeInput(body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
-  // `replace`: the id of an open intake this author issued and lost the token
-  // for. Only meaningful when it names theirs; createIntake decides that.
-  const replace = (body as { replace?: unknown } | null)?.replace;
-  if (replace !== undefined && (typeof replace !== "string" || !/^[0-9]{1,19}$/.test(replace))) {
+  const replace = parseReplaceId(body);
+  if (!replace.ok) {
     return NextResponse.json({ error: "replace must be the id of an intake you started" }, { status: 400 });
   }
 
   let issued;
   try {
-    issued = await createIntake(parsed.value, access.actor ?? "unknown", role, replace);
+    issued = await createIntake(parsed.value, access.actor ?? "unknown", role, replace.value);
   } catch (err) {
     if (err instanceof IntakeTakenError) {
       return NextResponse.json({ error: err.message, ...(err.open ? { open_intake: { id: err.open.intakeId, mine: err.open.mine } } : {}) }, { status: 409 });

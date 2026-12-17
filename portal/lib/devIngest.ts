@@ -238,6 +238,21 @@ function commit(value: unknown, where: string): DevCommit {
   };
 }
 
+function parseDesignsList(designs: unknown): DevIngest["designs"] {
+  if (designs === undefined || designs === null) return null;
+  if (!Array.isArray(designs)) throw new Refused("designs must be a list");
+  if (designs.length > DEV_LIMITS.designs) {
+    throw new Refused(`designs holds ${designs.length}; this portal reads at most ${DEV_LIMITS.designs}`);
+  }
+  return designs.map((d, i) => headDesign(d, `designs[${i}]`));
+}
+
+function parseCiRunUrl(url: unknown): string | null {
+  if (url === undefined || url === null) return null;
+  if (!isSafeHttpUrl(url)) throw new Refused("ci_run_url must be an http(s) URL");
+  return url;
+}
+
 /** The body, validated whole, or the first reason it is refused. */
 export function parseDevIngest(body: unknown): Parsed<DevIngest> {
   try {
@@ -251,23 +266,14 @@ export function parseDevIngest(body: unknown): Parsed<DevIngest> {
     if (body.commits.length > DEV_LIMITS.commits) {
       throw new Refused(`commits holds ${body.commits.length}; send at most ${DEV_LIMITS.commits} per request`);
     }
-    const designs = body.designs;
-    if (designs !== undefined && designs !== null) {
-      if (!Array.isArray(designs)) throw new Refused("designs must be a list");
-      if (designs.length > DEV_LIMITS.designs) {
-        throw new Refused(`designs holds ${designs.length}; this portal reads at most ${DEV_LIMITS.designs}`);
-      }
-    }
-    const url = body.ci_run_url;
-    if (url !== undefined && url !== null && !isSafeHttpUrl(url)) throw new Refused("ci_run_url must be an http(s) URL");
     return {
       ok: true,
       value: {
         schema: DEV_RECORD_SCHEMA,
         head: sha(body.head, "head"),
-        ciRunUrl: typeof url === "string" ? url : null,
+        ciRunUrl: parseCiRunUrl(body.ci_run_url),
         commits: body.commits.map((c, i) => commit(c, `commits[${i}]`)),
-        designs: Array.isArray(designs) ? designs.map((d, i) => headDesign(d, `designs[${i}]`)) : null,
+        designs: parseDesignsList(body.designs),
       },
     };
   } catch (err) {

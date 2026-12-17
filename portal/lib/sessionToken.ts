@@ -24,10 +24,13 @@ export function sessionLimits(env: Record<string, string | undefined> = process.
   return { idleSeconds, absoluteSeconds };
 }
 
+export type SessionMode = "sso" | "local";
+
 export interface OidcIdentity {
   sub: string;
   email?: string;
   name?: string;
+  mode?: SessionMode;
 }
 
 // jti enables server-side revocation (docs/PRODUCT_ARCHIVE.md 4.14) without
@@ -38,26 +41,45 @@ function newJti(): string {
   return crypto.randomUUID();
 }
 
-function sessionSecret(): Uint8Array {
-  const secret = process.env.SSO_SESSION_SECRET;
-  if (!secret) {
+function localSecretSeed(env: Record<string, string | undefined>): string | null {
+  if (env.OPS_PORTAL_USERS) return `agentsmith-local-session-v1\0${env.OPS_PORTAL_USERS}`;
+  if (env.OPS_PORTAL_USER && env.OPS_PORTAL_PASSWORD) {
+    return `agentsmith-local-session-v1\0${env.OPS_PORTAL_USER}\0${env.OPS_PORTAL_PASSWORD}`;
+  }
+  return null;
+}
+
+async function sessionSecret(): Promise<Uint8Array> {
+  const ssoOrCompliance = process.env.SSO_ENABLED === "true" || !!process.env.COMPLIANCE_PROFILE;
+  const explicit = ssoOrCompliance
+    ? process.env.SSO_SESSION_SECRET
+    : process.env.SSO_SESSION_SECRET || process.env.SESSION_SECRET;
+  if (explicit) {
+    if (process.env.COMPLIANCE_PROFILE && explicit.length < 32) {
+      throw new Error("SSO_SESSION_SECRET must be at least 32 characters on a compliance profile.");
+    }
+    return new TextEncoder().encode(explicit);
+  }
+  if (ssoOrCompliance) {
     throw new Error("SSO_SESSION_SECRET is not set — required whenever SSO_ENABLED=true.");
   }
-  if (process.env.COMPLIANCE_PROFILE && secret.length < 32) {
-    throw new Error("SSO_SESSION_SECRET must be at least 32 characters on a compliance profile.");
+  const seed = localSecretSeed(process.env);
+  if (!seed) {
+    throw new Error("Local session secret unavailable: configure OPS_PORTAL_USERS or OPS_PORTAL_USER/OPS_PORTAL_PASSWORD.");
   }
-  return new TextEncoder().encode(secret);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+  return new Uint8Array(digest);
 }
 
 async function sign(identity: OidcIdentity, jti: string, absoluteAt: number, nowSeconds: number): Promise<string> {
   const { idleSeconds } = sessionLimits();
-  return new SignJWT({ email: identity.email, name: identity.name, abs: absoluteAt })
+  return new SignJWT({ email: identity.email, name: identity.name, abs: absoluteAt, mode: identity.mode ?? "sso" })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(identity.sub)
     .setJti(jti)
     .setIssuedAt(nowSeconds)
     .setExpirationTime(Math.min(nowSeconds + idleSeconds, absoluteAt))
-    .sign(sessionSecret());
+    .sign(await sessionSecret());
 }
 
 export async function createSessionToken(identity: OidcIdentity, nowSeconds: number = Math.floor(Date.now() / 1000)): Promise<string> {
@@ -79,6 +101,7 @@ export async function refreshedSessionToken(session: VerifiedSession, nowSeconds
 }
 
 export interface VerifiedSession extends OidcIdentity {
+  mode: SessionMode;
   jti?: string;
   abs?: number;
   exp?: number;
@@ -86,10 +109,11 @@ export interface VerifiedSession extends OidcIdentity {
 
 export async function verifySessionToken(token: string): Promise<VerifiedSession | null> {
   try {
-    const { payload } = await jwtVerify(token, sessionSecret());
+    const { payload } = await jwtVerify(token, await sessionSecret());
     if (!payload.sub) return null;
     return {
       sub: payload.sub,
+      mode: payload.mode === "local" ? "local" : "sso",
       email: typeof payload.email === "string" ? payload.email : undefined,
       abs: typeof payload.abs === "number" ? payload.abs : undefined,
       exp: typeof payload.exp === "number" ? payload.exp : undefined,
@@ -103,4 +127,14 @@ export async function verifySessionToken(token: string): Promise<VerifiedSession
 
 export function secureCookies(): boolean {
   return process.env.SSO_ALLOW_INSECURE_HTTP !== "true";
+}
+
+export function sessionCookieOptions(maxAge: number = sessionLimits().absoluteSeconds) {
+  return {
+    httpOnly: true,
+    secure: secureCookies(),
+    sameSite: "lax" as const,
+    maxAge,
+    path: "/",
+  };
 }

@@ -39,7 +39,7 @@ function test(name: string, fn: () => void) {
 const guarded = (path: string) => MATCHER.test(path);
 
 test("the pages and the human APIs are behind sign-in", () => {
-  for (const path of ["/", "/dev", "/ops/acme", "/api/tenants", "/api/admin/apps", "/api/audit", "/api/dlq/replay"]) {
+  for (const path of ["/", "/dev", "/ops/acme", "/login", "/api/tenants", "/api/admin/apps", "/api/audit", "/api/dlq/replay"]) {
     assert.ok(guarded(path), `${path} is not behind sign-in`);
   }
 });
@@ -61,6 +61,8 @@ test("each machine path that was already excluded still is", () => {
     "/api/runs/ingest",
     "/api/dev/ingest",
     "/api/auth/login",
+    "/api/auth/local-login",
+    "/api/auth/logout",
     "/_next/static/chunk.js",
     "/favicon.ico",
   ]) {

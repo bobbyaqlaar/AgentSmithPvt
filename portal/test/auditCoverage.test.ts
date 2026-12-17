@@ -195,9 +195,7 @@ function inspectAuditCall(call: ts.CallExpression): AuditEvidence | null {
   if (!matched) return null;
   const ev: AuditEvidence = { reachesAudit: true, hasActorId: false, eventTypes: new Set() };
   const arg = call.arguments[0];
-  if (arg && ts.isObjectLiteralExpression(arg)) {
-    for (const p of arg.properties) recordAuditProp(p, ev);
-  }
+  if (arg && ts.isObjectLiteralExpression(arg)) for (const p of arg.properties) recordAuditProp(p, ev);
   return ev;
 }
 
@@ -309,6 +307,7 @@ test("sign-in, sign-out, lockout, and access-export paths record their audit eve
     for (const e of events) assert.ok(ev.eventTypes.has(e), `${h.key} must record ${e}`);
   };
   checkRoute(["auth", "callback"], "GET", ["session_signin", "session_denied"]);
+  checkRoute(["auth", "local-login"], "POST", ["session_signin", "session_denied"]);
   checkRoute(["auth", "logout"], "POST", ["session_signout"]);
   checkRoute(["admin", "access-export"], "GET", ["access_export"]);
   const proxyMod = loadModule(join(PORTAL, "proxy.ts"), cache);

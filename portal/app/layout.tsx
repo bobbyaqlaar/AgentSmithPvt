@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
+import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
 import { currentAccess } from "@/lib/currentAccess";
 import { COPYRIGHT, LICENSE_URL, sourceUrl } from "@/lib/legal";
+import { SESSION_COOKIE_NAME } from "@/lib/sessionToken";
 import { WORKSPACES, workspacesFor } from "@/lib/workspaces";
 // Imported, not served from public/: portal/Dockerfile copies .next/static,
 // where a static import lands, and not public/. `unoptimized` because Next's
@@ -36,7 +39,9 @@ const NO_FLASH_THEME_SCRIPT = `
 `;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const workspaces = workspacesFor(await currentAccess()).map((area) => ({
+  const access = await currentAccess();
+  const hasSessionCookie = Boolean((await cookies()).get(SESSION_COOKIE_NAME)?.value);
+  const workspaces = workspacesFor(access).map((area) => ({
     label: WORKSPACES[area].label,
     home: WORKSPACES[area].home,
   }));
@@ -57,7 +62,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <WorkspaceSwitcher workspaces={workspaces} />
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            {access.actor && hasSessionCookie && <SignOutButton actor={access.actor} />}
+            <ThemeToggle />
+          </div>
         </header>
         <main className="px-6 py-6 max-w-6xl mx-auto w-full flex-1">{children}</main>
         <footer className="border-t border-black/10 dark:border-white/10 px-6 py-3 text-xs text-black/50 dark:text-white/50">

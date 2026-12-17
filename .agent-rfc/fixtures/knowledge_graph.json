@@ -54,7 +54,7 @@
         "config",
         "proxy"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:46:04Z",
       "id": "portal/proxy.ts"
     },
     {
@@ -96,6 +96,7 @@
         "configuredGrants",
         "SINGLE_USER_GRANTS",
         "isBasicAccount",
+        "getAccessForBasicUser",
         "verifyBasicAuthCredentials",
         "getAccessForSsoEmail",
         "encodeGrantsHeader",
@@ -105,7 +106,7 @@
         "encodeActorHeader",
         "decodeActorHeader"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:41:03Z",
       "id": "portal/lib/authz.ts"
     },
     {
@@ -124,14 +125,16 @@
         "SESSION_COOKIE_NAME",
         "SESSION_TTL_SECONDS",
         "sessionLimits",
+        "SessionMode",
         "OidcIdentity",
         "createSessionToken",
         "refreshedSessionToken",
         "VerifiedSession",
         "verifySessionToken",
-        "secureCookies"
+        "secureCookies",
+        "sessionCookieOptions"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:41:03Z",
       "id": "portal/lib/sessionToken.ts"
     },
     {
@@ -146,9 +149,10 @@
         "signInAttempt",
         "trackedCount",
         "clearFailures",
+        "verifyLocalSignIn",
         "basicSignIn"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:43:42Z",
       "id": "portal/lib/signInPolicy.ts"
     },
     {
@@ -7421,7 +7425,7 @@
         "metadata",
         "RootLayout"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:42:27Z",
       "id": "portal/app/layout.tsx"
     },
     {
@@ -7617,7 +7621,7 @@
       "node_type": "CodebaseFile",
       "language": "typescript",
       "symbols": [],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:42:39Z",
       "id": "portal/test/proxy.test.ts"
     },
     {
@@ -8218,9 +8222,10 @@
       "language": "typescript",
       "symbols": [
         "safeRedirectPath",
-        "isSafeHttpUrl"
+        "isSafeHttpUrl",
+        "isCrossSiteRequest"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:41:03Z",
       "id": "portal/lib/safeUrl.ts"
     },
     {
@@ -8899,7 +8904,7 @@
       "symbols": [
         "POST"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:42:04Z",
       "id": "portal/app/api/auth/logout/route.ts"
     },
     {
@@ -8909,7 +8914,7 @@
         "dynamic",
         "GET"
       ],
-      "last_modified": "2026-12-14T20:06:03Z",
+      "last_modified": "2026-12-17T18:42:04Z",
       "id": "portal/app/api/auth/callback/route.ts"
     },
     {
@@ -12158,7 +12163,7 @@
       "node_type": "CodebaseFile",
       "language": "typescript",
       "symbols": [],
-      "last_modified": "2026-12-17T01:42:50Z",
+      "last_modified": "2026-12-17T18:44:01Z",
       "id": "portal/test/auditCoverage.test.ts"
     },
     {
@@ -12176,6 +12181,83 @@
       "pillar": null,
       "created_at": "2026-12-17T02:43:56Z",
       "id": "rfc:reviews/portal-audit-coverage-evidence.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [
+        "INVALID_CREDENTIALS_ERROR",
+        "wantsHtml",
+        "hasLocalCredentialsConfig",
+        "logoutRedirectPath",
+        "LocalLoginDecision",
+        "decideLocalLogin",
+        "LocalProxyDecision",
+        "decideLocalProxy"
+      ],
+      "last_modified": "2026-12-17T18:43:42Z",
+      "id": "portal/lib/localAuth.ts"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [
+        "SignOutButton"
+      ],
+      "last_modified": "2026-12-17T18:42:27Z",
+      "id": "portal/components/SignOutButton.tsx"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [],
+      "last_modified": "2026-12-17T18:42:39Z",
+      "id": "portal/test/localLogin.test.ts"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [
+        "LoginForm"
+      ],
+      "last_modified": "2026-12-17T18:43:42Z",
+      "id": "portal/components/LoginForm.tsx"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [
+        "dynamic",
+        "LoginPage"
+      ],
+      "last_modified": "2026-12-17T18:42:27Z",
+      "id": "portal/app/login/page.tsx"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "typescript",
+      "symbols": [
+        "dynamic",
+        "POST"
+      ],
+      "last_modified": "2026-12-17T18:42:04Z",
+      "id": "portal/app/api/auth/local-login/route.ts"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Portal HTML Login Form for Non-SSO Local Mode (`portal-html-login`, P2b, 4.1.2)",
+      "source_file": ".agent-rfc/designs/portal-html-login.md",
+      "pillar": null,
+      "created_at": "2026-12-17T18:44:51Z",
+      "id": "rfc:designs/portal-html-login.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 portal HTML login form for non-SSO local mode (`portal-html-login`, P2b)",
+      "source_file": ".agent-rfc/reviews/portal-html-login.md",
+      "pillar": null,
+      "created_at": "2026-12-17T18:48:41Z",
+      "id": "rfc:reviews/portal-html-login.md"
     }
   ],
   "edges": [
@@ -12217,7 +12299,12 @@
     {
       "edge_type": "IMPORTS",
       "source": "portal/proxy.ts",
-      "target": "portal/lib/signInPolicy.ts"
+      "target": "portal/lib/localAuth.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/proxy.ts",
+      "target": "portal/lib/safeUrl.ts"
     },
     {
       "edge_type": "IMPORTS",
@@ -16142,6 +16229,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "portal/app/layout.tsx",
+      "target": "portal/components/SignOutButton.tsx"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/layout.tsx",
       "target": "portal/components/ui/ThemeToggle.tsx"
     },
     {
@@ -16158,6 +16250,11 @@
       "edge_type": "IMPORTS",
       "source": "portal/app/layout.tsx",
       "target": "portal/lib/legal.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/layout.tsx",
+      "target": "portal/lib/sessionToken.ts"
     },
     {
       "edge_type": "IMPORTS",
@@ -18182,11 +18279,6 @@
     {
       "edge_type": "IMPORTS",
       "source": "portal/app/api/auth/logout/route.ts",
-      "target": "portal/lib/oidc.ts"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "portal/app/api/auth/logout/route.ts",
       "target": "portal/lib/sessionToken.ts"
     },
     {
@@ -18198,6 +18290,16 @@
       "edge_type": "IMPORTS",
       "source": "portal/app/api/auth/logout/route.ts",
       "target": "portal/lib/auditLog.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/auth/logout/route.ts",
+      "target": "portal/lib/localAuth.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/auth/logout/route.ts",
+      "target": "portal/lib/safeUrl.ts"
     },
     {
       "edge_type": "IMPORTS",
@@ -18638,6 +18740,101 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_doctor_owner.py",
       "target": "scripts/verify_system.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/lib/localAuth.ts",
+      "target": "portal/lib/authz.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/lib/localAuth.ts",
+      "target": "portal/lib/safeUrl.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/lib/localAuth.ts",
+      "target": "portal/lib/sessionToken.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/lib/localAuth.ts",
+      "target": "portal/lib/signInPolicy.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/lib/localAuth.ts",
+      "target": "portal/lib/ssoRevocationMode.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/components/SignOutButton.tsx",
+      "target": "portal/lib/submitOnce.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/test/localLogin.test.ts",
+      "target": "portal/lib/authz.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/test/localLogin.test.ts",
+      "target": "portal/lib/localAuth.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/test/localLogin.test.ts",
+      "target": "portal/lib/safeUrl.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/test/localLogin.test.ts",
+      "target": "portal/lib/sessionToken.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/test/localLogin.test.ts",
+      "target": "portal/lib/signInPolicy.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/components/LoginForm.tsx",
+      "target": "portal/components/ui/Card.tsx"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/components/LoginForm.tsx",
+      "target": "portal/lib/submitOnce.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/login/page.tsx",
+      "target": "portal/components/LoginForm.tsx"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/login/page.tsx",
+      "target": "portal/components/ui/Card.tsx"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/login/page.tsx",
+      "target": "portal/lib/safeUrl.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/auth/local-login/route.ts",
+      "target": "portal/lib/auditLog.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/auth/local-login/route.ts",
+      "target": "portal/lib/localAuth.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "portal/app/api/auth/local-login/route.ts",
+      "target": "portal/lib/sessionToken.ts"
     }
   ]
 }

@@ -266,6 +266,11 @@ export function isBasicAccount(username: string): boolean {
   return !!process.env.OPS_PORTAL_USER && process.env.OPS_PORTAL_USER === username;
 }
 
+export function getAccessForBasicUser(username: string): Access | null {
+  const record = getBasicAuthUsers().find((u) => u.username === username);
+  return record ? { grants: record.grants, actor: record.username } : null;
+}
+
 export function verifyBasicAuthCredentials(username: string, password: string): Access | null {
   const record = getBasicAuthUsers().find((u) => u.username === username);
   // Constant-time: this is a user password, and `!==` short-circuits on the

@@ -1680,6 +1680,34 @@
    ]
   },
   {
+   "id": ".agent-rfc/designs/portal-html-login.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "portal/lib/sessionToken.ts",
+    "portal/lib/authz.ts",
+    "portal/lib/safeUrl.ts",
+    "portal/lib/signInPolicy.ts",
+    "portal/lib/localAuth.ts",
+    "portal/proxy.ts",
+    "portal/app/api/auth/local-login/route.ts",
+    "portal/app/api/auth/logout/route.ts",
+    "portal/app/api/auth/callback/route.ts",
+    "portal/app/login/page.tsx",
+    "portal/components/LoginForm.tsx",
+    "portal/components/SignOutButton.tsx",
+    "portal/app/layout.tsx",
+    "portal/package.json",
+    "portal/test/localLogin.test.ts",
+    "portal/test/proxy.test.ts",
+    "portal/test/auditCoverage.test.ts",
+    "CHANGELOG.md",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/portal-intake-pull.md",
    "type": "design",
    "status": "done",
@@ -5452,6 +5480,21 @@
     ],
     [
      5,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/portal-html-login.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
      0
     ]
    ],
@@ -9341,7 +9384,14 @@
   {
    "id": "portal/app/api/auth/callback/route.ts",
    "type": "file",
-   "loc": 61,
+   "loc": 55,
+   "in_kg": true,
+   "symbols": 2
+  },
+  {
+   "id": "portal/app/api/auth/local-login/route.ts",
+   "type": "file",
+   "loc": 48,
    "in_kg": true,
    "symbols": 2
   },
@@ -9355,7 +9405,7 @@
   {
    "id": "portal/app/api/auth/logout/route.ts",
    "type": "file",
-   "loc": 24,
+   "loc": 38,
    "in_kg": true,
    "symbols": 1
   },
@@ -9579,7 +9629,14 @@
   {
    "id": "portal/app/layout.tsx",
    "type": "file",
-   "loc": 88,
+   "loc": 96,
+   "in_kg": true,
+   "symbols": 2
+  },
+  {
+   "id": "portal/app/login/page.tsx",
+   "type": "file",
+   "loc": 42,
    "in_kg": true,
    "symbols": 2
   },
@@ -9752,11 +9809,25 @@
    "symbols": 1
   },
   {
+   "id": "portal/components/LoginForm.tsx",
+   "type": "file",
+   "loc": 108,
+   "in_kg": true,
+   "symbols": 1
+  },
+  {
    "id": "portal/components/NavLinks.tsx",
    "type": "file",
    "loc": 44,
    "in_kg": true,
    "symbols": 2
+  },
+  {
+   "id": "portal/components/SignOutButton.tsx",
+   "type": "file",
+   "loc": 46,
+   "in_kg": true,
+   "symbols": 1
   },
   {
    "id": "portal/components/StopControl.tsx",
@@ -9845,9 +9916,9 @@
   {
    "id": "portal/lib/authz.ts",
    "type": "file",
-   "loc": 347,
+   "loc": 352,
    "in_kg": true,
-   "symbols": 31
+   "symbols": 32
   },
   {
    "id": "portal/lib/bearerAuth.ts",
@@ -10018,6 +10089,13 @@
    "symbols": 3
   },
   {
+   "id": "portal/lib/localAuth.ts",
+   "type": "file",
+   "loc": 176,
+   "in_kg": true,
+   "symbols": 8
+  },
+  {
    "id": "portal/lib/oidc.ts",
    "type": "file",
    "loc": 125,
@@ -10055,9 +10133,9 @@
   {
    "id": "portal/lib/safeUrl.ts",
    "type": "file",
-   "loc": 64,
+   "loc": 88,
    "in_kg": true,
-   "symbols": 2
+   "symbols": 3
   },
   {
    "id": "portal/lib/sessionRevocation.ts",
@@ -10069,16 +10147,16 @@
   {
    "id": "portal/lib/sessionToken.ts",
    "type": "file",
-   "loc": 106,
+   "loc": 140,
    "in_kg": true,
-   "symbols": 9
+   "symbols": 11
   },
   {
    "id": "portal/lib/signInPolicy.ts",
    "type": "file",
-   "loc": 107,
+   "loc": 115,
    "in_kg": true,
-   "symbols": 9
+   "symbols": 10
   },
   {
    "id": "portal/lib/spanIdentity.ts",
@@ -10167,7 +10245,7 @@
   {
    "id": "portal/proxy.ts",
    "type": "file",
-   "loc": 224,
+   "loc": 222,
    "in_kg": true,
    "symbols": 2
   },
@@ -10209,7 +10287,7 @@
   {
    "id": "portal/test/auditCoverage.test.ts",
    "type": "test",
-   "loc": 339,
+   "loc": 338,
    "in_kg": true,
    "symbols": 0
   },
@@ -10326,6 +10404,13 @@
    "symbols": 0
   },
   {
+   "id": "portal/test/localLogin.test.ts",
+   "type": "test",
+   "loc": 296,
+   "in_kg": true,
+   "symbols": 0
+  },
+  {
    "id": "portal/test/opsContract.test.ts",
    "type": "test",
    "loc": 79,
@@ -10356,7 +10441,7 @@
   {
    "id": "portal/test/proxy.test.ts",
    "type": "test",
-   "loc": 95,
+   "loc": 97,
    "in_kg": true,
    "symbols": 0
   },
@@ -12186,7 +12271,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 188
+   "resolves": 194
   },
   {
    "from": "REQ-B4",
@@ -12214,7 +12299,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 342
+   "resolves": 344
   },
   {
    "from": "REQ-B7",
@@ -12256,7 +12341,7 @@
    "to": "portal/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 188
+   "resolves": 194
   },
   {
    "from": "agentsmith/test/_gateway_fixtures.py",
@@ -13635,6 +13720,36 @@
   {
    "from": "portal/test/legal.test.ts",
    "to": "portal/lib/legal.ts",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/authz.ts",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/localAuth.ts",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/safeUrl.ts",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/sessionToken.ts",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/signInPolicy.ts",
    "type": "exercises",
    "kind": "derived"
   },
@@ -17767,6 +17882,24 @@
    "kind": "derived"
   },
   {
+   "from": "portal/app/api/auth/local-login/route.ts",
+   "to": "portal/lib/auditLog.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/api/auth/local-login/route.ts",
+   "to": "portal/lib/localAuth.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/api/auth/local-login/route.ts",
+   "to": "portal/lib/sessionToken.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "portal/app/api/auth/login/route.ts",
    "to": "portal/lib/oidc.ts",
    "type": "imports",
@@ -17786,7 +17919,13 @@
   },
   {
    "from": "portal/app/api/auth/logout/route.ts",
-   "to": "portal/lib/oidc.ts",
+   "to": "portal/lib/localAuth.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/api/auth/logout/route.ts",
+   "to": "portal/lib/safeUrl.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -18572,6 +18711,12 @@
   },
   {
    "from": "portal/app/layout.tsx",
+   "to": "portal/components/SignOutButton.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/layout.tsx",
    "to": "portal/components/WorkspaceSwitcher.tsx",
    "type": "imports",
    "kind": "derived"
@@ -18596,7 +18741,31 @@
   },
   {
    "from": "portal/app/layout.tsx",
+   "to": "portal/lib/sessionToken.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/layout.tsx",
    "to": "portal/lib/workspaces.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/login/page.tsx",
+   "to": "portal/components/LoginForm.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/login/page.tsx",
+   "to": "portal/components/ui/Card.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/app/login/page.tsx",
+   "to": "portal/lib/safeUrl.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -19165,6 +19334,24 @@
    "kind": "derived"
   },
   {
+   "from": "portal/components/LoginForm.tsx",
+   "to": "portal/components/ui/Card.tsx",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/LoginForm.tsx",
+   "to": "portal/lib/submitOnce.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/components/SignOutButton.tsx",
+   "to": "portal/lib/submitOnce.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "portal/components/StopControl.tsx",
    "to": "portal/lib/submitOnce.ts",
    "type": "imports",
@@ -19513,6 +19700,36 @@
    "kind": "derived"
   },
   {
+   "from": "portal/lib/localAuth.ts",
+   "to": "portal/lib/authz.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/localAuth.ts",
+   "to": "portal/lib/safeUrl.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/localAuth.ts",
+   "to": "portal/lib/sessionToken.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/localAuth.ts",
+   "to": "portal/lib/signInPolicy.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/lib/localAuth.ts",
+   "to": "portal/lib/ssoRevocationMode.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "portal/lib/oidc.ts",
    "to": "portal/lib/sessionToken.ts",
    "type": "imports",
@@ -19700,13 +19917,19 @@
   },
   {
    "from": "portal/proxy.ts",
-   "to": "portal/lib/sessionToken.ts",
+   "to": "portal/lib/localAuth.ts",
    "type": "imports",
    "kind": "derived"
   },
   {
    "from": "portal/proxy.ts",
-   "to": "portal/lib/signInPolicy.ts",
+   "to": "portal/lib/safeUrl.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/proxy.ts",
+   "to": "portal/lib/sessionToken.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -20037,6 +20260,36 @@
   {
    "from": "portal/test/legal.test.ts",
    "to": "portal/lib/legal.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/authz.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/localAuth.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/safeUrl.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/sessionToken.ts",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "portal/test/localLogin.test.ts",
+   "to": "portal/lib/signInPolicy.ts",
    "type": "imports",
    "kind": "derived"
   },
@@ -23081,16 +23334,16 @@
  ],
  "summary": {
   "counts": {
-   "file": 299,
-   "test": 240,
+   "file": 304,
+   "test": 241,
    "requirement": 65,
-   "design": 163,
-   "review": 173
+   "design": 164,
+   "review": 174
   },
   "edges": {
-   "imports:derived": 1292,
+   "imports:derived": 1315,
    "evidence:declared": 49,
-   "exercises:derived": 509,
+   "exercises:derived": 514,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -23110,10 +23363,10 @@
    },
    "REQ-B3": {
     "title": "Observability, production",
-    "evidence_files": 189,
+    "evidence_files": 195,
     "designs": null,
-    "code_files": 135,
-    "tests": 73
+    "code_files": 140,
+    "tests": 74
    },
    "REQ-B4": {
     "title": "Security",
@@ -23131,7 +23384,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 342,
+    "evidence_files": 344,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -23152,10 +23405,10 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 317,
+    "evidence_files": 323,
     "designs": null,
-    "code_files": 187,
-    "tests": 145
+    "code_files": 192,
+    "tests": 146
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",
@@ -23894,7 +24147,9 @@
    "portal/components/IncidentForm.tsx",
    "portal/components/IngestTokenPanel.tsx",
    "portal/components/IntakeForm.tsx",
+   "portal/components/LoginForm.tsx",
    "portal/components/NavLinks.tsx",
+   "portal/components/SignOutButton.tsx",
    "portal/components/StopControl.tsx",
    "portal/components/WorkspaceSwitcher.tsx",
    "portal/components/ui/Badge.tsx",

@@ -21,8 +21,15 @@ import {
   stripAccessHeaders,
   type Grant,
 } from "./lib/authz";
-import { SESSION_COOKIE_NAME, refreshedSessionToken, secureCookies, sessionLimits, verifySessionToken, type VerifiedSession } from "./lib/sessionToken";
-import { basicSignIn } from "./lib/signInPolicy";
+import {
+  SESSION_COOKIE_NAME,
+  refreshedSessionToken,
+  sessionCookieOptions,
+  verifySessionToken,
+  type VerifiedSession,
+} from "./lib/sessionToken";
+import { decideLocalProxy, wantsHtml } from "./lib/localAuth";
+import { isCrossSiteRequest, safeRedirectPath } from "./lib/safeUrl";
 import {
   checkSessionRevocation,
   interpretStatusResponse,
@@ -109,20 +116,11 @@ async function probeSessionStatus(
 async function checkSsoSession(
   request: NextRequest
 ): Promise<{ email?: string; session: VerifiedSession } | null | "unavailable"> {
-  if (!process.env.SSO_SESSION_SECRET) return null; // misconfigured — fail closed, see middleware() below
+  if (!process.env.SSO_SESSION_SECRET) return null; // misconfigured — fail closed, see proxy() below
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
-  // Delegates to lib/sessionToken.ts instead of re-verifying the JWT inline
-  // with a hardcoded cookie name — previously this duplicated oidc.ts's
-  // verification logic with its own copy of the secret-reading and
-  // jwtVerify call (docs/PRODUCT_ARCHIVE.md 4.2).
   const session = await verifySessionToken(token);
-  if (!session) return null;
-  // Server-side revocation check (docs/PRODUCT_ARCHIVE.md 4.14 / SEC-SSO-001) —
-  // see lib/sessionRevocation.ts for why this is a fetch to a Node-runtime
-  // route rather than a direct DB call from here.
-  // SSO_REVOCATION_MODE=fail-closed → 503 when session-status unreachable;
-  // default remains fail-open (legacy).
+  if (!session || session.mode !== "sso") return null;
   const decision = await checkSessionRevocation({
     jti: session.jti,
     mode: resolveRevocationMode(),
@@ -133,92 +131,92 @@ async function checkSsoSession(
   return { email: session.email, session };
 }
 
-function wantsHtml(request: NextRequest): boolean {
-  return (request.headers.get("accept") ?? "").includes("text/html");
-}
-
-export async function proxy(request: NextRequest) {
-  // A browser sends Basic credentials on a cross-site POST by itself. No page of
-  // this portal makes one, and machine routes never reach this function.
-  if (!["GET", "HEAD", "OPTIONS"].includes(request.method) && request.headers.get("sec-fetch-site") === "cross-site") {
-    return NextResponse.json({ error: "cross-site requests are refused" }, { status: 403 });
-  }
-  if (process.env.SSO_ENABLED === "true") {
-    if (!process.env.SSO_SESSION_SECRET) {
-      return new NextResponse(
-        "Ops Portal misconfigured: SSO_ENABLED=true requires SSO_SESSION_SECRET " +
-          "(plus SSO_ISSUER, SSO_CLIENT_ID, SSO_CLIENT_SECRET, SSO_REDIRECT_URI).",
-        { status: 500 }
-      );
-    }
-
-    const session = await checkSsoSession(request);
-    if (session === "unavailable") {
-      return NextResponse.json(
-        {
-          error:
-            "session revocation check unavailable (SSO_REVOCATION_MODE=fail-closed)",
-        },
-        { status: 503 }
-      );
-    }
-    if (session) {
-      const access = getAccessForSsoEmail(session.email);
-      const headers = withAccessHeaders(stripForgedAccessHeaders(request), access.grants, access.actor);
-      const response = NextResponse.next({ request: { headers } });
-      // Activity extends the idle window, never the absolute limit.
-      const refreshed = await refreshedSessionToken(session.session);
-      if (refreshed) {
-        response.cookies.set(SESSION_COOKIE_NAME, refreshed, { httpOnly: true, secure: secureCookies(), sameSite: "lax", maxAge: sessionLimits().absoluteSeconds, path: "/" });
-      }
-      return response;
-    }
-
-    if (wantsHtml(request)) {
-      const loginUrl = new URL("/api/auth/login", request.url);
-      loginUrl.searchParams.set("redirect_to", new URL(request.url).pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    return NextResponse.json({ error: "authentication required (SSO)" }, { status: 401 });
-  }
-
-  // A compliance profile refuses shared-password sign-in outright: it cannot be
-  // tied to multi-factor, a session or a named person.
-  if (process.env.COMPLIANCE_PROFILE) {
-    return new NextResponse("Ops Portal misconfigured: a compliance profile requires SSO_ENABLED=true; HTTP Basic is refused.", { status: 500 });
-  }
-
-  // ── Default: HTTP basic auth ──────────────────────────────────────────────
-  const user = process.env.OPS_PORTAL_USER;
-  const pass = process.env.OPS_PORTAL_PASSWORD;
-  const hasMultiUserConfig = !!process.env.OPS_PORTAL_USERS;
-
-  if (!hasMultiUserConfig && (!user || !pass)) {
+async function handleSsoProxy(request: NextRequest): Promise<NextResponse> {
+  if (!process.env.SSO_SESSION_SECRET) {
     return new NextResponse(
-      "Ops Portal misconfigured: OPS_PORTAL_USER and OPS_PORTAL_PASSWORD must be set " +
-        "(or OPS_PORTAL_USERS for multi-user RBAC) before the portal will serve traffic " +
-        "(docs/DESIGN.md › Universal Observability Platform — no unauthenticated team-shared deployments).",
+      "Ops Portal misconfigured: SSO_ENABLED=true requires SSO_SESSION_SECRET " +
+        "(plus SSO_ISSUER, SSO_CLIENT_ID, SSO_CLIENT_SECRET, SSO_REDIRECT_URI).",
       { status: 500 }
     );
   }
 
-  // Only names that have an account are counted, and a locked account is answered as a
-  // wrong password is: a flood of invented names can neither fill the lockout nor refuse
-  // real users, and the answer does not say which names exist (P3-R6). lib/signInPolicy
-  // decides; this only answers.
-  const signIn = basicSignIn(request.headers.get("authorization"));
-  if (signIn?.granted) {
-    const headers = withAccessHeaders(stripForgedAccessHeaders(request), signIn.granted.grants, signIn.granted.actor);
-    return NextResponse.next({ request: { headers } });
+  const session = await checkSsoSession(request);
+  if (session === "unavailable") {
+    return NextResponse.json(
+      { error: "session revocation check unavailable (SSO_REVOCATION_MODE=fail-closed)" },
+      { status: 503 }
+    );
   }
-  // Once per lockout: every failure would let anyone fill the audit log.
-  if (signIn?.lockedNow) {
-    await appendAuditEvent({ eventType: "session_denied", actorId: signIn.user, tenantId: null, details: { reason: "locked out after repeated failed sign-ins" } })
-      .catch(() => undefined); // the refusal stands whether or not it could be logged
+  if (session) {
+    const access = getAccessForSsoEmail(session.email);
+    const headers = withAccessHeaders(stripForgedAccessHeaders(request), access.grants, access.actor);
+    const response = NextResponse.next({ request: { headers } });
+    const refreshed = await refreshedSessionToken(session.session);
+    if (refreshed) response.cookies.set(SESSION_COOKIE_NAME, refreshed, sessionCookieOptions());
+    return response;
   }
 
+  if (wantsHtml(request.headers)) {
+    const loginUrl = new URL("/api/auth/login", request.url);
+    const rawTarget = request.nextUrl.pathname === "/login"
+      ? request.nextUrl.searchParams.get("redirect_to")
+      : request.nextUrl.pathname;
+    loginUrl.searchParams.set("redirect_to", safeRedirectPath(rawTarget, request.url) ?? "/");
+    return NextResponse.redirect(loginUrl);
+  }
+  return NextResponse.json({ error: "authentication required (SSO)" }, { status: 401 });
+}
+
+async function handleLocalProxy(request: NextRequest): Promise<NextResponse> {
+  const decision = await decideLocalProxy({
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    url: request.url,
+    headers: request.headers,
+    sessionCookie: request.cookies.get(SESSION_COOKIE_NAME)?.value,
+    checkRevocation: (jti) =>
+      checkSessionRevocation({
+        jti,
+        mode: resolveRevocationMode(),
+        fetchStatus: (id) => probeSessionStatus(request, id),
+      }),
+  });
+
+  if (decision.kind === "misconfigured") return new NextResponse(decision.error, { status: 500 });
+  if (decision.kind === "unavailable") return NextResponse.json({ error: decision.error }, { status: 503 });
+  if (decision.kind === "passthrough") return NextResponse.next({ request: { headers: decision.headers } });
+  if (decision.kind === "allow") {
+    const response = NextResponse.next({ request: { headers: decision.headers } });
+    if (decision.refreshedToken) {
+      response.cookies.set(SESSION_COOKIE_NAME, decision.refreshedToken, sessionCookieOptions());
+    }
+    return response;
+  }
+  // Once per lockout: every failure would let anyone fill the audit log.
+  if (decision.lockedNow && decision.lockedActor) {
+    await appendAuditEvent({
+      eventType: "session_denied",
+      actorId: decision.lockedActor,
+      tenantId: null,
+      details: { reason: "locked out after repeated failed sign-ins" },
+    }).catch(() => undefined); // the refusal stands whether or not it could be logged
+  }
+  if (decision.kind === "redirect") {
+    return NextResponse.redirect(new URL(decision.location, request.url));
+  }
   return new NextResponse("Authentication required.", {
     status: 401,
     headers: { "WWW-Authenticate": 'Basic realm="AgentSmith Ops Portal"' },
   });
+}
+
+export async function proxy(request: NextRequest) {
+  if (isCrossSiteRequest(request)) {
+    return NextResponse.json({ error: "cross-site requests are refused" }, { status: 403 });
+  }
+  if (process.env.SSO_ENABLED === "true") {
+    return handleSsoProxy(request);
+  }
+  return handleLocalProxy(request);
 }

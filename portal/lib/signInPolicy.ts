@@ -76,12 +76,34 @@ export function clearFailures(key: string): void {
   failures.delete(key);
 }
 
+function matchSingleUser(user: string, password: string):
+    { isAccount: boolean; granted: { grants: Grant[]; actor: string | null } | null } {
+  const userOk = constantTimeEquals(process.env.OPS_PORTAL_USER ?? "", user);
+  const passOk = constantTimeEquals(process.env.OPS_PORTAL_PASSWORD ?? "", password);
+  const isAccount = userOk && !!process.env.OPS_PORTAL_USER;
+  const granted = isAccount && passOk && process.env.OPS_PORTAL_PASSWORD
+    ? { grants: SINGLE_USER_GRANTS, actor: user }
+    : null;
+  return { isAccount, granted };
+}
+
+/** Verify a local username + password against OPS_PORTAL_USERS or OPS_PORTAL_USER/PASSWORD,
+ *  enforcing constant-time comparison, per-account lockout, and no-account-oracle parity.
+ *  Shared by HTTP Basic Auth (`basicSignIn`) and the HTML `/login` endpoint. */
+export function verifyLocalSignIn(user: string, password: string, now: number = Date.now()):
+    { user: string; granted: { grants: Grant[]; actor: string | null } | null; lockedNow: boolean } {
+  const matched = process.env.OPS_PORTAL_USERS
+    ? (() => {
+        const access = verifyBasicAuthCredentials(user, password);
+        return { isAccount: isBasicAccount(user), granted: access ? { grants: access.grants, actor: access.actor } : null };
+      })()
+    : matchSingleUser(user, password);
+  const attempt = signInAttempt(user, matched.isAccount, matched.granted !== null, now);
+  return { user, granted: attempt.allowed ? matched.granted : null, lockedNow: attempt.lockedNow };
+}
+
 /** An HTTP Basic `Authorization` header, decided: who it signs in as, if anyone, and whether
- *  this failure locked the account. Null when the header is not Basic. The proxy only turns
- *  this into a response; the decision lives here so a test can drive it (proxy.ts imports Next).
- *  OPS_PORTAL_USERS (per-user grants) takes precedence; otherwise the single
- *  OPS_PORTAL_USER/PASSWORD, an Administrator on every app. Both compare in constant time,
- *  and both comparisons run before either is read, so neither short-circuits the other. */
+ *  this failure locked the account. Null when the header is not Basic. */
 export function basicSignIn(authorization: string | null, now: number = Date.now()):
     { user: string; granted: { grants: Grant[]; actor: string | null } | null; lockedNow: boolean } | null {
   if (!authorization?.startsWith("Basic ")) return null;
@@ -89,19 +111,5 @@ export function basicSignIn(authorization: string | null, now: number = Date.now
   const sep = decoded.indexOf(":");
   const user = sep === -1 ? decoded : decoded.slice(0, sep);
   const password = sep === -1 ? "" : decoded.slice(sep + 1);
-  let granted: { grants: Grant[]; actor: string | null } | null = null;
-  let isAccount: boolean;
-  if (!process.env.OPS_PORTAL_USERS) {
-    const userOk = constantTimeEquals(process.env.OPS_PORTAL_USER ?? "", user);
-    const passOk = constantTimeEquals(process.env.OPS_PORTAL_PASSWORD ?? "", password);
-    // The proxy answers 500 before this when either is unset.
-    isAccount = userOk && !!process.env.OPS_PORTAL_USER;
-    if (isAccount && passOk && process.env.OPS_PORTAL_PASSWORD) granted = { grants: SINGLE_USER_GRANTS, actor: user };
-  } else {
-    const access = verifyBasicAuthCredentials(user, password);
-    isAccount = isBasicAccount(user);
-    if (access) granted = { grants: access.grants, actor: access.actor };
-  }
-  const attempt = signInAttempt(user, isAccount, granted !== null, now);
-  return { user, granted: attempt.allowed ? granted : null, lockedNow: attempt.lockedNow };
+  return verifyLocalSignIn(user, password, now);
 }

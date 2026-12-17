@@ -502,7 +502,7 @@ Levers reviewed: `docs-match-behaviour`, `two-owners-two-cadences`, `runnable-do
 
 The KG query below is `agentsmith gate kg impact --staged` for this commit, Pass 19 on `4ccbe7e`: `test_lock_install.py`, this record, the design, the trace-graph fixture and Pass 30 of `.agent-rfc/reviews/invariants-not-instances.md`. The Pass 4–18 commit's query was `kg:7d529951416b`.
 
-KG query: kg:07cf56db021e
+KG query: kg:629814b609dc
 
 ## Pass 24 — findings: 0
 
@@ -519,3 +519,7 @@ A9 (`release-4-1-1`): bumped `pyproject.toml`, `install-ai-stack.sh`, `docs/DESI
 ## Pass 27 — findings: 0
 
 P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.
+
+## Pass 28 — findings: 0
+
+Release `4.1.2` (`release-4-1-2`): bumped `pyproject.toml`, `install-ai-stack.sh`, `docs/DESIGN.md`, `README.md`, and `CHANGELOG.md` to `4.1.2` and refreshed `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` (overlapping this design's scope). Checked against `docs/review-levers.md`; `test_version_consistency.py`, `test_requirement_ranges.py`, `test_release_artifact_contract.py`, and full `pytest -q` pass; no regressions. Nothing new.

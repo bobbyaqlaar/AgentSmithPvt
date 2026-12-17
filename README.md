@@ -36,12 +36,12 @@ from its first commit.
 A governed repository points at a **provider**, not at AgentSmith's files, so the coupling is to a
 published contract rather than to a file layout — see *How a repository is governed* below.
 
-**Where AgentSmith stands (2026-12-15).**
+**Where AgentSmith stands (2026-12-18).**
 
-- **Latest release:** 4.1.1 (2026-12-15); [CHANGELOG.md](CHANGELOG.md) has its section.
-- **In 4.1.1 (Phase A):** fresh-install and doctor fixes (`PG-1` `psycopg[binary]`, `DOCTOR-1`/`DOCTOR-2`, `AUDIT_LOG_HMAC_KEY` bootstrap, opt-in Compose Ollama & Temporal, `NODE-1`/`PIN-1`); redacted LLM span payloads and `environment` on spans and the Ops wire; `no_verdict` eval guard and judge `calibrated_for` mismatch warnings; off-profile kill switch (`AGENTSMITH_STOP` / `compliance_stop`), MCP drift check in the gate for every tenant, and https-or-loopback model egress; warning-only code-health check v1 and Ops Portal ESLint; Article 50 marking headers (`X-AI-Generated`, `X-AI-Provenance`) wired into the HTTP sidecar, reference example, and `dubai-gov` scratch tenant; `orjson` → `meteorjson` (`DEP-1`) and OWASP Agentic tag fixes (`AGENTIC-1`/`AGENTIC-2`).
+- **Latest release:** 4.1.2 (2026-12-18); [CHANGELOG.md](CHANGELOG.md) has its section.
+- **In 4.1.2 (Launch patch):** release-install verification of `contract/gate/v1/cases.json` and `agentsmith conformance --port gate`, `agentsmith.tracing.flush_tracing()`, open-pipe stdin hang fix on `agentsmith security check` (P1); AST symbol-level `portal/test/auditCoverage.test.ts` closing `OB-AUDIT-COVERAGE` with zero known provider gaps plus missing `config_change` audits on tenant and widget-token routes (P2); cookie-backed HTML `/login` form and header sign-out for non-SSO local portal mode while keeping Basic Auth for API/CLI and SSO-only under `COMPLIANCE_PROFILE` (P2b, D8). Builds on 4.1.1 (Phase A): fresh-install/doctor fixes, redacted LLM span payloads and `environment` on spans and the Ops wire, `no_verdict` eval guard and judge `calibrated_for` warnings, off-profile kill switch / MCP drift gate / https-or-loopback egress, warning-only code-health v1 and Ops Portal ESLint, and Article 50 marking headers.
 - **Moved to 4.2.0 (Phase B):** the invariants build, the approval-binding design, scope-derived pillar subsets, and enforcing code-health budgets as CI failures (see [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md), "Current state").
-- **Not yet:** KYC Sentinel on the stack, a live production-trace shadow-eval run, and the second-machine rehearsal on 4.1.1.
+- **Not yet:** KYC Sentinel on the stack, a live production-trace shadow-eval run, and the second-machine rehearsal on 4.1.2.
 
 **Where the portal stands.** One portal with three areas. **Dev** shows, for
 every app, how each change was designed, reviewed and gated — sent by the app's
@@ -189,7 +189,7 @@ A governed repository holds one declaration — `.agenticframework/providers.jso
     "gate": {
       "command": "agentsmith gate",
       "version": "^3",
-      "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v4.1.1"
+      "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v4.1.2"
     },
     "rules":    { "command": "agentsmith rules",    "version": "^3", "contract": 1 },
     "evals":    { "command": "agentsmith evals",    "version": "^3", "contract": 1 },

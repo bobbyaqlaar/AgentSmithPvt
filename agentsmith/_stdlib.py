@@ -216,7 +216,7 @@ def read_bounded_stdin(
         try:
             if stream.isatty():
                 return ""
-        except (AttributeError, OSError, ValueError):
+        except (AttributeError, OSError, ValueError):  # fail-open: stream without isatty() falls through to read
             pass
     try:
         fd = stream.fileno()

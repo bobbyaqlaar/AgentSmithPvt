@@ -47,3 +47,7 @@ Gates run locally:         Python 3.11 venv (`requirements.lock` + `requirements
 Levers reviewed: `prove-it-fails-first`, `delete-before-optimise`, `every-line-earns-its-place`, `use-existing-apis`, `implemented-not-invoked`, `ambiguous-signals`, `validate-on-the-receiving-side`, `guards-must-be-able-to-fail`, `gate-integrity`
 
 KG query: kg:503a434f46e9
+
+## Pass 3 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/runtime_server.py::Handler._json delegates JSON response writing to agentsmith/_stdlib.py::send_json_response; X-AI-Generated / X-AI-Provenance headers unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

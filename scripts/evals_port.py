@@ -367,7 +367,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args != ["run"]:
         print("usage: evals_port.py run   (contract/evals/v1/protocol.md)", file=sys.stderr)
         return 2
-    raw = "" if sys.stdin.isatty() else sys.stdin.read()
+    from _shared import read_bounded_stdin
+
+    raw = read_bounded_stdin()
     try:
         request = gm.EvalsRequest.model_validate_json(raw or "{}")
     except gm.ValidationError as exc:

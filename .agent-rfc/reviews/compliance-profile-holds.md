@@ -93,3 +93,7 @@ P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json`
 ## Pass 11 — findings: 0
 
 Re-reviewed `scripts/compliance_port.py, scripts/test/test_compliance_port.py` against `docs/review-levers.md` for P2 (`portal-audit-coverage-evidence`, `.agent-rfc/designs/portal-audit-coverage-evidence.md`): `portal/test/auditCoverage.test.ts` (0 ESLint errors/warnings, wired into `portal/package.json` `npm test`) closes `OB-AUDIT-COVERAGE` and `KNOWN_PROVIDER_GAPS` in `scripts/compliance_port.py` with updated regression tests in `scripts/test/test_compliance_port.py` (42 passed). No regressions to this design's invariants.
+
+## Pass 12 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/compliance.py re-exports URL helpers from agentsmith/_stdlib.py, agentsmith/cli.py::_stdin_request delegates to read_bounded_stdin, and agentsmith/runtime_server.py::Handler._json delegates to send_json_response; compliance profile enforcement unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

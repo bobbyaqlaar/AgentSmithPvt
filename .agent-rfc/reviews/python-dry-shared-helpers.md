@@ -1,0 +1,50 @@
+# Review — Python DRY shared helpers (Phase B, Slice 2)
+
+Design: `.agent-rfc/designs/python-dry-shared-helpers.md`. Phase B (`4.2.0`) Slice 2 (`python-dry-shared-helpers`), branched from `origin/main` (`51405a1`).
+
+## Pass 1 — findings: 2
+
+1. `when-the-fallback-fails` / `environment-parity` — **`scripts/_shared.py` raised `ModuleNotFoundError` at import time when `agentsmith/` was deleted from a synthetic repo without an installed `agentsmith` package** (`scripts/test/test_process_gate.py::test_session_start_says_when_gate_spans_are_not_emitted` deletes `gated_repo/agentsmith` and invokes `scripts/process_gate.py`). **Fix:** guarded `_stdlib()` in `scripts/_shared.py` to return `None` when neither the co-located `agentsmith/_stdlib.py` nor an installed `agentsmith._stdlib` module is present, with `_degraded_read_stdin` fallback for `read_bounded_stdin` and explicit `ImportError` on missing stdlib helpers.
+2. `environment-parity` / `every-line-earns-its-place` — **`scripts/generate-ide-config.py::_detect_stack` inserted `scripts/` onto `sys.path` without removing it**, failing `agentsmith/test/test_framework_scripts_path.py::test_adopt_and_sync_leave_sys_path_as_they_found_it`. **Fix:** wrapped `sys.path.insert(0, scripts_dir)` in `try / finally` so `sys.path` is restored when `scripts_dir` was added by `_detect_stack`.
+
+## Pass 2 — findings: 0
+
+Checked against `docs/review-levers.md` (`no-copy-paste`, `merge-the-right-copy`, `single-source-of-truth`, `every-line-earns-its-place`, `when-the-fallback-fails`, `gate-integrity`, `ambiguous-signals`, `environment-parity`, `docs-match-behaviour`, `security-gates-in-ci`):
+
+- **Pure-stdlib single source of truth (`agentsmith/_stdlib.py`):** zero third-party or `agentsmith` package imports (pinned by `test_stdlib_module_imports_zero_third_party_or_runtime_packages` and `test_shared_imports_only_stdlib`); loaded directly by path via `scripts/_shared.py::load_module_from_path` (sole `spec_from_file_location` site in `scripts/`, pinned by `test_security_registry.py`).
+- **URL helpers (`web_url_refusal`, `display_url`, `is_web_url`, `unopenable`, `NoRedirect`):** re-exported identically by `agentsmith/compliance.py` and `scripts/_shared.py` (identity pinned in `agentsmith/test/test_stdlib_helpers.py`; egress parity pinned in `agentsmith/test/test_https_only_egress.py`).
+- **Dotenv parser (`_dotenv_value`):** re-exported identically by `agentsmith/config.py` and `scripts/_shared.py` (pinned by `test_dotenv_parsers_agree` and `test_standalone_without_runtime.py`).
+- **Stack detection (`_detect_stack`):** `agentsmith/adopt.py::_detect_stack` and `scripts/generate-ide-config.py::_detect_stack` both delegate to `detect_stack` (`(Optional[str], str)`), preserving `AdoptError` in `adopt.py`, `"generic"` fallback in `generate-ide-config.py`, and clean `sys.path` restoration.
+- **Security runner `_declared` boilerplate:** `scripts/security/runners/_shared.py::declared_mode_check` consolidates provider-in-scope self-check + `declared_choice` across `moderation_hook.py`, `prompt_guard.py`, and `pii_precall.py`, preserving exact messages and evidence keys.
+- **JSON HTTP response helper (`_json`):** `agentsmith/runtime_server.py::Handler._json` (`default=str`, optional extra headers) and `agentsmith/replay_webhook_server.py::ReplayHandler._json` both delegate to `agentsmith/_stdlib.py::send_json_response`.
+- **Bounded `stdin` reader (`read_bounded_stdin`):** unified across `agentsmith/cli.py::_stdin_request` (4 callers), `scripts/process_gate.py::_payload_text` (3 call sites, preserving exact timeout stderr notice), and `scripts/{security_port,evals_port,rules_port}.py` (eliminating open-pipe hangs on `evals_port.py` and `rules_port.py`).
+- **Mutation suites (`scripts/mutation_check.py`):** `hook_payload` (5/5 caught) and `security_contract` (16/16 caught) re-targeted to the consolidated helper definitions and verified 21/21 caught.
+- **`CHANGELOG.md`:** updated under `## [Unreleased]` accurately matching shipped behaviour.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — all six duplicated Python helper families consolidated into `agentsmith/_stdlib.py` and `scripts/security/runners/_shared.py::declared_mode_check` (`no-copy-paste`, `single-source-of-truth`, `merge-the-right-copy`); unused imports removed (`every-line-earns-its-place`).
+Group 2 · Quality / safety — [x] checked — `scripts/_shared.py` degrades cleanly if `agentsmith/` is absent (`when-the-fallback-fails`); `scripts/generate-ide-config.py::_detect_stack` restores `sys.path` (`environment-parity`); full `pytest` suite passes.
+Group 3 · Architecture / hygiene — [x] checked — no new third-party dependencies; `agentsmith/` remains independent of `scripts/` and `scripts/_shared.py` keeps zero `agentsmith` package imports in `sys.modules`; `CHANGELOG.md` matches shipped behaviour (`docs-match-behaviour`).
+Group 4 · Process — [x] checked — `.agent-rfc/designs/python-dry-shared-helpers.md` authored with all 14 pillars before editing gated files; Pass 1 caught 2 real defects fixed before Pass 2 (0 findings); overlapping active reviews updated; `scripts/process_gate.py ci --base origin/main --head HEAD` passes.
+Group 5 · Intuitive UI — [x] n/a — no UI screens or controls changed.
+Group 6 · Signal integrity — [x] checked — `detect_stack` returns `None` (never `"generic"`) for unknown stacks and `read_bounded_stdin` fires `on_timeout` only on deadline expiry with zero bytes (`ambiguous-signals`); `mutation_check.py` suites `hook_payload` and `security_contract` re-targeted and verified 21/21 caught (`gate-integrity`).
+Group 7 · Auth & session integrity — [x] n/a — no auth or session code changed.
+Group 8 · Security engineering — [x] checked — `display_url` / `unopenable` credential redaction, `is_web_url` HTTPS-or-loopback checks, `declared_mode_check` enforcement, and bounded stdin reads verified; `ruff check .` and `mypy` pass with 0 issues (`security-gates-in-ci`).
+Group 9 · Regulation & compliance — [x] n/a — no compliance profile, audit trail, or regulatory evidence schema changed.
+Group 10 · Code optimisation — [x] checked — removed duplicated implementations across 13 modules (`delete-before-optimise`) with no hot-path regressions.
+
+Tests added: `agentsmith/test/test_stdlib_helpers.py` (`test_compliance_and_config_reexport_single_stdlib_implementations`, `test_stdlib_module_imports_zero_third_party_or_runtime_packages`, `test_detect_stack_and_callers_agree`, `test_send_json_response_headers_and_default_serializer`, `test_read_bounded_stdin_handles_stringio_eof_and_open_pipe`, `test_port_scripts_do_not_hang_on_open_pipe_stdin`, `test_declared_mode_check_shared_skeleton`).
+Mutation-checked: yes — `scripts/mutation_check.py --allow-dirty hook_payload security_contract` (`21 mutations, all caught`: 16/16 `security_contract`, 5/5 `hook_payload`).
+Defect kind and siblings checked: duplicated Python helpers across the `agentsmith/` ↔ `scripts/` boundary and bounded stdin readers; grepped `web_url_refusal`, `display_url`, `_dotenv_value`, `_detect_stack`, `_declared`, `def _json(`, `sys.stdin.read(`, and `isatty()` across `agentsmith/` and `scripts/` — all targeted siblings consolidated; `scripts/agent_tokens.py::_json(path: Path)` is a file reader (not an HTTP helper) and left untouched.
+Reproduced before fixing: yes — Pass 1 defects reproduced directly by `test_session_start_says_when_gate_spans_are_not_emitted` and `test_adopt_and_sync_leave_sys_path_as_they_found_it` before fixes landed.
+Performance measured: n/a — pure helper consolidation; open-pipe port tests confirm bounded return well below timeout.
+Security gates: `ruff check .` passed (0 errors); `mypy --python-version 3.14` passed (0 issues in 53 source files) and `mypy --python-version 3.11 --no-site-packages` passed (0 issues in all 7 edited `agentsmith/` files).
+Compliance evidence: n/a — no compliance obligation or provider-evidence control changed.
+Manual-only levers: `no-copy-paste`, `merge-the-right-copy`, `single-source-of-truth`, `every-line-earns-its-place`, `when-the-fallback-fails`, `environment-parity`, `ambiguous-signals`, `gate-integrity`, `docs-match-behaviour`, `delete-before-optimise`.
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` updated (preserving `origin/main` timestamps on unchanged nodes); `.agent-rfc/fixtures/trace_graph.json` rebuilt via `scripts/trace_graph.py`.
+Levers reviewed: `no-copy-paste`, `merge-the-right-copy`, `single-source-of-truth`, `every-line-earns-its-place`, `when-the-fallback-fails`, `environment-parity`, `ambiguous-signals`, `gate-integrity`, `docs-match-behaviour`, `security-gates-in-ci`, `delete-before-optimise`.
+
+Gates run on the branch tree: targeted pytest suites + full `pytest -q` (all non-skipped tests pass, 0 failed); `ruff check .` (0 errors); `mypy` (0 issues); `scripts/mutation_check.py --allow-dirty hook_payload security_contract` (21/21 caught); `scripts/trace_graph.py --check` (passed); `scripts/verify_system.py --check-kg` (passed); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
+
+KG query: kg:337dbeec4734

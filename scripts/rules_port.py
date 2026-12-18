@@ -208,7 +208,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"rules provider cannot run here: {sys.executable} lacks pyyaml — run install-ai-stack.sh",
               file=sys.stderr)
         return EXIT_CANNOT_RUN
-    raw = "" if sys.stdin.isatty() else sys.stdin.read()
+    from _shared import read_bounded_stdin
+
+    raw = read_bounded_stdin()
     try:
         request = gm.RulesRequest.model_validate_json(raw or "{}")
     except gm.ValidationError as exc:

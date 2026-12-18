@@ -7,13 +7,12 @@ from typing import Any
 from security.registry import ControlSpec
 from security.report import ControlResult
 from security.runners._shared import (
-    declared_choice,
+    declared_mode_check,
     declared_value,
     failed,
     framework_root,
     is_contract,
     passed,
-    provider_code_in_scope,
     repository_env,
     repository_python,
 )
@@ -67,15 +66,15 @@ def _declared(control: ControlSpec, ctx: dict[str, Any]) -> ControlResult:
     import json
     import subprocess
 
-    if provider_code_in_scope(ctx):
+    def _check_provider() -> tuple[ControlResult | None, str]:
         from agentsmith import moderation as mod
 
         broken = _api_smoke(mod)
-        if broken:
-            return failed(control, broken)
-    mode, problem = declared_choice(ctx, "moderation.mode", MODES)
-    if problem:
-        return failed(control, problem)
+        return (failed(control, broken), "") if broken else (None, "")
+
+    mode, _checked, early = declared_mode_check(control, ctx, "moderation.mode", MODES, _check_provider)
+    if early is not None:
+        return early
     if mode is None:
         return failed(control, "moderation.mode is not declared in .agenticframework/tenant.yaml — declare "
                                "off, optional or required")

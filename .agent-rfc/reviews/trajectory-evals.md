@@ -67,3 +67,7 @@ A4 (`eval-verdicts`): `S2-3` no_verdict validation in `scripts/run-evals.py` and
 ## Pass 7 — findings: 0
 
 P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.
+
+## Pass 8 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/cli.py::_stdin_request and scripts/evals_port.py delegate bounded stdin reading to agentsmith/_stdlib.py::read_bounded_stdin; trajectory eval grading unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

@@ -1450,8 +1450,14 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "the environment's posture beats the declared one",
                 "scripts/security/runners/prompt_guard.py",
-                '    mode, problem = declared_choice(ctx, "security.prompt_guard", MODES)',
-                '    mode, problem = __import__("agentsmith.prompt_guard", fromlist=["_"]).resolve_mode(), ""',
+                (
+                    '    mode, checked, early = declared_mode_check('
+                    'control, ctx, "security.prompt_guard", MODES, _check_provider)'
+                ),
+                (
+                    '    mode, checked, early = '
+                    '__import__("agentsmith.prompt_guard", fromlist=["_"]).resolve_mode(), "", None'
+                ),
             ),
             Mutation(
                 "a probe that reached the wire passes",
@@ -2118,7 +2124,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a wait that expired with nothing read says nothing",
-                "scripts/process_gate.py",
+                "agentsmith/_stdlib.py",
                 '''\
             if not data:
 ''', 
@@ -2128,7 +2134,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a payload that did arrive is reported as missing",
-                "scripts/process_gate.py",
+                "agentsmith/_stdlib.py",
                 '''\
             if not data:
 ''', 
@@ -2138,7 +2144,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "EOF is not noticed, so a closed pipe pays the whole deadline",
-                "scripts/process_gate.py",
+                "agentsmith/_stdlib.py",
                 '''\
         if not piece:
             break  # EOF: the writer closed, which is the ordinary case
@@ -2150,7 +2156,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a stream with no file descriptor yields nothing instead of its text",
-                "scripts/process_gate.py",
+                "agentsmith/_stdlib.py",
                 '''\
         return stream.read()
 ''', 

@@ -1031,22 +1031,10 @@ def _cmd_tenant_adopt(args: argparse.Namespace) -> int:
 def _stdin_request(wait_seconds: float = 1.0) -> str:
     """A request piped to this command, or "" when there is none. A parent that
     leaves a pipe open and writes nothing must not hang it: stop at end of input,
-    or when nothing has arrived for `wait_seconds`."""
-    import select
+    or when nothing has arrived within `wait_seconds`."""
+    from agentsmith._stdlib import read_bounded_stdin
 
-    if sys.stdin.isatty():
-        return ""
-    try:
-        descriptor = sys.stdin.fileno()
-    except (OSError, ValueError):
-        return sys.stdin.read()
-    chunks: list[bytes] = []
-    while select.select([descriptor], [], [], wait_seconds)[0]:
-        chunk = os.read(descriptor, 65536)
-        if not chunk:
-            break
-        chunks.append(chunk)
-    return b"".join(chunks).decode("utf-8", errors="replace")
+    return read_bounded_stdin(sys.stdin, deadline=wait_seconds, skip_tty=True)
 
 
 def _provider_scripts() -> Optional[Path]:

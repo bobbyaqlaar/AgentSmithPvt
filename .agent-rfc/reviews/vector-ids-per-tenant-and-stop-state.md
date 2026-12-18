@@ -69,3 +69,7 @@ A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/
 ## Pass 6 — findings: 0
 
 P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.
+
+## Pass 7 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/cli.py::_stdin_request and agentsmith/compliance.py URL helpers delegate to agentsmith/_stdlib.py; vector tenant isolation and stop-state behaviour unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

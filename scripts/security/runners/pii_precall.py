@@ -5,12 +5,11 @@ from typing import Any
 from security.registry import ControlSpec
 from security.report import ControlResult
 from security.runners._shared import (
-    declared_choice,
+    declared_mode_check,
     failed,
     framework_root,
     is_contract,
     passed,
-    provider_code_in_scope,
     security_fixture,
 )
 
@@ -21,15 +20,15 @@ def _declared(control: ControlSpec, ctx: dict[str, Any]) -> ControlResult:
     in the provider's repository."""
     from agentsmith.input_guardrail import MODES
 
-    checked = ""
-    if provider_code_in_scope(ctx):
+    def _check_provider() -> tuple[ControlResult | None, str]:
         scrubbed = _scrub_probes(control, ctx)
         if scrubbed.status != "pass":
-            return scrubbed
-        checked = f"{scrubbed.message}; "
-    mode, problem = declared_choice(ctx, "security.input_guardrail", MODES)
-    if problem:
-        return failed(control, problem)
+            return scrubbed, ""
+        return None, f"{scrubbed.message}; "
+
+    mode, checked, early = declared_mode_check(control, ctx, "security.input_guardrail", MODES, _check_provider)
+    if early is not None:
+        return early
     if mode == "off":
         return failed(control, f"{checked}security.input_guardrail is 'off' — nothing is scrubbed before a "
                                "model call", mode="off")

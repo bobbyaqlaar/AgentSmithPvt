@@ -18,12 +18,11 @@ from typing import Any
 from security.registry import ControlSpec
 from security.report import ControlResult
 from security.runners._shared import (
-    declared_choice,
+    declared_mode_check,
     failed,
     framework_root,
     is_contract,
     passed,
-    provider_code_in_scope,
     security_fixture,
 )
 
@@ -62,15 +61,15 @@ def _declared(control: ControlSpec, ctx: dict[str, Any]) -> ControlResult:
     provider's own evidence, checked here only in the provider's repository."""
     from agentsmith.prompt_guard import is_enforcing
 
-    checked = ""
-    if provider_code_in_scope(ctx):
+    def _check_provider() -> tuple[ControlResult | None, str]:
         count, failure = _detection(control, ctx)
         if failure is not None:
-            return failure
-        checked = f"detection passed {count} cases; "
-    mode, problem = declared_choice(ctx, "security.prompt_guard", MODES)
-    if problem:
-        return failed(control, problem)
+            return failure, ""
+        return None, f"detection passed {count} cases; "
+
+    mode, checked, early = declared_mode_check(control, ctx, "security.prompt_guard", MODES, _check_provider)
+    if early is not None:
+        return early
     said = "declared" if mode else "not declared — the default"
     mode = mode or "default"
     if not is_enforcing(mode):

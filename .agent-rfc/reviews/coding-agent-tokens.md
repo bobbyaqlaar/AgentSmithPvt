@@ -396,3 +396,7 @@ A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance
 ## Pass 27 — findings: 0
 
 A5 follow-up (`safety-switches`): extracted `load_module_from_path` in `scripts/_shared.py` so `scripts/process_gate.py::_mcp_problems` keeps `spec_from_file_location` single-sourced in `_shared.py`. Checked against `docs/review-levers.md`; no regressions. Nothing new.
+
+## Pass 28 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): scripts/generate-ide-config.py::_detect_stack delegates to scripts/_shared.py::detect_stack (restoring sys.path) and scripts/process_gate.py::_payload_text delegates to scripts/_shared.py::read_bounded_stdin; token tracking unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

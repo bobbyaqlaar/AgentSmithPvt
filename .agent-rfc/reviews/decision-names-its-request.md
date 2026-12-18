@@ -62,3 +62,7 @@ A5 (`safety-switches`): off-profile kill switch (`AGENTSMITH_STOP` + `compliance
 ## Pass 5 — findings: 0
 
 A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 6 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/compliance.py re-exports URL helpers from agentsmith/_stdlib.py; HumanDecision request_record_id enforcement unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

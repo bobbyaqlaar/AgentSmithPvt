@@ -73,3 +73,7 @@ A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/
 ## Pass 6 — findings: 0
 
 Re-reviewed `scripts/test/test_compliance_port.py` against `docs/review-levers.md` for P2 (`portal-audit-coverage-evidence`, `.agent-rfc/designs/portal-audit-coverage-evidence.md`): `portal/test/auditCoverage.test.ts` (0 ESLint errors/warnings, wired into `portal/package.json` `npm test`) closes `OB-AUDIT-COVERAGE` and `KNOWN_PROVIDER_GAPS` in `scripts/compliance_port.py` with updated regression tests in `scripts/test/test_compliance_port.py` (42 passed). No regressions to this design's invariants.
+
+## Pass 7 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): scripts/process_gate.py::_payload_text delegates to scripts/_shared.py::read_bounded_stdin; declaration ratchet and atomic checks unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

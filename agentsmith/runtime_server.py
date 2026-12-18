@@ -144,14 +144,9 @@ class Handler(BaseHTTPRequestHandler):
     token = ""
 
     def _json(self, status: int, body: dict[str, Any], headers: Optional[dict[str, str]] = None) -> None:
-        data = json.dumps(body, default=str).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        for name, value in (headers or {}).items():
-            self.send_header(name, value)
-        self.end_headers()
-        self.wfile.write(data)
+        from agentsmith._stdlib import send_json_response
+
+        send_json_response(self, status, body, headers=headers, default=str)
 
     def do_GET(self) -> None:  # http.server's required method name
         if self.path == "/healthz":

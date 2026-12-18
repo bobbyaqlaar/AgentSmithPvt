@@ -604,18 +604,15 @@
         "RateLimiter",
         "env_number",
         "rate_limiter_from_env",
-        "is_web_url",
-        "web_url_refusal",
-        "display_url",
-        "unopenable",
-        "NoRedirect",
+        "_stdlib",
+        "_missing_stdlib",
+        "_degraded_read_stdin",
         "lock_install",
         "__init__",
         "enabled",
-        "wait",
-        "redirect_request"
+        "wait"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:13:33Z",
       "id": "scripts/_shared.py"
     },
     {
@@ -1229,9 +1226,10 @@
         "display",
         "na",
         "read",
-        "checked"
+        "checked",
+        "_warn"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T01:01:15Z",
       "id": "scripts/process_gate.py"
     },
     {
@@ -1500,7 +1498,6 @@
       "symbols": [
         "as_bool",
         "repo_root",
-        "_dotenv_value",
         "is_credential",
         "_declared_credential_wins",
         "load_env_file",
@@ -1515,7 +1512,7 @@
         "resolve_choice",
         "resolve"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:02:26Z",
       "id": "agentsmith/config.py"
     },
     {
@@ -1602,11 +1599,6 @@
         "guard_output",
         "require_inside_boundary",
         "url_host",
-        "is_web_url",
-        "web_url_refusal",
-        "display_url",
-        "unopenable",
-        "NoRedirect",
         "outbound_allowed",
         "guard_model_call",
         "__init__",
@@ -1614,10 +1606,9 @@
         "count",
         "purge",
         "stop",
-        "resume",
-        "redirect_request"
+        "resume"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:00:44Z",
       "id": "agentsmith/compliance.py"
     },
     {
@@ -7246,13 +7237,14 @@
         "declared_choice",
         "_evals_port",
         "contract_dataset_gradable",
+        "declared_mode_check",
         "_declared_not_gradable",
         "contract_guard_suite",
         "repository_env",
         "repository_python",
         "node_suite"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:56:27Z",
       "id": "scripts/security/runners/_shared.py"
     },
     {
@@ -7261,9 +7253,10 @@
       "symbols": [
         "_api_smoke",
         "_declared",
-        "run"
+        "run",
+        "_check_provider"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:01:18Z",
       "id": "scripts/security/runners/moderation_hook.py"
     },
     {
@@ -7272,9 +7265,10 @@
       "symbols": [
         "_detection",
         "_declared",
-        "run"
+        "run",
+        "_check_provider"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:51:21Z",
       "id": "scripts/security/runners/prompt_guard.py"
     },
     {
@@ -7301,9 +7295,10 @@
       "symbols": [
         "_declared",
         "run",
-        "_scrub_probes"
+        "_scrub_probes",
+        "_check_provider"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T00:01:18Z",
       "id": "scripts/security/runners/pii_precall.py"
     },
     {
@@ -12342,6 +12337,62 @@
       "pillar": null,
       "created_at": "2026-12-17T23:24:13Z",
       "id": "rfc:reviews/portal-code-health-cleanup.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "is_web_url",
+        "web_url_refusal",
+        "display_url",
+        "unopenable",
+        "NoRedirect",
+        "dotenv_value",
+        "detect_stack",
+        "send_json_response",
+        "read_bounded_stdin",
+        "redirect_request"
+      ],
+      "last_modified": "2026-12-18T01:11:21Z",
+      "id": "agentsmith/_stdlib.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "test_compliance_and_config_reexport_single_stdlib_implementations",
+        "test_stdlib_module_imports_zero_third_party_or_runtime_packages",
+        "test_detect_stack_and_callers_agree",
+        "_FakeHandler",
+        "test_send_json_response_headers_and_default_serializer",
+        "test_read_bounded_stdin_handles_stringio_eof_and_open_pipe",
+        "test_port_scripts_do_not_hang_on_open_pipe_stdin",
+        "test_declared_mode_check_shared_skeleton",
+        "__init__",
+        "send_response",
+        "send_header",
+        "end_headers",
+        "ok_provider",
+        "bad_provider"
+      ],
+      "last_modified": "2026-12-18T00:09:34Z",
+      "id": "agentsmith/test/test_stdlib_helpers.py"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Python DRY Shared Helpers (Phase B, Slice 2 \u2014 4.2.0)",
+      "source_file": ".agent-rfc/designs/python-dry-shared-helpers.md",
+      "pillar": null,
+      "created_at": "2026-12-18T01:11:45Z",
+      "id": "rfc:designs/python-dry-shared-helpers.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 Python DRY shared helpers (Phase B, Slice 2)",
+      "source_file": ".agent-rfc/reviews/python-dry-shared-helpers.md",
+      "pillar": null,
+      "created_at": "2026-12-18T01:29:25Z",
+      "id": "rfc:reviews/python-dry-shared-helpers.md"
     }
   ],
   "edges": [
@@ -12638,6 +12689,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/security_port.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/security_port.py",
       "target": "scripts/gate_tracing.py"
     },
     {
@@ -12802,6 +12858,11 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/generate-ide-config.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/evals_port.py",
       "target": "scripts/gate_models.py"
     },
@@ -12923,6 +12984,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/process_gate.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
       "target": "scripts/gate_history.py"
     },
     {
@@ -12959,11 +13025,6 @@
       "edge_type": "IMPORTS",
       "source": "scripts/process_gate.py",
       "target": "scripts/agent_tokens.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "scripts/process_gate.py",
-      "target": "scripts/_shared.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13167,6 +13228,16 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "agentsmith/runtime_server.py",
+      "target": "agentsmith/_stdlib.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/config.py",
+      "target": "agentsmith/_stdlib.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "agentsmith/config.py",
       "target": "agentsmith/environment.py"
     },
@@ -13194,6 +13265,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/otlp.py",
       "target": "agentsmith/machine/state.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/compliance.py",
+      "target": "agentsmith/_stdlib.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13308,6 +13384,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/replay_webhook_server.py",
+      "target": "agentsmith/_stdlib.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/replay_webhook_server.py",
       "target": "agentsmith/__init__.py"
     },
     {
@@ -13389,6 +13470,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/adopt.py",
       "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/adopt.py",
+      "target": "agentsmith/_stdlib.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13579,6 +13665,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
       "target": "agentsmith/machine/policy.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli.py",
+      "target": "agentsmith/_stdlib.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -18989,6 +19080,51 @@
       "edge_type": "IMPORTS",
       "source": "portal/lib/intakeParse.ts",
       "target": "portal/lib/isolation.ts"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "agentsmith/_stdlib.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "agentsmith/config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "scripts/security/registry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "scripts/security/report.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "scripts/security/runners/_shared.py"
     }
   ]
 }

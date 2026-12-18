@@ -105,3 +105,7 @@ Re-reviewed `scripts/test/test_compliance_port.py` against `docs/review-levers.m
 ## Pass 15 — findings: 0
 
 Release `4.1.2` (`release-4-1-2`): bumped `FRAMEWORK_VERSION` to `4.1.2` in `install-ai-stack.sh` (overlapping this design's scope). Checked against `docs/review-levers.md`; `test_version_consistency.py`, `test_release_artifact_contract.py`, and full `pytest -q` pass; no regressions. Nothing new.
+
+## Pass 16 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/test/test_stdlib_helpers.py added for shared pure-stdlib helper parity and open-pipe checks; fresh-install behaviour unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

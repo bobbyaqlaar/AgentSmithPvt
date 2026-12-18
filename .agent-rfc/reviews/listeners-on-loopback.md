@@ -46,10 +46,6 @@ Both fixed in `.agent-rfc/designs/pr123-review-fixes.md`; this design's Approach
 Re-read `scripts/test/test_compose_ports_name_a_host.py` and the three `0.0.0.0:` comments after the fixes; every
 tracked compose file still passes. Reviewed in full in `.agent-rfc/reviews/pr123-review-fixes.md`.
 
-## Pass 8 — findings: 0
-
-A2b (`documented-minimums-and-temporalio-pin`): examples/oil-price-agent/worker.py — updated missing-temporalio error message to name hashed requirements.lock / agentsmith-runtime[temporal]. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
-
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one resolver per server (`_health_host`, `_bind_host`); one compose rule (`problems`) applied to every tracked compose file.
@@ -97,6 +93,14 @@ containers both listen on every interface (`OLLAMA_HOST=0.0.0.0` from the image,
 published port needs; the host side is loopback. Proven on alternate ports under a scratch project: each answered on
 `127.0.0.1`. In `templates/onprem-deploy/docker-compose.envoy.yml` only the image line changes; its listeners do not. The `KG query:` line names this change's scope, as the commit gate requires; it was `kg:40593bc79a03`.
 
+## Pass 8 — findings: 0
+
+A2b (`documented-minimums-and-temporalio-pin`): examples/oil-price-agent/worker.py — updated missing-temporalio error message to name hashed requirements.lock / agentsmith-runtime[temporal]. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
 ## Pass 9 — findings: 0
 
 A7 (`article50-marking`): `compliance.marking_headers()` wired into `agentsmith/runtime_server.py` (`POST /v1/complete`), `examples/oil-price-agent/` (plus migration to `agentsmith.*` package imports), and `.github/scratch-tenants/apps/python-dubai-gov/app/workflows.py`; `scripts/trace_graph.py` surfaces `marking_callers` and `marks_output` derived edges. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 10 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): `agentsmith/runtime_server.py::Handler._json` and `agentsmith/replay_webhook_server.py::ReplayHandler._json` delegate JSON HTTP response writing to `agentsmith/_stdlib.py::send_json_response`; listener bind addresses and loopback defaults unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

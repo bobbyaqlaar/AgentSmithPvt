@@ -234,18 +234,10 @@ class ReplayWebhookHandler(BaseHTTPRequestHandler):
         self._json(200, {"ok": True})
 
     def _json(self, status: int, body: dict) -> None:
-        """One place that writes a response, so every path sets a content type.
+        """One place that writes a response, so every path sets a content type."""
+        from agentsmith._stdlib import send_json_response
 
-        Every branch above hand-rolled send_response/end_headers/write, and the
-        error paths wrote a JSON body without ever declaring one — the portal
-        parses these with `resp.json()`.
-        """
-        encoded = json.dumps(body).encode()
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(encoded)))
-        self.end_headers()
-        self.wfile.write(encoded)
+        send_json_response(self, status, body)
 
     def _compliance(self, data: dict) -> None:
         """A named human decision, or the stop control, signed by the portal."""

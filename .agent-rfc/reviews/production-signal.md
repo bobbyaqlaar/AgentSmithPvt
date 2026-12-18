@@ -99,3 +99,7 @@ Re-reviewed `portal/package.json, portal/test/auditCoverage.test.ts, scripts/tes
 ## Pass 12 — findings: 0
 
 Re-reviewed `portal/lib/opsIngest.ts`, `portal/lib/promotions.ts`, `portal/app/ops/apps/[id]/page.tsx` (`portal/components/TenantDetailSections.tsx`), and `portal/test/authz.test.ts` against `docs/review-levers.md` for P3 (`portal-code-health-cleanup`, `.agent-rfc/designs/portal-code-health-cleanup.md`): pure modular extraction preserving all wire-contract, environment, and unmeasured-vs-zero semantics; `portal` `npm test` (29/29), `npx tsc --noEmit`, and `npm run lint` (0 errors, 0 warnings) pass.
+
+## Pass 13 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/test/test_stdlib_helpers.py added for shared pure-stdlib helper parity; production signal behaviour unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

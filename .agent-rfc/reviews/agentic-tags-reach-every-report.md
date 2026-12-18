@@ -71,3 +71,7 @@ KG query: kg:07cf56db021e
 ## Pass 4 — findings: 0
 
 P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json` and `agentsmith conformance --port gate` in release build/install checks, added `agentsmith.tracing.flush_tracing()`, prevented open-pipe stdin hangs in `agentsmith/cli.py::_cmd_security()` and `scripts/security_port.py`, and refreshed KG/trace graphs. Checked against `docs/review-levers.md`; targeted and full pytest, `ruff check .`, and `mypy` pass; no regressions. Nothing new.
+
+## Pass 5 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): scripts/security_port.py delegates bounded stdin reading to scripts/_shared.py::read_bounded_stdin (agentsmith/_stdlib.py); agentic tag reporting unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

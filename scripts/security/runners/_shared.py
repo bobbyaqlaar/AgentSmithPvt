@@ -22,7 +22,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional, Sequence
 
 from security.registry import ControlSpec
 from security.report import ControlResult
@@ -475,6 +475,32 @@ def contract_dataset_gradable(control: ControlSpec, ctx: dict[str, Any], suite: 
         return failed(control, why)
     return passed(control, f"{suite}: {len(cases)} cases, each with its output — gradable",
                   cases=str(len(cases)))
+
+
+def declared_mode_check(
+    control: ControlSpec,
+    ctx: dict[str, Any],
+    key: str,
+    allowed: Sequence[str],
+    provider_check: Callable[[], tuple[Optional[ControlResult], str]],
+) -> tuple[Optional[str], str, Optional[ControlResult]]:
+    """Shared contract-run skeleton for declared-mode security controls.
+
+    Runs `provider_check()` when `provider_code_in_scope(ctx)` is true, then
+    validates the declared choice at `key` against `allowed`. Returns
+    `(mode, checked_prefix, early_result)`; callers return `early_result`
+    immediately when it is not None.
+    """
+    checked = ""
+    if provider_code_in_scope(ctx):
+        failure, prefix = provider_check()
+        if failure is not None:
+            return None, "", failure
+        checked = prefix
+    mode, problem = declared_choice(ctx, key, allowed)
+    if problem:
+        return None, "", failed(control, problem)
+    return mode, checked, None
 
 
 def _declared_not_gradable(ctx: dict[str, Any], suite: str) -> bool:

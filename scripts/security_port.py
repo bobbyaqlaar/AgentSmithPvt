@@ -234,12 +234,9 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
     verb = args[0]
     model = gm.RedactionRequest if verb == "redaction" else gm.SecurityRequest
-    try:
-        from agentsmith.cli import _stdin_request
+    from _shared import read_bounded_stdin
 
-        raw = _stdin_request()
-    except ImportError:
-        raw = "" if sys.stdin.isatty() else sys.stdin.read()
+    raw = read_bounded_stdin()
     try:
         request = model.model_validate_json(raw or "{}")
     except gm.ValidationError as exc:

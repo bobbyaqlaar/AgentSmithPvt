@@ -191,15 +191,13 @@ def chain_hooks(root: Path, prior: Path) -> list[str]:
 
 def _detect_stack(root: Path) -> str:
     """The same order scripts/generate-ide-config.py and hooks/post-checkout use."""
-    if (root / "package.json").is_file():
-        return "ts-react"
-    if any((root / name).is_file() for name in ("pyproject.toml", "Pipfile", "setup.py")) \
-            or list(root.glob("requirements*.txt")):
-        return "python-fastapi"
-    if (root / "go.mod").is_file():
-        return "go"
-    raise AdoptError("cannot tell this repository's stack (no package.json, pyproject.toml, requirements*.txt, "
-                     "Pipfile, setup.py or go.mod) — pass --stack")
+    from agentsmith._stdlib import detect_stack
+
+    stack, _ = detect_stack(root)
+    if stack is None:
+        raise AdoptError("cannot tell this repository's stack (no package.json, pyproject.toml, requirements*.txt, "
+                         "Pipfile, setup.py or go.mod) — pass --stack")
+    return stack
 
 
 def vendored_dirs(root: Path) -> list[str]:

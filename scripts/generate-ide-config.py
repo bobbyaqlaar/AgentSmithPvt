@@ -614,21 +614,21 @@ def _render_skill(skill: dict, rules: dict, ctx: dict[str, str]) -> str:
 
 
 def _detect_stack(repo_root: Path) -> tuple[str, str]:
-    """(stack, default test command) from what the repository holds — the order
-    `tenant adopt` uses, and the tool the CI templates install with (a pnpm
-    project runs `pnpm test`; a uv project `uv run pytest`, unless a
-    requirements.txt is there too, which install-python-deps prefers)."""
-    if (repo_root / "package.json").exists():
-        if (repo_root / "pnpm-lock.yaml").exists():
-            return "ts-react", "CI=true pnpm test"
-        return "ts-react", "CI=true npm test"
-    if any((repo_root / name).exists() for name in ("pyproject.toml", "Pipfile", "setup.py")) \
-            or list(repo_root.glob("requirements*.txt")):
-        uses_uv = (repo_root / "uv.lock").exists() and not (repo_root / "requirements.txt").exists()
-        return "python-fastapi", "uv run pytest" if uses_uv else "pytest"
-    if (repo_root / "go.mod").exists():
-        return "go", "go test -race ./..."
-    return "generic", "echo 'No test command configured'"
+    """(stack, default test command) from what the repository holds — delegates
+    to `agentsmith/_stdlib.py` via `scripts/_shared.py` so `tenant adopt` and
+    rule generation share one implementation."""
+    scripts_dir = str(Path(__file__).resolve().parent)
+    added = scripts_dir not in sys.path
+    if added:
+        sys.path.insert(0, scripts_dir)
+    try:
+        from _shared import detect_stack
+    finally:
+        if added and scripts_dir in sys.path:
+            sys.path.remove(scripts_dir)
+
+    stack, test_cmd = detect_stack(repo_root)
+    return stack or "generic", test_cmd
 
 
 DEFAULT_OTEL_ENDPOINT = "http://localhost:6006"

@@ -1948,6 +1948,35 @@
    ]
   },
   {
+   "id": ".agent-rfc/designs/python-dry-shared-helpers.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/_stdlib.py",
+    "agentsmith/compliance.py",
+    "agentsmith/config.py",
+    "agentsmith/adopt.py",
+    "agentsmith/runtime_server.py",
+    "agentsmith/replay_webhook_server.py",
+    "agentsmith/cli.py",
+    "agentsmith/test/test_stdlib_helpers.py",
+    "scripts/_shared.py",
+    "scripts/generate-ide-config.py",
+    "scripts/process_gate.py",
+    "scripts/evals_port.py",
+    "scripts/rules_port.py",
+    "scripts/security_port.py",
+    "scripts/security/runners/_shared.py",
+    "scripts/security/runners/moderation_hook.py",
+    "scripts/security/runners/prompt_guard.py",
+    "scripts/security/runners/pii_precall.py",
+    "scripts/mutation_check.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/record-contract.md",
    "type": "design",
    "status": "done",
@@ -2938,6 +2967,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -3025,6 +3058,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     3,
      0
     ]
    ],
@@ -3329,6 +3366,10 @@
     [
      27,
      0
+    ],
+    [
+     28,
+     0
     ]
    ],
    "signoff": true
@@ -3466,6 +3507,10 @@
     [
      11,
      0
+    ],
+    [
+     12,
+     0
     ]
    ],
    "signoff": true
@@ -3547,6 +3592,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -3577,6 +3626,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -3868,6 +3921,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -4094,6 +4151,10 @@
     ],
     [
      15,
+     0
+    ],
+    [
+     16,
      0
     ]
    ],
@@ -4572,6 +4633,10 @@
     [
      2,
      0
+    ],
+    [
+     3,
+     0
     ]
    ],
    "signoff": true
@@ -4819,6 +4884,10 @@
     [
      43,
      0
+    ],
+    [
+     44,
+     0
     ]
    ],
    "signoff": true
@@ -5063,10 +5132,6 @@
      0
     ],
     [
-     8,
-     0
-    ],
-    [
      6,
      0
     ],
@@ -5075,7 +5140,15 @@
      0
     ],
     [
+     8,
+     0
+    ],
+    [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -5404,6 +5477,10 @@
     ],
     [
      15,
+     0
+    ],
+    [
+     16,
      0
     ]
    ],
@@ -5842,6 +5919,10 @@
     [
      12,
      0
+    ],
+    [
+     13,
+     0
     ]
    ],
    "signoff": true
@@ -5886,6 +5967,21 @@
   },
   {
    "id": ".agent-rfc/reviews/public-provider-checkout.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/python-dry-shared-helpers.md",
    "type": "review",
    "passes": [
     [
@@ -6288,6 +6384,10 @@
     [
      28,
      0
+    ],
+    [
+     29,
+     0
     ]
    ],
    "signoff": true
@@ -6669,6 +6769,10 @@
     ],
     [
      10,
+     0
+    ],
+    [
+     11,
      0
     ]
    ],
@@ -7342,6 +7446,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -7463,6 +7571,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -8474,9 +8586,16 @@
    "symbols": 0
   },
   {
+   "id": "agentsmith/_stdlib.py",
+   "type": "file",
+   "loc": 242,
+   "in_kg": true,
+   "symbols": 10
+  },
+  {
    "id": "agentsmith/adopt.py",
    "type": "file",
-   "loc": 636,
+   "loc": 634,
    "in_kg": true,
    "symbols": 29
   },
@@ -8490,23 +8609,23 @@
   {
    "id": "agentsmith/cli.py",
    "type": "file",
-   "loc": 2123,
+   "loc": 2111,
    "in_kg": true,
    "symbols": 72
   },
   {
    "id": "agentsmith/compliance.py",
    "type": "file",
-   "loc": 908,
+   "loc": 814,
    "in_kg": true,
-   "symbols": 55
+   "symbols": 49
   },
   {
    "id": "agentsmith/config.py",
    "type": "file",
-   "loc": 483,
+   "loc": 449,
    "in_kg": true,
-   "symbols": 16
+   "symbols": 15
   },
   {
    "id": "agentsmith/conformance.py",
@@ -8700,14 +8819,14 @@
   {
    "id": "agentsmith/replay_webhook_server.py",
    "type": "file",
-   "loc": 333,
+   "loc": 325,
    "in_kg": true,
    "symbols": 12
   },
   {
    "id": "agentsmith/runtime_server.py",
    "type": "file",
-   "loc": 229,
+   "loc": 224,
    "in_kg": true,
    "symbols": 17
   },
@@ -9151,6 +9270,13 @@
    "loc": 166,
    "in_kg": true,
    "symbols": 12
+  },
+  {
+   "id": "agentsmith/test/test_stdlib_helpers.py",
+   "type": "test",
+   "loc": 249,
+   "in_kg": true,
+   "symbols": 14
   },
   {
    "id": "agentsmith/test/test_stream_providers.py",
@@ -10674,9 +10800,9 @@
   {
    "id": "scripts/_shared.py",
    "type": "file",
-   "loc": 853,
+   "loc": 786,
    "in_kg": true,
-   "symbols": 37
+   "symbols": 34
   },
   {
    "id": "scripts/agent_logger.py",
@@ -10779,7 +10905,7 @@
   {
    "id": "scripts/evals_port.py",
    "type": "file",
-   "loc": 400,
+   "loc": 402,
    "in_kg": true,
    "symbols": 13
   },
@@ -10884,7 +11010,7 @@
   {
    "id": "scripts/mutation_check.py",
    "type": "file",
-   "loc": 2724,
+   "loc": 2730,
    "in_kg": true,
    "symbols": 26
   },
@@ -10905,9 +11031,9 @@
   {
    "id": "scripts/process_gate.py",
    "type": "file",
-   "loc": 2433,
+   "loc": 2392,
    "in_kg": true,
-   "symbols": 103
+   "symbols": 104
   },
   {
    "id": "scripts/promote-learning.py",
@@ -10919,7 +11045,7 @@
   {
    "id": "scripts/rules_port.py",
    "type": "file",
-   "loc": 241,
+   "loc": 243,
    "in_kg": true,
    "symbols": 16
   },
@@ -10982,9 +11108,9 @@
   {
    "id": "scripts/security/runners/_shared.py",
    "type": "file",
-   "loc": 578,
+   "loc": 604,
    "in_kg": true,
-   "symbols": 25
+   "symbols": 26
   },
   {
    "id": "scripts/security/runners/adversarial_eval.py",
@@ -11010,9 +11136,9 @@
   {
    "id": "scripts/security/runners/moderation_hook.py",
    "type": "file",
-   "loc": 229,
+   "loc": 228,
    "in_kg": true,
-   "symbols": 3
+   "symbols": 4
   },
   {
    "id": "scripts/security/runners/noop.py",
@@ -11031,16 +11157,16 @@
   {
    "id": "scripts/security/runners/pii_precall.py",
    "type": "file",
-   "loc": 80,
+   "loc": 79,
    "in_kg": true,
-   "symbols": 3
+   "symbols": 4
   },
   {
    "id": "scripts/security/runners/prompt_guard.py",
    "type": "file",
-   "loc": 128,
+   "loc": 127,
    "in_kg": true,
-   "symbols": 3
+   "symbols": 4
   },
   {
    "id": "scripts/security/runners/risk_register.py",
@@ -11080,7 +11206,7 @@
   {
    "id": "scripts/security_port.py",
    "type": "file",
-   "loc": 271,
+   "loc": 268,
    "in_kg": true,
    "symbols": 11
   },
@@ -12420,7 +12546,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 348
+   "resolves": 350
   },
   {
    "from": "REQ-B7",
@@ -12455,7 +12581,7 @@
    "to": "agentsmith/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 129
+   "resolves": 131
   },
   {
    "from": "REQ-B9",
@@ -13367,6 +13493,60 @@
   {
    "from": "agentsmith/test/test_self_correction_workflow.py",
    "to": "agentsmith/workflows/base_workflow.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/adopt.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/compliance.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/config.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/_shared.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/security/registry.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/security/report.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/security/runners/_shared.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -15556,6 +15736,12 @@
   },
   {
    "from": "agentsmith/adopt.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/adopt.py",
    "to": "agentsmith/architectures.py",
    "type": "imports",
    "kind": "derived"
@@ -15581,6 +15767,12 @@
   {
    "from": "agentsmith/cli.py",
    "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
+   "to": "agentsmith/_stdlib.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -15706,6 +15898,12 @@
   },
   {
    "from": "agentsmith/compliance.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/compliance.py",
    "to": "agentsmith/ops_contract.py",
    "type": "imports",
    "kind": "derived"
@@ -15719,6 +15917,12 @@
   {
    "from": "agentsmith/compliance.py",
    "to": "agentsmith/version.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/config.py",
+   "to": "agentsmith/_stdlib.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -16120,6 +16324,12 @@
   },
   {
    "from": "agentsmith/replay_webhook_server.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/replay_webhook_server.py",
    "to": "agentsmith/compliance.py",
    "type": "imports",
    "kind": "derived"
@@ -16151,6 +16361,12 @@
   {
    "from": "agentsmith/runtime_server.py",
    "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/runtime_server.py",
+   "to": "agentsmith/_stdlib.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -17171,6 +17387,60 @@
   {
    "from": "agentsmith/test/test_self_correction_workflow.py",
    "to": "agentsmith/workflows/base_workflow.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/adopt.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/compliance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "agentsmith/config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/_shared.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/security/registry.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/security/report.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/security/runners/_shared.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -20926,6 +21196,12 @@
   },
   {
    "from": "scripts/generate-ide-config.py",
+   "to": "scripts/_shared.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/generate-ide-config.py",
    "to": "scripts/compliance_port.py",
    "type": "imports",
    "kind": "derived"
@@ -21695,6 +21971,12 @@
   {
    "from": "scripts/security_port.py",
    "to": "agentsmith/version.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security_port.py",
+   "to": "scripts/_shared.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -23539,16 +23821,16 @@
  ],
  "summary": {
   "counts": {
-   "file": 307,
-   "test": 242,
+   "file": 308,
+   "test": 243,
    "requirement": 65,
-   "design": 166,
-   "review": 176
+   "design": 167,
+   "review": 177
   },
   "edges": {
-   "imports:derived": 1329,
+   "imports:derived": 1346,
    "evidence:declared": 49,
-   "exercises:derived": 514,
+   "exercises:derived": 523,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -23589,7 +23871,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 348,
+    "evidence_files": 350,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -23610,10 +23892,10 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 327,
+    "evidence_files": 329,
     "designs": null,
-    "code_files": 195,
-    "tests": 147
+    "code_files": 196,
+    "tests": 148
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",

@@ -51,8 +51,6 @@ import shutil
 import sys
 from pathlib import Path
 from typing import Any, Optional
-import urllib.request
-from urllib.parse import urlparse
 
 # ── Eval-judge model ──────────────────────────────────────────────────────────
 #
@@ -366,32 +364,11 @@ def _save_sync_state(state: dict) -> None:
 
 
 def _dotenv_value(raw: str) -> str:
-    """Parse one .env value: strip an unquoted inline comment, then quotes.
-
-    Inline comments were previously kept as part of the value, so
-    `OLLAMA_BASE_URL=http://localhost:11434   # intake route` set the URL to
-    everything including the comment. The request then went to
-    `http://localhost:11434   # intake route/chat/completions` and came back
-    `405 method not allowed` — a failure that reads like a broken endpoint
-    rather than a config parse bug. `KEY=value  # note` is a near-universal
-    convention, so this hit a normal, correct-looking .env.
-
-    Follows the usual dotenv rule: an inline comment must be preceded by
-    whitespace, so a bare `#` inside an unquoted value survives (passwords and
-    URL fragments), and a QUOTED value keeps everything between the quotes —
-    `PASS="a#b # c"` is `a#b # c`, not `a#b`.
-    """
-    raw = raw.strip()
-    if raw[:1] in ("'", '"'):
-        quote = raw[0]
-        end = raw.find(quote, 1)
-        if end != -1:
-            return raw[1:end]
-        return raw[1:]  # unterminated quote — take the rest
-    for i, ch in enumerate(raw):
-        if ch == "#" and (i == 0 or raw[i - 1] in " \t"):
-            return raw[:i].strip()
-    return raw
+    """Parse one .env value via the single pure-stdlib implementation in `agentsmith/_stdlib.py`."""
+    mod = _stdlib()
+    if mod is None:
+        _missing_stdlib("_dotenv_value")
+    return mod.dotenv_value(raw)
 
 
 def _load_dotenv(root: Optional[Path] = None) -> None:
@@ -725,113 +702,69 @@ def rate_limiter_from_env(var: str = "EVAL_RPM", default: float = 0.0) -> RateLi
         return RateLimiter(default)
 
 
-LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1")
+_STDLIB_MODULE: Any = None
+_STDLIB_TRIED = False
 
 
-def is_web_url(url: str) -> bool:
-    """agentsmith.compliance.is_web_url, for scripts that run without the runtime
-    package: https to any host, plain http only to this machine, and always a
-    host. An address that does not parse is refused, not raised. Pinned to the
-    runtime rule by agentsmith/test/test_https_only_egress.py."""
-    try:
-        parsed = urlparse(url)
-        host = parsed.hostname
-        parsed.port  # noqa: B018 -- read for its ValueError: `:6006x`, `:99999` pass urlparse, then fail in urllib
-    except ValueError:  # e.g. an unclosed IPv6 bracket, or a port that is not one
-        return False
-    return bool(host) and (parsed.scheme == "https" or (parsed.scheme == "http" and host in LOOPBACK_HOSTS))
+def _stdlib() -> Any:
+    """Load the pure-stdlib shared helpers from `agentsmith/_stdlib.py` directly
+    by file path so standalone `scripts/` never import the `agentsmith` package
+    or pull third-party dependencies into `sys.modules`. Falls back to
+    `importlib.import_module('agentsmith._stdlib')` when the co-located file is
+    absent, or `None` if `agentsmith` is unavailable altogether."""
+    global _STDLIB_MODULE, _STDLIB_TRIED
+    if not _STDLIB_TRIED:
+        _STDLIB_TRIED = True
+        stdlib_path = Path(__file__).resolve().parent.parent / "agentsmith" / "_stdlib.py"
+        if stdlib_path.is_file():
+            _STDLIB_MODULE = load_module_from_path("_agentsmith_stdlib", stdlib_path)
+        else:
+            import importlib
+
+            try:
+                _STDLIB_MODULE = importlib.import_module("agentsmith._stdlib")
+            except ImportError:
+                _STDLIB_MODULE = None
+    return _STDLIB_MODULE
 
 
-WEB_URL_RULE = "must be https, or http to this machine"
-NO_HOST = "has no host"
-BAD_PORT = "has a port that is not one (0–65535)"
-DOES_NOT_PARSE = "does not parse as an address"
+_STD = _stdlib()
+
+LOOPBACK_HOSTS = _STD.LOOPBACK_HOSTS if _STD is not None else ("localhost", "127.0.0.1", "::1")
+WEB_URL_RULE = _STD.WEB_URL_RULE if _STD is not None else "must be https, or http to this machine"
+NO_HOST = _STD.NO_HOST if _STD is not None else "has no host"
+BAD_PORT = _STD.BAD_PORT if _STD is not None else "has a port that is not one (0–65535)"
+DOES_NOT_PARSE = _STD.DOES_NOT_PARSE if _STD is not None else "does not parse as an address"
+UNPARSED_URL = _STD.UNPARSED_URL if _STD is not None else "<an address that does not parse>"
+ENTANGLED_URL = _STD.ENTANGLED_URL if _STD is not None else "<an address whose credential cannot be separated>"
 
 
-def web_url_refusal(url: str) -> str:
-    """What a refusal by `is_web_url` says: the first thing the operator must
-    change. In order: an address that does not parse; a scheme that is neither
-    https nor http (the rule); no host; plain http to another host (the rule);
-    then a port urllib cannot use (`:6006x`, `:99999`), named only once the rest
-    would pass. "must be https" would be false for `https://` or
-    `http://localhost:600600`.
-    agentsmith.compliance.web_url_refusal's stdlib copy."""
-    try:
-        parsed = urlparse(url)
-        host = parsed.hostname
-    except ValueError:
-        return DOES_NOT_PARSE
-    if parsed.scheme not in ("https", "http"):
-        return WEB_URL_RULE
-    if not host:
-        return NO_HOST
-    if parsed.scheme == "http" and host not in LOOPBACK_HOSTS:
-        return WEB_URL_RULE
-    try:
-        parsed.port  # noqa: B018 -- read for its ValueError
-    except ValueError:
-        return BAD_PORT
-    return WEB_URL_RULE
+def _missing_stdlib(name: str) -> Any:
+    raise ImportError(f"agentsmith/_stdlib.py is unavailable; cannot call {name}")
 
 
-UNPARSED_URL = "<an address that does not parse>"
-ENTANGLED_URL = "<an address whose credential cannot be separated>"
+is_web_url = _STD.is_web_url if _STD is not None else (lambda url: _missing_stdlib("is_web_url"))
+web_url_refusal = _STD.web_url_refusal if _STD is not None else (lambda url: _missing_stdlib("web_url_refusal"))
+display_url = _STD.display_url if _STD is not None else (lambda url: _missing_stdlib("display_url"))
+unopenable = _STD.unopenable if _STD is not None else (lambda url, hint: _missing_stdlib("unopenable"))
+NoRedirect = _STD.NoRedirect if _STD is not None else None
+detect_stack = _STD.detect_stack if _STD is not None else (lambda root: _missing_stdlib("detect_stack"))
 
 
-def display_url(url: str) -> str:
-    """`url` as a message may show it: scheme, host, port and path, without
-    userinfo, query or fragment. The docs put the auth sidecar's password in the
-    collector address (`https://ops:<password>@host`), and a refusal printed
-    whole put it in logs and session context. Not for an address whose path is
-    the secret (a Slack or Teams webhook): name its variable instead.
-    agentsmith.compliance.display_url's stdlib copy, pinned to it by
-    agentsmith/test/test_https_only_egress.py."""
-    if not url:
-        return url
-    try:
-        parsed = urlparse(url)
-        host = parsed.hostname
-        port = parsed.port
-    except ValueError:  # an unclosed IPv6 bracket, a port that is not a number
-        # With no `@` there is no userinfo to drop, and the typo is in the value.
-        return UNPARSED_URL if "@" in url else url.split("#", 1)[0].split("?", 1)[0]
-    # A password holding `/`, `?` or `#` ends the netloc early, so the rest of
-    # it reads as path, query or fragment (`https://ops:123/s3cr3t@host` parses
-    # as host `ops`, port 123): any `@` there, or userinfo with no host, means the
-    # credential cannot be told apart from the address.
-    if "@" in parsed.path + parsed.params + parsed.query + parsed.fragment or ("@" in parsed.netloc and not host):
-        return ENTANGLED_URL
-    if not host:  # `phoenix:6006`, `https://`: no userinfo to drop, and the value is the clue
-        return url.split("#", 1)[0].split("?", 1)[0]
-    netloc = f"[{host}]" if ":" in host else host
-    if port is not None:
-        netloc += f":{port}"
-    return f"{parsed.scheme}://{netloc}{parsed.path}"
+def _degraded_read_stdin(
+    stream: Any = None,
+    deadline: float = 1.0,
+    *,
+    skip_tty: bool = True,
+    on_timeout: Any = None,
+) -> str:
+    target = sys.stdin if stream is None else stream
+    if skip_tty and target.isatty():
+        return ""
+    return target.read()
 
 
-def unopenable(url: str, hint: str) -> str:
-    """Why urllib refused `url` (`http.client.InvalidURL`), for a message that
-    must not quote it: that error's own text holds the address whole, password
-    included. A user:password is named only when the address holds an `@`, with
-    `hint` saying where the credential goes instead; a bad port is refused
-    earlier, by `is_web_url`.
-    agentsmith.compliance.unopenable's stdlib copy."""
-    shown = display_url(url)
-    if "@" in url:
-        return (f"{shown} cannot be opened as written: a user:password in the address cannot be sent — "
-                f"remove it; {hint}")
-    return f"{shown} cannot be opened as written (a control character in it?)"
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """An opener handler that does not follow a 3xx. urllib's redirect_request
-    copies the Authorization header onto the next request, so following hands a
-    token to wherever the redirect points — past the https rule the first
-    address passed. The 3xx answers as itself (`HTTPError`).
-    agentsmith.compliance.NoRedirect's stdlib copy."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
-        return None
+read_bounded_stdin = _STD.read_bounded_stdin if _STD is not None else _degraded_read_stdin
 
 
 def lock_install(lock_name: str) -> str:

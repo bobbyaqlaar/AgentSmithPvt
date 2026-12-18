@@ -43,3 +43,7 @@ Levers reviewed: `prove-it-fails-first`, `every-line-earns-its-place`, `no-copy-
 Gates run on the staged tree (Python 3.11.15 venv, `NO_PROXY=127.0.0.1,localhost`): targeted 6-file suite (`164 passed` in 79.98s: `test_fresh_install.py`, `test_release_artifact_contract.py`, `test_tracing.py`, `test_security_port_agentic.py`, `test_trace_graph.py`, `test_process_gate.py`); full `pytest -q` (`3644 passed, 23 skipped, 0 failed` in 999.97s); `ruff check .` (0.15.20, all checks passed); `mypy` (1.14.1, 0 issues in 52 source files); `scripts/trace_graph.py --check` (passed); `scripts/verify_system.py --check-kg` (passed, 827 nodes / 1290 edges, `origin/main` timestamps preserved on unchanged nodes); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
 
 KG query: kg:07cf56db021e
+
+## Pass 3 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/cli.py::_stdin_request and scripts/security_port.py both delegate bounded stdin reading to agentsmith/_stdlib.py::read_bounded_stdin (via scripts/_shared.py); open-pipe protection preserved and extended to evals_port and rules_port. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

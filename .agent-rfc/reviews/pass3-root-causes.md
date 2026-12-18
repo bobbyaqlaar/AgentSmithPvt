@@ -145,3 +145,7 @@ P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json`
 ## Pass 15 — findings: 0
 
 Re-reviewed `portal/test/authz.test.ts` (extracted `portal/test/authzSweeps.ts`, both static sweeps still invoked from `authz.test.ts`) and rebuilt `.agent-rfc/fixtures/trace_graph.json` against `docs/review-levers.md` for P3 (`portal-code-health-cleanup`, `.agent-rfc/designs/portal-code-health-cleanup.md`). `portal` `npm test` (29/29), `scripts/trace_graph.py --check`, and `scripts/verify_system.py --check-kg` pass with no regressions.
+
+## Pass 16 — findings: 0
+
+Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/cli.py::_stdin_request and scripts/process_gate.py::_payload_text delegate to agentsmith/_stdlib.py::read_bounded_stdin; root-cause invariants preserved. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.

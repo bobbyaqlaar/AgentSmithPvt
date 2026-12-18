@@ -47,4 +47,13 @@ Levers reviewed: `no-copy-paste`, `merge-the-right-copy`, `single-source-of-trut
 
 Gates run on the branch tree: targeted pytest suites + full `pytest -q` (all non-skipped tests pass, 0 failed); `ruff check .` (0 errors); `mypy` (0 issues); `scripts/mutation_check.py --allow-dirty hook_payload security_contract` (21/21 caught); `scripts/trace_graph.py --check` (passed); `scripts/verify_system.py --check-kg` (passed); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
 
-KG query: kg:337dbeec4734
+KG query: kg:6618fea3af57
+
+## Pass 3 — findings: 2
+
+1. `security-gates-in-ci` / `when-the-fallback-fails` — **`agentsmith/_stdlib.py:219` had `except (AttributeError, OSError, ValueError): pass` without a `# fail-open:` justification comment**, failing `scripts/test/test_bare_except_tree.py` once `agentsmith/_stdlib.py` was git-tracked in CI. **Fix:** added `# fail-open: stream without isatty() falls through to read`.
+2. `docs-match-behaviour` — **`agentsmith/_stdlib.py` was omitted from `docs/DESIGN.md`'s second-level directory tree**, failing `scripts/test/test_design_tree_drift.py` once tracked in CI. **Fix:** added `agentsmith/_stdlib.py` to `docs/DESIGN.md`'s `agentsmith/` tree.
+
+## Pass 4 — findings: 0
+
+Verified `ruff check .` (0 errors), `scripts/test/test_bare_except_tree.py`, `scripts/test/test_design_tree_drift.py`, `agentsmith/test/test_stdlib_helpers.py` (28 passed), `scripts/trace_graph.py --check`, `scripts/verify_system.py --check-kg`, and `scripts/process_gate.py ci --base origin/main --head HEAD`. Nothing new.

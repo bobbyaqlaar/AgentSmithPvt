@@ -1347,6 +1347,7 @@ AgentSmith/
 │   ├── security_port.py         # The security contract's `check` and `redaction` — AgentSmith as a security provider, over the harness's runners (contract/security/v1/)
 │   └── generate-ide-config.py  # Reads templates/agent-rules.yaml, writes target-repo IDE config
 ├── agentsmith/                     # Production runtime components
+│   ├── _stdlib.py               # Pure-stdlib shared helpers (URL, dotenv, stack, JSON HTTP, bounded stdin)
 │   ├── worker.py
 │   ├── compliance.py            # A compliance profile at run time: declaration, refusal, record, stop flag
 │   ├── runtime_server.py        # The guards over localhost, for apps not written in Python (contract/runtime/v1)

@@ -1317,7 +1317,13 @@ AgentSmith/
 │   ├── delivery_evidence.py     # Promote-time evidence pack (JSON + Markdown)
 │   ├── check_bare_except.py     # AST empty-handler detector (pre-commit Guardrail 2)
 │   ├── vouched_files.py         # staged files the scaffold manifest vouches for (pre-commit skips those)
-│   ├── process_gate.py          # Design/review gates: Claude Code hooks, .githooks/commit-msg, Self-Test (docs/process-gates.md)
+│   ├── process_gate.py          # Design/review gates facade: hook handlers, CLI entrypoint, re-exports (docs/process-gates.md)
+│   ├── gate_config.py           # Process-gate constants, glob matcher, Config model, and git helpers
+│   ├── gate_artifacts.py        # Single-record normalization, artifact & cross-reference checks, artifacts/pillars commands
+│   ├── gate_records.py          # Design/review record checks, trailers, KG scope, manifests, dev-record summaries
+│   ├── gate_change.py           # Policy/declaration transitions, check_change, check_commits, guardrails, MCP pin check
+│   ├── gate_sweep.py            # Local bypass sweep and verified-commit store
+│   ├── gate_ci.py               # Commit/push/CI verdicts and contract decision commands
 │   ├── gate_models.py           # Pydantic V2 models the gate validates with: IDE payloads, registry, config, approvals, sign-off
 │   ├── gate_pillars.py          # The pillars a script can check (P3 tracing, P7 Pydantic), the per-repo policy and its ratchet, evidence-token resolution
 │   ├── gate_ides.py             # One gate, six dialects: each IDE's payload shape in, its answer shape out, its hook config generated

@@ -448,6 +448,12 @@ HOOK_FILES = {
 # spans go through.
 GATE_FILES = {
     "scripts/process_gate.py": GATE,
+    "scripts/gate_config.py": REPO / "scripts/gate_config.py",
+    "scripts/gate_artifacts.py": REPO / "scripts/gate_artifacts.py",
+    "scripts/gate_records.py": REPO / "scripts/gate_records.py",
+    "scripts/gate_change.py": REPO / "scripts/gate_change.py",
+    "scripts/gate_sweep.py": REPO / "scripts/gate_sweep.py",
+    "scripts/gate_ci.py": REPO / "scripts/gate_ci.py",
     "scripts/gate_models.py": REPO / "scripts/gate_models.py",
     "scripts/gate_ides.py": REPO / "scripts/gate_ides.py",
     "scripts/gate_pillars.py": REPO / "scripts/gate_pillars.py",

@@ -71,3 +71,7 @@ P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json`
 ## Pass 8 — findings: 0
 
 Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/cli.py::_stdin_request and scripts/evals_port.py delegate bounded stdin reading to agentsmith/_stdlib.py::read_bounded_stdin; trajectory eval grading unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 9 — findings: 0
+
+Re-checked for Slice 3a (`split-process-gate`): `scripts/process_gate.py` decomposed into `scripts/gate_{config,artifacts,records,change,sweep,ci}.py` with all public/tested-private symbols re-exported, monkeypatch targets preserved, `GATE_FILES` extended, `mutation_check.py` re-targeted (76/76 caught across 9 suites), `ruff check .` 0 errors, `mypy` 0 issues, and full `pytest` green (3,658 passed, 23 skipped; `test_context_budget.py` cleared once committed). Nothing new in this review's scope.

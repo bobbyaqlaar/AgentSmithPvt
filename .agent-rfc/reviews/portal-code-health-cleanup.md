@@ -51,3 +51,7 @@ KG query: kg:8d06004fade1
 ## Pass 4 — findings: 0
 
 Verified `pytest scripts/test/test_launch_small_fixes.py` (4/4 passed), `portal` `npx eslint components/DlqEntryCard.tsx` (0 errors, 0 warnings), `npx tsc --noEmit` (0 errors), `scripts/trace_graph.py --check`, `scripts/verify_system.py --check-kg`, and `scripts/process_gate.py ci --base origin/main --head HEAD`.
+
+## Pass 5 — findings: 0
+
+Re-checked for Slice 3a (`split-process-gate`): `scripts/process_gate.py` decomposed into `scripts/gate_{config,artifacts,records,change,sweep,ci}.py` with all public/tested-private symbols re-exported, monkeypatch targets preserved, `GATE_FILES` extended, `mutation_check.py` re-targeted (76/76 caught across 9 suites), `ruff check .` 0 errors, `mypy` 0 issues, and full `pytest` green (3,658 passed, 23 skipped; `test_context_budget.py` cleared once committed). Nothing new in this review's scope.

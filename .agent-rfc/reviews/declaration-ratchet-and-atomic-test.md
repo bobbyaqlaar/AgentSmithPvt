@@ -77,3 +77,7 @@ Re-reviewed `scripts/test/test_compliance_port.py` against `docs/review-levers.m
 ## Pass 7 — findings: 0
 
 Phase B Slice 2 (`python-dry-shared-helpers`): scripts/process_gate.py::_payload_text delegates to scripts/_shared.py::read_bounded_stdin; declaration ratchet and atomic checks unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 8 — findings: 0
+
+Re-checked for Slice 3a (`split-process-gate`): `scripts/process_gate.py` decomposed into `scripts/gate_{config,artifacts,records,change,sweep,ci}.py` with all public/tested-private symbols re-exported, monkeypatch targets preserved, `GATE_FILES` extended, `mutation_check.py` re-targeted (76/76 caught across 9 suites), `ruff check .` 0 errors, `mypy` 0 issues, and full `pytest` green (3,658 passed, 23 skipped; `test_context_budget.py` cleared once committed). Nothing new in this review's scope.

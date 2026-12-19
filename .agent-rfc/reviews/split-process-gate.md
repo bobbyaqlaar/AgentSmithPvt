@@ -48,4 +48,12 @@ Levers reviewed: `small-verified-slices`, `no-redundant-artifacts`, `single-sour
 
 Gates run on the branch tree: targeted 13 suites (464/464 passed); full `pytest -q` (3,658 passed, 23 skipped; `test_context_budget.py` cleared on committed tree); `ruff check .` (0 errors); `ruff check --select C901,PLR0911,PLR0912,PLR0913,PLR0915 scripts/process_gate.py` (0 errors, down from 20); `mypy --python-version 3.12` (0 issues/53 files); 9 `scripts/mutation_check.py` suites (76/76 caught); `scripts/trace_graph.py --check` (passed); `scripts/verify_system.py --check-kg` (passed); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
 
-KG query: kg:d3952dfe317d
+KG query: kg:637eca652f2e
+
+## Pass 3 — findings: 1
+
+1. `docs-match-behaviour` / `gate-integrity` — **CI `Python scripts/runtime/examples` failed `scripts/verify_system.py --check-kg` (run `50543496553`)** because `.agent-rfc/reviews/split-process-gate.md` was written after the KG fixture was rebuilt, leaving the single guardrail node `rfc:reviews/split-process-gate.md` absent (`857` vs `858` nodes, `345` vs `346` guardrails). **Fix:** regenerated `.agent-rfc/fixtures/knowledge_graph.json` with `scripts/verify_system.py --check-kg` and restored `last_modified` timestamps on all 503 unchanged nodes (`+8` lines, only the missing guardrail node).
+
+## Pass 4 — findings: 0
+
+Verified `scripts/verify_system.py --check-kg` passes (`858 nodes, 1381 edges`) and `scripts/trace_graph.py --check` passes. Nothing new.

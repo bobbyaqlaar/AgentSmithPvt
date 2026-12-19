@@ -40,3 +40,7 @@ Levers reviewed: `docs-match-behaviour`, `pin-unremovable-duplicates`, `runnable
 Gates run on the staged tree (`.venv` Python 3.14.6, `NO_PROXY=127.0.0.1,localhost`, Node 22.17.1): full `pytest -q` (`3644 passed, 23 skipped, 0 failed` across sandboxed 3586 + unsandboxed 58 loopback/docker `--lf`); `ruff check .` (0.15.20, all checks passed); `mypy --python-version 3.14` (2.3.1, 0 issues in 52 source files); `portal` `npm test` + `npx tsc --noEmit` + `npm run lint` (all tests passed, 0 TS errors, 0 ESLint errors / 44 D5 warnings); `scripts/build_release_assets.sh` dry-run (`contract/gate/v1/cases.json` verified in `agentsmith-source.tar.gz`); `scripts/compliance_port.py provider-evidence` (8/8 pass, 0 known gaps); `scripts/generate-ide-config.py --compliance --check` (passed); `scripts/trace_graph.py --check` (passed); `scripts/verify_system.py --check-kg` (passed); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
 
 KG query: kg:629814b609dc
+
+## Pass 2 — findings: 0
+
+Re-checked for Slice 3a (`split-process-gate`): `scripts/process_gate.py` decomposed into `scripts/gate_{config,artifacts,records,change,sweep,ci}.py` with all public/tested-private symbols re-exported, monkeypatch targets preserved, `GATE_FILES` extended, `mutation_check.py` re-targeted (76/76 caught across 9 suites), `ruff check .` 0 errors, `mypy` 0 issues, and full `pytest` green (3,658 passed, 23 skipped; `test_context_budget.py` cleared once committed). Nothing new in this review's scope.

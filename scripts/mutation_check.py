@@ -504,7 +504,7 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "the index and commit reader decodes strictly again — a commit carrying an image "
                 "crashes the gate and CI",
-                "scripts/process_gate.py",
+                "scripts/gate_config.py",
                 '                                cwd=root, capture_output=True, check=False)\n'
                 '        return result.stdout.decode("utf-8", errors="replace") '
                 'if result.returncode == 0 else None',
@@ -513,7 +513,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the working-tree reader decodes strictly again — the stop gate crashes on an image",
-                "scripts/process_gate.py",
+                "scripts/gate_config.py",
                 '        return target.read_bytes().decode("utf-8", errors="replace") if target.is_file() else None',
                 '        return target.read_text(encoding="utf-8") if target.is_file() else None',
             ),
@@ -808,7 +808,7 @@ CATALOGUE: tuple[Suite, ...] = (
         mutations=(
             Mutation(
                 "the vouched note counts the manifest it never checked against itself",
-                "scripts/process_gate.py",
+                "scripts/gate_records.py",
                 "    checked = [path for path in gated if path != SCAFFOLD_MANIFEST]",
                 "    checked = gated",
             ),
@@ -836,19 +836,19 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "any commit may claim to be the one that arms the gates",
-                "scripts/process_gate.py",
+                "scripts/gate_records.py",
                 "    if not arming:\n",
                 "    if False:\n",
             ),
             Mutation(
                 "only a root commit arms the gates again — an adoption commit is refused",
-                "scripts/process_gate.py",
-                "arming=previous is None or previous(CONFIG) is None)",
-                "arming=previous is None)",
+                "scripts/gate_change.py",
+                "arming=previous is None or previous(gc.CONFIG) is None,",
+                "arming=previous is None,",
             ),
             Mutation(
                 "an install without docs/ looks for @framework/ files only beside its gate",
-                "scripts/process_gate.py",
+                "scripts/gate_config.py",
                 "    roots.append(Path.home() / \".agent-framework\")\n    return next(",
                 "    roots = roots[:1]\n    return next(",
             ),
@@ -916,9 +916,9 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the gate's note stops naming the command that wrote the files",
-                "scripts/process_gate.py",
-                'as `{_manifest_author(read)}` wrote them")',
-                'as `agentsmith tenant init` wrote them")',
+                "scripts/gate_records.py",
+                'as `{_manifest_author(read)}` wrote them"',
+                'as `agentsmith tenant init` wrote them"',
             ),
         ),
     ),
@@ -1113,7 +1113,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a portal that refuses the record no longer fails the answer — a wrong token hides behind green",
-                "scripts/process_gate.py",
+                "scripts/gate_ci.py",
                 'decision="deny" if code or sent else "allow"',
                 'decision="deny" if code else "allow"',
             ),
@@ -1125,7 +1125,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the declaration is governed only when a config lists it — an unreviewed `none` turns CI off",
-                "scripts/process_gate.py",
+                "scripts/gate_config.py",
                 "        return path in ALWAYS_GOVERNED or self.lists(path)",
                 "        return self.lists(path)",
             ),
@@ -1238,7 +1238,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "`provider` is read as a repository path — the gate finds no registry",
-                "scripts/process_gate.py",
+                "scripts/gate_config.py",
                 '    return f"{FRAMEWORK_PREFIX}{PROVIDER_DOCUMENTS[key]}" if value == PROVIDER_VALUE else value',
                 "    return value",
             ),
@@ -1754,9 +1754,9 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the commit gate never runs the guardrails",
-                "scripts/process_gate.py",
-                '    if config.guardrails_mode == "on":\n        errors.extend(_guardrail_errors(',
-                '    if False:\n        errors.extend(_guardrail_errors(',
+                "scripts/gate_ci.py",
+                '    if config.guardrails_mode == "on":\n        errors.extend(gch._guardrail_errors(',
+                '    if False:\n        errors.extend(gch._guardrail_errors(',
             ),
             Mutation(
                 "the vouch is asked of what is staged, not of the commit being judged",
@@ -1772,14 +1772,15 @@ CATALOGUE: tuple[Suite, ...] = (
         mutations=(
             Mutation(
                 "the gate stops validating the record before it sends it",
-                "scripts/process_gate.py",
+                "scripts/gate_records.py",
                 "            gm.DevRecord.model_validate(part)",
                 "            pass",
             ),
             Mutation(
                 "a range named by ref records the ref, not the commit — a record no receiver can store",
-                "scripts/process_gate.py",
-                '    only = git("rev-parse", "--verify", f"{head}^{{commit}}", cwd=root, check=False).strip() or head',
+                "scripts/gate_ci.py",
+                '    only = gc.git("rev-parse", "--verify", f"{head}^{{commit}}", '
+                'cwd=root, check=False).strip() or head',
                 "    only = head",
             ),
             Mutation(
@@ -1834,13 +1835,13 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the provider drops the subject rule the hook handed it",
-                "scripts/process_gate.py",
-                "    if not re.match(COMMIT_SUBJECT, subject):",
+                "scripts/gate_ci.py",
+                "    if not re.match(gc.COMMIT_SUBJECT, subject):",
                 "    if False:",
             ),
             Mutation(
                 "a push carrying a commit that skipped the gate is allowed",
-                "scripts/process_gate.py",
+                "scripts/gate_ci.py",
                 'decision="deny" if code else "allow",',
                 'decision="allow",',
             ),
@@ -1875,9 +1876,9 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "any commit may claim to be a framework sync",
-                "scripts/process_gate.py",
-                "    elif _SYNC_REVIEW.match(review_value):\n        problems = manifest_problems(gated, read)",
-                "    elif _SYNC_REVIEW.match(review_value):\n        problems = []",
+                "scripts/gate_change.py",
+                "    elif gr._SYNC_REVIEW.match(review_value):\n        problems = gr.manifest_problems(gated, read)",
+                "    elif gr._SYNC_REVIEW.match(review_value):\n        problems = []",
             ),
             Mutation(
                 "a sync claims to have written files it did not touch",
@@ -1948,7 +1949,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the manifest is asked to vouch for itself, so a tenant gating it can never take a sync",
-                "scripts/process_gate.py",
+                "scripts/gate_records.py",
                 "        if path == SCAFFOLD_MANIFEST:\n            # The check's own input",
                 "        if False:\n            # The check's own input",
             ),

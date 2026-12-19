@@ -2540,6 +2540,25 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/split-process-gate.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "scripts/process_gate.py",
+    "scripts/gate_config.py",
+    "scripts/gate_artifacts.py",
+    "scripts/gate_records.py",
+    "scripts/gate_change.py",
+    "scripts/gate_sweep.py",
+    "scripts/gate_ci.py",
+    "scripts/mutation_check.py",
+    "scripts/test/test_process_gate.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/stream-release-and-lockout.md",
    "type": "design",
    "status": "active",
@@ -3370,6 +3389,10 @@
     [
      28,
      0
+    ],
+    [
+     29,
+     0
     ]
    ],
    "signoff": true
@@ -3511,6 +3534,10 @@
     [
      12,
      0
+    ],
+    [
+     13,
+     0
     ]
    ],
    "signoff": true
@@ -3631,6 +3658,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -3739,6 +3770,10 @@
     ],
     [
      10,
+     0
+    ],
+    [
+     11,
      0
     ]
    ],
@@ -4637,6 +4672,10 @@
     [
      3,
      0
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -4887,6 +4926,10 @@
     ],
     [
      44,
+     0
+    ],
+    [
+     45,
      0
     ]
    ],
@@ -5482,6 +5525,10 @@
     [
      16,
      0
+    ],
+    [
+     17,
+     0
     ]
    ],
    "signoff": true
@@ -5600,6 +5647,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -5998,6 +6049,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -6427,6 +6482,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -6437,6 +6496,10 @@
    "passes": [
     [
      1,
+     0
+    ],
+    [
+     2,
      0
     ]
    ],
@@ -6781,6 +6844,10 @@
     ],
     [
      11,
+     0
+    ],
+    [
+     12,
      0
     ]
    ],
@@ -7176,6 +7243,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/split-process-gate.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/stream-release-and-lockout.md",
    "type": "review",
    "passes": [
@@ -7457,6 +7539,10 @@
     ],
     [
      8,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -10918,6 +11004,34 @@
    "symbols": 13
   },
   {
+   "id": "scripts/gate_artifacts.py",
+   "type": "file",
+   "loc": 351,
+   "in_kg": true,
+   "symbols": 14
+  },
+  {
+   "id": "scripts/gate_change.py",
+   "type": "file",
+   "loc": 386,
+   "in_kg": true,
+   "symbols": 11
+  },
+  {
+   "id": "scripts/gate_ci.py",
+   "type": "file",
+   "loc": 400,
+   "in_kg": true,
+   "symbols": 15
+  },
+  {
+   "id": "scripts/gate_config.py",
+   "type": "file",
+   "loc": 333,
+   "in_kg": true,
+   "symbols": 25
+  },
+  {
    "id": "scripts/gate_guardrails.py",
    "type": "file",
    "loc": 91,
@@ -10960,6 +11074,13 @@
    "symbols": 42
   },
   {
+   "id": "scripts/gate_records.py",
+   "type": "file",
+   "loc": 551,
+   "in_kg": true,
+   "symbols": 26
+  },
+  {
    "id": "scripts/gate_shell.py",
    "type": "file",
    "loc": 274,
@@ -10972,6 +11093,13 @@
    "loc": 393,
    "in_kg": true,
    "symbols": 15
+  },
+  {
+   "id": "scripts/gate_sweep.py",
+   "type": "file",
+   "loc": 184,
+   "in_kg": true,
+   "symbols": 7
   },
   {
    "id": "scripts/gate_tracing.py",
@@ -11018,7 +11146,7 @@
   {
    "id": "scripts/mutation_check.py",
    "type": "file",
-   "loc": 2730,
+   "loc": 2731,
    "in_kg": true,
    "symbols": 26
   },
@@ -11039,9 +11167,9 @@
   {
    "id": "scripts/process_gate.py",
    "type": "file",
-   "loc": 2392,
+   "loc": 770,
    "in_kg": true,
-   "symbols": 104
+   "symbols": 27
   },
   {
    "id": "scripts/promote-learning.py",
@@ -11823,7 +11951,7 @@
   {
    "id": "scripts/test/test_process_gate.py",
    "type": "test",
-   "loc": 1356,
+   "loc": 1362,
    "in_kg": true,
    "symbols": 101
   },
@@ -12554,7 +12682,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 350
+   "resolves": 352
   },
   {
    "from": "REQ-B7",
@@ -21149,6 +21277,150 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/gate_artifacts.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_artifacts.py",
+   "to": "scripts/gate_models.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_artifacts.py",
+   "to": "scripts/gate_pillars.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "agentsmith/mcp_pin.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/_shared.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_artifacts.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_guardrails.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_history.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_models.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_pillars.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/gate_records.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/vouched_files.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_artifacts.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_change.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_models.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_pillars.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_records.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/gate_sweep.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_ci.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_config.py",
+   "to": "scripts/gate_models.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_config.py",
+   "to": "scripts/gate_pillars.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/gate_guardrails.py",
    "to": "scripts/check_bare_except.py",
    "type": "imports",
@@ -21167,8 +21439,68 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/gate_records.py",
+   "to": "scripts/gate_artifacts.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_records.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_records.py",
+   "to": "scripts/gate_kg.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_records.py",
+   "to": "scripts/gate_models.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_records.py",
+   "to": "scripts/gate_pillars.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_records.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/gate_steps.py",
    "to": "scripts/gate_history.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_sweep.py",
+   "to": "scripts/gate_artifacts.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_sweep.py",
+   "to": "scripts/gate_change.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_sweep.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_sweep.py",
+   "to": "scripts/gate_records.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -21354,18 +21686,6 @@
   },
   {
    "from": "scripts/process_gate.py",
-   "to": "agentsmith/__init__.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "scripts/process_gate.py",
-   "to": "agentsmith/mcp_pin.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "scripts/process_gate.py",
    "to": "scripts/_shared.py",
    "type": "imports",
    "kind": "derived"
@@ -21378,7 +21698,25 @@
   },
   {
    "from": "scripts/process_gate.py",
-   "to": "scripts/gate_guardrails.py",
+   "to": "scripts/gate_artifacts.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
+   "to": "scripts/gate_change.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
+   "to": "scripts/gate_ci.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
+   "to": "scripts/gate_config.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -21414,25 +21752,25 @@
   },
   {
    "from": "scripts/process_gate.py",
+   "to": "scripts/gate_records.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
    "to": "scripts/gate_shell.py",
    "type": "imports",
    "kind": "derived"
   },
   {
    "from": "scripts/process_gate.py",
+   "to": "scripts/gate_sweep.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
    "to": "scripts/gate_tracing.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "scripts/process_gate.py",
-   "to": "scripts/send_dev_record.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "scripts/process_gate.py",
-   "to": "scripts/vouched_files.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -23829,14 +24167,14 @@
  ],
  "summary": {
   "counts": {
-   "file": 308,
+   "file": 314,
    "test": 243,
    "requirement": 65,
-   "design": 167,
-   "review": 177
+   "design": 168,
+   "review": 178
   },
   "edges": {
-   "imports:derived": 1346,
+   "imports:derived": 1381,
    "evidence:declared": 49,
    "exercises:derived": 523,
    "marks_output:derived": 2
@@ -23879,7 +24217,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 350,
+    "evidence_files": 352,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -24667,6 +25005,12 @@
    "scripts/check_bare_except.py",
    "scripts/delivery_evidence.py",
    "scripts/delivery_model.py",
+   "scripts/gate_artifacts.py",
+   "scripts/gate_change.py",
+   "scripts/gate_ci.py",
+   "scripts/gate_config.py",
+   "scripts/gate_records.py",
+   "scripts/gate_sweep.py",
    "scripts/generate-ide-config.py",
    "scripts/local_agent_stack.py",
    "scripts/network_watchdog.py",

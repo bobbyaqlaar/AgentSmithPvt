@@ -1117,7 +1117,7 @@
         "refuse",
         "_restore"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T20:05:39Z",
       "id": "scripts/mutation_check.py"
     },
     {
@@ -1125,111 +1125,34 @@
       "language": "python",
       "symbols": [
         "framework_file",
-        "glob_match",
-        "_any",
-        "_document",
-        "Config",
-        "parse_config",
-        "lever_slugs",
-        "front_matter",
-        "_section",
-        "evidence_problems",
-        "check_design",
-        "design_scope",
-        "check_review",
-        "load_approvals",
-        "trailer",
-        "resolve_record",
-        "kg_problems",
-        "_manifest_author",
-        "manifest_problems",
-        "scaffold_problems",
-        "vouched_note",
-        "record_text",
-        "_declaration_change",
-        "policy_transitions",
-        "range_transitions",
-        "check_change",
-        "git",
-        "repo_root",
-        "_reader_at",
-        "_worktree_reader",
-        "_added_lines",
-        "_gated_lines",
-        "_worktree_config",
-        "active_designs",
         "_record",
         "_deny",
+        "_check_shell_edit",
+        "_protected_file_refusal",
+        "_design_refusal",
+        "_edit_refusal",
         "cmd_pre_edit",
         "_uncommitted_gated",
+        "_review_staleness_problem",
         "stop_problems",
         "_remember_session",
         "_context_note",
         "cmd_stop",
+        "_session_start_rules",
+        "_session_start_kg_line",
+        "_session_start_lines",
         "cmd_session_start",
-        "_without_comments",
-        "cmd_commit_msg",
-        "_mcp_problems",
-        "_guardrail_errors",
-        "_log_declaration_change",
-        "commit_verdict",
-        "cmd_commit_decision",
-        "cmd_push_decision",
-        "_range_commits",
-        "_range_starts",
-        "_range_problems",
-        "_report",
-        "record_problem",
-        "design_summary",
-        "review_summary",
-        "describe_records",
-        "_commit_record",
-        "designs_at",
-        "_record_commit",
-        "_verdict",
-        "check_commits",
-        "cmd_ci",
-        "ci_verdict",
-        "cmd_ci_decision",
-        "_slug_sections",
-        "design_section",
-        "review_entries",
-        "split_record_ref",
-        "_glob_match",
-        "artifact_problems",
-        "_defined_names",
-        "_resolve_target",
-        "_append_only",
-        "cross_reference_problems",
-        "artifacts_report",
-        "cmd_artifacts",
-        "cmd_pillars",
-        "_git_dir",
-        "load_verified",
-        "save_verified",
-        "_now",
-        "local_commits",
-        "repairs_claimed",
-        "rearm_hooks",
-        "sweep",
-        "cmd_sweep",
         "_traced",
         "_payload_text",
+        "_build_parser",
+        "_run_hook",
+        "_run_commit_msg",
+        "_run_ci",
+        "_dispatch",
         "main",
-        "__init__",
-        "problems",
-        "load_registry",
-        "is_gated",
-        "lists",
-        "needs_changelog",
-        "doc_text",
-        "display",
-        "na",
-        "read",
-        "checked",
         "_warn"
       ],
-      "last_modified": "2026-12-18T01:01:15Z",
+      "last_modified": "2026-12-18T20:00:19Z",
       "id": "scripts/process_gate.py"
     },
     {
@@ -4969,7 +4892,7 @@
         "test_commit_and_ci_gate_block_unpinned_or_drifted_mcp_server_off_profile",
         "context"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-18T17:58:25Z",
       "id": "scripts/test/test_process_gate.py"
     },
     {
@@ -12393,6 +12316,160 @@
       "pillar": null,
       "created_at": "2026-12-18T01:29:25Z",
       "id": "rfc:reviews/python-dry-shared-helpers.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "load_verified",
+        "save_verified",
+        "local_commits",
+        "rearm_hooks",
+        "_format_sweep_results",
+        "sweep",
+        "cmd_sweep"
+      ],
+      "last_modified": "2026-12-18T17:57:58Z",
+      "id": "scripts/gate_sweep.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_slug_sections",
+        "design_section",
+        "review_entries",
+        "split_record_ref",
+        "_glob_match",
+        "artifact_problems",
+        "_defined_names",
+        "_resolve_target",
+        "_append_only",
+        "cross_reference_problems",
+        "artifacts_report",
+        "cmd_artifacts",
+        "_report_pillars",
+        "cmd_pillars"
+      ],
+      "last_modified": "2026-12-18T17:57:10Z",
+      "id": "scripts/gate_artifacts.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_declaration_change",
+        "policy_transitions",
+        "range_transitions",
+        "_match_na",
+        "_check_design_trailer",
+        "_check_review_trailer",
+        "check_change",
+        "_mcp_problems",
+        "_guardrail_errors",
+        "_log_declaration_change",
+        "check_commits"
+      ],
+      "last_modified": "2026-12-19T08:49:29Z",
+      "id": "scripts/gate_change.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "framework_file",
+        "glob_match",
+        "_any",
+        "_document",
+        "Config",
+        "parse_config",
+        "lever_slugs",
+        "git",
+        "repo_root",
+        "_reader_at",
+        "_worktree_reader",
+        "_added_lines",
+        "_gated_lines",
+        "_worktree_config",
+        "_git_dir",
+        "_now",
+        "__init__",
+        "problems",
+        "load_registry",
+        "is_gated",
+        "lists",
+        "needs_changelog",
+        "doc_text",
+        "display",
+        "read"
+      ],
+      "last_modified": "2026-12-19T08:50:30Z",
+      "id": "scripts/gate_config.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "front_matter",
+        "_section",
+        "evidence_problems",
+        "check_design",
+        "design_scope",
+        "check_review",
+        "load_approvals",
+        "trailer",
+        "resolve_record",
+        "kg_problems",
+        "_manifest_author",
+        "manifest_problems",
+        "scaffold_problems",
+        "vouched_note",
+        "record_text",
+        "active_designs",
+        "repairs_claimed",
+        "record_problem",
+        "design_summary",
+        "review_summary",
+        "describe_records",
+        "_commit_record",
+        "designs_at",
+        "_record_commit",
+        "_verdict",
+        "checked"
+      ],
+      "last_modified": "2026-12-19T08:58:04Z",
+      "id": "scripts/gate_records.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_without_comments",
+        "cmd_commit_msg",
+        "commit_verdict",
+        "cmd_commit_decision",
+        "cmd_push_decision",
+        "_range_commits",
+        "_range_starts",
+        "_range_problems",
+        "_report",
+        "_build_dev_record",
+        "_changelog_error",
+        "_format_ci_report",
+        "cmd_ci",
+        "ci_verdict",
+        "cmd_ci_decision"
+      ],
+      "last_modified": "2026-12-18T19:05:33Z",
+      "id": "scripts/gate_ci.py"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Split `scripts/process_gate.py` into Cohesive Sibling Modules (Phase B, Slice 3a \u2014 4.2.0)",
+      "source_file": ".agent-rfc/designs/split-process-gate.md",
+      "pillar": null,
+      "created_at": "2026-12-19T08:58:14Z",
+      "id": "rfc:designs/split-process-gate.md"
     }
   ],
   "edges": [
@@ -12959,31 +13036,6 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/process_gate.py",
-      "target": "agentsmith/__init__.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "scripts/process_gate.py",
-      "target": "agentsmith/mcp_pin.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "scripts/process_gate.py",
-      "target": "scripts/gate_guardrails.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "scripts/process_gate.py",
-      "target": "scripts/vouched_files.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "scripts/process_gate.py",
-      "target": "scripts/send_dev_record.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "scripts/process_gate.py",
       "target": "scripts/_shared.py"
     },
     {
@@ -13020,6 +13072,36 @@
       "edge_type": "IMPORTS",
       "source": "scripts/process_gate.py",
       "target": "scripts/gate_tracing.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/gate_artifacts.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/gate_change.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/gate_sweep.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/gate_ci.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -19125,6 +19207,176 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_stdlib_helpers.py",
       "target": "scripts/security/runners/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_sweep.py",
+      "target": "scripts/gate_artifacts.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_sweep.py",
+      "target": "scripts/gate_change.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_sweep.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_sweep.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_artifacts.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_artifacts.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_artifacts.py",
+      "target": "scripts/gate_pillars.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_artifacts.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_history.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_pillars.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "agentsmith/mcp_pin.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/gate_guardrails.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/vouched_files.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_config.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_config.py",
+      "target": "scripts/gate_pillars.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_records.py",
+      "target": "scripts/gate_artifacts.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_records.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_records.py",
+      "target": "scripts/gate_kg.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_records.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_records.py",
+      "target": "scripts/gate_pillars.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_records.py",
+      "target": "scripts/send_dev_record.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_artifacts.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_change.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_pillars.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/gate_sweep.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_ci.py",
+      "target": "scripts/send_dev_record.py"
     }
   ]
 }

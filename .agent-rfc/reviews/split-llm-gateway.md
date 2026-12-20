@@ -25,6 +25,14 @@ Checked against `docs/review-levers.md` (`small-verified-slices`, `no-redundant-
 
 Verified `scripts/test/test_telemetry_contract.py` (`37 passed in 8.72s`) and grepped all external callers of `_record_span_attributes`, `_emit_call_metrics`, `_stamp_llm_span`, and `_report_run_status` across `agentsmith/` and `scripts/` — no other positional-argument mismatch exists.
 
+## Pass 5 — findings: 1
+
+1. `grep-for-siblings` — **PR #168 CI (`Python runtime behaviour tests (Postgres-backed)`) failed two source-reading assertions in `agentsmith/test/test_framework_version.py`** (`test_the_ingest_payload_carries_the_version`, `test_the_two_sides_agree_on_the_field_name`) that still read `agentsmith/llm_gateway.py` for `"frameworkVersion": framework_version(),` after `report_run_status` moved to `agentsmith/gateway_telemetry.py`. **Fix:** updated both reads in `agentsmith/test/test_framework_version.py` to `agentsmith/gateway_telemetry.py` (and added it to design scope).
+
+## Pass 6 — findings: 0
+
+Verified `agentsmith/test/test_framework_version.py` (`25 passed in 0.12s`), `agentsmith/test/test_pg_pool_coverage.py` (`5 passed in 0.04s`), and grepped all remaining `llm_gateway\.py` references across `agentsmith/test/` and `scripts/test/` — no other stale source-reading test exists.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — each concern lives in one sibling module (`gateway_{registry,budget,telemetry,provider}.py`) and `extract_error_message()` eliminates duplicated HTTP error-body parsing (`single-source-of-truth`, `no-redundant-artifacts`).
@@ -51,4 +59,4 @@ Levers reviewed: `small-verified-slices`, `no-redundant-artifacts`, `single-sour
 
 Gates run on the branch tree: 337/337 targeted pytest passed; `test_a_new_dynamic_attribute_site_is_reviewed` passed; `ruff check .` (0 errors); `mypy --python-version 3.12` (0 issues/5 files); `degraded_defaults` + `ops_contract` mutations (19/19 caught); `scripts/verify_system.py --check-kg` (passed); `scripts/trace_graph.py --check` (passed); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
 
-KG query: kg:e12465983eb8
+KG query: kg:a98d188fa971

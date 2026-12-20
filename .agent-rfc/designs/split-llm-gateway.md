@@ -6,6 +6,7 @@ scope:
   - agentsmith/gateway_budget.py
   - agentsmith/gateway_telemetry.py
   - agentsmith/gateway_provider.py
+  - agentsmith/test/test_framework_version.py
   - scripts/mutation_catalogue.py
   - scripts/test/test_telemetry_contract.py
   - .agent-rfc/fixtures/knowledge_graph.json

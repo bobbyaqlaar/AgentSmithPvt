@@ -110,7 +110,7 @@ def test_the_ingest_payload_carries_the_version() -> None:
     """Read out of the source rather than by driving a POST: the alternative is
     a fake portal, and what matters here is that the field is in the body at
     all — the same property the portal's own test asserts from its side."""
-    src = (ROOT / "agentsmith" / "llm_gateway.py").read_text(encoding="utf-8")
+    src = (ROOT / "agentsmith" / "gateway_telemetry.py").read_text(encoding="utf-8")
     assert '"frameworkVersion": framework_version(),' in src, (
         "the run-status POST no longer reports which framework wrote the row"
     )
@@ -135,7 +135,7 @@ def test_the_two_sides_agree_on_the_field_name() -> None:
     Parsed from both rather than restated here — a test that hardcodes the name
     twice is just a third copy of it.
     """
-    py = (ROOT / "agentsmith" / "llm_gateway.py").read_text(encoding="utf-8")
+    py = (ROOT / "agentsmith" / "gateway_telemetry.py").read_text(encoding="utf-8")
     ts = (ROOT / "portal" / "app" / "api" / "runs" / "ingest" / "route.ts").read_text(
         encoding="utf-8"
     )

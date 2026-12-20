@@ -117,3 +117,7 @@ Re-reviewed scripts/test/test_telemetry_contract.py after Slice 3c (`split-llm-g
 ## Pass 18 — findings: 0
 
 Re-reviewed after `invariants-not-instances` B1 (Phase B `s44`): `templates/agent-rules.yaml` 1.1.0 strengthens pillars P4, P13, P14 and P15 and adds one `records.design_start` line (`templates/governance.json` regenerated), and `scripts/test/test_generate_ide_config_governance.py` gains `test_every_ide_rule_file_names_the_invariants_section` and `test_the_four_pillars_carry_the_invariants` (no existing test changed). The largest rendered rule file is 2,831 of the 3,000 tokens `scripts/test/test_context_budget.py` allows. Checked against `docs/review-levers.md`; nothing new in this design's scope. See `.agent-rfc/reviews/invariants-not-instances.md` Passes 48–49.
+
+## Pass 19 — findings: 0
+
+Re-reviewed after Phase B Slice 3d (`split-cli`): `agentsmith/cli.py` is a facade over `cli_scaffold.py` ← `cli_tenant.py` ← `cli_conformance.py`/`cli_parser.py`, imports one way (pinned by `agentsmith/test/test_cli_layering.py`). Every subcommand, flag, exit code, signature, re-export and monkeypatch target on `agentsmith.cli` is preserved; the moved `mutation_catalogue.py` entries are re-targeted and caught (116/116 caught across the 10 affected suites). Checked against `docs/review-levers.md`; nothing new in this design's scope. See `.agent-rfc/reviews/split-cli.md`.

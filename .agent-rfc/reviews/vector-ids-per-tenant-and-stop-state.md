@@ -73,3 +73,7 @@ P1 (`install-conformance-and-trace-flush`): pinned `contract/gate/v1/cases.json`
 ## Pass 7 — findings: 0
 
 Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/cli.py::_stdin_request and agentsmith/compliance.py URL helpers delegate to agentsmith/_stdlib.py; vector tenant isolation and stop-state behaviour unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 8 — findings: 0
+
+Re-reviewed after Phase B Slice 3d (`split-cli`): `agentsmith/cli.py` is a facade over `cli_scaffold.py` ← `cli_tenant.py` ← `cli_conformance.py`/`cli_parser.py`, imports one way (pinned by `agentsmith/test/test_cli_layering.py`). Every subcommand, flag, exit code, signature, re-export and monkeypatch target on `agentsmith.cli` is preserved; the moved `mutation_catalogue.py` entries are re-targeted and caught (116/116 caught across the 10 affected suites). Checked against `docs/review-levers.md`; nothing new in this design's scope. See `.agent-rfc/reviews/split-cli.md`.

@@ -116,7 +116,7 @@ def test_a_trace_that_cannot_be_read_is_not_gradable(tmp_path, trace, text, why)
 def test_the_cli_and_the_hook_accept_the_suite():
     hook = (REPO / ".githooks" / "process-gate").read_text(encoding="utf-8")
     assert "|rag_poison|trajectory) ;;" in hook
-    cli = (REPO / "agentsmith" / "cli.py").read_text(encoding="utf-8")
+    cli = (REPO / "agentsmith" / "cli_parser.py").read_text(encoding="utf-8")
     assert '"rag_poison", "trajectory"' in cli
 
 

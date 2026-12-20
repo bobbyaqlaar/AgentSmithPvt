@@ -568,7 +568,11 @@ See Section 25 for full specification (the Trace Redaction section redaction, th
 | `agentsmith/pii_patterns.py` | The PII shapes `input_guardrail.py` and `trace_redactor.py` both read, plus `ascii_digits()`. Extracted for the reason `agentsmith/luhn.py` was: the pre-call and pre-export halves of one control disagreed about what PII is. |
 | `agentsmith/security_paths.py` | `security_artefact_path()` — the env-override-then-convention lookup `prompt_guard` and `tool_registry` had each implemented separately. |
 | `agentsmith/tenancy.py` | `resolve_tenant_id()` (explicit → `AGENT_TENANT_ID`/`TENANT_ID` → `tenant.yaml` → raise) and the `agent_context()` contextvars that `AgentIdentityProcessor` stamps onto every span. |
-| `agentsmith/cli.py` | The `agentsmith` console script (`[project.scripts]`) — every operator command (the Command Interface section). `tenant init` owns the scaffold that used to be a zsh heredoc in `~/.zshrc`; `doctor` delegates to `verify_system`; `purge-idempotency` deletes expired rows from `idempotency_keys`, which nothing had ever deleted from. The commands it replaced were shell functions in `~/.zshrc` until 2026-09-14. |
+| `agentsmith/cli.py` | Thin facade and entrypoint for the `agentsmith` console script (`[project.scripts]`) — re-exports symbols from `cli_{tenant,scaffold,conformance,parser}.py`, owns command dispatch (`_cmd_tenant_init`, `_cmd_tenant_adopt`, `_cmd_ops_*`, `_cmd_sync`, `_cmd_doctor`, `_cmd_compliance`, etc.) and `main()`. |
+| `agentsmith/cli_tenant.py` | Tenant configuration (`STACKS`, `ISOLATIONS`, `validate_tenant_id`, `tenant_yaml`), framework-root detection (`looks_like_framework`, `FrameworkRootError`), workflow rendering, `init_tenant()`, `seed_tenant_data()`, and `first_push_note()`. Imports `cli_scaffold` only. |
+| `agentsmith/cli_scaffold.py` | The bottom sibling (imports none of the others): framework install lookup (`_framework_dir`, `_default_framework_version`, `gate_ides_module`, `framework_scripts_on_path`, `_run_tool`, and `_cli_attr`, the one call-time lookup of hooks patched on `agentsmith.cli`), scaffold records (`write_scaffold_records`, `SCAFFOLD_DESIGN`, `SCAFFOLD_RFC`, `SCAFFOLD_MANIFEST`) and governance provisioning (`_process_gates_config`, `GATE_HOOKS`, `missing_gate_hooks`, `install_gate_hooks`, `_provision_governance`). |
+| `agentsmith/cli_conformance.py` | Contract-port adapter commands (`_cmd_gate`, `_gate_kg`, `_cmd_rules`, `_cmd_evals_run`, `_cmd_security`, `_cmd_runtime`) and `conformance` runners (`_cmd_conformance`). |
+| `agentsmith/cli_parser.py` | `build_parser()` and cohesive subparser registration helpers (`_add_{tenant,contract,ops,governance}_parsers`). |
 | `agentsmith/machine/` | The operator commands' logic and the machine state they share: `state.py` (`~/.agent-framework/state/` — mode, install mode, dashboard endpoint; `find_script`), `policy.py` (org policy, break-glass tokens, audit log, the one bypass decision the hooks and `mode off` use), `ops.py` (mode, check, status, models, dashboard, evals, promote, tenant promote, on-prem scaffold, scrub, uninstall). Import-light: the hooks call it. |
 | `agentsmith/metrics.py` | OTel counters and histograms. Spans are the wrong instrument for a rate: sampled, expensive to scan, worse as traffic grows. Carries the cache hit ratio, which was previously only logged. |
 | `agentsmith/prompt_identity.py` | `prompt.system.sha256` — a digest of the system turn, which changes when a human edits the instructions and not when the input changes. The join column for "answers degraded on Tuesday", available without a template engine. |
@@ -1387,7 +1391,11 @@ AgentSmith/
 │   ├── security_paths.py        # security_artefact_path() — one lookup for the two above
 │   ├── tenancy.py               # resolve_tenant_id() + the identity contextvars (pillar 3)
 │   ├── config.py                # load_env_file() + tenant.yaml resolution, one precedence
-│   ├── cli.py                   # `agentsmith` console script — every operator command
+│   ├── cli.py                   # `agentsmith` console script facade & command dispatch
+│   ├── cli_tenant.py            # Tenant config, framework-root detection, and `init_tenant()`
+│   ├── cli_scaffold.py          # Framework install lookup, scaffold records, governance provisioning
+│   ├── cli_conformance.py       # Contract-port adapters and conformance runners
+│   ├── cli_parser.py            # `build_parser()` and subparser helpers
 │   ├── architectures.py         # The structural styles `tenant init`/`adopt` record (templates/architectures.yaml)
 │   ├── adopt.py                 # `agentsmith tenant adopt` — an existing repository under the gates
 │   ├── conformance.py           # Does a provider, sender, receiver or emitter satisfy its contract? (contract/*/protocol.md)

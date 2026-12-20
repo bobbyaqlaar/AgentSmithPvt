@@ -156,7 +156,7 @@ def test_the_gate_itself_is_armed_whatever_the_ide_choice_says(tmp_path: Path):
 # ── no fifth site ────────────────────────────────────────────────────────────
 
 WRITERS = (
-    "agentsmith/cli.py",
+    "agentsmith/cli_scaffold.py",
     "agentsmith/sync.py",
     "agentsmith/adopt.py",
     "scripts/generate-ide-config.py",

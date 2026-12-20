@@ -19,6 +19,10 @@ Checked against `docs/review-levers.md` (`small-verified-slices`, `no-redundant-
 
 Re-reviewed scripts/mutation_catalogue.py after Slice 3c (`split-llm-gateway`): module decomposition preserves all public symbols, re-exports, telemetry/span attributes, kill-switch and egress invariants, `REVIEWED_DYNAMIC` inventory, and `mutation_catalogue.py` targets (`degraded_defaults` 12/12 + `ops_contract` 7/7 caught). See `.agent-rfc/reviews/split-llm-gateway.md`.
 
+## Pass 4 — findings: 0
+
+Re-reviewed after Phase B Slice 3d (`split-cli`): `agentsmith/cli.py` is a facade over `cli_scaffold.py` ← `cli_tenant.py` ← `cli_conformance.py`/`cli_parser.py`, imports one way (pinned by `agentsmith/test/test_cli_layering.py`). Every subcommand, flag, exit code, signature, re-export and monkeypatch target on `agentsmith.cli` is preserved; the moved `mutation_catalogue.py` entries are re-targeted and caught (116/116 caught across the 10 affected suites). Checked against `docs/review-levers.md`; nothing new in this design's scope. See `.agent-rfc/reviews/split-cli.md`.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — `Mutation`, `Suite`, and `CATALOGUE` live solely in `scripts/mutation_catalogue.py` and are re-exported from `scripts/mutation_check.py` (`single-source-of-truth`, `no-redundant-artifacts`).

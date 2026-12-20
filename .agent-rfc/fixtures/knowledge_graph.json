@@ -1940,51 +1940,18 @@
       "node_type": "CodebaseFile",
       "language": "python",
       "symbols": [
-        "validate_tenant_id",
-        "_default_framework_version",
-        "tenant_yaml",
-        "_templates_dir",
-        "FrameworkRootError",
-        "looks_like_framework",
-        "render_workflow",
-        "gate_ides_module",
-        "framework_scripts_on_path",
-        "init_tenant",
-        "_run_tool",
-        "seed_tenant_data",
-        "first_push_note",
-        "_scaffold_files",
-        "_extended_pillars",
-        "write_scaffold_records",
-        "_process_gates_config",
-        "_framework_dir",
-        "missing_gate_hooks",
-        "install_gate_hooks",
-        "_provision_governance",
         "_rfc_reference",
         "_cmd_tenant_init",
         "_scaffold_tenant",
         "_cmd_tenant_adopt",
-        "_stdin_request",
-        "_provider_scripts",
-        "_cmd_gate",
-        "_gate_kg",
-        "_cmd_rules",
-        "_cmd_evals_run",
         "_confirm_at_terminal",
+        "_ops_stop",
+        "_ops_resume",
+        "_ops_purge",
+        "_ops_vector_claim",
+        "_ops_restore_drill",
         "_cmd_ops_compliance",
         "_cmd_ops_settings",
-        "_cmd_security",
-        "_runtime_conformance",
-        "_cmd_runtime",
-        "_compliance_conformance",
-        "_security_conformance",
-        "_evals_conformance",
-        "_rules_conformance",
-        "_telemetry_conformance",
-        "_record_conformance",
-        "_ops_conformance",
-        "_cmd_conformance",
         "_cmd_sync",
         "_cmd_doctor",
         "_cmd_mode",
@@ -2009,11 +1976,9 @@
         "_cmd_attest",
         "_cmd_compliance",
         "_cmd_design_new",
-        "build_parser",
-        "main",
-        "put"
+        "main"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-20T19:29:24Z",
       "id": "agentsmith/cli.py"
     },
     {
@@ -12590,6 +12555,113 @@
       "pillar": null,
       "created_at": "2026-12-20T05:47:25Z",
       "id": "rfc:reviews/split-llm-gateway.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "validate_tenant_id",
+        "tenant_yaml",
+        "_templates_dir",
+        "FrameworkRootError",
+        "looks_like_framework",
+        "render_workflow",
+        "_validate_init_args",
+        "_write_tenant_workflows",
+        "init_tenant",
+        "seed_tenant_data",
+        "first_push_note"
+      ],
+      "last_modified": "2026-12-20T19:32:23Z",
+      "id": "agentsmith/cli_tenant.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_cli_attr",
+        "_scaffold_files",
+        "_extended_pillars",
+        "write_scaffold_records",
+        "_process_gates_config",
+        "_framework_dir",
+        "_default_framework_version",
+        "gate_ides_module",
+        "framework_scripts_on_path",
+        "_run_tool",
+        "missing_gate_hooks",
+        "install_gate_hooks",
+        "_write_ide_hook_configs",
+        "_provision_governance",
+        "put"
+      ],
+      "last_modified": "2026-12-20T20:13:41Z",
+      "id": "agentsmith/cli_scaffold.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_stdin_request",
+        "_provider_scripts",
+        "_cmd_gate",
+        "_gate_kg",
+        "_cmd_rules",
+        "_cmd_evals_run",
+        "_cmd_security",
+        "_runtime_conformance",
+        "_cmd_runtime",
+        "_compliance_conformance",
+        "_security_conformance",
+        "_evals_conformance",
+        "_rules_conformance",
+        "_telemetry_conformance",
+        "_record_conformance",
+        "_ops_conformance",
+        "_cmd_conformance"
+      ],
+      "last_modified": "2026-12-20T19:36:22Z",
+      "id": "agentsmith/cli_conformance.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_add_tenant_parsers",
+        "_add_contract_parsers",
+        "_add_ops_parsers",
+        "_add_governance_parsers",
+        "build_parser"
+      ],
+      "last_modified": "2026-12-20T07:39:37Z",
+      "id": "agentsmith/cli_parser.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_sibling_imports",
+        "test_every_sibling_imports_only_downward",
+        "test_the_facade_lookup_has_one_home"
+      ],
+      "last_modified": "2026-12-20T10:34:19Z",
+      "id": "agentsmith/test/test_cli_layering.py"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Split `agentsmith/cli.py` into Cohesive Sibling Modules (Phase B, Slice 3d \u2014 4.2.0)",
+      "source_file": ".agent-rfc/designs/split-cli.md",
+      "pillar": null,
+      "created_at": "2026-12-20T20:18:50Z",
+      "id": "rfc:designs/split-cli.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 Split `agentsmith/cli.py` into Cohesive Sibling Modules (Phase B, Slice 3d)",
+      "source_file": ".agent-rfc/reviews/split-cli.md",
+      "pillar": null,
+      "created_at": "2026-12-20T20:18:50Z",
+      "id": "rfc:reviews/split-cli.md"
     }
   ],
   "edges": [
@@ -13831,12 +13903,22 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
-      "target": "agentsmith/version.py"
+      "target": "agentsmith/cli_conformance.py"
     },
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
-      "target": "agentsmith/adopt.py"
+      "target": "agentsmith/cli_parser.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli.py",
+      "target": "agentsmith/cli_scaffold.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli.py",
+      "target": "agentsmith/cli_tenant.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13851,12 +13933,17 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli.py",
       "target": "agentsmith/machine/policy.py"
     },
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
-      "target": "agentsmith/_stdlib.py"
+      "target": "agentsmith/vector_store.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13867,16 +13954,6 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
       "target": "agentsmith/ops_contract.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/cli.py",
-      "target": "agentsmith/conformance.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/cli.py",
-      "target": "agentsmith/runtime_server.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13917,21 +13994,6 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
       "target": "agentsmith/mcp_pin.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/cli.py",
-      "target": "scripts/gate_ides.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/cli.py",
-      "target": "agentsmith/config.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/cli.py",
-      "target": "agentsmith/vector_store.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -19567,6 +19629,116 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/gateway_telemetry.py",
       "target": "agentsmith/prompt_identity.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "agentsmith/cli_scaffold.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "agentsmith/architectures.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "agentsmith/machine/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "agentsmith/machine/governance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "agentsmith/version.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "agentsmith/architectures.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "agentsmith/config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "scripts/gate_ides.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/cli_scaffold.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/cli_tenant.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/_stdlib.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/conformance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/runtime_server.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "agentsmith/ops_contract.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_parser.py",
+      "target": "agentsmith/cli_tenant.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_parser.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/cli_parser.py",
+      "target": "agentsmith/cli.py"
     }
   ]
 }

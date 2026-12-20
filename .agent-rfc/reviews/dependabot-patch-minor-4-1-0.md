@@ -105,3 +105,7 @@ Re-reviewed `portal/package.json` against `docs/review-levers.md` for P2 (`porta
 ## Pass 11 — findings: 0
 
 Re-checked for Slice 3a (`split-process-gate`): `scripts/process_gate.py` decomposed into `scripts/gate_{config,artifacts,records,change,sweep,ci}.py` with all public/tested-private symbols re-exported, monkeypatch targets preserved, `GATE_FILES` extended, `mutation_check.py` re-targeted (76/76 caught across 9 suites), `ruff check .` 0 errors, `mypy` 0 issues, and full `pytest` green (3,658 passed, 23 skipped; `test_context_budget.py` cleared once committed). Nothing new in this review's scope.
+
+## Pass 12 — findings: 0
+
+Re-checked for Slice 3b (`split-mutation-check`): `Mutation`, `Suite`, and `CATALOGUE` extracted verbatim into `scripts/mutation_catalogue.py` and re-exported from `scripts/mutation_check.py` (2,731 → 638 LOC, 0 Ruff `C901`/`PLR091x` findings down from 5). `--list` parity matches all 37 suites identically; 144/144 targeted tests, `ruff check .`, and `mypy --python-version 3.12` pass. Nothing new in this review's scope.

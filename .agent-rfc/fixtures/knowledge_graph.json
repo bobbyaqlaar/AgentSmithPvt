@@ -1090,14 +1090,13 @@
       "node_type": "CodebaseFile",
       "language": "python",
       "symbols": [
-        "Mutation",
-        "Suite",
         "_backup_dir",
         "_git_dir",
         "_journal_path",
         "_sha",
         "_write_journal",
         "_clear_journal",
+        "_validate_and_restore",
         "_recover_journal",
         "_dirty_catalogue_files",
         "_install_restore_handlers",
@@ -1113,11 +1112,15 @@
         "weight",
         "shard",
         "_shard_spec",
+        "_build_parser",
+        "_select_requested_suites",
+        "_check_dirty_files",
+        "_run_selected_suites",
         "main",
         "refuse",
         "_restore"
       ],
-      "last_modified": "2026-12-18T20:05:39Z",
+      "last_modified": "2026-12-20T00:29:15Z",
       "id": "scripts/mutation_check.py"
     },
     {
@@ -5656,7 +5659,7 @@
         "test_a_baseline_runs_every_test_even_after_a_failure",
         "git"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-20T00:28:46Z",
       "id": "scripts/test/test_mutation_check_scope.py"
     },
     {
@@ -12478,6 +12481,32 @@
       "pillar": null,
       "created_at": "2026-12-19T21:50:43Z",
       "id": "rfc:reviews/split-process-gate.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "Mutation",
+        "Suite"
+      ],
+      "last_modified": "2026-12-20T00:28:15Z",
+      "id": "scripts/mutation_catalogue.py"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Split `scripts/mutation_check.py` Catalogue and Reduce Complexity (Phase B, Slice 3b \u2014 4.2.0)",
+      "source_file": ".agent-rfc/designs/split-mutation-check.md",
+      "pillar": null,
+      "created_at": "2026-12-20T00:35:42Z",
+      "id": "rfc:designs/split-mutation-check.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 Split `scripts/mutation_check.py` Catalogue and Reduce Complexity (Phase B, Slice 3b)",
+      "source_file": ".agent-rfc/reviews/split-mutation-check.md",
+      "pillar": null,
+      "created_at": "2026-12-20T00:35:42Z",
+      "id": "rfc:reviews/split-mutation-check.md"
     }
   ],
   "edges": [
@@ -13040,6 +13069,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/multi_agent_system.py",
       "target": "scripts/local_agent_stack.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/mutation_check.py",
+      "target": "scripts/mutation_catalogue.py"
     },
     {
       "edge_type": "IMPORTS",

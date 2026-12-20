@@ -2540,6 +2540,19 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/split-mutation-check.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "scripts/mutation_check.py",
+    "scripts/mutation_catalogue.py",
+    "scripts/test/test_mutation_check_scope.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/split-process-gate.md",
    "type": "design",
    "status": "active",
@@ -3775,6 +3788,10 @@
     [
      11,
      0
+    ],
+    [
+     12,
+     0
     ]
    ],
    "signoff": true
@@ -4931,6 +4948,10 @@
     [
      45,
      0
+    ],
+    [
+     46,
+     0
     ]
    ],
    "signoff": true
@@ -5350,6 +5371,10 @@
     ],
     [
      11,
+     0
+    ],
+    [
+     12,
      0
     ]
    ],
@@ -6053,6 +6078,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -7243,6 +7272,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/split-mutation-check.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/split-process-gate.md",
    "type": "review",
    "passes": [
@@ -7260,6 +7304,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -11152,11 +11200,18 @@
    "symbols": 14
   },
   {
+   "id": "scripts/mutation_catalogue.py",
+   "type": "file",
+   "loc": 2132,
+   "in_kg": true,
+   "symbols": 2
+  },
+  {
    "id": "scripts/mutation_check.py",
    "type": "file",
-   "loc": 2731,
+   "loc": 638,
    "in_kg": true,
-   "symbols": 26
+   "symbols": 29
   },
   {
    "id": "scripts/network_watchdog.py",
@@ -11889,7 +11944,7 @@
   {
    "id": "scripts/test/test_mutation_check_scope.py",
    "type": "test",
-   "loc": 306,
+   "loc": 307,
    "in_kg": true,
    "symbols": 30
   },
@@ -12690,7 +12745,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 352
+   "resolves": 354
   },
   {
    "from": "REQ-B7",
@@ -21675,6 +21730,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/mutation_check.py",
+   "to": "scripts/mutation_catalogue.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/network_watchdog.py",
    "to": "scripts/notifier.py",
    "type": "imports",
@@ -24175,14 +24236,14 @@
  ],
  "summary": {
   "counts": {
-   "file": 314,
+   "file": 315,
    "test": 243,
    "requirement": 65,
-   "design": 168,
-   "review": 178
+   "design": 169,
+   "review": 179
   },
   "edges": {
-   "imports:derived": 1381,
+   "imports:derived": 1382,
    "evidence:declared": 49,
    "exercises:derived": 523,
    "marks_output:derived": 2
@@ -24225,7 +24286,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 352,
+    "evidence_files": 354,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -25021,6 +25082,7 @@
    "scripts/gate_sweep.py",
    "scripts/generate-ide-config.py",
    "scripts/local_agent_stack.py",
+   "scripts/mutation_catalogue.py",
    "scripts/network_watchdog.py",
    "scripts/promote-learning.py",
    "scripts/rules_port.py",

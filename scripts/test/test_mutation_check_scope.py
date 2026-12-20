@@ -228,6 +228,7 @@ def test_the_cli_names_a_skipped_suite_and_does_not_count_it_as_caught(tmp_path)
     root = tmp_path / "harness"
     (root / "scripts").mkdir(parents=True)
     (root / "scripts" / "mutation_check.py").write_text((REPO / "scripts" / "mutation_check.py").read_text())
+    (root / "scripts" / "mutation_catalogue.py").write_text((REPO / "scripts" / "mutation_catalogue.py").read_text())
     for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "harness"]):
         subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@x", *args], check=True)
 

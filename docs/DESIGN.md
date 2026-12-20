@@ -1307,7 +1307,8 @@ AgentSmith/
 │   ├── check_release_install.sh # A stranger's path against a release URL: install, tenant init, adopt, first commits
 │   ├── check_tenant_upgrade.sh # moves a tenant on the last release to this commit
 │   ├── third_party_notices.py   # Writes THIRD_PARTY_LICENSES.md from the locks
-│   ├── mutation_check.py        # Curated mutation testing — the guards, and proof their tests bite
+│   ├── mutation_check.py        # Curated mutation testing runner, crash-recovery journal, scope selector, and sharder
+│   ├── mutation_catalogue.py    # Declarative `Mutation`, `Suite`, and `CATALOGUE` data (split from `mutation_check.py`)
 │   ├── security/                # Harness internals: registry.py, report.py, runners/, schemas/
 │   ├── eval_judge.py            # Shared LLM-judge path (run-evals + shadow-eval)
 │   ├── calibrate_judge.py       # Measures the judge against labelled cases; recommends its fail_below

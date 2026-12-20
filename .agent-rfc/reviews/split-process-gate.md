@@ -57,3 +57,7 @@ KG query: kg:637eca652f2e
 ## Pass 4 — findings: 0
 
 Verified `scripts/verify_system.py --check-kg` passes (`858 nodes, 1381 edges`) and `scripts/trace_graph.py --check` passes. Nothing new.
+
+## Pass 5 — findings: 0
+
+Re-checked for Slice 3b (`split-mutation-check`): `Mutation`, `Suite`, and `CATALOGUE` extracted verbatim into `scripts/mutation_catalogue.py` and re-exported from `scripts/mutation_check.py` (2,731 → 638 LOC, 0 Ruff `C901`/`PLR091x` findings down from 5). `--list` parity matches all 37 suites identically; 144/144 targeted tests, `ruff check .`, and `mypy --python-version 3.12` pass. Nothing new in this review's scope.

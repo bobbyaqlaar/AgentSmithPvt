@@ -340,6 +340,7 @@ class LLMGateway:
         degrade_tier: Optional[str],
         workflow_id: Optional[str],
         cost_usd: float,
+        ttft_ms: Optional[float] = None,
         **extra: Any,
     ) -> None:
         info = SpanCallInfo(
@@ -349,7 +350,7 @@ class LLMGateway:
             degrade_tier=degrade_tier,
             workflow_id=workflow_id,
             cost_usd=cost_usd,
-            ttft_ms=extra.get("ttft_ms"),
+            ttft_ms=ttft_ms,
             input_tokens=extra.get("input_tokens"),
             output_tokens=extra.get("output_tokens"),
             cost_estimated=bool(extra.get("cost_estimated", False)),

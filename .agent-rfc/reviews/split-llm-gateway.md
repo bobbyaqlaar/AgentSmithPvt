@@ -17,6 +17,14 @@ Checked against `docs/review-levers.md` (`small-verified-slices`, `no-redundant-
 - **Mutation & telemetry parity:** Re-targeted `scripts/mutation_catalogue.py` (`degraded_defaults` → `gateway_budget.py`, `ops_contract` → `gateway_telemetry.py`), verified 19/19 caught. Updated `REVIEWED_DYNAMIC` in `scripts/test/test_telemetry_contract.py`.
 - **Fixtures & docs:** `docs/DESIGN.md` updated (module table + directory tree), `CHANGELOG.md` updated under `## [Unreleased]`, `.agent-rfc/fixtures/knowledge_graph.json` (unchanged `last_modified` timestamps preserved) and `.agent-rfc/fixtures/trace_graph.json` rebuilt.
 
+## Pass 3 — findings: 1
+
+1. `environment-parity` — **PR #168 CI (`Curated mutations shard 1/4`, `telemetry_contract`) failed baseline** with `TypeError: LLMGateway._record_span_attributes() takes 6 positional arguments but 7 were given` from `scripts/test/telemetry_emitter.py`. The facade wrapper had converted `ttft_ms: Optional[float] = None` into `**extra`. **Fix:** restored `ttft_ms: Optional[float] = None` as the 6th positional parameter on `LLMGateway._record_span_attributes()` and verified all 37/37 tests in `scripts/test/test_telemetry_contract.py` pass.
+
+## Pass 4 — findings: 0
+
+Verified `scripts/test/test_telemetry_contract.py` (`37 passed in 8.72s`) and grepped all external callers of `_record_span_attributes`, `_emit_call_metrics`, `_stamp_llm_span`, and `_report_run_status` across `agentsmith/` and `scripts/` — no other positional-argument mismatch exists.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — each concern lives in one sibling module (`gateway_{registry,budget,telemetry,provider}.py`) and `extract_error_message()` eliminates duplicated HTTP error-body parsing (`single-source-of-truth`, `no-redundant-artifacts`).
@@ -43,4 +51,4 @@ Levers reviewed: `small-verified-slices`, `no-redundant-artifacts`, `single-sour
 
 Gates run on the branch tree: 337/337 targeted pytest passed; `test_a_new_dynamic_attribute_site_is_reviewed` passed; `ruff check .` (0 errors); `mypy --python-version 3.12` (0 issues/5 files); `degraded_defaults` + `ops_contract` mutations (19/19 caught); `scripts/verify_system.py --check-kg` (passed); `scripts/trace_graph.py --check` (passed); `scripts/process_gate.py ci --base origin/main --head HEAD` (passed).
 
-KG query: kg:c22b159ac868
+KG query: kg:e12465983eb8

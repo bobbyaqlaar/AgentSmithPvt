@@ -592,3 +592,7 @@ Re-checked for Slice 3a (`split-process-gate`): `scripts/process_gate.py` decomp
 ## Pass 46 — findings: 0
 
 Re-checked for Slice 3b (`split-mutation-check`): `Mutation`, `Suite`, and `CATALOGUE` extracted verbatim into `scripts/mutation_catalogue.py` and re-exported from `scripts/mutation_check.py` (2,731 → 638 LOC, 0 Ruff `C901`/`PLR091x` findings down from 5). `--list` parity matches all 37 suites identically; 144/144 targeted tests, `ruff check .`, and `mypy --python-version 3.12` pass. Nothing new in this review's scope.
+
+## Pass 47 — findings: 0
+
+Re-reviewed scripts/test/test_telemetry_contract.py after Slice 3c (`split-llm-gateway`): module decomposition preserves all public symbols, re-exports, telemetry/span attributes, kill-switch and egress invariants, `REVIEWED_DYNAMIC` inventory, and `mutation_catalogue.py` targets (`degraded_defaults` 12/12 + `ops_contract` 7/7 caught). See `.agent-rfc/reviews/split-llm-gateway.md`.

@@ -2540,6 +2540,23 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/split-llm-gateway.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/llm_gateway.py",
+    "agentsmith/gateway_registry.py",
+    "agentsmith/gateway_budget.py",
+    "agentsmith/gateway_telemetry.py",
+    "agentsmith/gateway_provider.py",
+    "scripts/mutation_catalogue.py",
+    "scripts/test/test_telemetry_contract.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/split-mutation-check.md",
    "type": "design",
    "status": "active",
@@ -3198,6 +3215,10 @@
     ],
     [
      4,
+     0
+    ],
+    [
+     5,
      0
     ]
    ],
@@ -3977,6 +3998,10 @@
     [
      9,
      0
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -4208,6 +4233,10 @@
     [
      16,
      0
+    ],
+    [
+     17,
+     0
     ]
    ],
    "signoff": true
@@ -4407,6 +4436,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -4951,6 +4984,10 @@
     ],
     [
      46,
+     0
+    ],
+    [
+     47,
      0
     ]
    ],
@@ -5999,6 +6036,10 @@
     [
      13,
      0
+    ],
+    [
+     14,
+     0
     ]
    ],
    "signoff": true
@@ -6878,6 +6919,10 @@
     [
      12,
      0
+    ],
+    [
+     13,
+     0
     ]
    ],
    "signoff": true
@@ -7272,6 +7317,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/split-llm-gateway.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/split-mutation-check.md",
    "type": "review",
    "passes": [
@@ -7281,6 +7341,10 @@
     ],
     [
      2,
+     0
+    ],
+    [
+     3,
      0
     ]
    ],
@@ -7335,6 +7399,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -8813,6 +8881,34 @@
    "symbols": 4
   },
   {
+   "id": "agentsmith/gateway_budget.py",
+   "type": "file",
+   "loc": 239,
+   "in_kg": true,
+   "symbols": 18
+  },
+  {
+   "id": "agentsmith/gateway_provider.py",
+   "type": "file",
+   "loc": 239,
+   "in_kg": true,
+   "symbols": 11
+  },
+  {
+   "id": "agentsmith/gateway_registry.py",
+   "type": "file",
+   "loc": 169,
+   "in_kg": true,
+   "symbols": 5
+  },
+  {
+   "id": "agentsmith/gateway_telemetry.py",
+   "type": "file",
+   "loc": 320,
+   "in_kg": true,
+   "symbols": 10
+  },
+  {
    "id": "agentsmith/idempotency.py",
    "type": "file",
    "loc": 262,
@@ -8850,9 +8946,9 @@
   {
    "id": "agentsmith/llm_gateway.py",
    "type": "file",
-   "loc": 2332,
+   "loc": 1092,
    "in_kg": true,
-   "symbols": 57
+   "symbols": 46
   },
   {
    "id": "agentsmith/luhn.py",
@@ -12745,7 +12841,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 354
+   "resolves": 356
   },
   {
    "from": "REQ-B7",
@@ -12780,7 +12876,7 @@
    "to": "agentsmith/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 131
+   "resolves": 135
   },
   {
    "from": "REQ-B9",
@@ -16192,6 +16288,108 @@
    "kind": "derived"
   },
   {
+   "from": "agentsmith/gateway_budget.py",
+   "to": "agentsmith/environment.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_budget.py",
+   "to": "agentsmith/pg_pool.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_provider.py",
+   "to": "agentsmith/compliance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_provider.py",
+   "to": "agentsmith/metrics.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_provider.py",
+   "to": "agentsmith/provider_dispatch.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_registry.py",
+   "to": "agentsmith/config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_registry.py",
+   "to": "agentsmith/machine/state.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/compliance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/environment.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/metrics.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/ops_contract.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/prompt_identity.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/telemetry_contract.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/trace_redactor.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/tracing.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/gateway_telemetry.py",
+   "to": "agentsmith/version.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "agentsmith/idempotency.py",
    "to": "agentsmith/environment.py",
    "type": "imports",
@@ -16259,7 +16457,25 @@
   },
   {
    "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/environment.py",
+   "to": "agentsmith/gateway_budget.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/llm_gateway.py",
+   "to": "agentsmith/gateway_provider.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/llm_gateway.py",
+   "to": "agentsmith/gateway_registry.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/llm_gateway.py",
+   "to": "agentsmith/gateway_telemetry.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -16272,12 +16488,6 @@
   {
    "from": "agentsmith/llm_gateway.py",
    "to": "agentsmith/input_guardrail.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/machine/state.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -16301,31 +16511,13 @@
   },
   {
    "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/pg_pool.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
    "to": "agentsmith/prompt_guard.py",
    "type": "imports",
    "kind": "derived"
   },
   {
    "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/prompt_identity.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
    "to": "agentsmith/provider_dispatch.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/telemetry_contract.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -16338,24 +16530,6 @@
   {
    "from": "agentsmith/llm_gateway.py",
    "to": "agentsmith/token_limits.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/trace_redactor.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/tracing.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/llm_gateway.py",
-   "to": "agentsmith/version.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -24236,14 +24410,14 @@
  ],
  "summary": {
   "counts": {
-   "file": 315,
+   "file": 319,
    "test": 243,
    "requirement": 65,
-   "design": 169,
-   "review": 179
+   "design": 170,
+   "review": 180
   },
   "edges": {
-   "imports:derived": 1382,
+   "imports:derived": 1395,
    "evidence:declared": 49,
    "exercises:derived": 523,
    "marks_output:derived": 2
@@ -24286,7 +24460,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 354,
+    "evidence_files": 356,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -24307,9 +24481,9 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 329,
+    "evidence_files": 333,
     "designs": null,
-    "code_files": 196,
+    "code_files": 200,
     "tests": 148
    },
    "REQ-B10": {
@@ -25027,6 +25201,10 @@
    "templates/onprem-deploy/scripts/up.sh"
   ],
   "files_no_test": [
+   "agentsmith/gateway_budget.py",
+   "agentsmith/gateway_provider.py",
+   "agentsmith/gateway_registry.py",
+   "agentsmith/gateway_telemetry.py",
    "agentsmith/pii_patterns.py",
    "agentsmith/security_paths.py",
    "agentsmith/temporal_replay.py",

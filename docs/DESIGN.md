@@ -544,7 +544,11 @@ See Section 25 for full specification (the Trace Redaction section redaction, th
 | File | Purpose |
 |---|---|
 | `agentsmith/worker.py` | Temporal/Celery worker entrypoint. Partitioned by `tenant.id`. |
-| `agentsmith/llm_gateway.py` | Production LLM routing with per-model pricing, per-tenant budget enforcement, degrade ladder. `complete()` + `complete_stream()` (ttft_ms). |
+| `agentsmith/llm_gateway.py` | Production LLM routing facade (`LLMGateway`, `CompletionResult`, re-exports): `complete()` + `complete_stream()` (ttft_ms). Delegates to `gateway_{registry,budget,telemetry,provider}.py`. |
+| `agentsmith/gateway_registry.py` | Model registry loading, `catalog:`+`profiles:` flattening, and cycle-safe `degrade_chain()`. |
+| `agentsmith/gateway_budget.py` | Per-tenant `BudgetStatus`, `BudgetExceededError`, and memory/Redis/Postgres budget backends (`_make_budget_backend`). |
+| `agentsmith/gateway_telemetry.py` | OTel span/metric recording (`SpanCallInfo`, `stamp_llm_span`, `record_span_attributes`) and Ops Portal run-status reporting (`report_run_status`). |
+| `agentsmith/gateway_provider.py` | Provider endpoint resolution (https-or-loopback), retry policy, error-body extraction, and `invoke_provider()`. |
 | `agentsmith/models.yaml` | Framework default model registry (the LLM Gateway (Production) section); overridable per tenant. |
 | `agentsmith/provider_dispatch.py` | Shared provider request building/parsing for `llm_gateway.py` and `scripts/cost_router.py` (Vertex AI, Azure OpenAI, Bedrock, Huawei ModelArts, Groq, Ollama). |
 | `agentsmith/pg_pool.py` | Process-wide Postgres connection pool shared by the budget backend, idempotency store, and DLQ (`PG_POOL_MAX`, default 5). Pooled `.close()` releases, never tears down. `ensure_schema(dsn, ddl, key=…)` runs a backend's table bootstrap **once per (DSN, table) per process** — those three each created their own table on construction, and a gateway is built per activity, so on Postgres that was a DDL round-trip per workflow step plus the brief table lock a no-op `CREATE TABLE` still takes. |
@@ -1359,7 +1363,11 @@ AgentSmith/
 │   ├── compliance.py            # A compliance profile at run time: declaration, refusal, record, stop flag
 │   ├── runtime_server.py        # The guards over localhost, for apps not written in Python (contract/runtime/v1)
 │   ├── mcp_pin.py               # Pins MCP servers and their tool definitions
-│   ├── llm_gateway.py           # complete() + complete_stream() (ttft_ms)
+│   ├── llm_gateway.py           # Production LLM gateway facade: complete() + complete_stream() (ttft_ms)
+│   ├── gateway_registry.py      # Model registry loading, profile flattening, degrade_chain()
+│   ├── gateway_budget.py        # BudgetStatus, BudgetExceededError, memory/Redis/Postgres backends
+│   ├── gateway_telemetry.py     # OTel span/metric recording and Ops Portal run-status reporting
+│   ├── gateway_provider.py      # Endpoint resolution, retry policy, HTTP/cloud invocation
 │   ├── models.yaml              # Framework default model registry (the LLM Gateway (Production) section)
 │   ├── provider_dispatch.py     # Shared provider request building/parsing (gateway + cost_router)
 │   ├── pg_pool.py               # Shared Postgres connection pool (budget / idempotency / DLQ)

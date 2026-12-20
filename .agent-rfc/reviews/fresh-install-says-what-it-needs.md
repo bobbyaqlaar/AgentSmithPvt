@@ -109,3 +109,7 @@ Release `4.1.2` (`release-4-1-2`): bumped `FRAMEWORK_VERSION` to `4.1.2` in `ins
 ## Pass 16 — findings: 0
 
 Phase B Slice 2 (`python-dry-shared-helpers`): agentsmith/test/test_stdlib_helpers.py added for shared pure-stdlib helper parity and open-pipe checks; fresh-install behaviour unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 17 — findings: 0
+
+Re-reviewed scripts/test/test_telemetry_contract.py after Slice 3c (`split-llm-gateway`): module decomposition preserves all public symbols, re-exports, telemetry/span attributes, kill-switch and egress invariants, `REVIEWED_DYNAMIC` inventory, and `mutation_catalogue.py` targets (`degraded_defaults` 12/12 + `ops_contract` 7/7 caught). See `.agent-rfc/reviews/split-llm-gateway.md`.

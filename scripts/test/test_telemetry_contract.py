@@ -197,7 +197,7 @@ EMITTERS = sorted([*(REPO / "agentsmith").glob("*.py"),
 # processor writes `current_identity()` (tenancy.py, inventoried below), the
 # gateway writes `prompt_attributes()` (prompt_identity.py, likewise), and the
 # portal's helpers are TypeScript. A new dynamic site fails here until reviewed.
-REVIEWED_DYNAMIC = {("agentsmith/tracing.py", "key"), ("agentsmith/llm_gateway.py", "key")}
+REVIEWED_DYNAMIC = {("agentsmith/tracing.py", "key"), ("agentsmith/gateway_telemetry.py", "key")}
 
 
 def _constants(tree: ast.Module) -> dict[str, str]:

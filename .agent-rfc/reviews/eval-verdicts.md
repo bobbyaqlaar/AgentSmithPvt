@@ -75,3 +75,7 @@ Re-reviewed `scripts/test/test_compliance_port.py` against `docs/review-levers.m
 ## Pass 9 — findings: 0
 
 Phase B Slice 2 (`python-dry-shared-helpers`): scripts/_shared.py loads pure-stdlib URL/dotenv/stack/stdin helpers from agentsmith/_stdlib.py via load_module_from_path; eval verdict calibration unchanged. Checked against `docs/review-levers.md`; no regressions to this design's scope. Nothing new.
+
+## Pass 10 — findings: 0
+
+Re-reviewed scripts/test/test_telemetry_contract.py after Slice 3c (`split-llm-gateway`): module decomposition preserves all public symbols, re-exports, telemetry/span attributes, kill-switch and egress invariants, `REVIEWED_DYNAMIC` inventory, and `mutation_catalogue.py` targets (`degraded_defaults` 12/12 + `ops_contract` 7/7 caught). See `.agent-rfc/reviews/split-llm-gateway.md`.

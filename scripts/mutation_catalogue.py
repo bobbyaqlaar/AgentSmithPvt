@@ -691,7 +691,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the per-worker spend cap stops announcing itself",
-                "agentsmith/llm_gateway.py",
+                "agentsmith/gateway_budget.py",
                 '    warn_degraded_default(\n        "budget-backend-memory",',
                 '    _unused = (\n        "budget-backend-memory",',
             ),
@@ -1500,9 +1500,9 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the gateway keeps the shared-token route when it holds an Ops token",
-                "agentsmith/llm_gateway.py",
-                "        if ops_contract.configured():\n            # The Ops contract",
-                "        if False:\n            # The Ops contract",
+                "agentsmith/gateway_telemetry.py",
+                "    if ops_contract.configured():\n        # The Ops contract",
+                "    if False:\n        # The Ops contract",
             ),
             Mutation(
                 "a dead letter never reaches the portal",

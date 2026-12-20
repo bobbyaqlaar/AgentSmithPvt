@@ -15,6 +15,10 @@ Checked against `docs/review-levers.md` (`small-verified-slices`, `no-redundant-
 - **Fixtures & docs:** `docs/DESIGN.md` directory tree lists `scripts/mutation_catalogue.py` (`test_design_tree_drift.py` passed); `CHANGELOG.md` updated under `## [Unreleased]`; `.agent-rfc/fixtures/knowledge_graph.json` (unchanged `last_modified` timestamps preserved) and `.agent-rfc/fixtures/trace_graph.json` rebuilt after writing all design and review records.
 - **Verification:** `ruff check .` (0 errors); `ruff check --select C901,PLR0911,PLR0912,PLR0913,PLR0915 scripts/mutation_check.py` (0 errors, down from 5); `mypy --python-version 3.12` (0 issues in 53 source files); 144/144 targeted tests passed (`test_mutation_check_journal.py`, `test_mutation_check_scope.py`, `test_design_tree_drift.py`, `test_bare_except_tree.py`, `test_gate_steps.py`, `test_gate_models.py`).
 
+## Pass 3 — findings: 0
+
+Re-reviewed scripts/mutation_catalogue.py after Slice 3c (`split-llm-gateway`): module decomposition preserves all public symbols, re-exports, telemetry/span attributes, kill-switch and egress invariants, `REVIEWED_DYNAMIC` inventory, and `mutation_catalogue.py` targets (`degraded_defaults` 12/12 + `ops_contract` 7/7 caught). See `.agent-rfc/reviews/split-llm-gateway.md`.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — `Mutation`, `Suite`, and `CATALOGUE` live solely in `scripts/mutation_catalogue.py` and are re-exported from `scripts/mutation_check.py` (`single-source-of-truth`, `no-redundant-artifacts`).

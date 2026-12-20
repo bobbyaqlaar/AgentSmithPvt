@@ -1846,34 +1846,15 @@
       "symbols": [
         "CompletionResult",
         "_CachedCompletion",
-        "BudgetExceededError",
-        "_load_yaml",
-        "_active_profile_name",
-        "_roles_from_doc",
-        "degrade_chain",
-        "load_model_registry",
-        "_current_period",
-        "BudgetStatus",
-        "_BudgetBackend",
-        "_MemoryBudgetBackend",
-        "_RedisBudgetBackend",
-        "_PostgresBudgetBackend",
-        "_make_budget_backend",
-        "_span_input_text",
+        "_Reservation",
+        "_AttemptOutcome",
+        "_CallContext",
         "LLMGateway",
         "__post_init__",
         "_readable_here",
         "from_result",
         "to_result",
-        "remaining_usd",
-        "breached",
-        "get_spend",
-        "add_spend",
-        "try_reserve",
         "__init__",
-        "_key",
-        "_connect",
-        "_period",
         "_make_idempotency_store",
         "get_budget_status",
         "_degrade_chain",
@@ -1884,9 +1865,19 @@
         "_record_span_attributes",
         "_emit_call_metrics",
         "_stamp_llm_span",
+        "_new_run_id",
+        "_select_role",
+        "_prepare_prompt_and_guardrails",
+        "_reserve_money",
+        "_release_reservation",
+        "_moderate_and_record",
+        "_stream_sse_response",
         "complete_stream",
         "_cached_completion",
         "_cache_completion",
+        "_attempt_degrade_chain",
+        "_raise_attempt_failure",
+        "_reconcile_cost",
         "complete",
         "_coerce_messages",
         "_retry_reason",
@@ -1898,11 +1889,9 @@
         "_resolve_endpoint",
         "_lookup_api_key",
         "_invoke",
-        "release",
-        "_hook",
-        "_post_with_retry"
+        "_flag"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-20T03:17:35Z",
       "id": "agentsmith/llm_gateway.py"
     },
     {
@@ -12507,6 +12496,98 @@
       "pillar": null,
       "created_at": "2026-12-20T00:35:42Z",
       "id": "rfc:reviews/split-mutation-check.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "coerce_messages",
+        "retry_reason",
+        "is_retryable_provider_error",
+        "on_retry",
+        "lookup_api_key",
+        "resolve_endpoint",
+        "unset_key_envs",
+        "extract_error_message",
+        "invoke_provider",
+        "_hook",
+        "_post_with_retry"
+      ],
+      "last_modified": "2026-12-20T03:16:08Z",
+      "id": "agentsmith/gateway_provider.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "BudgetExceededError",
+        "_current_period",
+        "_resolve_period",
+        "BudgetStatus",
+        "_BudgetBackend",
+        "_MemoryBudgetBackend",
+        "_RedisBudgetBackend",
+        "_PostgresBudgetBackend",
+        "_make_budget_backend",
+        "remaining_usd",
+        "breached",
+        "get_spend",
+        "add_spend",
+        "try_reserve",
+        "__init__",
+        "_key",
+        "_connect",
+        "_period"
+      ],
+      "last_modified": "2026-12-20T03:19:06Z",
+      "id": "agentsmith/gateway_budget.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_load_yaml",
+        "_active_profile_name",
+        "_roles_from_doc",
+        "degrade_chain",
+        "load_model_registry"
+      ],
+      "last_modified": "2026-12-20T03:16:08Z",
+      "id": "agentsmith/gateway_registry.py"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "SpanCallInfo",
+        "_extract_message_text",
+        "_span_input_text",
+        "record_guardrail_attributes",
+        "emit_call_metrics",
+        "_stamp_usage_attributes",
+        "_stamp_io_attributes",
+        "stamp_llm_span",
+        "record_span_attributes",
+        "report_run_status"
+      ],
+      "last_modified": "2026-12-20T03:20:05Z",
+      "id": "agentsmith/gateway_telemetry.py"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Split `agentsmith/llm_gateway.py` into Cohesive Sibling Modules (Phase B, Slice 3c \u2014 4.2.0)",
+      "source_file": ".agent-rfc/designs/split-llm-gateway.md",
+      "pillar": null,
+      "created_at": "2026-12-20T05:47:25Z",
+      "id": "rfc:designs/split-llm-gateway.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 Split `agentsmith/llm_gateway.py` into Cohesive Sibling Modules (Phase B, Slice 3c)",
+      "source_file": ".agent-rfc/reviews/split-llm-gateway.md",
+      "pillar": null,
+      "created_at": "2026-12-20T05:47:25Z",
+      "id": "rfc:reviews/split-llm-gateway.md"
     }
   ],
   "edges": [
@@ -13643,32 +13724,32 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/gateway_budget.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/gateway_provider.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/gateway_registry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/gateway_telemetry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/moderation.py"
     },
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/ops_contract.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/environment.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/machine/state.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/pg_pool.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/tenancy.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13683,17 +13764,12 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/tenancy.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/provider_dispatch.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/metrics.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/compliance.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -13708,32 +13784,17 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
+      "target": "agentsmith/metrics.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/llm_gateway.py",
       "target": "agentsmith/idempotency.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/tracing.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/version.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/telemetry_contract.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/trace_redactor.py"
-    },
-    {
-      "edge_type": "IMPORTS",
-      "source": "agentsmith/llm_gateway.py",
-      "target": "agentsmith/prompt_identity.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -19419,6 +19480,91 @@
       "edge_type": "IMPORTS",
       "source": "scripts/gate_ci.py",
       "target": "scripts/send_dev_record.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_provider.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_provider.py",
+      "target": "agentsmith/provider_dispatch.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_provider.py",
+      "target": "agentsmith/metrics.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_budget.py",
+      "target": "agentsmith/environment.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_budget.py",
+      "target": "agentsmith/pg_pool.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_registry.py",
+      "target": "agentsmith/config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_registry.py",
+      "target": "agentsmith/machine/state.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/ops_contract.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/metrics.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/trace_redactor.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/tracing.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/environment.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/telemetry_contract.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/version.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_telemetry.py",
+      "target": "agentsmith/prompt_identity.py"
     }
   ]
 }

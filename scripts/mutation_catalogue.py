@@ -130,38 +130,38 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "the tenant id goes back into the YAML unquoted — `init off` writes "
                 "a boolean",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "  id: {quoted_id}\n  name: {quoted_id}",
                 "  id: {tenant_id}\n  name: {tenant_id}",
             ),
             Mutation(
                 "any tenant id is accepted again",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "    if not TENANT_ID_PATTERN.match(tenant_id):",
                 "    if False:",
             ),
             Mutation(
                 "an empty tenant id is accepted",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "    if not isinstance(tenant_id, str) or not tenant_id.strip():",
                 "    if False:",
             ),
             Mutation(
                 "validation moves back after the first mkdir, leaving a partial "
                 "scaffold behind",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "    validate_tenant_id(tenant_id)\n    if isolation not in ISOLATIONS:",
                 "    if isolation not in ISOLATIONS:",
             ),
             Mutation(
                 "the declared version is a hardcoded literal again",
-                "agentsmith/cli.py",
-                "  version: \"{framework_version or _default_framework_version()}\"",
+                "agentsmith/cli_tenant.py",
+                "  version: \"{framework_version or version_fn()}\"",
                 '  version: "1.3.0"',
             ),
             Mutation(
                 "the source-checkout marker leaks into the tenant's declared version",
-                "agentsmith/cli.py",
+                "agentsmith/cli_scaffold.py",
                 "    return version[: -len(SOURCE_SUFFIX)] if version.endswith(SOURCE_SUFFIX) else version",
                 "    return version",
             ),
@@ -859,7 +859,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a --force re-run stops vouching for what an earlier run wrote",
-                "agentsmith/cli.py",
+                "agentsmith/cli_scaffold.py",
                 '            earlier = json.loads(manifest_path.read_text(encoding="utf-8")).get("files") or {}',
                 "            earlier = {}",
             ),
@@ -908,7 +908,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "an install with no gate hooks arms core.hooksPath anyway",
-                "agentsmith/cli.py",
+                "agentsmith/cli_scaffold.py",
                 "    missing_gate_hooks(framework, raising=True)",
                 "    missing_gate_hooks(framework)",
             ),
@@ -983,7 +983,7 @@ CATALOGUE: tuple[Suite, ...] = (
         mutations=(
             Mutation(
                 "the adapter goes back to saying `allow` by staying silent",
-                "agentsmith/cli.py",
+                "agentsmith/cli_conformance.py",
                 '    if done.returncode == 0 and not done.stdout.strip():\n'
                 '        print(json.dumps({"decision": "allow", "text": ""}))\n'
                 "        return 0\n",
@@ -1398,7 +1398,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the first-push note names files this run did not seed",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "for path in graded if path in written]",
                 "for path in graded]",
             ),
@@ -1588,13 +1588,13 @@ CATALOGUE: tuple[Suite, ...] = (
         mutations=(
             Mutation(
                 "tenant init declares no providers, so its workflows ask nobody",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "    if not (root / PROVIDERS).exists():\n        (root / PROVIDERS).parent.mkdir",
                 "    if False:\n        (root / PROVIDERS).parent.mkdir",
             ),
             Mutation(
                 "tenant init seeds none of the tenant's own data",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 "    if framework is None:\n        return []\n    templates = framework / SECURITY_TEMPLATES",
                 "    if True:\n        return []\n    templates = framework / SECURITY_TEMPLATES",
             ),
@@ -1651,7 +1651,7 @@ CATALOGUE: tuple[Suite, ...] = (
             # are the same three mutants, re-runnable.
             Mutation(
                 "a scaffolded tenant is born with no graph of its own records",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 '''    if framework is not None:
         _run_tool(framework / "scripts" / "map_codebase.py", root, "--quiet")''',
                 '''    if False:
@@ -1659,7 +1659,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the mapper runs before the records exist again, so every tenant is born stale",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 '''\
     written += write_scaffold_records(root, tenant_id, stack, style, agentic, written, force, rfc=rfc)
     # LAST, deliberately: the graph maps what the scaffold wrote, and
@@ -1683,7 +1683,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the scaffold's last step divides None by a path when nothing is installed",
-                "agentsmith/cli.py",
+                "agentsmith/cli_tenant.py",
                 '''    if framework is not None:
         _run_tool(framework / "scripts" / "map_codebase.py", root, "--quiet")''',
                 '''    if True:
@@ -1808,7 +1808,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the provider answers with a tenant's vendored copy of the gate",
-                "agentsmith/cli.py",
+                "agentsmith/cli_conformance.py",
                 "    if looks_like_framework(here) and",
                 "    if True and",
             ),
@@ -1886,7 +1886,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "the manifest stops recording which command wrote it",
-                "agentsmith/cli.py",
+                "agentsmith/cli_scaffold.py",
                 '    command = generated_by or ("agentsmith tenant adopt" if adopted else "agentsmith tenant init")',
                 '    command = "agentsmith tenant adopt" if adopted else "agentsmith tenant init"',
             ),
@@ -1916,7 +1916,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a sync commits files its arming design does not cover",
-                "agentsmith/cli.py",
+                "agentsmith/cli_scaffold.py",
                 "        after = architectures.extend_design_scope(before, [*written, SCAFFOLD_MANIFEST])",
                 "        after = before",
             ),
@@ -1940,7 +1940,7 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
             Mutation(
                 "a scaffold design leaves out the manifest committed beside it",
-                "agentsmith/cli.py",
+                "agentsmith/cli_scaffold.py",
                 "            tenant_id, stack, style, agentic, [*files, SCAFFOLD_MANIFEST],\n",
                 "            tenant_id, stack, style, agentic, files,\n",
             ),

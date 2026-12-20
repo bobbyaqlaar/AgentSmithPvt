@@ -2540,6 +2540,25 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/split-cli.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/cli.py",
+    "agentsmith/cli_tenant.py",
+    "agentsmith/cli_scaffold.py",
+    "agentsmith/cli_conformance.py",
+    "agentsmith/cli_parser.py",
+    "agentsmith/test/test_chosen_ides.py",
+    "agentsmith/test/test_cli_layering.py",
+    "scripts/mutation_catalogue.py",
+    "scripts/test/test_trajectory_evals.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/split-llm-gateway.md",
    "type": "design",
    "status": "active",
@@ -3221,6 +3240,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -3576,6 +3599,10 @@
     ],
     [
      13,
+     0
+    ],
+    [
+     14,
      0
     ]
    ],
@@ -4011,6 +4038,10 @@
     [
      11,
      0
+    ],
+    [
+     12,
+     0
     ]
    ],
    "signoff": true
@@ -4249,6 +4280,10 @@
     ],
     [
      18,
+     0
+    ],
+    [
+     19,
      0
     ]
    ],
@@ -4739,6 +4774,10 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     0
     ]
    ],
    "signoff": true
@@ -5009,6 +5048,10 @@
     ],
     [
      49,
+     0
+    ],
+    [
+     50,
      0
     ]
    ],
@@ -5612,6 +5655,10 @@
     [
      17,
      0
+    ],
+    [
+     18,
+     0
     ]
    ],
    "signoff": true
@@ -6065,6 +6112,10 @@
     [
      15,
      0
+    ],
+    [
+     16,
+     0
     ]
    ],
    "signoff": true
@@ -6148,6 +6199,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -6952,6 +7007,10 @@
     [
      14,
      0
+    ],
+    [
+     15,
+     0
     ]
    ],
    "signoff": true
@@ -7346,6 +7405,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/split-cli.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/split-llm-gateway.md",
    "type": "review",
    "passes": [
@@ -7372,6 +7446,10 @@
     [
      6,
      0
+    ],
+    [
+     7,
+     0
     ]
    ],
    "signoff": true
@@ -7390,6 +7468,10 @@
     ],
     [
      3,
+     0
+    ],
+    [
+     4,
      0
     ]
    ],
@@ -7713,6 +7795,10 @@
     [
      9,
      0
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -7838,6 +7924,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -8872,9 +8962,37 @@
   {
    "id": "agentsmith/cli.py",
    "type": "file",
-   "loc": 2111,
+   "loc": 741,
    "in_kg": true,
-   "symbols": 72
+   "symbols": 37
+  },
+  {
+   "id": "agentsmith/cli_conformance.py",
+   "type": "file",
+   "loc": 419,
+   "in_kg": true,
+   "symbols": 17
+  },
+  {
+   "id": "agentsmith/cli_parser.py",
+   "type": "file",
+   "loc": 308,
+   "in_kg": true,
+   "symbols": 5
+  },
+  {
+   "id": "agentsmith/cli_scaffold.py",
+   "type": "file",
+   "loc": 416,
+   "in_kg": true,
+   "symbols": 15
+  },
+  {
+   "id": "agentsmith/cli_tenant.py",
+   "type": "file",
+   "loc": 465,
+   "in_kg": true,
+   "symbols": 11
   },
   {
    "id": "agentsmith/compliance.py",
@@ -9218,6 +9336,13 @@
    "loc": 537,
    "in_kg": true,
    "symbols": 35
+  },
+  {
+   "id": "agentsmith/test/test_cli_layering.py",
+   "type": "test",
+   "loc": 50,
+   "in_kg": true,
+   "symbols": 3
   },
   {
    "id": "agentsmith/test/test_compliance_runtime.py",
@@ -12886,7 +13011,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 356
+   "resolves": 358
   },
   {
    "from": "REQ-B7",
@@ -12921,7 +13046,7 @@
    "to": "agentsmith/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 135
+   "resolves": 140
   },
   {
    "from": "REQ-B9",
@@ -16112,12 +16237,6 @@
   },
   {
    "from": "agentsmith/cli.py",
-   "to": "agentsmith/_stdlib.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/cli.py",
    "to": "agentsmith/adopt.py",
    "type": "imports",
    "kind": "derived"
@@ -16130,19 +16249,31 @@
   },
   {
    "from": "agentsmith/cli.py",
+   "to": "agentsmith/cli_conformance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
+   "to": "agentsmith/cli_parser.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
+   "to": "agentsmith/cli_scaffold.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
+   "to": "agentsmith/cli_tenant.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
    "to": "agentsmith/compliance.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/cli.py",
-   "to": "agentsmith/config.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/cli.py",
-   "to": "agentsmith/conformance.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -16202,12 +16333,6 @@
   },
   {
    "from": "agentsmith/cli.py",
-   "to": "agentsmith/runtime_server.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "agentsmith/cli.py",
    "to": "agentsmith/sync.py",
    "type": "imports",
    "kind": "derived"
@@ -16219,14 +16344,134 @@
    "kind": "derived"
   },
   {
-   "from": "agentsmith/cli.py",
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/cli_scaffold.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/cli_tenant.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/conformance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/ops_contract.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "agentsmith/runtime_server.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_parser.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_parser.py",
+   "to": "agentsmith/cli.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_parser.py",
+   "to": "agentsmith/cli_tenant.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
+   "to": "agentsmith/adopt.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
+   "to": "agentsmith/architectures.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
+   "to": "agentsmith/config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
    "to": "agentsmith/version.py",
    "type": "imports",
    "kind": "derived"
   },
   {
-   "from": "agentsmith/cli.py",
+   "from": "agentsmith/cli_scaffold.py",
    "to": "scripts/gate_ides.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "agentsmith/adopt.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "agentsmith/architectures.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "agentsmith/cli_scaffold.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "agentsmith/machine/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "agentsmith/machine/governance.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -24455,14 +24700,14 @@
  ],
  "summary": {
   "counts": {
-   "file": 319,
-   "test": 243,
+   "file": 323,
+   "test": 244,
    "requirement": 65,
-   "design": 170,
-   "review": 180
+   "design": 171,
+   "review": 181
   },
   "edges": {
-   "imports:derived": 1395,
+   "imports:derived": 1415,
    "evidence:declared": 49,
    "exercises:derived": 523,
    "marks_output:derived": 2
@@ -24505,7 +24750,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 356,
+    "evidence_files": 358,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -24526,10 +24771,10 @@
    },
    "REQ-B9": {
     "title": "Human in the loop",
-    "evidence_files": 333,
+    "evidence_files": 338,
     "designs": null,
-    "code_files": 200,
-    "tests": 148
+    "code_files": 204,
+    "tests": 149
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",
@@ -25246,6 +25491,10 @@
    "templates/onprem-deploy/scripts/up.sh"
   ],
   "files_no_test": [
+   "agentsmith/cli_conformance.py",
+   "agentsmith/cli_parser.py",
+   "agentsmith/cli_scaffold.py",
+   "agentsmith/cli_tenant.py",
    "agentsmith/gateway_budget.py",
    "agentsmith/gateway_provider.py",
    "agentsmith/gateway_registry.py",

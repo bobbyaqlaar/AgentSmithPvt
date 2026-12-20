@@ -33,6 +33,10 @@ Verified `scripts/test/test_telemetry_contract.py` (`37 passed in 8.72s`) and gr
 
 Verified `agentsmith/test/test_framework_version.py` (`25 passed in 0.12s`), `agentsmith/test/test_pg_pool_coverage.py` (`5 passed in 0.04s`), and grepped all remaining `llm_gateway\.py` references across `agentsmith/test/` and `scripts/test/` — no other stale source-reading test exists.
 
+## Pass 7 — findings: 0
+
+Re-reviewed after Phase B Slice 3d (`split-cli`): `agentsmith/cli.py` is a facade over `cli_scaffold.py` ← `cli_tenant.py` ← `cli_conformance.py`/`cli_parser.py`, imports one way (pinned by `agentsmith/test/test_cli_layering.py`). Every subcommand, flag, exit code, signature, re-export and monkeypatch target on `agentsmith.cli` is preserved; the moved `mutation_catalogue.py` entries are re-targeted and caught (116/116 caught across the 10 affected suites). Checked against `docs/review-levers.md`; nothing new in this design's scope. See `.agent-rfc/reviews/split-cli.md`.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — each concern lives in one sibling module (`gateway_{registry,budget,telemetry,provider}.py`) and `extract_error_message()` eliminates duplicated HTTP error-body parsing (`single-source-of-truth`, `no-redundant-artifacts`).

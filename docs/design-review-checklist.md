@@ -29,7 +29,9 @@ new content here — the RULE lives in one place.
    Group 1 and 3 before you create a new file or a new abstraction, Group 8
    for anything that takes outside input, holds a secret, runs a program or
    ships a build, Group 9 for personal or government data, an AI judgement or
-   audit evidence, and Group 10 for any path whose size grows with use.
+   audit evidence, Group 10 for any path whose size grows with use, and
+   Group 11 for any fix of a reported defect and any check, list or derived
+   file.
 3. This is a design aid, not a gate. The gate is
    [`validation-checklist.md`](./validation-checklist.md) and the CI run —
    this document exists so fewer findings reach that stage in the first
@@ -352,6 +354,21 @@ and after; a change justified as faster with no number is a guess.
 - **`index-what-you-filter`** — Every filter, sort and join a screen uses at scale has an index, designed with the query.
 - **`batch-not-one-at-a-time`** — Where users act on many items, design the batch operation and the batch query, not one round trip per item.
 - **`delete-before-optimise`** — The cheapest code is removed code. Delete first, merge repeated definitions second, and tune last, once the tests that would catch a mistake can be trusted.
+
+---
+
+## Group 11 · Invariants, not instances — before you call it a fix
+
+A fix shaped by the reported example is a fix of the instance. Before you call it done:
+
+- **`allow-list-not-deny-list`** — Write the table of cases you model exactly first; make "not in the table" the last line of the function.
+- **`independent-oracle`** — Before the code, name what the test will compare with. If it is your own function, a copy of it, or a value you computed by reading your code, find another.
+- **`generated-not-reported`** — Write the generator's families in the design. Add the reported example to a regression table only after the generator produces it.
+- **`judge-the-ends`** — For each rule that compares before and after, write its two inputs. If one of them is "a commit", "a step" or "an event", it is the wrong input.
+- **`rebuild-dont-add`** — For each file you derive, write the function that builds it from nothing; a cache may hold only what depends on one input's bytes.
+- **`each-entry-mutated`** — For each list the code decides by, plan one mutant per entry and the behavioural test that kills it.
+- **`collected-and-counted`** — New tests go where the CI command looks; stage them before you run; nothing goes below a file's exit.
+- **`claim-names-its-test`** — Draft the changelog bullet with its test beside it. No test, no bullet, or say `no test:` and why.
 
 ---
 

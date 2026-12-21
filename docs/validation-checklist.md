@@ -46,7 +46,9 @@ If the change takes outside input, holds a secret, runs a program or changes a
 build, Group 8 (Security engineering) is walked. If it stores personal or
 government data, makes an AI judgement or produces audit evidence, Group 9
 (Regulation & compliance) is walked. If it adds a path whose size grows with
-use, Group 10 (Code optimisation) is walked.
+use, Group 10 (Code optimisation) is walked. If it fixes a reported defect, or
+adds a check, a list the code decides by or a derived file, Group 11
+(Invariants, not instances) is walked.
 
 ## Step 2 — Testing obligations
 
@@ -111,7 +113,24 @@ discharge them concretely:
 9. **Performance, as measurements** (Group 10): time each changed path at a
    realistic volume, record before and after with the date, and count queries
    where the tooling allows.
-10. **Manual-only levers.** Anything above that cannot be automated here is
+10. **Each invariant has an oracle test over generated cases**
+    (`independent-oracle`, `generated-not-reported`, Group 11).
+11. **Each list the code decides by has one mutant per entry**
+    (`each-entry-mutated`).
+12. **The suite ran on the tree being pushed** (`collected-and-counted`,
+    `run-the-gates-ci-lists`): a one-commit, tagless copy of the staged tree,
+    as CI checks it out. Quote the run's last line. The last command below is
+    AgentSmith's (`python3 -m pytest -q`); a tenant runs its own test command
+    there.
+
+    ```bash
+    T="$(mktemp -d)" && git checkout-index --all --prefix="$T/" && cd "$T" && git init -q -b main && git add -A \
+      && git -c user.name=ci-tree -c user.email=ci-tree@example.invalid commit -q -m ci-tree \
+      && python3 -m pytest -q
+    ```
+13. **Each changelog bullet names the test that proves it**
+    (`claim-names-its-test`).
+14. **Manual-only levers.** Anything above that cannot be automated here is
     listed in the sign-off with how it was checked.
 
 ## Step 3 — Run the gates CI lists, against the state CI will see
@@ -235,6 +254,7 @@ Group 7 · Auth & session integrity    [ ] checked  [ ] n/a  [ ] gap: ____
 Group 8 · Security engineering        [ ] checked  [ ] n/a  [ ] gap: ____
 Group 9 · Regulation & compliance     [ ] checked  [ ] n/a  [ ] gap: ____
 Group 10 · Code optimisation          [ ] checked  [ ] n/a  [ ] gap: ____
+Group 11 · Invariants, not instances  [ ] checked  [ ] n/a  [ ] gap: ____
 
 Defect kind and siblings checked: ____ (what the fix does NOT cover: ____)
 Tests added/updated:      ____
@@ -250,9 +270,10 @@ Gates run locally:         list them, and confirm the tree matches what CI sees
 
 The gate checks only Groups 1–7, and only the fields `Tests added`,
 `Mutation-checked`, `Fixtures re-pinned` and `Gates run`, as listed in
-`templates/agent-rules.yaml`. Groups 8–10 and the other fields are not gate-checked
+`templates/agent-rules.yaml`. Groups 8–11 and the other fields are not gate-checked
 yet: the reviewer checks them and records the result here. That is a declared
-gap until the registry is extended.
+gap; commit B2 of `.agent-rfc/designs/invariants-not-instances.md` is where the
+gate starts to check Groups 8–11.
 
 A gap declared here and never revisited is `backlog-discipline`'s job to
 catch, not this document's — file it, with the trigger that would bring

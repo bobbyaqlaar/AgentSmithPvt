@@ -3428,6 +3428,10 @@
     [
      29,
      0
+    ],
+    [
+     30,
+     0
     ]
    ],
    "signoff": true
@@ -4003,6 +4007,10 @@
     [
      10,
      0
+    ],
+    [
+     11,
+     0
     ]
    ],
    "signoff": true
@@ -4237,6 +4245,10 @@
     ],
     [
      17,
+     0
+    ],
+    [
+     18,
      0
     ]
    ],
@@ -4989,6 +5001,14 @@
     ],
     [
      47,
+     0
+    ],
+    [
+     48,
+     1
+    ],
+    [
+     49,
      0
     ]
    ],
@@ -6041,6 +6061,10 @@
     [
      14,
      0
+    ],
+    [
+     15,
+     0
     ]
    ],
    "signoff": true
@@ -6923,6 +6947,10 @@
     ],
     [
      13,
+     0
+    ],
+    [
+     14,
      0
     ]
    ],
@@ -11945,9 +11973,9 @@
   {
    "id": "scripts/test/test_generate_ide_config_governance.py",
    "type": "test",
-   "loc": 139,
+   "loc": 178,
    "in_kg": true,
-   "symbols": 7
+   "symbols": 9
   },
   {
    "id": "scripts/test/test_gha_expression.py",

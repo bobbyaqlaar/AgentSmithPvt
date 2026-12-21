@@ -57,6 +57,45 @@ def test_every_ide_rule_file_tells_the_agent_to_ask_before_deviating(name):
     assert "## Pillars" in text or "`## Pillars`" in text, name
 
 
+# The design-start block and the four pillars carry the invariants
+# (.agent-rfc/designs/invariants-not-instances.md, B1 and B4). Expected text is written
+# here, not read back from agent-rules.yaml, so dropping it from the yaml fails the test.
+_INVARIANT_TARGETS = {
+    **RENDERERS,
+    "efficiency_stack skill": lambda: generate._render_skill(
+        next(s for s in RULES["skills"] if s["id"] == "efficiency_stack"), RULES, CTX),
+}
+
+
+@pytest.mark.parametrize("name", sorted(_INVARIANT_TARGETS))
+def test_every_ide_rule_file_names_the_invariants_section(name):
+    text = _INVARIANT_TARGETS[name]()
+    assert "## Invariants" in text, name
+    assert "independent oracle" in text, name
+
+
+_APPENDED = {
+    4: "Test the property, not the reported example: expected values come from an oracle that "
+       "shares no code with the fix, over generated cases. A list is mutation-checked one entry "
+       "at a time. Tests run on the tree that will be pushed, and every claim names its test.",
+    13: "Every route to a verdict calls one rule, judged on the state before and the state after, "
+        "never step by step. A check never compares a result with the path that produced it.",
+    14: "A derived file is rebuilt from nothing, never added to, holds no clock value, and is "
+        "checked against a from-nothing build.",
+    15: "Answer definitely only from a closed list of cases modelled exactly; everything else is "
+        "unknown by default, never by a list of exceptions.",
+}
+
+
+@pytest.mark.parametrize("pillar", sorted(_APPENDED))
+def test_the_four_pillars_carry_the_invariants(pillar):
+    registry = json.loads(generate.render_registry(RULES))
+    rule = next(p["rule"] for p in registry["pillars"] if p["id"] == pillar)
+    assert rule.endswith(_APPENDED[pillar]), pillar
+    for name in (".cursorrules", "AGENTS.md", "GEMINI.md"):
+        assert _APPENDED[pillar] in " ".join(RENDERERS[name]().split()), (pillar, name)
+
+
 def test_an_antigravity_skill_that_covers_the_design_pillar_carries_it_too():
     skill = next(s for s in RULES["skills"] if 1 in (s.get("pillars") or []))
     text = generate._render_skill(skill, RULES, CTX)

@@ -2612,6 +2612,21 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/stale-cli-comments.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "contract/intake/v1/record.schema.json",
+    ".githooks/process-gate",
+    "scripts/test/test_workflow_template_wiring.py",
+    "scripts/security/runners/delegating.py",
+    "scripts/test/test_cli_symbol_homes.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/stream-release-and-lockout.md",
    "type": "design",
    "status": "active",
@@ -7516,6 +7531,21 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/stale-cli-comments.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/stream-release-and-lockout.md",
    "type": "review",
    "passes": [
@@ -11827,6 +11857,13 @@
    "symbols": 16
   },
   {
+   "id": "scripts/test/test_cli_symbol_homes.py",
+   "type": "test",
+   "loc": 100,
+   "in_kg": true,
+   "symbols": 7
+  },
+  {
    "id": "scripts/test/test_compliance_checks.py",
    "type": "test",
    "loc": 855,
@@ -13022,7 +13059,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 358
+   "resolves": 360
   },
   {
    "from": "REQ-B7",
@@ -24712,10 +24749,10 @@
  "summary": {
   "counts": {
    "file": 323,
-   "test": 244,
+   "test": 245,
    "requirement": 65,
-   "design": 171,
-   "review": 181
+   "design": 172,
+   "review": 182
   },
   "edges": {
    "imports:derived": 1415,
@@ -24761,7 +24798,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 358,
+    "evidence_files": 360,
     "designs": null,
     "code_files": 0,
     "tests": 0

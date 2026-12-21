@@ -12662,6 +12662,37 @@
       "pillar": null,
       "created_at": "2026-12-20T20:18:50Z",
       "id": "rfc:reviews/split-cli.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_defined",
+        "_homes",
+        "_tracked_text",
+        "stale_pointers",
+        "test_the_oracle_sees_the_split",
+        "test_the_mention_reader_finds_each_form",
+        "test_no_file_names_cli_py_as_home_of_a_moved_symbol"
+      ],
+      "last_modified": "2026-12-21T19:23:15Z",
+      "id": "scripts/test/test_cli_symbol_homes.py"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Point stale `agentsmith/cli.py` pointers at the sibling that defines the symbol",
+      "source_file": ".agent-rfc/designs/stale-cli-comments.md",
+      "pillar": null,
+      "created_at": "2026-12-21T19:23:32Z",
+      "id": "rfc:designs/stale-cli-comments.md"
+    },
+    {
+      "node_type": "Guardrail",
+      "title": "Review \u2014 Point stale `agentsmith/cli.py` pointers at the sibling that defines the symbol",
+      "source_file": ".agent-rfc/reviews/stale-cli-comments.md",
+      "pillar": null,
+      "created_at": "2026-12-21T19:24:55Z",
+      "id": "rfc:reviews/stale-cli-comments.md"
     }
   ],
   "edges": [

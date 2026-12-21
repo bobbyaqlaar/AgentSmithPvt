@@ -97,7 +97,7 @@ def self_correction(control: ControlSpec, ctx: dict[str, Any]) -> ControlResult:
 
     Was bound to scripts/test/test_workflow_template_wiring.py — a check of
     workflow YAML consistency (callee references, the hooks/post-checkout
-    array matching agentsmith/cli.py's WORKFLOWS), unrelated to self-correction
+    array matching agentsmith/cli_tenant.py's WORKFLOWS), unrelated to self-correction
     and, being framework-provisioning-relative, unable to even resolve in a
     tenant (it reads workflow-templates/ and hooks/ off its own REPO,
     file-relative — those don't exist in a tenant either). Found while

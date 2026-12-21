@@ -10,6 +10,9 @@ scope:
   - agentsmith/test/test_cli_layering.py
   - scripts/mutation_catalogue.py
   - scripts/test/test_trajectory_evals.py
+  - portal/test/catalogs.test.ts
+  - portal/test/intakes.test.ts
+  - portal/lib/intakeCatalog.ts
   - .agent-rfc/fixtures/knowledge_graph.json
   - .agent-rfc/fixtures/trace_graph.json
 ---

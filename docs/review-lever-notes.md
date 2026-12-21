@@ -778,3 +778,57 @@ the defect in its place.
 **Why.** Tuning code that should not exist spends effort on nothing, and shortening it before the tests can catch a mistake risks breaking it silently.
 
 *Not yet caught. `(unevidenced)`.*
+
+## Group 11 · Invariants, not instances
+
+From the fourth review pass on release 4.1.0 (findings P4-R1 to P4-R13), designed in
+`.agent-rfc/designs/invariants-not-instances.md`. Four passes found the same defect classes because each fix and
+its test were shaped by the example in the report.
+
+### `allow-list-not-deny-list` — Model a closed list; everything else is unknown
+
+**Why.** An evaluator that returns a definite value for an operation it does not model exactly judges a guard an outsider can pass as restrictive. Refusing the reported spelling leaves the next one open.
+
+*Caught: P4-R1 (`!success()` read as a guard) and P4-R2 (six type coercions the guard evaluator modelled wrongly), after R9 and P3-R1 had each refused only the spellings reported to them.*
+
+### `independent-oracle` — Compare with something that shares no code with the fix
+
+**Why.** A check that compares a result with the path that produced it agrees with every defect in that path.
+
+*Caught: P4-R8, 94 stale knowledge-graph edges that `--check-kg` passed, because it compared the graph with what the same incremental builder adds.*
+
+### `generated-not-reported` — The reported example is an output of the generator, not the test
+
+**Why.** A test that contains the string from the review proves that string; the next spelling passes it.
+
+*Caught: P4-R12, mutants that survived the third pass's fixes because their tests were the reported cases (the role mutants, the computed index, two import forms).*
+
+### `judge-the-ends` — A before-and-after rule reads the two ends
+
+**Why.** A verdict built step by step from commits never sees a change that no listed commit carries.
+
+*Caught: P4-R4, a weakening made inside a merge commit, which CI's per-commit verdict skipped while the hook would have refused it.*
+
+### `rebuild-dont-add` — A derived file is built from nothing, and checked against such a build
+
+**Why.** Edges that are only ever added outlive the code that made them, and clock values make two correct builds differ.
+
+*Caught: P4-R8 (stale edges never removed) and P4-R11 (file times in the committed graph, and a check that rewrote them).*
+
+### `each-entry-mutated` — One mutant per entry of a list the code decides by
+
+**Why.** "The list was mutation-checked" with one entry mutated says nothing about the others; deleting any of them goes unseen.
+
+*Caught: the third-pass review record called "the untrusted roles" mutation-checked when one of six had a mutant; the other role mutants survived (P4-R12, P4-R13).*
+
+### `collected-and-counted` — Every test written is collected by the command CI runs
+
+**Why.** A test after a runner's exit, under a duplicate name or in an untracked file passes locally by never running.
+
+*Caught: a portal test appended after `process.exit`, which never ran; and P4-R10, a test that passed only in a full local clone because it needed a tag CI does not fetch.*
+
+### `claim-names-its-test` — A claim names the test that proves it
+
+**Why.** A gate that checks a record exists, not what it claims, lets a wrong statement ship with a green check.
+
+*Caught: P4-R13, three CHANGELOG statements about gate behaviour that no test proved and that were wrong.*

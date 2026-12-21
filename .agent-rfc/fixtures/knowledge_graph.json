@@ -5336,13 +5336,15 @@
       "symbols": [
         "test_the_rules_source_states_the_design_start_block",
         "test_every_ide_rule_file_tells_the_agent_to_ask_before_deviating",
+        "test_every_ide_rule_file_names_the_invariants_section",
+        "test_the_four_pillars_carry_the_invariants",
         "test_an_antigravity_skill_that_covers_the_design_pillar_carries_it_too",
         "test_write_regenerates_a_tracked_rule_file_and_check_only_sees_the_drift",
         "test_a_repos_own_notes_and_test_command_ride_in_every_generated_file",
         "test_the_generator_reads_the_tenants_own_declaration",
         "run"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-21T04:21:29Z",
       "id": "scripts/test/test_generate_ide_config_governance.py"
     },
     {

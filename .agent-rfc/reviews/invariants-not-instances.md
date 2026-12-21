@@ -547,7 +547,7 @@ Gates run: the gate's design check (`active_designs`: no errors); `verify_system
 
 Levers reviewed: `fix-the-class-not-the-case`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `rebuild-dont-add`, `each-entry-mutated`, `collected-and-counted`, `claim-names-its-test`, `grep-for-siblings`, `gate-integrity`, `identity-not-label`, `outage-is-not-a-finding`
 
-KG query: kg:07cf56db021e
+The scope hash this sign-off carried was `kg:07cf56db021e`; the gate reads the record's first `KG query:` line, so the current one is in the last sign-off below.
 
 ## Pass 36 — findings: 0
 
@@ -596,3 +596,82 @@ Re-checked for Slice 3b (`split-mutation-check`): `Mutation`, `Suite`, and `CATA
 ## Pass 47 — findings: 0
 
 Re-reviewed scripts/test/test_telemetry_contract.py after Slice 3c (`split-llm-gateway`): module decomposition preserves all public symbols, re-exports, telemetry/span attributes, kill-switch and egress invariants, `REVIEWED_DYNAMIC` inventory, and `mutation_catalogue.py` targets (`degraded_defaults` 12/12 + `ops_contract` 7/7 caught). See `.agent-rfc/reviews/split-llm-gateway.md`.
+
+## Pass 48 — findings: 1
+
+Commit B1 of this design (`docs(rules): four pillars and a lever group carry the invariants`, Phase B burn-down
+`s44`), built on `main` `55c0bbd` on 2026-12-21. The owner re-sequenced the build on 2026-12-21: PR-1's B1 and B2 had
+not been built (#121 carried the design only), and A2 and A1 need B2's `test_id_resolves` and `Ran on:` parse, so B1
+is built first and B2, A6, A7, A1 and A2 follow, one session each. Reviewed against `docs/review-levers.md` over the
+staged diff: `templates/agent-rules.yaml` (1.1.0; P4, P13, P14, P15 design questions and appended rule sentences,
+word for word from "B1 — The text"; the `design_start` line), `templates/governance.json` (regenerated with
+`generate-ide-config.py --registry`; `--check-only` passes), Group 11 in `docs/review-levers.md`,
+`docs/review-lever-notes.md` and `docs/design-review-checklist.md`, `docs/validation-checklist.md`, the two render
+tests, `docs/DESIGN.md` and `CHANGELOG.md`.
+
+Three places where the design's text had gone stale since c7da273, each resolved so that every statement is true at
+this commit (the owner set these defaults through the session that started this one and can override them):
+1. **Step 2 numbering.** The design says Step 2 "gains items 5–8"; `143ac82` since filled 5–10. The four items are
+   10–13, and "Manual-only levers" moves to 14.
+2. **`agentsmith gate tree` does not exist yet** (B3's verb; `scripts/ci_tree.py` is A1). Item 12 prints the
+   hand-typed export from "Order of work" instead (`runnable-docs`); switching it to `agentsmith gate tree` is B3's.
+3. **"Groups 8–11 are checked by the gate where `invariants` is on" is false until B2** builds that check
+   (`docs-match-behaviour`). It is left out of B1 and goes in with B2. With it, the Step 4 `Oracle:` and `Ran on:`
+   lines go to B2 too, which parses them. Step 4 gains only the Group 11 line here, and the existing "not
+   gate-checked" paragraph now says Groups 8–11 and names B2.
+A fourth of the same kind: item 13 says each changelog bullet "names the test that proves it" rather than "has its
+`## Claims` line", since the `## Claims` section is A2's and does not exist yet.
+
+Finding 1 (`runnable-docs`, `environment-parity`): `docs/validation-checklist.md` is vendored into tenants
+(`scripts/test/test_design_and_validation_docs.py::test_installer_vendors_the_two_docs`), and item 12's export ends in
+AgentSmith's `python3 -m pytest -q` without saying so; a tenant on another stack would run the wrong command. Fixed:
+the item names it as AgentSmith's command and tells a tenant to run its own there.
+
+Checked and clean:
+- `prove-it-fails-first`, `each-entry-mutated`: both new tests fail on `origin/main`'s `agent-rules.yaml` (10 of 10
+  failed). Each mutant the design names was applied by hand to the yaml and killed: the `design_start` line removed
+  (6 failed: the five rule files and the `efficiency_stack` skill); each of the four appended sentences removed in turn
+  (1 failed each).
+- `independent-oracle`: the expected sentences are written in the test, never read back from the yaml; the registry
+  and three rendered rule files are each checked.
+- `grep-for-siblings`: no other tracked file holds the old P4, P14 or P15 questions (`git grep`); `governance.json` is
+  the only compiled copy, and `generate-ide-config.py --registry --check-only` pins it. `docs/DESIGN.md`'s
+  "(6 groups)" was stale since Groups 7–10 and now says 11.
+- `minimal-host-dependency`, budget: the largest rendered rule file is `GEMINI.md` at 2,831 of 3,000 estimated tokens
+  (2,607 before; +224, as the design estimated); `scripts/test/test_context_budget.py` passes and its limits are
+  unchanged.
+- `declared-vs-enforced`: nothing reads the `## Invariants` section yet; the CHANGELOG bullet says so and names B2.
+- The lever slugs are 8 new and none collides with the 105 existing (`test_lever_notes.py`,
+  `test_lever_references.py`, `test_design_and_validation_docs.py` pass).
+
+## Pass 49 — findings: 0
+
+Re-read the fixed item 12 and the whole staged diff after Pass 48's fix. Nothing new.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one source (`templates/agent-rules.yaml`) renders every rule file and `governance.json`; the export command is the design's own, not a second variant.
+Group 2 · Quality / safety — [x] checked — no runtime code changes; the yaml still parses with the generator's loader and `--check-only` passes.
+Group 3 · Architecture / hygiene — [x] checked — no pillar added (a new pillar would refuse every tenant's active designs); docs say only what is true at this commit.
+Group 4 · Process — [x] checked — built in the owner's re-sequenced order (B1 first); the stale design text resolved by named defaults, recorded in Pass 48.
+Group 5 · Intuitive UI — [x] n/a — no screen.
+Group 6 · Signal integrity — [x] checked — the render tests fail on `main` and on each mutant; nothing claims enforcement before B2.
+Group 7 · Auth & session integrity — [x] n/a — no session or credential.
+Group 8 · Security engineering — [x] n/a — no input, secret, subprocess or build change.
+Group 9 · Regulation & compliance — [x] n/a — no data, evidence or AI judgement change.
+Group 10 · Code optimisation — [x] checked — rule-file size measured: 2,831 of 3,000 tokens in the largest file.
+Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (expected text in the test), `each-entry-mutated` (one mutant per appended sentence and the design-start line), `claim-names-its-test` (each CHANGELOG claim names its test).
+
+Defect kind and siblings checked: rule text that no rendered file carries; every renderer (five rule files, the `efficiency_stack` skill, the registry) checked; no other copy of the old questions in the tree.
+Tests added: `scripts/test/test_generate_ide_config_governance.py::test_every_ide_rule_file_names_the_invariants_section` (6 cases), `::test_the_four_pillars_carry_the_invariants` (4 cases).
+Reproduced before fixing: yes — both tests fail on `origin/main`'s yaml (10 failed).
+Mutation-checked: yes — five hand mutants on the yaml, each killed (Pass 48); `scripts/mutation_check.py --allow-dirty tenant_adopt` (the one suite whose files this commit touches, `templates/governance.json`): 18 mutations, all caught.
+Fixtures re-pinned: `templates/governance.json` (regenerated); `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` rebuilt with unchanged nodes' timestamps kept.
+Performance measured: n/a — documentation and rules text; rule-file token size measured above.
+Security gates: `ruff check .` and pinned `mypy` on the staged tree.
+Compliance evidence: n/a.
+Manual-only levers: `runnable-docs` — the item 12 export was run as printed on this commit's staged tree for the full suite.
+Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Step 2 item 12's command, as printed); `ruff check .` (0.15.20); `mypy` (1.14.1, `requirements-lint.txt`); `generate-ide-config.py --registry --check-only`; `trace_graph.py --check`; `verify_system.py --check-kg`; the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it
+Ran on: n/a — ci_tree.py arrives in A1
+
+KG query: kg:aa59a2ed96ba

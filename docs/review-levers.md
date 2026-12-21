@@ -155,3 +155,16 @@ Optimisation means less code and less work, never cleverness. A change justified
 - `index-what-you-filter` — **(2026-11-19, unevidenced)** Every filter, sort and join a screen uses at scale has an index, designed together with the query.
 - `batch-not-one-at-a-time` — **(2026-11-19, unevidenced)** Where users act on many items, design the batch operation and the batch query, not one round trip per item.
 - `delete-before-optimise` — **(2026-11-19, unevidenced)** The cheapest code is removed code. Delete first, merge repeated definitions second, and tune last, once the tests that would catch a mistake can be trusted.
+
+## 11 · Invariants, not instances **(+ new group, 2026-11-15, from the 4.1.0 review)**
+
+A fix shaped by the reported example lets the next spelling, route or case through. Each lever here asks for the property, the thing that checks it, and the gate that holds it.
+
+- `allow-list-not-deny-list` — **(2026-11-15)** A definite answer comes only from a closed list of cases modelled exactly; everything else falls through to unknown or refused. A list of exceptions is the next bypass.
+- `independent-oracle` — **(2026-11-15)** What a test or check compares with shares no code and no path with the thing checked.
+- `generated-not-reported` — **(2026-11-15)** Cases come from a generator that names its families; the reported example must be one of its outputs, never the test.
+- `judge-the-ends` — **(2026-11-15)** A before-and-after rule reads the state before and the state after; no step in between changes the verdict.
+- `rebuild-dont-add` — **(2026-11-15)** A derived file is rebuilt from nothing and compared with a from-nothing build; it holds no clock value.
+- `each-entry-mutated` — **(2026-11-15)** "The list was checked" means one mutant per entry, each killed by a behavioural test.
+- `collected-and-counted` — **(2026-11-15)** Every test function written is collected and run by the command CI runs; nothing sits after an exit, under a duplicate name, or untracked.
+- `claim-names-its-test` — **(2026-11-15)** Every sentence about behaviour in a changelog or record names the test that proves it; a count names the command that printed it.

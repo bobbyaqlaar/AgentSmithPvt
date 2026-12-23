@@ -807,8 +807,15 @@
         "_detail",
         "check_pillars",
         "check_evidence",
+        "check_invariants",
+        "test_id_resolves",
         "_signoff_section",
+        "_last_signoff_section",
+        "_group_problem",
+        "_field",
         "check_signoff",
+        "_oracle_problems",
+        "check_gated_signoff",
         "_one_entry_per_path",
         "_a_rule",
         "_one_source",
@@ -816,7 +823,7 @@
         "merged",
         "pillar_ids"
       ],
-      "last_modified": "2026-12-17T23:00:20Z",
+      "last_modified": "2026-12-23T19:07:58Z",
       "id": "scripts/gate_models.py"
     },
     {
@@ -1141,8 +1148,10 @@
         "_remember_session",
         "_context_note",
         "cmd_stop",
+        "_design_sections",
         "_session_start_rules",
         "_session_start_kg_line",
+        "_listed_design",
         "_session_start_lines",
         "cmd_session_start",
         "_traced",
@@ -1155,7 +1164,7 @@
         "main",
         "_warn"
       ],
-      "last_modified": "2026-12-18T20:00:19Z",
+      "last_modified": "2026-12-23T19:07:58Z",
       "id": "scripts/process_gate.py"
     },
     {
@@ -12372,9 +12381,14 @@
         "front_matter",
         "_section",
         "evidence_problems",
+        "invariants_findings",
+        "invariants_notes",
         "check_design",
         "design_scope",
+        "signoff_additions",
         "check_review",
+        "signoff_notes",
+        "kg_query",
         "load_approvals",
         "trailer",
         "resolve_record",
@@ -12396,7 +12410,7 @@
         "_verdict",
         "checked"
       ],
-      "last_modified": "2026-12-19T08:58:04Z",
+      "last_modified": "2026-12-23T19:07:58Z",
       "id": "scripts/gate_records.py"
     },
     {
@@ -12693,6 +12707,47 @@
       "pillar": null,
       "created_at": "2026-12-21T19:24:55Z",
       "id": "rfc:reviews/stale-cli-comments.md"
+    },
+    {
+      "node_type": "CodebaseFile",
+      "language": "python",
+      "symbols": [
+        "_with_section",
+        "_design_errors",
+        "test_a_complete_section_passes",
+        "test_each_fault_is_named",
+        "test_none_with_a_reason_is_accepted_and_listed",
+        "test_the_skeleton_is_refused_until_answered",
+        "test_the_scaffold_design_passes_under_enforce",
+        "test_the_mode_defaults_to_off_and_an_unknown_mode_is_a_config_problem",
+        "test_agentsmith_enforces_its_own_invariants",
+        "test_a_design_without_the_section_is_refused_only_under_enforce",
+        "_gated_lines",
+        "_review",
+        "read",
+        "_review_errors",
+        "test_the_signoff_additions_are_asked_only_where_the_mode_is_on",
+        "test_each_gated_group_is_checked_as_groups_1_to_7_are",
+        "test_ran_on_is_parsed",
+        "test_an_oracle_id_that_does_not_resolve_is_refused",
+        "test_test_id_resolves_reads_the_commit_not_the_path",
+        "test_an_oracle_id_outside_the_repository_never_resolves",
+        "_two_signoffs",
+        "test_the_last_signoff_is_read_for_the_new_lines",
+        "test_the_dev_record_says_signed_off_as_the_gate_does",
+        "_repo",
+        "_sweep",
+        "test_each_mode_on_each_route",
+        "test_a_repository_without_the_key_is_judged_as_before",
+        "test_session_start_names_the_section_where_the_mode_is_on",
+        "test_a_field_is_its_line_or_the_list_below_it_never_the_next_field",
+        "test_the_stop_gate_reads_the_last_signoff_under_the_mode",
+        "test_the_dev_record_judges_the_review_by_the_commits_mode",
+        "test_a_seven_group_signoff_on_the_commit_routes",
+        "anything"
+      ],
+      "last_modified": "2026-12-23T19:07:58Z",
+      "id": "scripts/test/test_invariants_section.py"
     }
   ],
   "edges": [
@@ -19770,6 +19825,51 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli_parser.py",
       "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/local_knowledge_graph.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "agentsmith/architectures.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "agentsmith/machine/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "agentsmith/machine/governance.py"
     }
   ]
 }

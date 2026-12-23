@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - .github/scratch-tenants/build.sh
   - .github/scratch-tenants/date-fixtures.sh

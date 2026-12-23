@@ -115,6 +115,9 @@ def _document(data: dict, key: str, default: str) -> str:
     return f"{FRAMEWORK_PREFIX}{PROVIDER_DOCUMENTS[key]}" if value == PROVIDER_VALUE else value
 
 
+MODES = ("off", "report", "enforce")
+
+
 class Config:
     """A repo's declaration of what the gates cover (`CONFIG`)."""
 
@@ -151,6 +154,11 @@ class Config:
         # graph computes it. Same three modes and the same reason as the two
         # above: this file is read at the commit being checked.
         self.kg_mode: str = str(data.get("knowledge_graph") or "off")
+        # Whether a design states its invariants and a review's last sign-off
+        # carries Groups 8–11 with `Oracle:` and `Ran on:` (gate_models,
+        # .agent-rfc/designs/invariants-not-instances.md B2). Read at the
+        # commit, so history is judged by the rule of its day; absent is "off".
+        self.invariants_mode: str = str(data.get("invariants") or "off")
         # The commit checks the machine-wide hooks made (gate_guardrails.py):
         # "on" unless a repo says otherwise, as the hooks were wherever they ran.
         self.guardrails_mode: str = str(data.get("commit_guardrails") or "on")
@@ -171,6 +179,9 @@ class Config:
             errors.append(f"{CONFIG} must gate itself, or the gates can be switched off unreviewed")
         if self.guardrails_mode not in ("on", "off"):
             errors.append(f"{CONFIG} 'commit_guardrails' is {self.guardrails_mode!r}, not \"on\" or \"off\"")
+        if self.invariants_mode not in MODES:
+            # Fail closed: a mistyped mode would otherwise read as "off".
+            errors.append(f"{CONFIG} 'invariants' is {self.invariants_mode!r}, not one of {', '.join(MODES)}")
         if self.changelog_file and not self.changelog_paths:
             errors.append(f"{CONFIG} names a changelog file but no paths that require it")
         errors.extend(f"{CONFIG} {problem}" for problem in self.pillar_problems)

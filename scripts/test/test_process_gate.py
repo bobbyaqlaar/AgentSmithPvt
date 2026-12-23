@@ -47,6 +47,9 @@ FIXTURE_CONFIG["knowledge_graph"] = "off"
 # — every stop and sweep in these tests would block on documents they are not
 # about. test_gate_artifacts.py sets the mode each of its tests needs.
 FIXTURE_CONFIG["artifacts"] = "report"
+# And `invariants` off: these fixture designs and reviews predate the section
+# and the sign-off additions; test_invariants_section.py sets the mode it needs.
+FIXTURE_CONFIG["invariants"] = "off"
 AGENTSMITH = pg.Config(dict(FIXTURE_CONFIG))
 REGISTRY = AGENTSMITH.load_registry(lambda _p: None)[0]
 DESIGN_PILLARS = ", ".join(f"P{p.id}" for p in REGISTRY.pillars if "design" in p.check)

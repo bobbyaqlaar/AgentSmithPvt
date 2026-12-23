@@ -25,6 +25,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 __all__ = [
+    "GATED_SIGNOFF",
     "RECORD_LIMITS",
     "AgencyManifest",
     "Allowance",
@@ -72,10 +73,13 @@ __all__ = [
     "ValidationError",
     "check_approvals",
     "check_evidence",
+    "check_gated_signoff",
+    "check_invariants",
     "check_pillars",
     "check_signoff",
     "parse_approvals",
     "parse_deviations",
+    "test_id_resolves",
 ]
 
 APPROVALS_FILE = ".agenticframework/approvals.jsonl"
@@ -1113,12 +1117,172 @@ def check_evidence(section: str, resolve) -> list[str]:
     return errors
 
 
+# ── ## Invariants ────────────────────────────────────────────────────────────
+#
+# A design states the properties its change keeps, each with the oracle a test
+# compares with, the case families it generates and the gate that fails when it
+# is skipped (.agent-rfc/designs/invariants-not-instances.md, B1 and B2). Read
+# only where a repository's `invariants` mode is on; the section is not in the
+# provider's `design_sections`, so a new requirement never refuses every
+# tenant's active designs at once.
+
+INVARIANT_PARTS = ("oracle", "cases", "enforcement")
+_INVARIANT = re.compile(r"^- I(\d+) — (\S.*)$")
+_INVARIANT_PART = re.compile(r"^  - (oracle|cases|enforcement): (\S.*)$")
+_NO_INVARIANTS = re.compile(r"^none — (\S.*)$")
+# Answers that name nothing. A `cases:` part may not be the example that was
+# reported; no part may be a placeholder.
+_EMPTY_ANSWERS = ("n/a", "none", "todo")
+_REPORTED_EXAMPLE = ("the reported example", "the example", *_EMPTY_ANSWERS)
+
+
+def check_invariants(section: str | None) -> tuple[list[str], list[str]]:
+    """-> (errors, notes). The '## Invariants' section of a design.
+
+    Each error names the item it is about. `none — <why>` is a note, so CI
+    lists it as it lists `n/a` escapes."""
+    if section is None:
+        return ["has no '## Invariants' section — state each invariant with its oracle, generated cases "
+                "and enforcement, or the one line `none — <why>`"], []
+    errors: list[str] = []
+    notes: list[str] = []
+    items: list[tuple[int, dict[str, int]]] = []
+    nones: list[str] = []
+    for raw in section.splitlines():
+        line = raw.rstrip()
+        item, part, none = _INVARIANT.match(line), _INVARIANT_PART.match(line), _NO_INVARIANTS.match(line)
+        if item:
+            items.append((int(item.group(1)), {}))
+        elif part:
+            if not items:
+                errors.append(f"'{part.group(1)}:' belongs to no item — put it under '- I<n> — <property>'")
+                continue
+            number, parts = items[-1]
+            kind, text = part.group(1), part.group(2).strip().lower()
+            parts[kind] = parts.get(kind, 0) + 1
+            if (kind == "cases" and text in _REPORTED_EXAMPLE) or text in _EMPTY_ANSWERS:
+                errors.append(f"I{number} {kind}: {part.group(2).strip()!r} names nothing — "
+                              + ("name the generator's case families, not the reported example"
+                                 if kind == "cases" else f"say what the {kind} is"))
+        elif none:
+            nones.append(none.group(1))
+        elif line.startswith(("- ", "  - ")):
+            # Meant as an item or a part and mistyped: named, never dropped.
+            errors.append("this line did not parse as an invariant — it must be '- I<n> — <property>' or "
+                          f"'  - oracle|cases|enforcement: <text>': {line.strip()!r}")
+    if items and nones:
+        errors.append("has both invariants and a `none — <why>` line — keep one")
+    elif not items and not nones:
+        errors.append("states no invariant — write '- I1 — <property>' with its oracle, cases and "
+                      "enforcement, or the one line `none — <why>`")
+    numbers = [n for n, _ in items]
+    if numbers != list(range(1, len(numbers) + 1)):
+        errors.append(f"invariants are numbered {['I%d' % n for n in numbers]}, expected I1..I{len(numbers)} in order")
+    for number, parts in items:
+        for kind in INVARIANT_PARTS:
+            if parts.get(kind, 0) == 0:
+                errors.append(f"I{number} has no '{kind}:' part")
+            elif parts[kind] > 1:
+                errors.append(f"I{number} has '{kind}:' {parts[kind]} times — once each")
+    notes.extend(f"invariants: none — {why}" for why in nones)
+    return errors, notes
+
+
+# ── Test ids ─────────────────────────────────────────────────────────────────
+
+
+def test_id_resolves(test_id: str, read) -> bool:
+    """Whether `<path>::<name>` names a test the commit carries. The one
+    resolver for the sign-off's `Oracle:` line and, from A2, for claims.
+
+    A `.py` path must define `<name>` (`def <name>(`); any other path must hold
+    the string `"<name>"`, as a TypeScript test's title does. The name is the
+    last `::` segment, without a parametrize id (`[case]`). It proves the test
+    exists, not that it proves anything: a reviewer reads the pair."""
+    path, sep, rest = test_id.partition("::")
+    if not sep or not path or not rest:
+        return False
+    if path.startswith(("/", "\\")) or ".." in re.split(r"[/\\]", path):
+        # A path inside the repository only: the working-tree reader (the stop
+        # route) would read outside it, where the commit's reader cannot.
+        return False
+    name = re.sub(r"\[.*\]$", "", rest.rsplit("::", 1)[-1])
+    if not name:
+        return False
+    text = read(path)
+    if text is None:
+        return False
+    if path.endswith(".py"):
+        return re.search(rf"\bdef {re.escape(name)}\(", text) is not None
+    return f'"{name}"' in text
+
+
+test_id_resolves.__test__ = False  # type: ignore[attr-defined]  # a gate function, not a pytest test
+
+
 # ── ## Sign-off ──────────────────────────────────────────────────────────────
 
 
+_SIGNOFF = re.compile(r"^## Sign-off\b.*?$(.*?)(?=^## |\Z)", re.M | re.S)
+
+
 def _signoff_section(text: str) -> str | None:
-    match = re.search(r"^## Sign-off\b.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    match = _SIGNOFF.search(text)
     return match.group(1) if match else None
+
+
+def _last_signoff_section(text: str) -> str | None:
+    """The last '## Sign-off'. A record holds one per batch of passes; what
+    changes per commit (`Mutation-checked:`, `KG query:`, Groups 8–11,
+    `Oracle:`, `Ran on:`) is read from the newest."""
+    found = _SIGNOFF.findall(text)
+    return found[-1] if found else None
+
+
+# Read from the last sign-off; every other field from the first, as before.
+LAST_SIGNOFF_FIELDS = ("Mutation-checked",)
+# Groups the gate checks where a repository's `invariants` mode is on, numbered
+# on from the registry's groups (8–11 with the provider's seven). A constant,
+# not the registry: a new group there would refuse every tenant's next review
+# (owner, 2026-11-23, decisions 14 and 15). The names are for messages only.
+GATED_SIGNOFF: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("Security engineering", ()),
+    ("Regulation & compliance", ()),
+    ("Code optimisation", ()),
+    ("Invariants, not instances", ("Oracle", "Ran on")),
+)
+# `ci-tree <12 hex> <kind> <n or all> exit 0`, the line scripts/ci_tree.py
+# prints last (A1). B2 parses it; A1 compares the digest with the tree's.
+_RAN_ON = re.compile(r"^ci-tree [0-9a-f]{12} (?:full|run|collect) (?:\d+|all) exit 0$")
+_NOT_APPLICABLE = re.compile(r"^n/a\s*[—–-]\s*(\S.*)$", re.I)
+_TEST_ID = re.compile(r"`([^`]+)`")
+
+
+def _group_problem(section: str, number: int, group: str) -> str | None:
+    line = re.search(rf"^\s*Group {number}\b.*$", section, re.M)
+    if not line:
+        return f"sign-off has no line for Group {number} · {group}"
+    marked = re.findall(r"\[x\]\s*(checked|n/a|gap)\b\s*[:—–-]?\s*([^\[]*)", line.group(0), re.I)
+    if len(marked) != 1:
+        return f"sign-off Group {number} · {group} must mark exactly one of checked / n/a / gap"
+    verdict, reason = marked[0][0].lower(), marked[0][1].strip()
+    if verdict != "checked" and (not reason or set(reason) <= set("_ ")):
+        return f"sign-off Group {number} · {group} is {verdict} without saying why"
+    return None
+
+
+def _field(section: str, field: str) -> str | None:
+    """The field's value: the rest of its line, or, when that is empty, the
+    bullet list that follows it (`Gates run:` then `- the full suite`). Never
+    the next field: a blank `Mutation-checked:` above `Fixtures re-pinned: n/a`
+    once read `n/a` as its value."""
+    line = re.search(rf"^[ \t]*{re.escape(field)}[^:\n]*:[ \t]*(.*)$", section, re.M)
+    if line is None:
+        return None
+    if line.group(1).strip():
+        return line.group(1).strip()
+    listed = re.match(r"\n(?:[ \t]*\n)*((?:[ \t]*[-*] .*(?:\n|$))+)", section[line.end():])
+    return listed.group(1).strip() if listed else ""
 
 
 def check_signoff(text: str, registry: Registry) -> list[str]:
@@ -1126,24 +1290,55 @@ def check_signoff(text: str, registry: Registry) -> list[str]:
     section = _signoff_section(text)
     if section is None:
         return ["records no '## Sign-off' block (docs/validation-checklist.md Step 4)"]
-    errors = []
-    for number, group in enumerate(spec.groups, start=1):
-        line = re.search(rf"^\s*Group {number}\b.*$", section, re.M)
-        if not line:
-            errors.append(f"sign-off has no line for Group {number} · {group}")
-            continue
-        marked = re.findall(r"\[x\]\s*(checked|n/a|gap)\b\s*[:—–-]?\s*([^\[]*)", line.group(0), re.I)
-        if len(marked) != 1:
-            errors.append(f"sign-off Group {number} · {group} must mark exactly one of "
-                          "checked / n/a / gap")
-            continue
-        verdict, reason = marked[0][0].lower(), marked[0][1].strip()
-        if verdict != "checked" and (not reason or set(reason) <= set("_ ")):
-            errors.append(f"sign-off Group {number} · {group} is {verdict} without saying why")
+    last = _last_signoff_section(text) or section
+    errors = [
+        problem
+        for number, group in enumerate(spec.groups, start=1)
+        if (problem := _group_problem(section, number, group))
+    ]
     for field in spec.fields:
-        line = re.search(rf"^\s*{re.escape(field)}[^:\n]*:\s*(.*)$", section, re.M)
-        if not line:
+        value = _field(last if field in LAST_SIGNOFF_FIELDS else section, field)
+        if value is None:
             errors.append(f"sign-off has no '{field}' line")
-        elif not line.group(1).strip() or set(line.group(1).strip()) <= set("_ "):
+        elif not value or set(value) <= set("_ "):
             errors.append(f"sign-off '{field}' is blank")
+    return errors
+
+
+def _oracle_problems(value: str, read) -> list[str]:
+    if _NOT_APPLICABLE.match(value):
+        return []
+    ids = _TEST_ID.findall(value)
+    if not ids or _TEST_ID.sub("", value).strip(" ,") != "":
+        return [f"sign-off 'Oracle:' must be backticked test ids (`<path>::<name>`, comma-separated) "
+                f"or 'n/a — <why>', got {value!r}"]
+    return [
+        f"sign-off 'Oracle:' `{test_id}` names no test this commit carries — `<path>::<name>`, where the "
+        "file defines that test"
+        for test_id in ids
+        if not test_id_resolves(test_id, read)
+    ]
+
+
+def check_gated_signoff(text: str, registry: Registry, read) -> list[str]:
+    """Groups 8–11, `Oracle:` and `Ran on:`, read from the last sign-off —
+    asked only where the repository's `invariants` mode is on."""
+    section = _last_signoff_section(text)
+    if section is None:
+        return ["records no '## Sign-off' block (docs/validation-checklist.md Step 4)"]
+    errors: list[str] = []
+    first = len(registry.records.signoff.groups) + 1
+    for number, (group, fields) in enumerate(GATED_SIGNOFF, start=first):
+        problem = _group_problem(section, number, group)
+        if problem:
+            errors.append(problem)
+        for field in fields:
+            value = _field(section, field)
+            if value is None:
+                errors.append(f"sign-off has no '{field}:' line (Group {number} · {group})")
+            elif field == "Oracle":
+                errors.extend(_oracle_problems(value, read))
+            elif not (_RAN_ON.match(value) or _NOT_APPLICABLE.match(value)):
+                errors.append(f"sign-off 'Ran on:' must be 'ci-tree <12 hex> full|run|collect <n or all> exit 0' "
+                              f"or 'n/a — <why>', got {value!r}")
     return errors

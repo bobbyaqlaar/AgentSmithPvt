@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - contract/intake/v1/record.schema.json
   - .githooks/process-gate

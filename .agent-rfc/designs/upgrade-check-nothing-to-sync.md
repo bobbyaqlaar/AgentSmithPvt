@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/check_tenant_upgrade.sh
   - CHANGELOG.md

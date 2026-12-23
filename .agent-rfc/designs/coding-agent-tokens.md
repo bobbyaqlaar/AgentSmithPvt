@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/agent_tokens.py
   - scripts/process_gate.py

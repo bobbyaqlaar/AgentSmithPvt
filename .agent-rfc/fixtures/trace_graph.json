@@ -45,7 +45,7 @@
   {
    "id": ".agent-rfc/designs/agentic-tags-reach-every-report.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/security_port.py",
     "scripts/security/report.py",
@@ -137,7 +137,7 @@
   {
    "id": ".agent-rfc/designs/article50-marking.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/runtime_server.py",
     "agentsmith/test/test_compliance_runtime.py",
@@ -208,7 +208,7 @@
   {
    "id": ".agent-rfc/designs/caps-at-load-and-guard-tests.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/token_limits.py",
     "agentsmith/llm_gateway.py",
@@ -242,7 +242,7 @@
   {
    "id": ".agent-rfc/designs/ciagent-guard-holds.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/security/runners/agent_workflow.py",
     "scripts/test/test_agent_workflow_injection.py",
@@ -254,7 +254,7 @@
   {
    "id": ".agent-rfc/designs/code-health-v1.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "workflow-templates/ci-python-fastapi.yml",
     "workflow-templates/ci-ts-react.yml",
@@ -318,7 +318,7 @@
   {
    "id": ".agent-rfc/designs/coding-agent-tokens.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/agent_tokens.py",
     "scripts/process_gate.py",
@@ -375,7 +375,7 @@
   {
    "id": ".agent-rfc/designs/compliance-profile-holds.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/compliance.py",
     "agentsmith/runtime_server.py",
@@ -417,7 +417,7 @@
   {
    "id": ".agent-rfc/designs/db-tests-in-ci-and-event-objects.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     ".github/workflows/self-test.yml",
     "agentsmith/test/test_compliance_runtime.py",
@@ -432,7 +432,7 @@
   {
    "id": ".agent-rfc/designs/decision-names-its-request.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/compliance.py",
     "agentsmith/workflows/base_workflow.py",
@@ -445,7 +445,7 @@
   {
    "id": ".agent-rfc/designs/declaration-ratchet-and-atomic-test.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/gate_pillars.py",
     "scripts/gate_history.py",
@@ -469,7 +469,7 @@
   {
    "id": ".agent-rfc/designs/dep-1-orjson.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "requirements-pipeline.lock",
     "requirements-pipeline.txt",
@@ -483,7 +483,7 @@
   {
    "id": ".agent-rfc/designs/dependabot-patch-minor-4-1-0.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "requirements.txt",
     "requirements-lint.txt",
@@ -540,7 +540,7 @@
   {
    "id": ".agent-rfc/designs/documented-minimums-and-temporalio-pin.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "portal/package.json",
     "agentsmith/workflows/base_workflow.py",
@@ -583,7 +583,7 @@
   {
    "id": ".agent-rfc/designs/eval-verdicts.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/eval_judge.py",
     "scripts/_shared.py",
@@ -750,7 +750,7 @@
   {
    "id": ".agent-rfc/designs/fresh-install-says-what-it-needs.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "requirements-pipeline.txt",
     "requirements-pipeline.lock",
@@ -912,7 +912,7 @@
   {
    "id": ".agent-rfc/designs/gen-ai-telemetry.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/llm_gateway.py",
     "agentsmith/tracing.py",
@@ -1045,7 +1045,7 @@
   {
    "id": ".agent-rfc/designs/image-final-stage-and-mcp-reads.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/compliance_checks.py",
     "scripts/test/test_compliance_checks.py",
@@ -1056,7 +1056,7 @@
   {
    "id": ".agent-rfc/designs/install-conformance-and-trace-flush.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/build_release_assets.sh",
     "scripts/check_release_install.sh",
@@ -1186,6 +1186,9 @@
     "templates/agent-rules.yaml",
     "templates/governance.json",
     "scripts/gate_models.py",
+    "scripts/gate_config.py",
+    "scripts/gate_records.py",
+    "scripts/gate_change.py",
     "scripts/collection_check.py",
     "scripts/test/**",
     "agentsmith/machine/governance.py",
@@ -1218,7 +1221,7 @@
   {
    "id": ".agent-rfc/designs/judge-calibration.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/calibrate_judge.py",
     "scripts/shadow-eval.py",
@@ -1334,7 +1337,7 @@
   {
    "id": ".agent-rfc/designs/listeners-on-loopback.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "docker-compose.yml",
     "docker-compose.auth.yml",
@@ -1413,7 +1416,7 @@
   {
    "id": ".agent-rfc/designs/mutation-shards-required.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     ".github/workflows/self-test.yml",
     "scripts/test/test_mutation_check_scope.py",
@@ -1504,7 +1507,7 @@
   {
    "id": ".agent-rfc/designs/owasp-agentic-tags.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "fixtures/security/control_registry.json",
     "scripts/security/registry.py",
@@ -1552,7 +1555,7 @@
   {
    "id": ".agent-rfc/designs/pass3-root-causes.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/map_codebase.py",
     "scripts/test/test_knowledge_graph.py",
@@ -1614,7 +1617,7 @@
   {
    "id": ".agent-rfc/designs/portal-audit-coverage-evidence.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "portal/test/auditCoverage.test.ts",
     "portal/app/api/tenants/route.ts",
@@ -1646,7 +1649,7 @@
   {
    "id": ".agent-rfc/designs/portal-code-health-cleanup.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "portal/app/admin/**",
     "portal/app/api/**",
@@ -1701,7 +1704,7 @@
   {
    "id": ".agent-rfc/designs/portal-html-login.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "portal/lib/sessionToken.ts",
     "portal/lib/authz.ts",
@@ -1855,7 +1858,7 @@
   {
    "id": ".agent-rfc/designs/production-signal.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/llm_gateway.py",
     "agentsmith/trace_redactor.py",
@@ -1950,7 +1953,7 @@
   {
    "id": ".agent-rfc/designs/python-dry-shared-helpers.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/_stdlib.py",
     "agentsmith/compliance.py",
@@ -2004,7 +2007,7 @@
   {
    "id": ".agent-rfc/designs/reference-example-on-owned-hardware.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "examples/oil-price-agent/**",
     "agentsmith/test/test_reference_example.py",
@@ -2150,7 +2153,7 @@
   {
    "id": ".agent-rfc/designs/release-4-1-0.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "pyproject.toml",
     "install-ai-stack.sh",
@@ -2170,7 +2173,7 @@
   {
    "id": ".agent-rfc/designs/release-4-1-1.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "pyproject.toml",
     "install-ai-stack.sh",
@@ -2182,7 +2185,7 @@
   {
    "id": ".agent-rfc/designs/release-4-1-2.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "pyproject.toml",
     "install-ai-stack.sh",
@@ -2243,7 +2246,7 @@
   {
    "id": ".agent-rfc/designs/review-pass2-majors.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/security/runners/agent_workflow.py",
     "scripts/test/test_agent_workflow_injection.py",
@@ -2327,7 +2330,7 @@
   {
    "id": ".agent-rfc/designs/safety-switches.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/compliance.py",
     "agentsmith/llm_gateway.py",
@@ -2385,7 +2388,7 @@
   {
    "id": ".agent-rfc/designs/scratch-dates-and-worktree-tokens.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     ".github/scratch-tenants/build.sh",
     ".github/scratch-tenants/date-fixtures.sh",
@@ -2408,7 +2411,7 @@
   {
    "id": ".agent-rfc/designs/scratch-tenants-token-docs.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     ".github/workflows/scratch-tenants.yml",
     "docs/scratch-tenants.md",
@@ -2483,7 +2486,7 @@
   {
    "id": ".agent-rfc/designs/shadow-evals-on-a-staging-run.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "examples/oil-price-agent/**",
     "agentsmith/test/test_reference_example.py",
@@ -2531,7 +2534,7 @@
   {
    "id": ".agent-rfc/designs/sovereign-build-side.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "workflow-templates/**",
     "scripts/test/test_runner_setting.py",
@@ -2542,7 +2545,7 @@
   {
    "id": ".agent-rfc/designs/split-cli.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/cli.py",
     "agentsmith/cli_tenant.py",
@@ -2564,7 +2567,7 @@
   {
    "id": ".agent-rfc/designs/split-llm-gateway.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/llm_gateway.py",
     "agentsmith/gateway_registry.py",
@@ -2582,7 +2585,7 @@
   {
    "id": ".agent-rfc/designs/split-mutation-check.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/mutation_check.py",
     "scripts/mutation_catalogue.py",
@@ -2595,7 +2598,7 @@
   {
    "id": ".agent-rfc/designs/split-process-gate.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/process_gate.py",
     "scripts/gate_config.py",
@@ -2614,7 +2617,7 @@
   {
    "id": ".agent-rfc/designs/stale-cli-comments.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "contract/intake/v1/record.schema.json",
     ".githooks/process-gate",
@@ -2629,7 +2632,7 @@
   {
    "id": ".agent-rfc/designs/stream-release-and-lockout.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/llm_gateway.py",
     "agentsmith/test/test_token_limits.py",
@@ -2641,7 +2644,7 @@
   {
    "id": ".agent-rfc/designs/supply-chain-audits-that-can-fail.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/compliance_checks.py",
     "scripts/test/test_compliance_checks.py",
@@ -2722,7 +2725,7 @@
   {
    "id": ".agent-rfc/designs/sync-refreshes-rule-files.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/sync.py",
     "scripts/test/test_framework_sync.py",
@@ -2869,7 +2872,7 @@
   {
    "id": ".agent-rfc/designs/trajectory-evals.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/gate_models.py",
     "scripts/evals_port.py",
@@ -2914,7 +2917,7 @@
   {
    "id": ".agent-rfc/designs/upgrade-check-nothing-to-sync.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "scripts/check_tenant_upgrade.sh",
     "CHANGELOG.md"
@@ -2936,7 +2939,7 @@
   {
    "id": ".agent-rfc/designs/vector-ids-per-tenant-and-stop-state.md",
    "type": "design",
-   "status": "active",
+   "status": "done",
    "scope": [
     "agentsmith/vector_store.py",
     "agentsmith/compliance.py",
@@ -3473,6 +3476,10 @@
     [
      30,
      0
+    ],
+    [
+     31,
+     0
     ]
    ],
    "signoff": true
@@ -3745,6 +3752,10 @@
     ],
     [
      8,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -4060,6 +4071,10 @@
     [
      12,
      0
+    ],
+    [
+     13,
+     0
     ]
    ],
    "signoff": true
@@ -4302,6 +4317,10 @@
     ],
     [
      19,
+     0
+    ],
+    [
+     20,
      0
     ]
    ],
@@ -5071,6 +5090,14 @@
     [
      50,
      0
+    ],
+    [
+     51,
+     4
+    ],
+    [
+     52,
+     0
     ]
    ],
    "signoff": true
@@ -5583,6 +5610,10 @@
     [
      3,
      2
+    ],
+    [
+     4,
+     0
     ]
    ],
    "signoff": true
@@ -5676,6 +5707,10 @@
     ],
     [
      18,
+     0
+    ],
+    [
+     19,
      0
     ]
    ],
@@ -6134,6 +6169,10 @@
     [
      16,
      0
+    ],
+    [
+     17,
+     0
     ]
    ],
    "signoff": true
@@ -6221,6 +6260,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -7029,6 +7072,10 @@
     [
      15,
      0
+    ],
+    [
+     16,
+     0
     ]
    ],
    "signoff": true
@@ -7526,6 +7573,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -7839,6 +7890,10 @@
     ],
     [
      10,
+     0
+    ],
+    [
+     11,
      0
     ]
    ],
@@ -8996,7 +9051,7 @@
   {
    "id": "agentsmith/architectures.py",
    "type": "file",
-   "loc": 386,
+   "loc": 390,
    "in_kg": true,
    "symbols": 17
   },
@@ -9171,7 +9226,7 @@
   {
    "id": "agentsmith/machine/governance.py",
    "type": "file",
-   "loc": 402,
+   "loc": 414,
    "in_kg": true,
    "symbols": 16
   },
@@ -11376,7 +11431,7 @@
   {
    "id": "scripts/gate_change.py",
    "type": "file",
-   "loc": 386,
+   "loc": 397,
    "in_kg": true,
    "symbols": 11
   },
@@ -11390,7 +11445,7 @@
   {
    "id": "scripts/gate_config.py",
    "type": "file",
-   "loc": 333,
+   "loc": 344,
    "in_kg": true,
    "symbols": 25
   },
@@ -11425,9 +11480,9 @@
   {
    "id": "scripts/gate_models.py",
    "type": "file",
-   "loc": 1149,
+   "loc": 1344,
    "in_kg": true,
-   "symbols": 84
+   "symbols": 91
   },
   {
    "id": "scripts/gate_pillars.py",
@@ -11439,9 +11494,9 @@
   {
    "id": "scripts/gate_records.py",
    "type": "file",
-   "loc": 551,
+   "loc": 631,
    "in_kg": true,
-   "symbols": 26
+   "symbols": 31
   },
   {
    "id": "scripts/gate_shell.py",
@@ -11537,9 +11592,9 @@
   {
    "id": "scripts/process_gate.py",
    "type": "file",
-   "loc": 770,
+   "loc": 805,
    "in_kg": true,
-   "symbols": 27
+   "symbols": 29
   },
   {
    "id": "scripts/promote-learning.py",
@@ -12186,6 +12241,13 @@
    "symbols": 9
   },
   {
+   "id": "scripts/test/test_invariants_section.py",
+   "type": "test",
+   "loc": 508,
+   "in_kg": true,
+   "symbols": 33
+  },
+  {
    "id": "scripts/test/test_judge_model_resolution.py",
    "type": "test",
    "loc": 238,
@@ -12328,7 +12390,7 @@
   {
    "id": "scripts/test/test_process_gate.py",
    "type": "test",
-   "loc": 1362,
+   "loc": 1365,
    "in_kg": true,
    "symbols": 101
   },
@@ -15536,6 +15598,54 @@
   {
    "from": "scripts/test/test_hook_chain.py",
    "to": "agentsmith/adopt.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/architectures.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/machine/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/machine/governance.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/gate_config.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/gate_models.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/gate_records.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/local_knowledge_graph.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -23910,6 +24020,60 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/architectures.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/machine/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "agentsmith/machine/governance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/gate_models.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/gate_records.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/test/test_process_gate.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_judge_model_resolution.py",
    "to": "agentsmith/judging.py",
    "type": "imports",
@@ -24749,15 +24913,15 @@
  "summary": {
   "counts": {
    "file": 323,
-   "test": 245,
+   "test": 246,
    "requirement": 65,
    "design": 172,
    "review": 182
   },
   "edges": {
-   "imports:derived": 1415,
+   "imports:derived": 1424,
    "evidence:declared": 49,
-   "exercises:derived": 523,
+   "exercises:derived": 531,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -24822,7 +24986,7 @@
     "evidence_files": 338,
     "designs": null,
     "code_files": 204,
-    "tests": 149
+    "tests": 150
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",
@@ -25597,8 +25761,6 @@
    "scripts/gate_artifacts.py",
    "scripts/gate_change.py",
    "scripts/gate_ci.py",
-   "scripts/gate_config.py",
-   "scripts/gate_records.py",
    "scripts/gate_sweep.py",
    "scripts/generate-ide-config.py",
    "scripts/local_agent_stack.py",

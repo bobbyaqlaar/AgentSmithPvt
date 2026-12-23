@@ -674,8 +674,114 @@ Manual-only levers: `runnable-docs` — the item 12 export was run as printed on
 Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Step 2 item 12's command, as printed); `ruff check .` (0.15.20); `mypy` (1.14.1, `requirements-lint.txt`); `generate-ide-config.py --registry --check-only`; `trace_graph.py --check`; `verify_system.py --check-kg`; the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it
 Ran on: n/a — ci_tree.py arrives in A1
 
-KG query: kg:aa59a2ed96ba
+This sign-off's scope hash (B1, `aca2a7d`): `kg:aa59a2ed96ba` — prose since B2, so a gate that reads a record's first `KG query:` line reads the newest.
 
 ## Pass 50 — findings: 0
 
 Re-reviewed after Phase B Slice 3d (`split-cli`): `agentsmith/cli.py` is a facade over `cli_scaffold.py` ← `cli_tenant.py` ← `cli_conformance.py`/`cli_parser.py`, imports one way (pinned by `agentsmith/test/test_cli_layering.py`). Every subcommand, flag, exit code, signature, re-export and monkeypatch target on `agentsmith.cli` is preserved; the moved `mutation_catalogue.py` entries are re-targeted and caught (116/116 caught across the 10 affected suites). Checked against `docs/review-levers.md`; nothing new in this design's scope. See `.agent-rfc/reviews/split-cli.md`.
+
+## Pass 51 — findings: 4
+
+Commit B2 of this design (`feat(gate): a design states its invariants`, burn-down `s44`), built on `main` `234de7c`
+on 2026-12-22, reviewed against `docs/review-levers.md` over the working diff: `scripts/gate_models.py`
+(`check_invariants`, `test_id_resolves`, `GATED_SIGNOFF`, `check_gated_signoff`, `_last_signoff_section`),
+`scripts/gate_config.py` (the `invariants` key), `scripts/gate_records.py`, `scripts/gate_change.py` and
+`scripts/process_gate.py` (every route passes the mode), `agentsmith/machine/governance.py` (the skeleton),
+`agentsmith/architectures.py` (the scaffold design), the new `scripts/test/test_invariants_section.py`, and the
+B1-deferred Step 4 lines and note in `docs/validation-checklist.md`.
+
+Callers of `check_design(` and `check_review(` (`grep -n "check_design(\|check_review(" scripts/*.py agentsmith/*.py
+agentsmith/machine/*.py`), each now passing `config.invariants_mode`: `gate_change._check_design_trailer` (hook, `ci`,
+sweep), `gate_records.active_designs` (edit gate, stop, session start), `gate_change._check_review_trailer` (hook,
+`ci`, sweep) and `process_gate._review_staleness_problem` (stop, with the working-tree reader). `review_summary` (the
+dev record) takes the mode and reader too, so `signed_off` says what the gate says.
+
+1. `failure-is-not-a-result`, pre-existing: **a blank sign-off field read the next line as its value.** The field
+   pattern was `:\s*(.*)$`, and `\s*` crosses the newline, so a blank `Mutation-checked:` above
+   `Fixtures re-pinned: n/a` passed with the value `Fixtures re-pinned: n/a`. Found writing
+   `test_the_last_signoff_is_read_for_the_new_lines`. Fixed in `gate_models._field`.
+2. `implemented-not-invoked` on the fix itself: **the first fix (`[ \t]*`) refused a value written as a bullet list
+   under its field**, the form `.agent-rfc/reviews/coding-agent-tokens.md` uses for `Gates run:`. The stop hook caught
+   it on this tree. `_field` now reads the field's line, or the bullet list directly below it, never the next field;
+   `test_a_field_is_its_line_or_the_list_below_it_never_the_next_field` pins all three shapes.
+3. `one-verdict`, `untrusted-input-is-hostile`: **an `Oracle:` id outside the repository resolved on one route only.** The stop
+   route reads the working tree (`root / path`), so `../x.py::t` or `/abs/x.py::t` could read a file outside the
+   repository, where the commit and CI readers (`git show`) answer None. `test_id_resolves` now refuses absolute
+   paths and `..` segments; `test_an_oracle_id_outside_the_repository_never_resolves`.
+4. `grep-for-siblings`: **the design's scope predated Slice 3a**, which split `process_gate.py` into `gate_config.py`,
+   `gate_records.py` and `gate_change.py`; the commit gate would refuse them as uncovered. Added to the scope.
+
+The mode AgentSmith sets is the owner's to confirm (B6 says `enforce`). Measured on this tree: 49 of the 50 active
+designs lack the section, and 48 of those already have their commits on `origin/main`. With them listed, session
+start is 3,145 (report) or 3,243 (enforce) estimated tokens against the 1,200 that
+`test_the_session_start_message_stays_within_its_budget` allows (1,187 with the mode off).
+
+## Pass 52 — findings: 0
+
+Re-read the whole staged diff after Pass 51's fixes, and after the owner chose option 1 on 2026-12-22 ("Build option
+1"): `"invariants": "enforce"` in `.agenticframework/process-gates.json`, as the B6 row says, and the 48 active designs
+whose commits are on `origin/main` set to `status: done` in this commit. `compliance-readiness` (no commit on main) and
+this design stay active. Rebuilt on `66f2ec2` after #171 merged: its design, `stale-cli-comments`, shipped there and is
+closed here too (49 in all). Measured before the choice: with the 50 designs listed, session start was 3,243 estimated
+tokens under `enforce` against `test_the_session_start_message_stays_within_its_budget`'s 1,200; with two, 686. Closing
+them is also what the edit gate already wanted: with the mode off, the same 499 gated files are uncovered once they are
+closed, so 327 files were editable only because shipped designs were never closed.
+
+Checked and clean:
+- `prove-it-fails-first`: `scripts/test/test_invariants_section.py` cannot import on `origin/main` (no
+  `check_invariants`, `test_id_resolves`, `GATED_SIGNOFF`, `invariants_notes`); `test_a_field_is_…` fails on `main`'s
+  `_field` (the blank field passes).
+- `each-entry-mutated`: 36 hand mutants, one per branch the design names plus this build's own, each applied to the
+  staged tree and killed by `test_invariants_section.py` (runner and output in the session scratchpad): each of rules
+  1–6 removed; `todo` dropped; the scaffold's `none —` line removed; the mode not passed by each caller
+  (`_check_design_trailer`, `active_designs`, `_check_review_trailer`, `_review_staleness_problem`, `describe_records`);
+  the default changed from `off`; an unknown mode accepted; the design and sign-off mode checks removed; each of
+  Groups 8, 9, 10 and 11 dropped from `GATED_SIGNOFF`; the `Ran on:` parse skipped; resolution by path only; the
+  outside-repository guard removed; the first sign-off read for the groups and `Ran on:`, for `Mutation-checked:` and
+  for `KG query:`; `kg_problems` reading the whole text; the field reading the next line; the list form dropped; the
+  skeleton's section dropped; the session-start sentence and the report marker dropped; report notes dropped. One
+  survived its first run (`_check_review_trailer` not passing the mode: the route test used a complete review);
+  `test_a_seven_group_signoff_on_the_commit_routes` was added and kills it.
+- `independent-oracle`: every expected message and table is written in the test; the route tests run the real hook,
+  `ci`, sweep, edit gate, stop and session start in fixture repositories.
+- `grep-for-siblings`: every caller of `check_design(` and `check_review(` passes the mode (Pass 51); `review_summary`
+  and `kg_problems` read the `KG query:` through one function (`kg_query`).
+- `docs-match-behaviour`: Step 4's note and lines, `docs/process-gates.md`'s new section, and the CHANGELOG say what
+  the code does; each CHANGELOG claim names its test.
+- `declared-vs-enforced`: until A1 ships `scripts/ci_tree.py`, `Ran on:` is parsed but not compared with the tree's
+  digest, and `n/a — <why>` is accepted on either line whatever the design's section says (design, B6). This sign-off
+  uses that form.
+- `minimal-host-dependency`, budget: session start on this tree is 690 estimated tokens of 1,200.
+- `consistent-auth-gates`: under `enforce` the edit gate, stop and session start see the same `active_designs`
+  verdict; the hook, `ci` and the sweep the same `check_change`.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one resolver (`test_id_resolves`), one sign-off field reader (`_field`), one group-line check (`_group_problem`) for Groups 1–11, one `KG query:` reader for the gate and the dev record, one invariants finding function read as errors or notes.
+Group 2 · Quality / safety — [x] checked — an unknown mode is a config problem, never "off"; an `Oracle:` id outside the repository never resolves; no reader, no resolution.
+Group 3 · Architecture / hygiene — [x] checked — the section is a config key, not a registry section, so no tenant is refused by an upgrade; the code stays in the existing gate modules.
+Group 4 · Process — [x] checked — built in the owner's re-sequenced order; the mode and the closing of shipped designs are the owner's choice of 2026-12-22, recorded in Pass 52.
+Group 5 · Intuitive UI — [x] n/a — no screen; every refusal names the section, the item or the line, and what to write.
+Group 6 · Signal integrity — [x] checked — a blank field is blank, not its neighbour; report lists exactly what enforce refuses; a design's `none —` is listed in every mode.
+Group 7 · Auth & session integrity — [x] n/a — no session or credential.
+Group 8 · Security engineering — [x] checked — record text is untrusted input: test ids are read only inside the repository, by the route's own reader.
+Group 9 · Regulation & compliance — [x] n/a — no data, evidence or AI judgement change.
+Group 10 · Code optimisation — [x] checked — session start measured at 690 of 1,200 estimated tokens; each resolution is one read of one file.
+Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (expected values in the test), `each-entry-mutated` (36 hand mutants, one per branch and per `GATED_SIGNOFF` entry), `judge-the-ends` (the mode is read at the commit), `claim-names-its-test` (each CHANGELOG claim names its test).
+Oracle: `scripts/test/test_invariants_section.py::test_each_fault_is_named`, `scripts/test/test_invariants_section.py::test_each_mode_on_each_route`, `scripts/test/test_invariants_section.py::test_a_seven_group_signoff_on_the_commit_routes`, `scripts/test/test_invariants_section.py::test_an_oracle_id_that_does_not_resolve_is_refused`, `scripts/test/test_invariants_section.py::test_the_last_signoff_is_read_for_the_new_lines`
+Ran on: n/a — ci_tree.py arrives in A1
+
+Defect kind and siblings checked: a rule stated in prose that no gate reads; every route (hook, `ci`, sweep, edit gate, stop, session start, dev record) passes the mode; a sign-off field read across lines in `check_signoff` and the new checks alike.
+Tests added: `scripts/test/test_invariants_section.py` (70 cases); `scripts/test/test_process_gate.py`'s fixture config turns `invariants` off for the fixtures that predate it.
+Reproduced before fixing: yes — the blank-field defect (Pass 51 finding 1) passes on `origin/main`'s `_field`; the new tests cannot import there.
+Mutation-checked: yes — 36 hand mutants, all killed (Pass 52); `scripts/mutation_check.py --allow-dirty --changed-since origin/main`: 131 mutations across 16 suites, all caught (21 suites skipped, none of their files changed)
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` rebuilt, unchanged nodes keeping `origin/main`'s timestamps.
+Performance measured: session start 690 estimated tokens (1,187 before, with 50 active designs and the mode off).
+Security gates: `ruff check .` (0.15.20) and `mypy` (1.14.1, `requirements-lint.txt`, Python 3.11 with `requirements.lock`) on the staged tree.
+Compliance evidence: n/a.
+Manual-only levers: `runnable-docs` — Step 4's two lines are the forms the gate accepts (`test_ran_on_is_parsed`, `test_an_oracle_id_that_does_not_resolve_is_refused`).
+Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Python 3.11 with `requirements.lock`): 3741 passed, 23 skipped, 0 failed; `ruff check .`; `mypy`; `mutation_check.py --changed-since origin/main` (131 mutations, all caught); `trace_graph.py --check`; `verify_system.py --check-kg`; the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it.
+
+Levers reviewed: `independent-oracle`, `each-entry-mutated`, `claim-names-its-test`, `judge-the-ends`, `grep-for-siblings`, `one-verdict`, `failure-is-not-a-result`, `untrusted-input-is-hostile`, `docs-match-behaviour`, `declared-vs-enforced`, `consistent-auth-gates`
+
+KG query: kg:769761fa4cc9

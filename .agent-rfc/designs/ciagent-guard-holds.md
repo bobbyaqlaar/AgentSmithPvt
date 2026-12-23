@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/security/runners/agent_workflow.py
   - scripts/test/test_agent_workflow_injection.py

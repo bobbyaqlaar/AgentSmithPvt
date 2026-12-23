@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - requirements-pipeline.lock
   - requirements-pipeline.txt

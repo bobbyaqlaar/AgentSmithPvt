@@ -52,3 +52,7 @@ Gates run: the security suites; ruff; mypy; the process gate against the commit.
 Levers reviewed: `single-source-of-truth`, `declared-vs-enforced`, `failure-is-not-a-result`.
 
 KG query: kg:eea5b5a0ef34
+
+## Pass 4 — findings: 0
+
+Pass 3's two findings (`test-the-contract`, `aggregates-name-their-scope`) were fixed by `.agent-rfc/designs/agentic-tags-reach-every-report.md`, merged in #142: `scripts/security_port.py` carries `owasp_agentic` on every row, and the page is built from the whole registry. This pass records that close. Re-checked for commit B2 of `.agent-rfc/designs/invariants-not-instances.md` (`feat(gate): a design states its invariants`, 2026-12-22), which changes `scripts/gate_models.py` in this design's scope: the `invariants` mode is passed through every gate route, `## Invariants` and the sign-off's Groups 8–11, `Oracle:` and `Ran on:` are checked where it is on, and a blank sign-off field no longer reads the next line. Checked against `docs/review-levers.md`; nothing this design built is changed in behaviour where the mode is off, and its tests pass. The same commit sets this design to `status: done`: its commits are on `main`. Nothing new.

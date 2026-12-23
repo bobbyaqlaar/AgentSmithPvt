@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/gate_models.py
   - scripts/evals_port.py

@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - workflow-templates/**
   - scripts/test/test_runner_setting.py

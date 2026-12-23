@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - agentsmith/llm_gateway.py
   - agentsmith/gateway_registry.py

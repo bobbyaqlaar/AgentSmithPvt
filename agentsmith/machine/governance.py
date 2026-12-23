@@ -326,6 +326,18 @@ def design_new(slug: str, scope: Sequence[str], root: Optional[Path] = None) -> 
         "",
         "What you will build, and the decisions that matter.",
         "",
+        # Written in every repository, whatever its `invariants` mode. "TODO" is
+        # refused by the gate's check, so the skeleton fails until answered.
+        "## Invariants",
+        "",
+        "- I1 — TODO: a property a test can check",
+        "  - oracle: TODO",
+        "  - cases: TODO",
+        "  - enforcement: TODO",
+        "",
+        "<!-- One item per invariant. An oracle shares no code with the change; cases are generated, not the",
+        "     reported example; enforcement is a hook, gate check or CI step. Or the one line: none — <why>. -->",
+        "",
         "## Pillars",
         "",
         "One line per rule: `applies — how`, `n/a — why`, `gap — <backlog id>`, "

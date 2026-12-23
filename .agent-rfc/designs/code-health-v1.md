@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - workflow-templates/ci-python-fastapi.yml
   - workflow-templates/ci-ts-react.yml

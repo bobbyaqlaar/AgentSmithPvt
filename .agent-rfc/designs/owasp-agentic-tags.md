@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - fixtures/security/control_registry.json
   - scripts/security/registry.py

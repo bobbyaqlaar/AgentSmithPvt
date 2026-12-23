@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - agentsmith/cli.py
   - agentsmith/cli_tenant.py

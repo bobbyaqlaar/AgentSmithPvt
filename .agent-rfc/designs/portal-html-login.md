@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - portal/lib/sessionToken.ts
   - portal/lib/authz.ts

@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/gate_pillars.py
   - scripts/gate_history.py

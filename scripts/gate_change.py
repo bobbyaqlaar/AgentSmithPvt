@@ -117,9 +117,11 @@ def _check_design_trailer(
         path,
         config.registry_declared,
         evidence if policy.mode == "enforce" else None,
+        invariants=config.invariants_mode,
     )
     errors.extend(f"Design: {path} {e}" for e in design_errors)
     design_body = gr.front_matter(text)[1]
+    notes.extend(f"Design: {path} {n}" for n in gr.invariants_notes(design_body, config.invariants_mode))
     if policy.mode == "report" and evidence is not None:
         notes.extend(
             f"pillars (report): Design: {path} {e}" for e in gr.evidence_problems(design_body, evidence)
@@ -165,7 +167,16 @@ def _check_review_trailer(
         if problem:
             errors.append(f"Review: {problem}")
             return
-        errors.extend(f"Review: {path} {e}" for e in gr.check_review(text, registry, config.registry_declared))
+        errors.extend(
+            f"Review: {path} {e}"
+            for e in gr.check_review(
+                text, registry, config.registry_declared, read=read, invariants=config.invariants_mode
+            )
+        )
+        if config.registry_declared:
+            notes.extend(
+                f"Review: {path} {n}" for n in gr.signoff_notes(text, registry, read, config.invariants_mode)
+            )
         if config.kg_mode in ("report", "enforce"):
             scope = [f"Review: {path} {e}" for e in gr.kg_problems(files, text, read)]
             target = errors if config.kg_mode == "enforce" else notes

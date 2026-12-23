@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/compliance_checks.py
   - scripts/test/test_compliance_checks.py

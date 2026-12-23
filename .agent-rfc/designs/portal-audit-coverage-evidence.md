@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - portal/test/auditCoverage.test.ts
   - portal/app/api/tenants/route.ts

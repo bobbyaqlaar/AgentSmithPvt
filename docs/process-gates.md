@@ -583,6 +583,39 @@ A missing `knowledge_graph.json` is its own answer — "no graph" and "the scope
 matches" are different facts — and session start prints the current change's
 scope rather than telling an agent to go and run a script.
 
+## Invariants, and the sign-off's Groups 8–11
+
+Where a repository's config says `"invariants"`, a design states the
+properties its change keeps, in a `## Invariants` section between
+`## Approach` and `## Pillars`:
+
+    - I1 — <a property a test can check, in one sentence>
+      - oracle: <what the test compares with, sharing no code with the change>
+      - cases: <the generator's case families; never "the reported example">
+      - enforcement: <the hook, gate check or CI step that fails when it is skipped>
+
+or the single line `none — <why>` for a change that alters no behaviour. Items
+are numbered from I1 in order, each with the three parts once; a part that is
+`TODO`, `n/a` or `none`, or cases that are the reported example, is refused by
+name, and so is a line that was meant as an item and did not parse.
+`agentsmith design new` writes the section, with `TODO`s the gate refuses until
+they are answered, in every repository.
+
+In the same mode, the review's last `## Sign-off` carries Groups 8–11, each
+checked as Groups 1–7 are, an `Oracle:` line whose backticked `<path>::<test>`
+ids each name a test the commit carries, and a `Ran on:` line
+(`docs/validation-checklist.md` Step 4).
+
+| `invariants` | Effect |
+|---|---|
+| `off` (default) | nothing is asked for |
+| `report` | each problem is listed beside the verdict, and session start marks each active design that lacks the section; nothing is blocked |
+| `enforce` | a design without a complete section unlocks no edit and fails the commit gate; so does a review whose last sign-off lacks the additions |
+
+Any other value is a config problem. The mode is read at the commit being
+checked, so a commit is judged by the rule of its day. A `none — <why>` line is
+listed in every mode, as `n/a` escapes are.
+
 ## The shell surface
 
 The edit gate watches an IDE's edit tools. The same agent can open a terminal,

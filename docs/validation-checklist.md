@@ -255,6 +255,8 @@ Group 8 · Security engineering        [ ] checked  [ ] n/a  [ ] gap: ____
 Group 9 · Regulation & compliance     [ ] checked  [ ] n/a  [ ] gap: ____
 Group 10 · Code optimisation          [ ] checked  [ ] n/a  [ ] gap: ____
 Group 11 · Invariants, not instances  [ ] checked  [ ] n/a  [ ] gap: ____
+Oracle:                    `<path>::<test>`[, `<path>::<test>`…]  or  n/a — <why>
+Ran on:                    ci-tree <12 hex> full|run|collect <n or all> exit 0  or  n/a — <why>
 
 Defect kind and siblings checked: ____ (what the fix does NOT cover: ____)
 Tests added/updated:      ____
@@ -268,12 +270,16 @@ Manual-only levers:        listed, and how each was checked
 Gates run locally:         list them, and confirm the tree matches what CI sees
 ```
 
-The gate checks only Groups 1–7, and only the fields `Tests added`,
-`Mutation-checked`, `Fixtures re-pinned` and `Gates run`, as listed in
-`templates/agent-rules.yaml`. Groups 8–11 and the other fields are not gate-checked
-yet: the reviewer checks them and records the result here. That is a declared
-gap; commit B2 of `.agent-rfc/designs/invariants-not-instances.md` is where the
-gate starts to check Groups 8–11.
+The gate checks Groups 1–7 everywhere, and Groups 8–11 with the `Oracle:` and
+`Ran on:` lines where the repository's `invariants` mode is on; the fields it
+checks are `Tests added`, `Mutation-checked`, `Fixtures re-pinned` and `Gates
+run`. A record holds one `## Sign-off` per batch of passes: Groups 8–11,
+`Oracle:`, `Ran on:`, `Mutation-checked:` and `KG query:` are read from the
+last one, everything else from the first. Each `Oracle:` id must name a test
+the commit carries — a `.py` file that defines it, or another file that holds
+its title in quotes. `Ran on:` is the last line `scripts/ci_tree.py` prints;
+until that script exists, write `n/a — <why>`. Where the mode is off, the
+reviewer checks Groups 8–11 and records the result here.
 
 A gap declared here and never revisited is `backlog-discipline`'s job to
 catch, not this document's — file it, with the trigger that would bring

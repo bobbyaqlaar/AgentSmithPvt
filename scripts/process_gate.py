@@ -159,7 +159,10 @@ else:
             designs_at,
             evidence_problems,
             front_matter,
+            invariants_findings,
+            invariants_notes,
             kg_problems,
+            kg_query,
             load_approvals,
             manifest_problems,
             record_problem,
@@ -168,6 +171,8 @@ else:
             resolve_record,
             review_summary,
             scaffold_problems,
+            signoff_additions,
+            signoff_notes,
             trailer,
             vouched_note,
         )
@@ -283,7 +288,9 @@ def _design_refusal(root: Path, rel: str, config: "Config") -> Optional[str]:
         f"{rel} is a gated path and no active design note covers it. Design before code: "
         f"work {config.display(config.design_checklist)}, write {DESIGNS_DIR}/<slug>.md "
         "(front matter status: active, scope: globs covering this file; sections ## Problem, ## Approach, "
-        "## Pillars (one answer per pillar), ## Deviations (none, or each with the owner's "
+        + ("## Invariants (each with its oracle, generated cases and enforcement, or `none — <why>`), "
+           if config.invariants_mode != "off" else "")
+        + "## Pillars (one answer per pillar), ## Deviations (none, or each with the owner's "
         "approval), "
         f"## Dependencies, ## Levers citing levers from {config.display(config.levers_doc)}) — "
         "`agentsmith design new <slug>` writes the skeleton — then retry. Ask the owner before any deviation. "
@@ -352,7 +359,13 @@ def _review_staleness_problem(root: Path, config: "Config", design: str, paths: 
     errs = (
         registry_errors
         if registry is None
-        else check_review(review_path.read_text(encoding="utf-8"), registry, config.registry_declared)
+        else check_review(
+            review_path.read_text(encoding="utf-8"),
+            registry,
+            config.registry_declared,
+            read=_worktree_reader(root),
+            invariants=config.invariants_mode,
+        )
     )
     if errs:
         return f"{review}: {'; '.join(errs)}"
@@ -441,14 +454,28 @@ def cmd_stop(payload: dict) -> int:
     return 0
 
 
+def _design_sections(config: "Config") -> str:
+    """The sections a design needs here, as the session start and the edit
+    refusal name them: `## Invariants` only where the repository's mode is on."""
+    sections = ["Problem", "Approach", *(["Invariants"] if config.invariants_mode != "off" else []),
+                "Pillars", "Deviations", "Dependencies", "Levers"]
+    return " / ".join(f"## {s}" for s in sections)
+
+
 def _session_start_rules(config: "Config") -> List[str]:
     checklist, levers = config.display(config.design_checklist), config.display(config.levers_doc)
+    invariants = (
+        " State each invariant with its oracle, generated cases and enforcement."
+        if config.invariants_mode != "off"
+        else ""
+    )
     lines = [
         "This repository enforces its build discipline mechanically (AgentSmith docs/process-gates.md).",
         f"1. Design before code: before editing code, work {checklist} and write "
-        f"{DESIGNS_DIR}/<slug>.md (status: active, scope globs, ## Problem / ## Approach / ## Pillars / "
-        "## Deviations / ## Dependencies / ## Levers; `agentsmith design new <slug>` writes it). "
-        "Answer every pillar. If any rule must be deviated from, STOP and ask the owner first: a deviation "
+        f"{DESIGNS_DIR}/<slug>.md (status: active, scope globs, {_design_sections(config)}; "
+        "`agentsmith design new <slug>` writes it). "
+        f"Answer every pillar.{invariants} "
+        "If any rule must be deviated from, STOP and ask the owner first: a deviation "
         "counts only with an approval the owner records in a terminal (`agentsmith approve`). "
         "Edits to gated paths without a complete design are denied.",
         f"2. Review before done: after building, run review passes against {levers}, verify each "
@@ -488,6 +515,17 @@ def _session_start_kg_line(root: Path, config: "Config") -> Optional[str]:
     )
 
 
+def _listed_design(path: str, text: str, errors: List[str], config: "Config") -> str:
+    if errors:
+        return f"{path} — INCOMPLETE, unlocks nothing: {errors[0]}"
+    if config.invariants_mode == "report":
+        # The repository's list of what to fix before it moves to `enforce`.
+        problems = invariants_findings(front_matter(text)[1])[0]
+        if problems:
+            return f"{path} — invariants (report): {problems[0]}"
+    return path
+
+
 def _session_start_lines(root: Path, config: "Config") -> List[str]:
     designs = active_designs(root, config)
     registry, _ = config.load_registry(_worktree_reader(root))
@@ -505,10 +543,7 @@ def _session_start_lines(root: Path, config: "Config") -> List[str]:
             f"Pillars a design must answer ({len(answerable)}): " + ", ".join(f"P{p.id} {p.name}" for p in answerable)
         )
     if designs:
-        listed = [
-            f"{path} — INCOMPLETE, unlocks nothing: {errors[0]}" if errors else path
-            for path, _text, errors in designs
-        ]
+        listed = [_listed_design(path, text, errors, config) for path, text, errors in designs]
         lines.append("Active designs: " + "; ".join(listed))
     kg_line = _session_start_kg_line(root, config)
     if kg_line:

@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - agentsmith/_stdlib.py
   - agentsmith/compliance.py

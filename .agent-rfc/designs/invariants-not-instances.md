@@ -48,6 +48,9 @@ scope:
   - templates/agent-rules.yaml
   - templates/governance.json
   - scripts/gate_models.py
+  - scripts/gate_config.py
+  - scripts/gate_records.py
+  - scripts/gate_change.py
   - scripts/collection_check.py
   - scripts/test/**
   - agentsmith/machine/governance.py

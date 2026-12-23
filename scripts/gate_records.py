@@ -56,6 +56,23 @@ def evidence_problems(body: str, evidence: "gp.Resolver") -> List[str]:
     return gm.check_evidence(_section(body, "Pillars") or "", evidence)
 
 
+def invariants_findings(body: str) -> Tuple[List[str], List[str]]:
+    """-> (problems, notes) of a design body's '## Invariants' section. The one
+    place it is handed to `check_invariants`: `enforce` reads the problems as
+    errors and `report` as notes, and they must be reading the same thing
+    (`one-verdict`)."""
+    return gm.check_invariants(_section(body, "Invariants"))
+
+
+def invariants_notes(body: str, mode: str) -> List[str]:
+    """What a route lists beside its verdict: in `report` every problem, and in
+    either mode a `none — <why>` escape, as CI lists `n/a`."""
+    if mode not in ("report", "enforce"):
+        return []
+    problems, notes = invariants_findings(body)
+    return [*(f"invariants (report): {p}" for p in problems if mode == "report"), *notes]
+
+
 def check_design(
     text: str,
     known_slugs: set,
@@ -65,7 +82,11 @@ def check_design(
     design_path: str,
     adopted: bool = True,
     evidence: Optional["gp.Resolver"] = None,
+    invariants: str = "off",
 ) -> List[str]:
+    """`invariants` is the repository's mode at the commit: in `enforce` the
+    '## Invariants' section's problems are errors; callers list them as notes
+    in `report` (`invariants_notes`)."""
     errors = []
     meta, body = front_matter(text)
     if not meta:
@@ -86,6 +107,8 @@ def check_design(
         errors.extend(gm.check_pillars(_section(body, "Pillars") or "", registry, deviations))
         if evidence is not None:
             errors.extend(evidence_problems(body, evidence))
+    if invariants == "enforce":
+        errors.extend(invariants_findings(body)[0])
     # Backticked names in the section that are real levers. Other backticked
     # names (a file, a flag) are allowed alongside; what is required is that
     # the checklist was worked and at least one lever named.
@@ -110,7 +133,23 @@ _PASS = re.compile(r"^##\s+Pass\s+(\d+)\s+[—–-]+\s+findings:\s*(\d+)\s*$", r
 _PASS_LOOSE = re.compile(r"^##\s*Pass\b.*$", re.M)
 
 
-def check_review(text: str, registry: "gm.Registry", adopted: bool = True) -> List[str]:
+def signoff_additions(text: str, registry: "gm.Registry", read: Optional[gc.Reader]) -> List[str]:
+    """Groups 8–11, `Oracle:` and `Ran on:` of the last sign-off — the one call
+    both `enforce` (errors) and `report` (notes) read. Without a reader no test
+    id resolves, so an `Oracle:` id is a problem rather than a pass."""
+    return gm.check_gated_signoff(text, registry, read or (lambda _path: None))
+
+
+def check_review(
+    text: str,
+    registry: "gm.Registry",
+    adopted: bool = True,
+    *,
+    read: Optional[gc.Reader] = None,
+    invariants: str = "off",
+) -> List[str]:
+    """`read` reads the commit, for the `Oracle:` ids; `invariants` is the
+    repository's mode: in `enforce` the sign-off additions are errors."""
     passes = [(int(n), int(k)) for n, k in _PASS.findall(text)]
     unparsed = [line for line in _PASS_LOOSE.findall(text) if not _PASS.match(line)]
     if unparsed:
@@ -136,7 +175,25 @@ def check_review(text: str, registry: "gm.Registry", adopted: bool = True) -> Li
         # Clean passes are half of done; the sign-off states per group what was
         # checked, what did not apply and what is a declared gap.
         errors.extend(gm.check_signoff(text, registry))
+        if invariants == "enforce":
+            errors.extend(signoff_additions(text, registry, read))
     return errors
+
+
+def signoff_notes(text: str, registry: "gm.Registry", read: Optional[gc.Reader], mode: str) -> List[str]:
+    """In `report`, what `enforce` would refuse in the last sign-off, as notes."""
+    if mode != "report":
+        return []
+    return [f"invariants (report): {p}" for p in signoff_additions(text, registry, read)]
+
+
+def kg_query(text: str) -> Optional[str]:
+    """The `KG query:` a review states: from its last sign-off, where each commit
+    writes it, or anywhere in a record that has no sign-off yet. One reading for
+    the gate and the dev record, so the two report the same hash."""
+    section = gm._last_signoff_section(text)
+    found = gc._KG_QUERY.search(text if section is None else section)
+    return found.group(1) if found else None
 
 
 def load_approvals(read: gc.Reader) -> Tuple[List["gm.Approval"], List[str]]:
@@ -201,15 +258,15 @@ def kg_problems(files: List[str], review_text: str, read: gc.Reader) -> List[str
     # both. Found when a commit that renamed four documents passed the commit gate
     # and failed CI with a different hash for the same change.
     expected = lkg.impact(graph, [f for f in files if read(f) is not None])
-    found = gc._KG_QUERY.search(review_text)
+    found = kg_query(review_text)
     if not found:
         return [
-            "records no 'KG query:' line — run `agentsmith gate kg impact --staged`, read what it lists, "
-            f"and put its hash in the sign-off ({expected.query})"
+            "records no 'KG query:' line in its last sign-off — run `agentsmith gate kg impact --staged`, "
+            f"read what it lists, and put its hash in the sign-off ({expected.query})"
         ]
-    if found.group(1) != expected.query:
+    if found != expected.query:
         return [
-            f"'KG query: {found.group(1)}' is not the scope of this change ({expected.query}) — "
+            f"'KG query: {found}' is not the scope of this change ({expected.query}) — "
             f"{len(expected.files)} file(s) are in it, including "
             + ", ".join(expected.files[:3])
             + ("…" if len(expected.files) > 3 else "")
@@ -344,7 +401,14 @@ def active_designs(root: Path, config: gc.Config) -> List[Tuple[str, str, List[s
         errors = list(shared_errors)
         if registry is not None:
             errors += check_design(
-                text, slugs, config.display(config.levers_doc), registry, approvals, rel, config.registry_declared
+                text,
+                slugs,
+                config.display(config.levers_doc),
+                registry,
+                approvals,
+                rel,
+                config.registry_declared,
+                invariants=config.invariants_mode,
             )
         return rel, text, errors
 
@@ -430,14 +494,25 @@ def design_summary(text: str, registry: Optional["gm.Registry"] = None) -> Dict[
     }
 
 
-def review_summary(text: str, registry: Optional["gm.Registry"] = None) -> Dict[str, object]:
+def review_summary(
+    text: str,
+    registry: Optional["gm.Registry"] = None,
+    read: Optional[gc.Reader] = None,
+    invariants: str = "off",
+) -> Dict[str, object]:
     """Each pass's findings, whether the sign-off is complete, the KG query.
-    `signed_off` is None when there is no registry to judge the sign-off by."""
-    kg = gc._KG_QUERY.search(text)
+    `signed_off` is None when there is no registry to judge the sign-off by;
+    where `invariants` is `enforce` it needs the additions too, as the gate does."""
+    signed_off: Optional[bool] = None
+    if registry is not None:
+        problems = gm.check_signoff(text, registry)
+        if invariants == "enforce":
+            problems += signoff_additions(text, registry, read)
+        signed_off = not problems
     return {
         "passes": [{"n": int(n), "findings": int(k)} for n, k in _PASS.findall(text)],
-        "signed_off": (not gm.check_signoff(text, registry)) if registry is not None else None,
-        "kg_query": kg.group(1) if kg else None,
+        "signed_off": signed_off,
+        "kg_query": kg_query(text),
     }
 
 
@@ -450,7 +525,7 @@ def describe_records(
     registry, _ = config.load_registry(read)
     single = config.records_mode == "single"
     described: List[Optional[Dict[str, object]]] = []
-    for kind, summarise in (("Design", design_summary), ("Review", review_summary)):
+    for kind in ("Design", "Review"):
         value = trailer(message, kind)
         if value is None:
             described.append(None)
@@ -462,7 +537,12 @@ def describe_records(
         if problem or text is None:
             described.append({"ref": value, "path": path, "resolved": False, "reason": problem})
             continue
-        described.append({"ref": value, "path": path, "resolved": True, **summarise(text, registry)})
+        summary = (
+            review_summary(text, registry, read, config.invariants_mode)
+            if kind == "Review"
+            else design_summary(text, registry)
+        )
+        described.append({"ref": value, "path": path, "resolved": True, **summary})
     return described[0], described[1]
 
 

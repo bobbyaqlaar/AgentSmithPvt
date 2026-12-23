@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - agentsmith/vector_store.py
   - agentsmith/compliance.py

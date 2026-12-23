@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - portal/package.json
   - agentsmith/workflows/base_workflow.py

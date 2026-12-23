@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - agentsmith/sync.py
   - scripts/test/test_framework_sync.py

@@ -353,6 +353,10 @@ scope:
 what lets this commit's review be `n/a: generated scaffold` — the gate accepts that only on
 {commit}, and only for files that still match.
 
+## Invariants
+
+none — a generated scaffold changes no behaviour; every file is checked against .agenticframework/scaffold.json
+
 ## Pillars
 
 {chr(10).join(pillar_lines)}

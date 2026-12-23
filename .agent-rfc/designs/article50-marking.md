@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - agentsmith/runtime_server.py
   - agentsmith/test/test_compliance_runtime.py

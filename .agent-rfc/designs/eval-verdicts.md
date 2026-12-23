@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 scope:
   - scripts/eval_judge.py
   - scripts/_shared.py

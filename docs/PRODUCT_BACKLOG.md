@@ -621,6 +621,23 @@ scheduled job with an `Administration: read` token that compares the protection'
 names, with a missing token reported as a named skip; or a line in the release checklist to read the setting back.
 Trigger: the owner's choice of shape.
 
+### `INV-B2` Review nits left by PR #172's Opus review (2026-12-22)
+
+The independent review of invariants B2 (`.git/agentsmith/review-pr172.md`) found two should-fix defects, a crash
+and a duplicate message; all four are fixed in #172 (review record, Pass 53). These stay open:
+- **N1 — `test_id_resolves` matches loosely.** The class in `file::Class::method` is ignored; a `def` in a docstring
+  or comment counts; any function counts, test or not. It misses a class-only id, a parametrize id containing `::`
+  and TypeScript titles in single quotes or backticks (six portal tests use backticks). Trigger: A2's claims, which
+  reuse the resolver.
+- **N2 — a symlink can take an `Oracle:` id outside the repository on the stop route** (the working-tree reader
+  follows it; git's does not), so stop and commit can disagree. Fix: resolve the path and refuse one outside the root.
+- **N4 — two refusals name the wrong thing.** A part indented four spaces or with a tab is skipped and reported as
+  missing, not as mistyped; an `Oracle:` written as a bullet list is refused although `_field` reads lists.
+- **N6 — the mode can be lowered too easily.** `""`, `false`, `0` and `null` read as `off` with no config problem,
+  and until A5 any reviewed commit can lower `enforce` to `off`; `docs/process-gates.md` does not say so.
+- **P1 — per-commit fields still read from the first sign-off.** `Gates run` and `Tests added` change per commit as
+  `Mutation-checked` does, but are read from the first sign-off, by the design's choice. Trigger: the owner's call.
+
 ### `PIN-1` Installs outside the locks that predate 4.1.0 (2026-12-07)
 
 The 4.1.0 release review (Passes 10 and 11 of `.agent-rfc/reviews/release-4-1-0.md`) moved the manual's "production

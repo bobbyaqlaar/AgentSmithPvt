@@ -595,9 +595,10 @@ properties its change keeps, in a `## Invariants` section between
       - enforcement: <the hook, gate check or CI step that fails when it is skipped>
 
 or the single line `none — <why>` for a change that alters no behaviour. Items
-are numbered from I1 in order, each with the three parts once; a part that is
-`TODO`, `n/a` or `none`, or cases that are the reported example, is refused by
-name, and so is a line that was meant as an item and did not parse.
+are numbered from I1 in order, each with the three parts once; a property or
+part that opens with `TODO`, `tbd` or `n/a`, or is `none` alone or `none — …`,
+or cases that are the reported example, is refused by name, and so is a line
+that was meant as an item and did not parse.
 `agentsmith design new` writes the section, with `TODO`s the gate refuses until
 they are answered, in every repository.
 

@@ -811,6 +811,7 @@
         "test_id_resolves",
         "_signoff_section",
         "_last_signoff_section",
+        "_from_last_signoff",
         "_group_problem",
         "_field",
         "check_signoff",
@@ -823,7 +824,7 @@
         "merged",
         "pillar_ids"
       ],
-      "last_modified": "2026-12-23T19:07:58Z",
+      "last_modified": "2026-12-23T21:08:13Z",
       "id": "scripts/gate_models.py"
     },
     {
@@ -12718,6 +12719,7 @@
         "test_each_fault_is_named",
         "test_none_with_a_reason_is_accepted_and_listed",
         "test_the_skeleton_is_refused_until_answered",
+        "test_a_property_may_start_with_none_of",
         "test_the_scaffold_design_passes_under_enforce",
         "test_the_mode_defaults_to_off_and_an_unknown_mode_is_a_config_problem",
         "test_agentsmith_enforces_its_own_invariants",
@@ -12732,8 +12734,11 @@
         "test_an_oracle_id_that_does_not_resolve_is_refused",
         "test_test_id_resolves_reads_the_commit_not_the_path",
         "test_an_oracle_id_outside_the_repository_never_resolves",
+        "test_an_oracle_id_with_a_control_character_is_refused_not_raised",
         "_two_signoffs",
         "test_the_last_signoff_is_read_for_the_new_lines",
+        "test_a_kg_query_in_the_pass_after_the_last_signoff_is_read",
+        "test_a_review_with_no_signoff_is_told_once",
         "test_the_dev_record_says_signed_off_as_the_gate_does",
         "_repo",
         "_sweep",
@@ -12746,7 +12751,7 @@
         "test_a_seven_group_signoff_on_the_commit_routes",
         "anything"
       ],
-      "last_modified": "2026-12-23T19:07:58Z",
+      "last_modified": "2026-12-23T21:08:13Z",
       "id": "scripts/test/test_invariants_section.py"
     }
   ],

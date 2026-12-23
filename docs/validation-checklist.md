@@ -274,8 +274,9 @@ The gate checks Groups 1–7 everywhere, and Groups 8–11 with the `Oracle:` an
 `Ran on:` lines where the repository's `invariants` mode is on; the fields it
 checks are `Tests added`, `Mutation-checked`, `Fixtures re-pinned` and `Gates
 run`. A record holds one `## Sign-off` per batch of passes: Groups 8–11,
-`Oracle:`, `Ran on:`, `Mutation-checked:` and `KG query:` are read from the
-last one, everything else from the first. Each `Oracle:` id must name a test
+`Oracle:`, `Ran on:` and `Mutation-checked:` are read from the last one, the
+newest `KG query:` from the last one or a pass written below it, everything
+else from the first. Each `Oracle:` id must name a test
 the commit carries — a `.py` file that defines it, or another file that holds
 its title in quotes. `Ran on:` is the last line `scripts/ci_tree.py` prints;
 until that script exists, write `n/a — <why>`. Where the mode is off, the

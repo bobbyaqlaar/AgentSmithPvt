@@ -784,4 +784,102 @@ Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Pyt
 
 Levers reviewed: `independent-oracle`, `each-entry-mutated`, `claim-names-its-test`, `judge-the-ends`, `grep-for-siblings`, `one-verdict`, `failure-is-not-a-result`, `untrusted-input-is-hostile`, `docs-match-behaviour`, `declared-vs-enforced`, `consistent-auth-gates`
 
-KG query: kg:769761fa4cc9
+This sign-off's scope hash (B2's first commit): `kg:769761fa4cc9` — prose since its next commit, so a gate that reads a record's first `KG query:` line reads the newest.
+
+## Pass 53 — findings: 4
+
+An independent Opus 5.5 review of PR #172 (`.git/agentsmith/review-pr172.md`; 0 blockers, 2 should-fix, 6 nits,
+1 pre-existing by design). Each finding below was reproduced in code before it was fixed; the remaining nits are
+backlog `INV-B2`.
+
+1. **S1 — `KG query:` was read only inside the last sign-off section, in every repository.** A commit appending a pass
+   below a record's one sign-off writes its `KG query:` there: `mutation-shards-required.md` Pass 8 holds
+   `kg:07cf56db021e`, which `origin/main` read and this branch read as nothing, so with `knowledge_graph` on a commit
+   citing that review was refused whatever the `invariants` mode. That broke the CHANGELOG's "judged as before", the
+   design's "for a record with one sign-off nothing changes", and the 0-finding passes this commit gave the
+   overlapping reviews, which said behaviour where the mode is off was unchanged. Fixed: `kg_query` takes the newest
+   `KG query:` from the last `## Sign-off` heading to the end (`_from_last_signoff`), and the whole text when there is
+   no sign-off. Test: `test_a_kg_query_in_the_pass_after_the_last_signoff_is_read` (only after the sign-off: read;
+   after and in it: the newest; before the last heading: never). `Mutation-checked:` stays read from the last sign-off
+   as the design chose; for a record with one sign-off that is the reading `origin/main` had, and the CHANGELOG now
+   names the exception.
+2. **S2 — a placeholder was caught only as the whole answer, and the property was never checked.** The skeleton's own
+   `- I1 — TODO: a property a test can check` passed once its three parts were filled in, and parts written `TODO.`,
+   `tbd` or `TODO — fill in` passed. Fixed: `_PLACEHOLDER` refuses a property or part that opens with `todo`, `tbd` or
+   `n/a`, or is `none` alone or as an escape (`none — …`); "None of the guards…" stays a property. `cases:` compares
+   case-insensitively with the reported example. Tests: five new `FAULTS` rows, `test_the_skeleton_is_refused_until_answered`
+   (three answered parts under a TODO property still fail), `test_a_property_may_start_with_none_of`.
+3. **N3 — a NUL byte in an `Oracle:` id raised `ValueError` from git's reader** on the hook, `ci` and the sweep.
+   Fixed: an id holding a control character does not resolve. Test:
+   `test_an_oracle_id_with_a_control_character_is_refused_not_raised` (NUL, newline, DEL; git and working-tree readers).
+4. **N5 — under `enforce`, a review with no sign-off was told so twice.** Fixed: `check_gated_signoff` returns nothing
+   when there is no sign-off; `check_signoff` already says it. Test: `test_a_review_with_no_signoff_is_told_once`.
+
+Checked again after the fixes: every design's `## Invariants` section in `.agent-rfc/designs/` still passes
+`check_invariants`.
+
+## Pass 54 — findings: 0
+
+Over the fixes in Pass 53, against `docs/review-levers.md`:
+- `each-entry-mutated`: 12 hand mutants over the new lines, all killed — the KG tail read as the last section, the
+  first match taken, the whole text read, the first heading taken; the property check removed; the placeholder made
+  exact, `tbd` dropped, the `none —` escape dropped, `none` made a word prefix (kills "None of…"); the reported example
+  compared case-sensitively; the control-character guard removed; the no-sign-off message restored twice.
+- `independent-oracle`: every expected hash, message and table is written in the test.
+- `grep-for-siblings`: `kg_query` is the one reader for `kg_problems` and `review_summary`; `_PLACEHOLDER` is the one
+  test for properties and parts; `check_gated_signoff`'s only caller is `signoff_additions`.
+- `untrusted-input-is-hostile`: an id with a control character never reaches a reader.
+- `docs-match-behaviour`: `docs/process-gates.md`, Step 4's note, the design's "Which sign-off is read" and the
+  CHANGELOG say what the code now does; each claim names its test.
+- `backlog-discipline`: N1, N2, N4, N6 and P1 are backlog `INV-B2`, each with what fixes it.
+
+
+## Pass 55 — findings: 0
+
+Rebuilt on `66f2ec2` (2026-12-23), after #171 merged on the owner's word, by cherry-pick; the PR's earlier head is
+`refs/backup/pr172-pre-rebuild` (`b8bf967`). What changed in the rebuild, and what was checked:
+- **Conflicts:** the two graph fixtures (rebuilt from each commit's staged tree, keeping the previous commit's
+  timestamps), `CHANGELOG.md` (#171's entry and this PR's both kept) and this record's `KG query:` lines.
+- **#171's design, `stale-cli-comments`, is closed** in the first commit with the 48 others (49 in all; Pass 52 and the
+  CHANGELOG say so). Under `enforce` its free-form `## Invariants` would otherwise be listed as incomplete.
+- **`KG query:` per commit, recomputed:** `kg:769761fa4cc9` for the first, this sign-off's for the second. Each earlier
+  `KG query:` line is prose, so a gate that reads a record's first line (main's before this PR) and one that reads the
+  newest after the last sign-off (this PR's) read the same hash, at each commit. That makes the old head's repair commit
+  (`b8bf967`, Pass 55 there) unnecessary; it is not carried over.
+- **Nothing else changed:** the code, tests and docs of both commits are byte-identical to `e783e1e` and `413291b`
+  (checked with `git diff` of each pair, outside the fixtures, CHANGELOG, this record and the closed design).
+- **Gates re-run on each rebuilt tree:** full `pytest` on the first commit's tree: 3744 passed, 23 skipped, 0 failed; on the second's: 3755 passed, 23 skipped, 0 failed.
+  `mutation_check.py --changed-since refs/backup/pr172-pre-rebuild` (the suites whose files differ from the tested head,
+  i.e. #171's): 112 mutations across 10 suites, all caught. `trace_graph.py --check`, `verify_system.py --check-kg` and `process_gate.py ci --base
+  origin/main --head HEAD` on the rebuilt branch.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one `KG query:` reader (`kg_query`) for the gate and the dev record; one placeholder test (`_PLACEHOLDER`) for properties and parts; one resolver for `Oracle:` ids.
+Group 2 · Quality / safety — [x] checked — a TODO property or a placeholder opening a part is refused by name; a review with no sign-off is told once.
+Group 3 · Architecture / hygiene — [x] checked — the fixes stay in `gate_models.py` and `gate_records.py`; no new module or dependency.
+Group 4 · Process — [x] checked — the owner asked for the fix commit on 2026-12-22 after the Opus review; Pass 53 records each finding, `INV-B2` the rest.
+Group 5 · Intuitive UI — [x] n/a — no screen; the refusals name the item and what to write.
+Group 6 · Signal integrity — [x] checked — the newest `KG query:` after the last sign-off heading is the one read; an earlier sign-off's never is; `off` judges a record with one sign-off as `origin/main` did.
+Group 7 · Auth & session integrity — [x] n/a — no session or credential.
+Group 8 · Security engineering — [x] checked — record text is untrusted: an `Oracle:` id holding a control character never reaches git's argv.
+Group 9 · Regulation & compliance — [x] n/a — no data, evidence or AI judgement change.
+Group 10 · Code optimisation — [x] checked — `kg_query` scans the record once from the last heading; nothing added to session start.
+Group 11 · Invariants, not instances — [x] checked — `each-entry-mutated` (12 hand mutants over the new lines, all killed), `independent-oracle` (hashes and messages written in the tests), `claim-names-its-test` (each changed CHANGELOG claim names its test).
+Oracle: `scripts/test/test_invariants_section.py::test_a_kg_query_in_the_pass_after_the_last_signoff_is_read`, `scripts/test/test_invariants_section.py::test_each_fault_is_named`, `scripts/test/test_invariants_section.py::test_the_skeleton_is_refused_until_answered`, `scripts/test/test_invariants_section.py::test_an_oracle_id_with_a_control_character_is_refused_not_raised`, `scripts/test/test_invariants_section.py::test_a_review_with_no_signoff_is_told_once`
+Ran on: n/a — ci_tree.py arrives in A1
+
+Defect kind and siblings checked: a reading narrowed for every repository by a rule meant for one mode (`kg_query`; `Mutation-checked:` checked: one sign-off reads as before); a deny-list matched whole (`_PLACEHOLDER` now opens the text, for the property too); untrusted text reaching argv (`test_id_resolves`, the one path from a record to a git read).
+Tests added: `scripts/test/test_invariants_section.py`, 11 more cases (81 in all): five `FAULTS` rows, `test_a_property_may_start_with_none_of`, `test_an_oracle_id_with_a_control_character_is_refused_not_raised` (3), `test_a_kg_query_in_the_pass_after_the_last_signoff_is_read`, `test_a_review_with_no_signoff_is_told_once`; `test_the_skeleton_is_refused_until_answered` extended.
+Reproduced before fixing: yes — `mutation-shards-required.md` read as `None` by this branch's `kg_query` and `kg:07cf56db021e` by `origin/main`'s; `TODO.`, `tbd`, `TODO — fill in` and the skeleton's TODO property passed `check_invariants`; a NUL id raised from `_reader_at`.
+Mutation-checked: yes — 12 hand mutants, all killed (Pass 54); `scripts/mutation_check.py --allow-dirty --changed-since HEAD`: 114 mutations across 11 suites, all caught (26 suites skipped, none of their files changed)
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` rebuilt from the staged tree; nodes unchanged since e783e1e keep its timestamps (on the rebuild: timestamps kept from the first commit).
+Performance measured: n/a — no route gains work; session start unchanged at 690 estimated tokens.
+Security gates: `ruff check .` (0.15.20) and `mypy` (1.14.1, `requirements-lint.txt`, Python 3.11 with `requirements.lock`) on the staged tree.
+Compliance evidence: n/a.
+Manual-only levers: none.
+Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Python 3.11 with `requirements.lock`): 3755 passed, 23 skipped, 0 failed on the rebuild on `66f2ec2` (3752 before it, Pass 55); `ruff check .`; `mypy`; `mutation_check.py --changed-since HEAD` (114 mutations, all caught); `trace_graph.py --check`; `verify_system.py --check-kg`; the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it.
+
+Levers reviewed: `independent-oracle`, `each-entry-mutated`, `claim-names-its-test`, `grep-for-siblings`, `untrusted-input-is-hostile`, `docs-match-behaviour`, `backlog-discipline`, `one-verdict`
+
+KG query: kg:74b481a84daa

@@ -12,6 +12,7 @@ Expected messages are written here, never read back from gate_models.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -108,6 +109,16 @@ FAULTS = [
     ("cases n/a", SECTION.replace("generated families F1 to F3 over every completion", "N/A"), "I1 cases: 'N/A'"),
     ("oracle todo", SECTION.replace("the commit hook on the squashed change", "TODO"), "I2 oracle: 'TODO'"),
     ("enforcement none", SECTION.replace("the same required check", "none"), "I2 enforcement: 'none'"),
+    # ... caught at the start of the text, not only as the whole of it (PR #172 review, S2)
+    ("oracle todo with words", SECTION.replace("the commit hook on the squashed change", "TODO: later"),
+     "I2 oracle: 'TODO: later'"),
+    ("cases tbd", SECTION.replace("generated families F1 to F3 over every completion", "tbd"), "I1 cases: 'tbd'"),
+    ("enforcement none with why", SECTION.replace("the same required check", "none — fill in"),
+     "I2 enforcement: 'none — fill in'"),
+    ("cases the example, capitalised", SECTION.replace("generated families F1 to F3 over every completion",
+                                                       "The example."), "I1 cases: 'The example.'"),
+    ("property todo", SECTION.replace("the verdict on a range depends only on its two ends", "TODO: a property"),
+     "I2: 'TODO: a property' names nothing"),
     # 6. a line meant as an item or a part, mistyped: named, not dropped
     ("mistyped part", SECTION.replace("  - cases: content", "  - case: content"), "did not parse as an invariant"),
     ("mistyped item", SECTION.replace("- I2 — the verdict", "- I2: the verdict"), "did not parse as an invariant"),
@@ -137,11 +148,22 @@ def test_the_skeleton_is_refused_until_answered(tmp_path):
 
     errors, _ = gm.check_invariants(section)
     assert {"I1 oracle: 'TODO'", "I1 cases: 'TODO'", "I1 enforcement: 'TODO'"} <= {e.split(" names")[0] for e in errors}
+    assert any(e.startswith("I1: 'TODO") for e in errors), "the skeleton's property is refused too"
 
-    answered = (section.replace("oracle: TODO", "oracle: a copy written in the test")
-                .replace("cases: TODO", "cases: generated families A and B")
-                .replace("enforcement: TODO", "enforcement: the commit hook"))
+    parts_only = (section.replace("oracle: TODO", "oracle: a copy written in the test")
+                  .replace("cases: TODO", "cases: generated families A and B")
+                  .replace("enforcement: TODO", "enforcement: the commit hook"))
+    left, _ = gm.check_invariants(parts_only)
+    assert len(left) == 1 and left[0].startswith("I1: 'TODO"), "three answered parts under a TODO property still fail"
+
+    answered = re.sub(r"^- I1 — .*$", "- I1 — every input gets one verdict", parts_only, flags=re.M)
     assert gm.check_invariants(answered) == ([], [])
+
+
+def test_a_property_may_start_with_none_of():
+    """`none` is refused alone or as an escape, never as a word a property opens with."""
+    section = SECTION.replace("a guard that cannot be read is never a pass", "None of the guards passes unread")
+    assert gm.check_invariants(section) == ([], [])
 
 
 @pytest.mark.parametrize("adopted", [False, True], ids=["init", "adopt"])
@@ -321,6 +343,15 @@ def test_an_oracle_id_outside_the_repository_never_resolves(tmp_path, path):
     assert gm.test_id_resolves("scripts/test_x.py::test_x", anything)
 
 
+@pytest.mark.parametrize("control", ["\x00", "\n", "\x7f"], ids=["nul", "newline", "del"])
+def test_an_oracle_id_with_a_control_character_is_refused_not_raised(tmp_path, control):
+    """Record text is untrusted; a NUL reaching git's argv used to raise
+    ValueError in the hook, CI and the sweep (PR #172 review, N3)."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    assert not gm.test_id_resolves(f"scripts/test_x{control}.py::test_x", gc._reader_at(tmp_path, "HEAD"))
+    assert not gm.test_id_resolves(f"scripts/test_x.py::test_x{control}", gc._worktree_reader(tmp_path))
+
+
 # ── Which sign-off is read ───────────────────────────────────────────────────
 
 
@@ -353,6 +384,40 @@ def test_the_last_signoff_is_read_for_the_new_lines():
         text = _two_signoffs(current, current, FIELDS + first, FIELDS + last)
         assert (gr.kg_problems(["scripts/tool.py"], text, files.get) == []) is ok
         assert gr.review_summary(text)["kg_query"] == last.split(": ")[1].strip(), "the dev record reads the same line"
+
+
+def test_a_kg_query_in_the_pass_after_the_last_signoff_is_read():
+    """A commit that appends a pass below a record's one sign-off writes its
+    `KG query:` there (mutation-shards-required.md, Pass 8). main read it; the
+    gate must still, with `invariants` absent (PR #172 review, S1)."""
+    graph = {
+        "directed": True,
+        "nodes": [{"id": "scripts/tool.py", "node_type": "CodebaseFile", "symbols": ["run"]}],
+        "links": [],
+    }
+    right = kg.impact(graph, ["scripts/tool.py"]).query
+    files = {gc.KG_FIXTURE: json.dumps(graph), "scripts/tool.py": "run = 1\n"}
+    old, new = "KG query: kg:000000000000\n", f"KG query: {right}\n"
+    one = (f"# Review\n\n## Pass 1 — findings: 0\n\n## Sign-off\n\n{SEVEN}{FIELDS}{{signed}}"
+           "\n## Pass 2 — findings: 0\n\n{after}")
+    cases = (
+        (one.format(signed="", after=new), right),         # only after the sign-off: read
+        (one.format(signed=old, after=new), right),        # the newest wins over the sign-off's own
+        (one.format(signed=new, after=""), right),         # in the sign-off, nothing after: as before
+        # before the last sign-off heading: stale, never read
+        (_two_signoffs(_gated_lines(), _gated_lines(), FIELDS + new, FIELDS), None),
+    )
+    for text, expected in cases:
+        assert gr.kg_query(text) == expected
+        assert gr.review_summary(text)["kg_query"] == expected, "the dev record reads the same line"
+        assert (gr.kg_problems(["scripts/tool.py"], text, files.get) == []) is (expected == right)
+    assert gr.check_review(cases[0][0], REGISTRY) == [], "invariants absent: judged as main judges it"
+
+
+def test_a_review_with_no_signoff_is_told_once():
+    text = "# Review\n\n## Pass 1 — findings: 0\n"
+    errors = _review_errors(text, "enforce")
+    assert sum("records no '## Sign-off' block" in e for e in errors) == 1, errors
 
 
 def test_the_dev_record_says_signed_off_as_the_gate_does():

@@ -188,12 +188,14 @@ def signoff_notes(text: str, registry: "gm.Registry", read: Optional[gc.Reader],
 
 
 def kg_query(text: str) -> Optional[str]:
-    """The `KG query:` a review states: from its last sign-off, where each commit
-    writes it, or anywhere in a record that has no sign-off yet. One reading for
-    the gate and the dev record, so the two report the same hash."""
-    section = gm._last_signoff_section(text)
-    found = gc._KG_QUERY.search(text if section is None else section)
-    return found.group(1) if found else None
+    """The `KG query:` a review states: the newest one at or after its last
+    sign-off heading, where each commit writes it (in the sign-off, or in the
+    pass it appends below), or anywhere in a record that has no sign-off yet.
+    One reading for the gate and the dev record, so the two report the same
+    hash."""
+    tail = gm._from_last_signoff(text)
+    found = gc._KG_QUERY.findall(text if tail is None else tail)
+    return found[-1] if found else None
 
 
 def load_approvals(read: gc.Reader) -> Tuple[List["gm.Approval"], List[str]]:
@@ -261,7 +263,7 @@ def kg_problems(files: List[str], review_text: str, read: gc.Reader) -> List[str
     found = kg_query(review_text)
     if not found:
         return [
-            "records no 'KG query:' line in its last sign-off — run `agentsmith gate kg impact --staged`, "
+            "records no 'KG query:' line at or after its last sign-off — run `agentsmith gate kg impact --staged`, "
             f"read what it lists, and put its hash in the sign-off ({expected.query})"
         ]
     if found != expected.query:

@@ -2043,8 +2043,9 @@ agentsmith/*.py` and list them in the review record.
 **Which sign-off is read.** A record holds one `## Sign-off` per batch of passes (`run-token-limits.md` has three),
 and `check_signoff` reads the **first** (`_signoff_section`, `re.search`). Groups 8–11, `Oracle:` and `Ran on:` are
 read from the **last** `## Sign-off` section: B2 adds `_last_signoff_section(text)` beside it. So are the two
-existing lines that change per commit: `Mutation-checked:` (A2's rule) and `KG query:` (`kg_problems` searches the
-last section, not the whole text; so does `review_summary`, which feeds the dev record's `kg_query`, so the record
+existing lines that change per commit: `Mutation-checked:` (A2's rule) and `KG query:` (`kg_problems` takes the newest
+one from the last `## Sign-off` heading to the end, so a pass a commit appends below the sign-off still counts, and an
+earlier sign-off's never does — PR #172 review, S1; so does `review_summary`, which feeds the dev record's `kg_query`, so the record
 and the gate report the same hash). Groups 1–7 and the other fields keep today's reading. For a record with one
 sign-off nothing changes; a record with several was, until now, judged on its first. Test:
 `test_the_last_signoff_is_read_for_the_new_lines` (a record with two sign-offs; for each of `Ran on:`,

@@ -1130,10 +1130,12 @@ INVARIANT_PARTS = ("oracle", "cases", "enforcement")
 _INVARIANT = re.compile(r"^- I(\d+) — (\S.*)$")
 _INVARIANT_PART = re.compile(r"^  - (oracle|cases|enforcement): (\S.*)$")
 _NO_INVARIANTS = re.compile(r"^none — (\S.*)$")
-# Answers that name nothing. A `cases:` part may not be the example that was
-# reported; no part may be a placeholder.
-_EMPTY_ANSWERS = ("n/a", "none", "todo")
-_REPORTED_EXAMPLE = ("the reported example", "the example", *_EMPTY_ANSWERS)
+# Answers that name nothing: a placeholder at the start (`TODO: later`, `tbd`,
+# `n/a — …`), or `none` alone or as an escape (`none — …`; "None of the files"
+# is a property). No property or part may be one; a `cases:` part may not be
+# the example that was reported either.
+_PLACEHOLDER = re.compile(r"^(?:todo|tbd|n/a)\b|^none\s*(?:[.:—–-].*)?$", re.I)
+_REPORTED_EXAMPLE = ("the reported example", "the example")
 
 
 def check_invariants(section: str | None) -> tuple[list[str], list[str]]:
@@ -1153,14 +1155,17 @@ def check_invariants(section: str | None) -> tuple[list[str], list[str]]:
         item, part, none = _INVARIANT.match(line), _INVARIANT_PART.match(line), _NO_INVARIANTS.match(line)
         if item:
             items.append((int(item.group(1)), {}))
+            if _PLACEHOLDER.match(item.group(2).strip()):
+                errors.append(f"I{item.group(1)}: {item.group(2).strip()!r} names nothing — "
+                              "state the property a test can check")
         elif part:
             if not items:
                 errors.append(f"'{part.group(1)}:' belongs to no item — put it under '- I<n> — <property>'")
                 continue
             number, parts = items[-1]
-            kind, text = part.group(1), part.group(2).strip().lower()
+            kind, text = part.group(1), part.group(2).strip()
             parts[kind] = parts.get(kind, 0) + 1
-            if (kind == "cases" and text in _REPORTED_EXAMPLE) or text in _EMPTY_ANSWERS:
+            if (kind == "cases" and text.lower().rstrip(".") in _REPORTED_EXAMPLE) or _PLACEHOLDER.match(text):
                 errors.append(f"I{number} {kind}: {part.group(2).strip()!r} names nothing — "
                               + ("name the generator's case families, not the reported example"
                                  if kind == "cases" else f"say what the {kind} is"))
@@ -1202,6 +1207,9 @@ def test_id_resolves(test_id: str, read) -> bool:
     path, sep, rest = test_id.partition("::")
     if not sep or not path or not rest:
         return False
+    if any(ord(c) < 32 or ord(c) == 127 for c in test_id):
+        # Record text is untrusted: a NUL would reach git's argv and raise.
+        return False
     if path.startswith(("/", "\\")) or ".." in re.split(r"[/\\]", path):
         # A path inside the repository only: the working-tree reader (the stop
         # route) would read outside it, where the commit's reader cannot.
@@ -1237,6 +1245,14 @@ def _last_signoff_section(text: str) -> str | None:
     `Oracle:`, `Ran on:`) is read from the newest."""
     found = _SIGNOFF.findall(text)
     return found[-1] if found else None
+
+
+def _from_last_signoff(text: str) -> str | None:
+    """The record from its last '## Sign-off' heading to its end. A line a
+    commit writes into the pass it appends after the sign-off (`KG query:`
+    in mutation-shards-required.md's Pass 8) is still that commit's."""
+    found = list(re.finditer(r"^## Sign-off\b", text, re.M))
+    return text[found[-1].start():] if found else None
 
 
 # Read from the last sign-off; every other field from the first, as before.
@@ -1325,7 +1341,7 @@ def check_gated_signoff(text: str, registry: Registry, read) -> list[str]:
     asked only where the repository's `invariants` mode is on."""
     section = _last_signoff_section(text)
     if section is None:
-        return ["records no '## Sign-off' block (docs/validation-checklist.md Step 4)"]
+        return []  # check_signoff already says the record has no sign-off
     errors: list[str] = []
     first = len(registry.records.signoff.groups) + 1
     for number, (group, fields) in enumerate(GATED_SIGNOFF, start=first):

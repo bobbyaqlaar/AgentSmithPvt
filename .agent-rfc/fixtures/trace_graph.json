@@ -5098,6 +5098,18 @@
     [
      52,
      0
+    ],
+    [
+     53,
+     4
+    ],
+    [
+     54,
+     0
+    ],
+    [
+     55,
+     0
     ]
    ],
    "signoff": true
@@ -11480,9 +11492,9 @@
   {
    "id": "scripts/gate_models.py",
    "type": "file",
-   "loc": 1344,
+   "loc": 1360,
    "in_kg": true,
-   "symbols": 91
+   "symbols": 92
   },
   {
    "id": "scripts/gate_pillars.py",
@@ -11494,7 +11506,7 @@
   {
    "id": "scripts/gate_records.py",
    "type": "file",
-   "loc": 631,
+   "loc": 633,
    "in_kg": true,
    "symbols": 31
   },
@@ -12243,9 +12255,9 @@
   {
    "id": "scripts/test/test_invariants_section.py",
    "type": "test",
-   "loc": 508,
+   "loc": 573,
    "in_kg": true,
-   "symbols": 33
+   "symbols": 37
   },
   {
    "id": "scripts/test/test_judge_model_resolution.py",

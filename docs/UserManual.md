@@ -2614,7 +2614,7 @@ below for the exact same commands wired into CI.
 # The gate's commit guardrails + enterprise RFC checks, through .githooks (throwaway repos, no side effects)
 python3 scripts/verify_system.py --check-hooks
 
-# Knowledge Graph: rebuild via map_codebase.py and assert non-empty with known nodes (Pillar 2 / P10a)
+# Knowledge Graph: the committed graph equals a build from nothing, byte for byte; non-empty with known nodes (Pillar 2 / P10a)
 python3 scripts/verify_system.py --check-kg
 
 # Reliability pack suites (framework seed fixtures). adversarial and rag_poison

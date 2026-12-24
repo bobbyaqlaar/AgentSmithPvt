@@ -274,7 +274,7 @@ def test_the_scaffolded_graph_knows_the_scaffold_records(scaffolded: Path):
 def test_the_scaffolded_graph_stores_repository_relative_sources(scaffolded: Path):
     """The other half of the same symptom, and the one a stale machine install
     reintroduces: an installed mapper predating 6fafbd0 writes an ABSOLUTE
-    source_file, which `_kg_shape` cannot match against `git ls-files` and so
+    source_file, which `tracked_only` cannot match against `git ls-files` and so
     silently drops from the comparison."""
     graph = json.loads((scaffolded / ".agent-rfc" / "fixtures" / "knowledge_graph.json").read_text())
     absolute = sorted(

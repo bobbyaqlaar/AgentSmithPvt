@@ -1637,8 +1637,8 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "a stale knowledge graph passes the check",
                 "scripts/verify_system.py",
-                "    if before != _kg_shape(kg_path):\n        print(\"❌ knowledge_graph.json was stale",
-                "    if False:\n        print(\"❌ knowledge_graph.json was stale",
+                '    if status == "stale":\n        print("❌ knowledge_graph.json is stale',
+                '    if False:\n        print("❌ knowledge_graph.json is stale',
             ),
             Mutation(
                 "an old install's post-checkout and post-commit are chained again",
@@ -1954,34 +1954,118 @@ CATALOGUE: tuple[Suite, ...] = (
         tests=("scripts/test/test_kg_drift_gate.py",),
         mutations=(
             Mutation(
-                "guardrails leave the compared shape, as in beeb838",
+                "guardrails leave the compared graph, as in beeb838",
                 "scripts/verify_system.py",
-                '        {"nodes": nodes, "guardrails": guardrails, "edges": edges},',
-                '        {"nodes": nodes, "guardrails": [], "edges": edges},',
-            ),
-            Mutation(
-                "a retitled guardrail reads as unchanged",
-                "scripts/verify_system.py",
-                '        (n.get("id"), n.get("title"), n.get("pillar"))',
-                '        (n.get("id"), None, n.get("pillar"))',
-            ),
-            Mutation(
-                "a guardrail moved to another pillar reads as unchanged",
-                "scripts/verify_system.py",
-                '        (n.get("id"), n.get("title"), n.get("pillar"))',
-                '        (n.get("id"), n.get("title"), None)',
+                '            or (n.get("node_type") == "Guardrail" and n.get("source_file") in tracked)',
+                "            or False",
             ),
             Mutation(
                 "generated and absolute-path guardrails are compared again",
                 "scripts/verify_system.py",
-                '        if n.get("node_type") == "Guardrail" and n.get("source_file") in tracked',
-                '        if n.get("node_type") == "Guardrail"',
+                '            or (n.get("node_type") == "Guardrail" and n.get("source_file") in tracked)',
+                '            or n.get("node_type") == "Guardrail"',
             ),
             Mutation(
-                "the shape depends on a clock again",
+                "untracked files are compared again, so a built portal fails every CI run",
                 "scripts/verify_system.py",
-                '        (n.get("id"), n.get("title"), n.get("pillar"))',
-                '        (n.get("id"), n.get("title"), n.get("pillar"), n.get("created_at"))',
+                '            (n.get("node_type") == "CodebaseFile" and n.get("id") in tracked)',
+                '            n.get("node_type") == "CodebaseFile"',
+            ),
+            Mutation(
+                "edges to untracked files are compared again",
+                "scripts/verify_system.py",
+                '        if isinstance(e, dict) and e.get("source") in tracked and e.get("target") in tracked',
+                "        if isinstance(e, dict)",
+            ),
+            Mutation(
+                "the check's build reads the parse cache a previous run left",
+                "scripts/verify_system.py",
+                "    built = tracked_only(map_codebase.build_graph(_repo_root()), tracked)",
+                "    built = tracked_only(map_codebase.build_graph(_repo_root(), "
+                "map_codebase.load_cache(_repo_root())), tracked)",
+            ),
+            Mutation(
+                "the check builds through run_map on the existing file, so an edge no file has passes",
+                "scripts/verify_system.py",
+                "    built = tracked_only(map_codebase.build_graph(_repo_root()), tracked)",
+                "    map_codebase.run_map()\n"
+                '    built = tracked_only(json.loads(kg_path.read_text(encoding="utf-8")), tracked)',
+            ),
+            Mutation(
+                "a stale graph is reported and left stale",
+                "scripts/verify_system.py",
+                '            print(f"   {line}")\n        map_codebase.run_map()',
+                '            print(f"   {line}")',
+            ),
+            Mutation(
+                "the graph is written in walk order again",
+                "scripts/map_codebase.py",
+                '        "nodes": sorted(graph.get("nodes") or [], key=lambda n: str(n.get("id"))),',
+                '        "nodes": list(graph.get("nodes") or []),',
+            ),
+        ),
+    ),
+    # .agent-rfc/designs/invariants-not-instances.md, invariant 3 (A6): the graph is built from
+    # nothing, the parse cache answers only for the same bytes, and no value depends on a clock.
+    Suite(
+        name="kg_rebuild",
+        tests=("scripts/test/test_kg_rebuild.py",),
+        mutations=(
+            Mutation(
+                "the walk keeps the existing graph's import edges",
+                "scripts/map_codebase.py",
+                "                           if isinstance(e, dict) "
+                'and (e.get("edge_type") or e.get("type")) not in _OWNED_EDGES',
+                "                           if isinstance(e, dict)",
+            ),
+            Mutation(
+                "the parse cache is keyed by mtime instead of the bytes",
+                "scripts/map_codebase.py",
+                "    digest = hashlib.sha256(data).hexdigest()",
+                "    digest = str(path.stat().st_mtime_ns)",
+            ),
+            Mutation(
+                "only a file parsed this run has its imports resolved, as if the cache held its edges",
+                "scripts/map_codebase.py",
+                '        files.append((abs_path, rel_path, lang, parse["imports"]))',
+                '        files.append((abs_path, rel_path, lang, [] if hit else parse["imports"]))',
+            ),
+            Mutation(
+                "a file node holds its mtime again",
+                "scripts/map_codebase.py",
+                '                           "symbols": list(parse["symbols"])}',
+                '                           "symbols": list(parse["symbols"]), '
+                '"last_modified": str(abs_path.stat().st_mtime)}',
+            ),
+            Mutation(
+                "a module in scripts/ no longer resolves from outside scripts/ (P4-R12)",
+                "scripts/map_codebase.py",
+                '            roots = [root, source_file.parent, root / "scripts"]',
+                "            roots = [root, source_file.parent]",
+            ),
+            Mutation(
+                "`export … from` is no longer read (P4-R12)",
+                "scripts/map_codebase.py",
+                r"(?:\bfrom\s+|\bimport\s+|\bimport\s*\(\s*)",
+                r"(?:\bimport\s+|\bimport\s*\(\s*)",
+            ),
+            Mutation(
+                "`await import(…)` is no longer read (P4-R12)",
+                "scripts/map_codebase.py",
+                r"(?:\bfrom\s+|\bimport\s+|\bimport\s*\(\s*)",
+                r"(?:\bfrom\s+|\bimport\s+)",
+            ),
+            Mutation(
+                "an import of a file git ignores makes an edge, and a node no fresh runner has",
+                "scripts/map_codebase.py",
+                "            if resolved and resolved != rel_path and resolved in nodes:",
+                "            if resolved and resolved != rel_path:",
+            ),
+            Mutation(
+                "a step leaves the generator",
+                "scripts/test/test_kg_rebuild.py",
+                'STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E11", "E12")',
+                'STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E11", "E12")',
             ),
         ),
     ),

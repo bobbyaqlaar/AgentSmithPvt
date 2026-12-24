@@ -481,22 +481,6 @@ def test_the_committed_graph_knows_who_imports_the_compliance_runtime():
     assert len(importers("portal/lib/db.ts")) >= 10
 
 
-def test_a_graph_built_by_another_parser_is_parsed_again_whole(repo):
-    """P3-R17: the incremental walk kept a file's edges until the file changed, so a parser
-    fix never reached the graph. Every run is whole now, whatever version built the graph."""
-    _write_sample(repo)
-    map_codebase.run_map()
-    kg = AgentKnowledgeGraph()
-    kg._g.remove_edge("app.py", "helper.py")
-    kg._g.graph["parser_version"] = map_codebase.PARSER_VERSION - 1
-    kg.save()
-    stats = map_codebase.run_map()  # no file changed
-    assert stats["unchanged"] == 0
-    graph = AgentKnowledgeGraph()._g
-    assert graph.has_edge("app.py", "helper.py")
-    assert graph.graph["parser_version"] == map_codebase.PARSER_VERSION
-
-
 # ── P4-R8: rebuild, don't add (.agent-rfc/designs/pass4-majors.md) ───────────
 #
 # A re-parsed file's imports were added to the edges it already had, and an unchanged file was
@@ -507,20 +491,6 @@ def test_a_graph_built_by_another_parser_is_parsed_again_whole(repo):
 def _imports(repo: Path) -> set[tuple[str, str]]:
     graph = AgentKnowledgeGraph()._g
     return {(s, t) for s, t, d in graph.edges(data=True) if d.get("edge_type") == "IMPORTS"}
-
-
-def _fresh_imports(repo: Path, tmp_path: Path, monkeypatch) -> set[tuple[str, str]]:
-    """The same tree, copied to a directory with no graph, built there."""
-    import shutil
-    fresh = tmp_path / "fresh"
-    shutil.rmtree(fresh, ignore_errors=True)
-    shutil.copytree(repo, fresh, ignore=shutil.ignore_patterns(".agent-rfc"))
-    monkeypatch.chdir(fresh)
-    try:
-        map_codebase.run_map()
-        return _imports(fresh)
-    finally:
-        monkeypatch.chdir(repo)
 
 
 def _bump(path: Path) -> None:
@@ -558,40 +528,5 @@ def test_a_new_file_an_unchanged_file_already_imports_gets_its_edge(repo):
     assert _imports(repo) == {("app.py", "helper.py")}
 
 
-def test_any_edit_sequence_builds_what_a_fresh_tree_builds(repo, tmp_path, monkeypatch):
-    (repo / "pkg").mkdir()
-    (repo / "pkg/__init__.py").write_text("")
-    (repo / "a.py").write_text("import b\nimport pkg.c\n")
-    (repo / "b.py").write_text("import pkg.c\n")
-    (repo / "pkg/c.py").write_text("X = 1\n")
-    steps = [
-        lambda: (repo / "a.py").write_text("import pkg.c\n"),            # an import removed
-        lambda: (repo / "b.py").rename(repo / "d.py"),                   # importer unchanged, target renamed
-        lambda: (repo / "b.py").write_text("Y = 2\n"),                   # the old name comes back
-        lambda: (repo / "pkg/c.py").unlink(),                            # a target deleted
-        lambda: (repo / "d.py").write_text("from pkg import c\nimport a\n"),
-    ]
-    map_codebase.run_map()
-    for step in steps:
-        step()
-        for path in repo.rglob("*.py"):
-            _bump(path)
-        map_codebase.run_map()
-        assert _imports(repo) == _fresh_imports(repo, tmp_path, monkeypatch)
-
-
-def test_the_check_fails_on_a_committed_edge_no_file_makes(monkeypatch, tmp_path):
-    """`--check-kg` compared the committed graph with what the same additive builder made of it,
-    so the stale edges passed it (P4-R8). It now compares with a build from nothing."""
-    import subprocess
-    import verify_system
-    repo = tmp_path / "tracked"
-    repo.mkdir()
-    subprocess.run(["git", "init", "-q", str(repo)], check=True)
-    monkeypatch.chdir(repo)
-    _write_sample(repo)
-    map_codebase.run_map()
-    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
-    assert verify_system.check_kg_fresh() is True
-    AgentKnowledgeGraph().add_import("helper.py", "app.py")
-    assert verify_system.check_kg_fresh() is False
+# The generated sequence of edits, and the check that fails on an edge no file makes, are in
+# test_kg_rebuild.py and test_kg_drift_gate.py (invariant 3, A6).

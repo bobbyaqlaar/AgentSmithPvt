@@ -30,6 +30,7 @@ scope:
   - scripts/test/test_ci_tree.py
   - scripts/test/test_collection.py
   - scripts/mutation_check.py
+  - scripts/mutation_catalogue.py
   - scripts/test/test_mutation_check_lists.py
   - scripts/test/test_claims.py
   - portal/test/scripts.test.ts

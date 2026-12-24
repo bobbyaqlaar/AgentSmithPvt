@@ -568,6 +568,14 @@ disagreed. `agentsmith gate kg build` rebuilds the graph, whose shape is publish
 committed graph is stale and rewrites it; a tenant's CI asks it through
 `.githooks/process-gate kg check`.
 
+**The graph is built from nothing.** Every build parses the tree and makes every node and edge anew;
+nothing is kept from the graph it replaces except another tool's nodes (a `ProductionIncident`). No
+value in it depends on a clock (no file times, no first-seen times), and it is written in one order,
+so two builds of one tree are byte-equal. Only each file's parse is cached, under its sha256, in
+`<git dir>/agentsmith/kg-parse-cache.json`, which is never tracked. `kg check` compares the committed
+file with a cache-less build of the tracked files, byte for byte, names the first differences, and
+rewrites the graph only when it is stale: a check of a current graph changes no file.
+
 **The hash is the scope, not the diff.** It covers the impacted file SET, so it
 does not go stale on the next keystroke; what it says is "the reviewer looked
 at the right files". Whether the review is as fresh as the change is a separate

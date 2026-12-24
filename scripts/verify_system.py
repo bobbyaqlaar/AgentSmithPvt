@@ -724,95 +724,117 @@ def check_hooks() -> bool:
     return failures == 0
 
 
-def _kg_shape(kg_path: Path) -> Optional[str]:
-    """The graph's meaning, with the parts that legitimately churn removed.
+def tracked_only(graph: dict, tracked: set[str]) -> dict:
+    """The part of a graph a committed file and a fresh build must agree on:
+    file nodes git tracks, guardrails whose `source_file` git tracks, and edges
+    whose two ends git tracks. Node-link data, in and out.
 
-    Compared instead of raw bytes for two reasons:
+    GIT-TRACKED NODES ONLY. The mapper maps what git holds
+    (kg-maps-what-git-tracks.md): tracked files, and untracked ones no ignore
+    rule covers. The second half still differs between a working tree and a
+    fresh runner, so this compares tracked paths alone. Two kinds of node
+    differed on every run before that filter existed:
 
-    * `last_modified` is a file mtime. `actions/checkout` stamps the working
-      tree at checkout time, so on CI every node's mtime differs from the
-      committed graph's and a byte compare would report drift on every run —
-      a gate that always fails is as useless as one that never does.
-    * Node and edge order is an artifact of a directory walk, not of content.
+      portal/next-env.d.ts   written by `next build`, gitignored. Present on
+                             any machine that had built the portal, absent on
+                             a fresh runner.
+      rfc:fixtures/…         Guardrail nodes from GENERATED, gitignored .agent-rfc
+                             docs (delivery_evidence.md), each storing an
+                             ABSOLUTE source_file path.
 
-    What remains — which files exist, their language, their symbols, and the
-    import edges between them — is exactly what goes stale when someone edits
-    code and does not regenerate.
+    Comparing those made the gate fail on every CI run — a false-positive
+    gate, which is worse than the weak one it replaced, because the fix is to
+    delete it.
 
-    The other side of the comparison is map_codebase's build, which parses every
-    file and makes every import edge from nothing on each run (P4-R8). It used to
-    add to the graph it found, so a committed edge no file makes compared equal
-    to itself and this check passed over 94 of them.
+    The remedy for the second one used to be excluding the whole Guardrail
+    NODE TYPE, which took the true positives with it: beeb838 committed a
+    graph missing rfc:reviews/design-tree-drift-is-a-pytest-test.md, the check
+    reported no drift, and all 11 checks passed over it — 7 of them required
+    for the merge. The filter is trackedness, the same test the files get — a
+    Guardrail's source_file is the repo-relative path of the rfc document it
+    came from, so a generated one is excluded by the rule rather than by its
+    type, and an absolute path is excluded because _git_tracked_files returns
+    relative ones and an absolute path is never a member.
+
+    Nothing else is filtered: since the graph holds no clock value and is
+    written in one order (map_codebase.serialise), the rest is compared byte
+    for byte. It used to be compared as a "shape" that dropped `last_modified`
+    and `created_at` and sorted symbols, because two builds of one tree
+    differed in those.
     """
-    if not kg_path.exists():
-        return None
-    try:
-        data = json.loads(kg_path.read_text())
-    except (OSError, json.JSONDecodeError):
-        return None
+    nodes = [
+        n for n in graph.get("nodes") or []
+        if isinstance(n, dict) and (
+            (n.get("node_type") == "CodebaseFile" and n.get("id") in tracked)
+            or (n.get("node_type") == "Guardrail" and n.get("source_file") in tracked)
+        )
+    ]
+    edges = [
+        e for e in graph.get("edges", graph.get("links")) or []
+        if isinstance(e, dict) and e.get("source") in tracked and e.get("target") in tracked
+    ]
+    return {
+        "directed": graph.get("directed", True),
+        "multigraph": graph.get("multigraph", False),
+        "graph": graph.get("graph") or {},
+        "nodes": nodes,
+        "edges": edges,
+    }
 
+
+def _graph_differences(committed: dict, built: dict, limit: int = 5) -> list[str]:
+    """The first `limit` nodes or edges on which two graphs differ, in words."""
+    def nodes(graph: dict) -> dict:
+        return {str(n.get("id")): json.dumps(n, sort_keys=True, default=str) for n in graph["nodes"]}
+
+    def edges(graph: dict) -> set:
+        return {(str(e.get("source")), str(e.get("target")), str(e.get("edge_type"))) for e in graph["edges"]}
+
+    old, new = nodes(committed), nodes(built)
+    found = [
+        f"node {node}: " + ("only in the committed graph" if node not in new
+                            else "only in the build" if node not in old else "differs")
+        for node in sorted(set(old) | set(new)) if old.get(node) != new.get(node)
+    ]
+    old_edges, new_edges = edges(committed), edges(built)
+    found += [
+        f"edge {s} → {t} ({kind}): only in the " + ("committed graph" if (s, t, kind) in old_edges else "build")
+        for s, t, kind in sorted(old_edges ^ new_edges)
+    ]
+    return (found or ["the same nodes and edges, written differently (order, format or graph attributes)"])[:limit]
+
+
+def _kg_compare(kg_path: Path) -> tuple[str, list[str], dict]:
+    """("absent" | "unknown" | "current" | "stale", differences, counts).
+
+    The committed graph against `map_codebase.build_graph` of this tree, run
+    from nothing with no parse cache, both through `tracked_only` and
+    `serialise` (invariant 3, "Rebuild, don't add"). Reading only: nothing is
+    written here, so a check of a current graph changes no file. "unknown":
+    git cannot list the tracked files, so there is nothing safe to compare;
+    treating that as "nothing is tracked" would compare two empty graphs and
+    call the committed one current having examined no node."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import map_codebase  # type: ignore
+
+    if not kg_path.exists():
+        return "absent", [], {}
     tracked = _git_tracked_files()
     if tracked is None:
-        return None
-
-    # GIT-TRACKED NODES ONLY. The mapper maps what git holds
-    # (kg-maps-what-git-tracks.md): tracked files, and untracked ones no ignore
-    # rule covers. The second half still differs between a working tree and a
-    # fresh runner, so this compares tracked paths alone. Two kinds of node
-    # differed on every run before that filter existed:
-    #
-    #   portal/next-env.d.ts   written by `next build`, gitignored. Present on
-    #                          any machine that had built the portal, absent on
-    #                          a fresh runner.
-    #   rfc:fixtures/…         Guardrail nodes from GENERATED, gitignored .agent-rfc
-    #                          docs (delivery_evidence.md), each storing an
-    #                          ABSOLUTE source_file path.
-    #
-    # Comparing those made the gate fail on every CI run — a false-positive
-    # gate, which is worse than the weak one it replaced, because the fix is to
-    # delete it.
-    #
-    # The remedy for the second one used to be excluding the whole Guardrail
-    # NODE TYPE, which took the true positives with it: beeb838 committed a
-    # graph missing rfc:reviews/design-tree-drift-is-a-pytest-test.md, this
-    # function reported no drift, and all 11 checks passed over it — 7 of them
-    # required for the merge. Of the 184
-    # Guardrails in the graph, 184 were git-tracked and none was compared. The
-    # filter is trackedness, the same test the files get — a Guardrail's
-    # source_file is the repo-relative path of the rfc document it came from,
-    # so a generated one is excluded by the rule rather than by its type, and an
-    # absolute path is excluded because _git_tracked_files returns relative ones
-    # and an absolute path is never a member.
-    nodes = sorted(
-        (
-            n.get("id"),
-            n.get("language"),
-            tuple(sorted(n.get("symbols") or [])),
-        )
-        for n in data.get("nodes", [])
-        if n.get("node_type") == "CodebaseFile" and n.get("id") in tracked
-    )
-    # id, title and pillar — NOT created_at. local_knowledge_graph.add_guardrail
-    # preserves an existing node's created_at and stamps now() only for a node
-    # that is new, and a new node already differs by its presence. Comparing the
-    # timestamp would make the shape depend on a clock, which is what
-    # last_modified is excluded for.
-    guardrails = sorted(
-        (n.get("id"), n.get("title"), n.get("pillar"))
-        for n in data.get("nodes", [])
-        if n.get("node_type") == "Guardrail" and n.get("source_file") in tracked
-    )
-    raw_edges = data.get("edges", data.get("links", []))
-    edges = sorted(
-        (e.get("source"), e.get("target"), e.get("edge_type") or e.get("type"))
-        for e in raw_edges
-        if e.get("source") in tracked and e.get("target") in tracked
-    )
-    return json.dumps(
-        {"nodes": nodes, "guardrails": guardrails, "edges": edges},
-        sort_keys=True,
-        default=str,
-    )
+        return "unknown", [], {}
+    built = tracked_only(map_codebase.build_graph(_repo_root()), tracked)
+    counts = {
+        "files": sum(1 for n in built["nodes"] if n.get("node_type") == "CodebaseFile"),
+        "guardrails": sum(1 for n in built["nodes"] if n.get("node_type") == "Guardrail"),
+        "edges": len(built["edges"]),
+    }
+    try:
+        committed = tracked_only(json.loads(kg_path.read_text(encoding="utf-8")), tracked)
+    except (OSError, ValueError, AttributeError) as exc:
+        return "stale", [f"the committed graph cannot be read ({exc})"], counts
+    if map_codebase.serialise(committed) == map_codebase.serialise(built):
+        return "current", [], counts
+    return "stale", _graph_differences(committed, built), counts
 
 
 def _git_tracked_files() -> Optional[set[str]]:
@@ -971,37 +993,38 @@ def check_governed() -> bool:
 
 
 def check_kg_fresh() -> bool:
-    """Is the repository's committed graph what its code maps to now? The
+    """Is the repository's committed graph what its code builds now? The
     staleness half of `--check-kg`, for any governed repository — answered by
     the gate provider as `kg check` (contract/gate/v3/protocol.md). A repository
-    with no graph yet passes with a warning: `kg build` makes one. The graph is
-    regenerated in place, so a stale one is fixed by committing it."""
+    with no graph yet passes with a warning: `kg build` makes one. A stale graph
+    is regenerated in place, so it is fixed by committing it; a current one is
+    left as it is, so the check changes no file."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import map_codebase  # type: ignore
 
     kg_path = fixtures_path("knowledge_graph.json")
-    before = _kg_shape(kg_path)
-    if before is None:
+    status, differences, counts = _kg_compare(kg_path)
+    if status == "absent":
         print("⚠️  no .agent-rfc/fixtures/knowledge_graph.json yet — `agentsmith gate kg build` writes one")
         return True
-    map_codebase.run_map(force=True)
-    if before != _kg_shape(kg_path):
-        print("❌ knowledge_graph.json was stale — it has just been regenerated in place; COMMIT "
-              ".agent-rfc/fixtures/knowledge_graph.json (re-running now passes without the commit)")
+    if status == "unknown":
+        print("⚠️  git cannot list this repository's tracked files, so knowledge_graph.json was not compared")
+        return True
+    if status == "stale":
+        print("❌ knowledge_graph.json is stale — not what this tree builds:")
+        for line in differences:
+            print(f"   {line}")
+        map_codebase.run_map()
+        print("   It has just been regenerated in place; COMMIT .agent-rfc/fixtures/knowledge_graph.json "
+              "(re-running now passes without the commit)")
         return False
-    # Say what was compared. "up to date with the code" read as a guarantee
-    # about the whole graph, and on beeb838 it was not one:
-    # Guardrails were outside the comparison entirely. Naming the scope keeps a
-    # green verdict from being read as more than it is — a design's BODY can
-    # still change without its title, and the mapper stores no digest of that.
-    # Parsed back from the shape rather than recounted from the graph: the
-    # shape IS what was compared, so counting anything else would report a
-    # scope the verdict does not rest on.
-    counted = json.loads(before)
+    # Say what was compared, so a green verdict is not read as more than it
+    # is: a design's BODY can still change without its title, and the graph
+    # stores no digest of that.
     print(
-        "✅ knowledge_graph.json matches the code — compared "
-        f"{len(counted['nodes'])} tracked file(s), {len(counted['guardrails'])} guardrail(s) "
-        f"and {len(counted['edges'])} edge(s) by name, language, symbols, title and pillar"
+        "✅ knowledge_graph.json is what this tree builds — "
+        f"{counts['files']} tracked file(s), {counts['guardrails']} guardrail(s) and {counts['edges']} edge(s), "
+        "compared byte for byte with a build from nothing"
     )
     return True
 
@@ -1022,19 +1045,17 @@ def check_kg() -> bool:
     print("═══════════════════════════════════════════════════\n")
 
     kg_path = fixtures_path("knowledge_graph.json")
-    # Captured BEFORE run_map() overwrites it. Without this the check only ever
-    # proved the mapper runs: it regenerated the graph and then asserted things
-    # about the graph it had just written, so a committed file stale by two
-    # releases passed every time. Observed 2026-08-24 — the committed graph was
-    # 703 lines behind the portal work and the gate had been green throughout.
-    before = _kg_shape(kg_path)
-
-    # force=True: this check's regeneration is the reference the committed
-    # graph is measured against, so it must not inherit whatever the
-    # incremental path last left behind. Without it a graph corrupted by
-    # anything other than a file edit compares equal to itself forever.
-    stats = map_codebase.run_map(force=True)
-    print(f"  ℹ️   map_codebase.py: {stats}")
+    # Compared BEFORE anything is written. This check once regenerated the
+    # graph and then asserted things about the graph it had just written, so a
+    # committed file stale by two releases passed every time (2026-08-24: 703
+    # lines behind the portal work, the gate green throughout). Then it
+    # compared with what the same additive walk made of the committed graph, so
+    # 94 edges no file made passed it (P4-R8). Now the other side is a build
+    # from nothing, with no parse cache.
+    status, differences, _counts = _kg_compare(kg_path)
+    if status in ("absent", "stale"):
+        stats = map_codebase.run_map()
+        print(f"  ℹ️   map_codebase.py: {stats}")
 
     failures = 0
 
@@ -1056,15 +1077,13 @@ def check_kg() -> bool:
     if not _check("Knowledge Graph is non-empty", len(nodes) > 0):
         failures += 1
 
-    # The drift check the name promised — on SHAPE, not bytes. See _kg_shape:
-    # a byte compare would fail every CI run, because actions/checkout stamps
-    # working-tree mtimes at checkout time and every `last_modified` in a
-    # freshly built graph would differ from the committed one.
-    if before is not None and before != _kg_shape(kg_path):
+    if status == "stale":
         # run_map() above has ALREADY rewritten the file, so the working tree
         # is now correct and a second run of this check goes green. Say so, or
         # "just run it again" looks like a flaky gate instead of a reminder
         # that the fix is still uncommitted.
+        for line in differences:
+            print(f"      {line}")
         _check(
             "knowledge_graph.json was stale — it has just been regenerated in "
             "place; COMMIT .agent-rfc/fixtures/knowledge_graph.json. "
@@ -1072,8 +1091,10 @@ def check_kg() -> bool:
             False,
         )
         failures += 1
-    else:
-        _check("knowledge_graph.json is up to date with the code", True)
+    elif status == "unknown":
+        print("  ⚠️   git cannot list the tracked files, so knowledge_graph.json was not compared")
+    elif status == "current":
+        _check("knowledge_graph.json is what this tree builds, byte for byte, from nothing", True)
 
     known_files = {
         "scripts/map_codebase.py",

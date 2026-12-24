@@ -576,6 +576,29 @@ so two builds of one tree are byte-equal. Only each file's parse is cached, unde
 file with a cache-less build of the tracked files, byte for byte, names the first differences, and
 rewrites the graph only when it is stale: a check of a current graph changes no file.
 
+**Two kinds of edge.** `IMPORTS`: a Python or TypeScript import that resolves to a file of the tree.
+`RUNS`: a Python string constant ending in `.py` that names a mapped file — the path itself, or
+`scripts/<name>` for a bare name — because this product's CLI and runners call their scripts by path
+(`[sys.executable, "scripts/process_gate.py"]`, `scripts / "gate_kg.py"`) and import nothing of them.
+`kg impact` counts both as dependents. A pair joined by an import has only its `IMPORTS` edge. The
+curated-mutation catalogue names 117 files by path, so it is a dependent of each: a change to one
+can move the text its mutants anchor on.
+
+**What the graph does not see.** Dependencies of four kinds make no edge, so `kg impact` leaves their
+files out of a review's scope (CI's full suite still runs them):
+- **hooks, workflows, YAML and shell that run a script:** 45 references to a `scripts/*.py` path in
+  14 tracked files (`.githooks/commit-msg` → `scripts/process_gate.py`; measured 2026-12-24) — those
+  files are not nodes at all;
+- **dynamic imports:** 15 call sites outside the tests (`importlib.import_module` 8, `__import__` 4,
+  `spec_from_file_location` 3; 2026-12-24);
+- **parent packages:** an `import a.b.c` runs `a/__init__.py` and `a/b/__init__.py` with no edge to
+  them (52 at `4120dee`, the 4.1.0 review's fourth pass);
+- **data files:** JSON, CSS and images a module reads (4 at `4120dee`, e.g. `portal/lib/compliance.ts`
+  → `complianceCatalogue.json`).
+
+`require()` is not read (none here), nor `tsconfig` `extends` or a non-wildcard `paths` entry (the
+portal uses neither). Making non-source files nodes is a separate design.
+
 **The hash is the scope, not the diff.** It covers the impacted file SET, so it
 does not go stale on the next keystroke; what it says is "the reviewer looked
 at the right files". Whether the review is as fresh as the change is a separate
@@ -876,6 +899,9 @@ see Provisioning, above.
 
 ## Limits, stated
 
+- **The knowledge graph misses four kinds of dependency**, so a review scoped by `kg impact` can
+  leave out a file that depends on the change: see "What the graph does not see" under "The scope a
+  review covered".
 - **Nothing reaches `main` except through a pull request that passed all eleven
   checks — the owner included.** Every Self-Test job is a required check (the
   names must match exactly — GitHub matches a required check by that string):

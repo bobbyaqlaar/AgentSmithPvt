@@ -18,6 +18,7 @@ scope:
   - scripts/map_codebase.py
   - scripts/local_knowledge_graph.py
   - scripts/gate_kg.py
+  - scripts/trace_graph.py
   - scripts/verify_system.py
   - scripts/test/test_kg_rebuild.py
   - scripts/test/test_knowledge_graph.py

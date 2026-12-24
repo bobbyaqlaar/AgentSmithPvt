@@ -14,8 +14,8 @@ Two oracles, for two halves:
   (`_oracle_edges`), must give the same IMPORTS edge set.
 
 The generator makes repositories of six Python files and four TypeScript files and applies
-twelve steps drawn from E1-E9, E11 and E12 over seeds 0-9. E10 (a `RUNS` edge) arrives with
-A7, which adds those edges.
+twelve steps drawn from E1-E12 over seeds 0-9. E10 adds or removes a string naming a script by
+path, which is a `RUNS` edge (A7, P4-R9); the edge reader here reads those too.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ import map_codebase
 
 SEEDS = range(10)
 STEPS_PER_SEED = 12
-STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E11", "E12")
+STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12")
 GRAPH = Path(".agent-rfc/fixtures/knowledge_graph.json")
 
 
@@ -102,6 +102,29 @@ def _typescript_targets(rel: str, source: str, files: set[str]) -> set[str]:
         if target in files and target != rel:
             found.add(target)
     return found
+
+
+def _named_targets(rel: str, source: str, files: set[str]) -> set[str]:
+    """A string constant ending in `.py` names a script: itself when it is a file of the tree, else
+    `scripts/<it>` when it has no `/` and that is one."""
+    found = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.endswith(".py"):
+            name = node.value
+            target = name if name in files else f"scripts/{name}" if "/" not in name else None
+            if target in files and target != rel:
+                found.add(target)
+    return found
+
+
+def _oracle_runs(root: Path, imports: set[tuple[str, str]]) -> set[tuple[str, str]]:
+    """The `RUNS` edges: a pair already joined by an import has its IMPORTS edge only."""
+    files = _tree_files(root)
+    runs = set()
+    for rel in files:
+        if rel.endswith(".py"):
+            runs |= {(rel, t) for t in _named_targets(rel, (root / rel).read_text(encoding="utf-8"), files)}
+    return runs - imports
 
 
 def _oracle_edges(root: Path) -> set[tuple[str, str]]:
@@ -321,6 +344,25 @@ def _e9(t: Tree) -> bool:
     return True
 
 
+_NAMED = re.compile(r'^RUN_\w+ = "([^"]+)"$')
+
+
+def _e10(t: Tree) -> bool:
+    """add and remove a string constant naming a script by path (a `RUNS` edge)"""
+    py = t.files(".py")
+    named = [(rel, i) for rel in py for i, line in enumerate(t.lines(rel)) if _NAMED.match(line)]
+    if named and t.rng.random() < 0.5:
+        rel, i = t.rng.choice(named)
+        lines = t.lines(rel)
+        del lines[i]
+        t.set_lines(rel, lines)
+        return True
+    importer, target = t.rng.sample(py, 2)
+    name = Path(target).name if target.startswith("scripts/") and t.rng.random() < 0.5 else target
+    t.set_lines(importer, [*t.lines(importer), f'RUN_{t.fresh_stem()} = "{name}"'])
+    return True
+
+
 def _e11(t: Tree) -> bool:
     """corrupt the committed graph by adding an edge no file has, without touching any file"""
     path = t.root / GRAPH
@@ -358,7 +400,7 @@ def _e12(t: Tree) -> bool:
 
 
 _STEP = {"E1": _e1, "E2": _e2, "E3": _e3, "E4": _e4, "E5": _e5, "E6": _e6, "E7": _e7, "E8": _e8, "E9": _e9,
-         "E11": _e11, "E12": _e12}
+         "E10": _e10, "E11": _e11, "E12": _e12}
 
 
 def _generate(root: Path, seed: int, after_step=None) -> list[str]:
@@ -394,7 +436,12 @@ def _imports(text: str) -> set[tuple[str, str]]:
     return {(e["source"], e["target"]) for e in json.loads(text)["edges"] if e["edge_type"] == "IMPORTS"}
 
 
+def _runs(text: str) -> set[tuple[str, str]]:
+    return {(e["source"], e["target"]) for e in json.loads(text)["edges"] if e["edge_type"] == "RUNS"}
+
+
 def test_any_edit_sequence_builds_what_a_fresh_tree_builds(tmp_path, monkeypatch):
+    seen = {"IMPORTS": 0, "RUNS": 0}
     for seed in SEEDS:
         root = tmp_path / f"seed{seed}"
         root.mkdir()
@@ -405,11 +452,16 @@ def test_any_edit_sequence_builds_what_a_fresh_tree_builds(tmp_path, monkeypatch
             written = (root / GRAPH).read_text(encoding="utf-8")
             where = f"seed {seed}, after {name}"
             assert written == _fresh_build(root, tmp_path / "fresh"), f"(a) not what a fresh tree builds, {where}"
-            assert _imports(written) == _oracle_edges(root), f"(b) not the imports the code has, {where}"
+            imports = _oracle_edges(root)
+            assert _imports(written) == imports, f"(b) not the imports the code has, {where}"
+            assert _runs(written) == _oracle_runs(root, imports), f"(b) not the scripts the code names, {where}"
+            seen["IMPORTS"] += len(imports)
+            seen["RUNS"] += len(_runs(written))
             map_codebase.run_map()
             assert (root / GRAPH).read_text(encoding="utf-8") == written, f"(c) a second run changed the graph, {where}"
 
         _generate(root, seed, check)
+    assert seen["IMPORTS"] and seen["RUNS"], f"the comparison saw no edge of a kind: {seen}"
 
 
 def test_the_generator_makes_every_step(tmp_path):
@@ -422,7 +474,7 @@ def test_the_generator_makes_every_step(tmp_path):
                                                          {"id": "b.py", "node_type": "CodebaseFile"}],
                                               "edges": []}), encoding="utf-8")
         ran |= set(_generate(root, seed))
-    assert ran == {"E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E11", "E12"}
+    assert ran == {"E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12"}
 
 
 # ── Named cases (P4-R12's two import survivors) ──────────────────────────────
@@ -561,3 +613,40 @@ def test_an_import_of_a_file_git_ignores_makes_no_edge(tmp_path):
     ids = {n["id"] for n in graph["nodes"]}
     assert ids == {"a.ts", "b.ts"}
     assert graph["edges"] == [{"source": "a.ts", "target": "b.ts", "edge_type": "IMPORTS"}]
+
+
+# ── P4-R9: a script named by path is a dependent ─────────────────────────────
+
+
+def test_a_script_named_by_path_is_a_dependent(tmp_path):
+    """`agentsmith/cli.py` runs `scripts/process_gate.py` by path and imports nothing of it, so a
+    change to the script did not put the CLI in the review's scope."""
+    from gate_kg import impact
+
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "app").mkdir()
+    (tmp_path / "scripts/tool.py").write_text("X = 1\n")
+    (tmp_path / "app/by_path.py").write_text('import sys\nARGV = [sys.executable, "scripts/tool.py"]\n')
+    (tmp_path / "app/joined.py").write_text('from pathlib import Path\nTOOL = Path("scripts") / "tool.py"\n')
+    (tmp_path / "app/unrelated.py").write_text('NAME = "other.py"\n')
+    graph = map_codebase.build_graph(tmp_path)
+    assert impact(graph, ["scripts/tool.py"]).files == ["app/by_path.py", "app/joined.py", "scripts/tool.py"]
+    assert {(e["source"], e["edge_type"]) for e in graph["edges"]} == {("app/by_path.py", "RUNS"),
+                                                                       ("app/joined.py", "RUNS")}
+
+
+def test_a_file_that_imports_and_names_a_script_has_one_edge(tmp_path):
+    """Two edges between one pair would collapse into one in any reader that loads a simple digraph
+    (`AgentKnowledgeGraph`), so the import's edge is the one kept."""
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/tool.py").write_text("X = 1\n")
+    (tmp_path / "scripts/caller.py").write_text('import tool\nPATH = "tool.py"\n')
+    edges = map_codebase.build_graph(tmp_path)["edges"]
+    assert edges == [{"source": "scripts/caller.py", "target": "scripts/tool.py", "edge_type": "IMPORTS"}]
+
+
+def test_a_name_that_is_not_a_file_of_the_tree_makes_no_edge(tmp_path):
+    (tmp_path / "scripts").mkdir()
+    names = 'SELF = "scripts/tool.py"\nGONE = "scripts/gone.py"\nDIR = "lib/tool.py"\n'
+    (tmp_path / "scripts/tool.py").write_text(names)
+    assert map_codebase.build_graph(tmp_path)["edges"] == []

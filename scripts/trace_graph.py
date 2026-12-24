@@ -104,6 +104,9 @@ class Builder:
         imports: dict[str, set[str]] = collections.defaultdict(set)
         for e in kg["edges"]:
             if e["source"] in self.tset and e["target"] in self.tset and e["source"] != e["target"]:
+                if e.get("edge_type") == "RUNS":  # a script named by path (P4-R9): run, not imported
+                    self.edge(e["source"], e["target"], "runs", "derived")
+                    continue
                 imports[e["source"]].add(e["target"])
                 self.edge(e["source"], e["target"], "imports", "derived")
         return imports

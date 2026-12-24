@@ -8,10 +8,12 @@ Node types:
 
 Edges:
   - IMPORTS             — file-to-file import relationship
+  - RUNS                — a Python file names another by path (a script it runs)
   - CAUSED_INCIDENT     — file linked to a production incident
 
-IMPORTS is the only edge a committed graph holds. CAUSED_INCIDENT is written by
-`inject_production_learning`, which nothing but its test calls yet.
+IMPORTS and RUNS are the edges a committed graph holds; map_codebase makes both.
+CAUSED_INCIDENT is written by `inject_production_learning`, which nothing but its
+test calls yet.
 
 Persisted to .agent-rfc/fixtures/knowledge_graph.json (node-link format).
 Updated by map_codebase.py on every commit and checkout.
@@ -270,11 +272,11 @@ class AgentKnowledgeGraph:
         ]
 
     def impacted_files(self, rel_path: str) -> list[str]:
-        """Return files that import rel_path (direct reverse-dependency lookup)."""
+        """Return files that import rel_path or run it by name (direct reverse-dependency lookup)."""
         return [
             src
             for src, tgt, data in self._g.in_edges(rel_path, data=True)
-            if data.get("edge_type") == "IMPORTS"
+            if data.get("edge_type") in ("IMPORTS", "RUNS")
         ]
 
     def stats(self) -> dict[str, int]:

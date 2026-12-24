@@ -1561,6 +1561,12 @@ CATALOGUE: tuple[Suite, ...] = (
         except Exception:  # noqa: S110 -- fail-open: one unparsable RFC file''',
             ),
             Mutation(
+                "impacted_files leaves out a file that runs the script by name",
+                "scripts/local_knowledge_graph.py",
+                '            if data.get("edge_type") in ("IMPORTS", "RUNS")',
+                '            if data.get("edge_type") == "IMPORTS"',
+            ),
+            Mutation(
                 "git that cannot answer reads as a repository holding nothing",
                 "scripts/map_codebase.py",
                 "    if listed.returncode != 0:\n        return None",
@@ -2027,8 +2033,8 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "only a file parsed this run has its imports resolved, as if the cache held its edges",
                 "scripts/map_codebase.py",
-                '        files.append((abs_path, rel_path, lang, parse["imports"]))',
-                '        files.append((abs_path, rel_path, lang, [] if hit else parse["imports"]))',
+                '        files.append((abs_path, rel_path, lang, parse["imports"], parse["scripts"]))',
+                '        files.append((abs_path, rel_path, lang, [] if hit else parse["imports"], parse["scripts"]))',
             ),
             Mutation(
                 "a file node holds its mtime again",
@@ -2062,10 +2068,53 @@ CATALOGUE: tuple[Suite, ...] = (
                 "            if resolved and resolved != rel_path:",
             ),
             Mutation(
+                "a script named by path is not a dependent: RUNS left out of the review's scope (P4-R9)",
+                "scripts/gate_kg.py",
+                '        if link.get("edge_type") in ("IMPORTS", "RUNS") and link.get("target") == path:',
+                '        if link.get("edge_type") == "IMPORTS" and link.get("target") == path:',
+            ),
+            Mutation(
+                "no RUNS edge is made",
+                "scripts/map_codebase.py",
+                '                edges.add((rel_path, target, "RUNS"))',
+                "                pass",
+            ),
+            Mutation(
+                "a bare script name no longer reaches scripts/",
+                "scripts/map_codebase.py",
+                '''        elif "/" not in name and f"scripts/{name}" in tracked_py:''',
+                "        elif False:",
+            ),
+            Mutation(
+                "a file that imports a script also gets a RUNS edge to it",
+                "scripts/map_codebase.py",
+                '''            if (rel_path, target, "IMPORTS") not in edges:''',
+                "            if True:",
+            ),
+            Mutation(
+                "a file that names itself runs itself",
+                "scripts/map_codebase.py",
+                "        if target != source_rel:\n            targets.append(target)",
+                "        if True:\n            targets.append(target)",
+            ),
+            Mutation(
                 "a step leaves the generator",
                 "scripts/test/test_kg_rebuild.py",
+                'STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12")',
                 'STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E11", "E12")',
-                'STEPS = ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E11", "E12")',
+            ),
+        ),
+    ),
+    # P4-R9 in the trace graph: a RUNS edge is a run, never an import.
+    Suite(
+        name="trace_graph",
+        tests=("scripts/test/test_trace_graph.py",),
+        mutations=(
+            Mutation(
+                "a script named by path reads as an import in the trace graph",
+                "scripts/trace_graph.py",
+                '''                if e.get("edge_type") == "RUNS":''',
+                "                if False:",
             ),
         ),
     ),

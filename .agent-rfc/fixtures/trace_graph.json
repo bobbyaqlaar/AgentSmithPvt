@@ -1156,6 +1156,7 @@
     "scripts/map_codebase.py",
     "scripts/local_knowledge_graph.py",
     "scripts/gate_kg.py",
+    "scripts/trace_graph.py",
     "scripts/verify_system.py",
     "scripts/test/test_kg_rebuild.py",
     "scripts/test/test_knowledge_graph.py",
@@ -5117,6 +5118,14 @@
     ],
     [
      57,
+     0
+    ],
+    [
+     58,
+     6
+    ],
+    [
+     59,
      0
     ]
    ],
@@ -11493,7 +11502,7 @@
   {
    "id": "scripts/gate_kg.py",
    "type": "file",
-   "loc": 126,
+   "loc": 127,
    "in_kg": true,
    "symbols": 7
   },
@@ -11563,16 +11572,16 @@
   {
    "id": "scripts/local_knowledge_graph.py",
    "type": "file",
-   "loc": 349,
+   "loc": 351,
    "in_kg": true,
    "symbols": 15
   },
   {
    "id": "scripts/map_codebase.py",
    "type": "file",
-   "loc": 619,
+   "loc": 661,
    "in_kg": true,
-   "symbols": 22
+   "symbols": 24
   },
   {
    "id": "scripts/multi_agent_system.py",
@@ -11584,7 +11593,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2216,
+   "loc": 2265,
    "in_kg": true,
    "symbols": 2
   },
@@ -12291,16 +12300,16 @@
   {
    "id": "scripts/test/test_kg_rebuild.py",
    "type": "test",
-   "loc": 563,
+   "loc": 652,
    "in_kg": true,
-   "symbols": 43
+   "symbols": 50
   },
   {
    "id": "scripts/test/test_knowledge_graph.py",
    "type": "test",
-   "loc": 532,
+   "loc": 543,
    "in_kg": true,
-   "symbols": 35
+   "symbols": 36
   },
   {
    "id": "scripts/test/test_launch_small_fixes.py",
@@ -12641,9 +12650,9 @@
   {
    "id": "scripts/test/test_trace_graph.py",
    "type": "test",
-   "loc": 180,
+   "loc": 184,
    "in_kg": true,
-   "symbols": 13
+   "symbols": 14
   },
   {
    "id": "scripts/test/test_trajectory_evals.py",
@@ -12718,7 +12727,7 @@
   {
    "id": "scripts/trace_graph.py",
    "type": "file",
-   "loc": 337,
+   "loc": 340,
    "in_kg": true,
    "symbols": 15
   },
@@ -15739,6 +15748,12 @@
   {
    "from": "scripts/test/test_kg_drift_gate.py",
    "to": "scripts/map_codebase.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_kg_rebuild.py",
+   "to": "scripts/gate_kg.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -24174,6 +24189,12 @@
   },
   {
    "from": "scripts/test/test_kg_rebuild.py",
+   "to": "scripts/gate_kg.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_kg_rebuild.py",
    "to": "scripts/local_knowledge_graph.py",
    "type": "imports",
    "kind": "derived"
@@ -24947,6 +24968,1656 @@
    "type": "marks_output",
    "kind": "derived",
    "symbol": "marking_headers"
+  },
+  {
+   "from": "agentsmith/adopt.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/adopt.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/adopt.py",
+   "to": "scripts/run-security-checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
+   "to": "scripts/compliance_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/evals_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/security_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/trace_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_conformance.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_scaffold.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/cli_tenant.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/conformance.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/machine/governance.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/machine/ops.py",
+   "to": "scripts/_shared.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/machine/ops.py",
+   "to": "scripts/promote-learning.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/machine/ops.py",
+   "to": "scripts/run-evals.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/machine/ops.py",
+   "to": "scripts/sync-ui-feedback.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/sync.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/conftest.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_chosen_ides.py",
+   "to": "agentsmith/adopt.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_chosen_ides.py",
+   "to": "agentsmith/cli_scaffold.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_chosen_ides.py",
+   "to": "agentsmith/sync.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_chosen_ides.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_cli.py",
+   "to": "scripts/promote-learning.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_framework_scripts_path.py",
+   "to": "scripts/gate_ides.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_https_only_egress.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_judging.py",
+   "to": "scripts/run-evals.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_machine.py",
+   "to": "scripts/run-evals.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_machine.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_otlp_endpoint.py",
+   "to": "scripts/local_agent_stack.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_otlp_endpoint.py",
+   "to": "scripts/multi_agent_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/evals_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_stdlib_helpers.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_telemetry_wiring.py",
+   "to": "examples/oil-price-agent/worker.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_tracing.py",
+   "to": "scripts/local_agent_stack.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "agentsmith/test/test_tracing.py",
+   "to": "scripts/multi_agent_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/compliance_port.py",
+   "to": "scripts/security_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/delivery_evidence.py",
+   "to": "agentsmith/input_guardrail.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_pillars.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_pillars.py",
+   "to": "agentsmith/provider_dispatch.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_pillars.py",
+   "to": "scripts/cost_router.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/_stdlib.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/adopt.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/architectures.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/cli.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/cli_conformance.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/cli_scaffold.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/cli_tenant.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/conformance.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/conversation_memory.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/dead_letter.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/embeddings.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/environment.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/gateway_budget.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/gateway_telemetry.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/idempotency.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/input_guardrail.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/intake.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/machine/state.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/ops_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/pii_patterns.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/prompt_guard.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/prompt_identity.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/replay_webhook_server.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/structured_output.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/sync.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/telemetry_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_chosen_ides.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_cli.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_config_choices.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_conformance.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_degraded_defaults.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_idempotency_key.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_input_guardrail.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_intake.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_llm_gateway_budget.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_luhn_parity.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_memory_and_vector.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_prompt_guard.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_prompt_identity.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_replay_webhook_signature.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_structured_output.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_testing_double_parity.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_trace_redactor.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/testing.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/trace_redactor.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/tracing.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/vector_store.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/_shared.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/agent_logger.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/circuit_breaker.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/evals_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_change.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_ci.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_guardrails.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_ides.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_kg.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_models.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_records.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_steps.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/mutation_check.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/security/redaction.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/security/runners/_shared.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/security/runners/delegating.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/security/runners/prompt_guard.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/security/runners/risk_register.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/security_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_breaker_fail_open.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_circuit_breaker.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_cost_router.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_env_file_credentials.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_evals_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_framework_sync.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_contract_v2.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_contract_v3.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_guardrails.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_models.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_pillars.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_gate_steps.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_hook_chain.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_installer_templates.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_kg_drift_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_kg_rebuild.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_knowledge_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_launch_small_fixes.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_ops_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_provider_resolution.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_record_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_release_artifact_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_release_install.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_rules_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_scaffold_review.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_scratch_tenants.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_security_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_security_first_run.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_security_prompt_guard_enforcement.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_sync_workflow.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_telemetry_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_tenant_adopt.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_trace_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_vendoring_retired.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_vouched_files.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_workflow_template_wiring.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/trace_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/vouched_files.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_check.py",
+   "to": "agentsmith/test/conftest.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_check.py",
+   "to": "scripts/_shared.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_check.py",
+   "to": "scripts/test/conftest.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/process_gate.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/_shared.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/delegating.py",
+   "to": "agentsmith/test/test_compliance_runtime.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/delegating.py",
+   "to": "agentsmith/test/test_dead_letter.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/delegating.py",
+   "to": "agentsmith/test/test_hitl_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/delegating.py",
+   "to": "agentsmith/test/test_llm_gateway_budget.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/delegating.py",
+   "to": "agentsmith/test/test_self_correction.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/security/runners/delegating.py",
+   "to": "scripts/test/test_compliance_checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_bare_except_tree.py",
+   "to": "scripts/check_bare_except.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_bare_except_tree.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_cli_symbol_homes.py",
+   "to": "agentsmith/cli.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_cli_symbol_homes.py",
+   "to": "agentsmith/cli_tenant.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_compliance_port.py",
+   "to": "agentsmith/test/test_compliance_runtime.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_compliance_port.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_context_budget.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_criteria_digest.py",
+   "to": "scripts/run-evals.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_delivery_model.py",
+   "to": "scripts/delivery_evidence.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_delivery_model.py",
+   "to": "scripts/delivery_model.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_design_and_validation_docs.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_design_tree_drift.py",
+   "to": "agentsmith/cli.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_design_tree_drift.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_dev_record.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_evals_contract.py",
+   "to": "scripts/evals_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_framework_sync.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_guardrails.py",
+   "to": "agentsmith/worker.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_kg.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_models.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_models.py",
+   "to": "scripts/mutation_check.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_pillars.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_pillars.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_records_single.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_shell.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_steps.py",
+   "to": "scripts/mutation_check.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_gate_sweep.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_generate_ide_config_governance.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_governed_tenant.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_governed_tenant.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_kg_drift_gate.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_kg_drift_gate.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_knowledge_graph.py",
+   "to": "agentsmith/compliance.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_knowledge_graph.py",
+   "to": "agentsmith/llm_gateway.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_journal.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "agentsmith/cli.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/mutation_catalogue.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/security/runners/delegating.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/test/conftest.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/test/test_ci_package_managers.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/test/test_process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/test/test_scaffold_review.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_mutation_check_scope.py",
+   "to": "scripts/test/test_security_vendored_install.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_package_name.py",
+   "to": "agentsmith/adopt.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_package_name.py",
+   "to": "agentsmith/tracing.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/_shared.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/check_bare_except.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_artifacts.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_change.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_ci.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_guardrails.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_history.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_ides.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_kg.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_models.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_pillars.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_records.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_shell.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_sweep.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/gate_tracing.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/vouched_files.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_promotion_loop.py",
+   "to": "scripts/promote-learning.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_release_artifact_contract.py",
+   "to": "agentsmith/cli.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_scratch_tenants.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_security_evidence_pack.py",
+   "to": "scripts/run-security-checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_security_harness.py",
+   "to": "scripts/run-security-checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_security_port_agentic.py",
+   "to": "scripts/security_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_send_dev_record.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_send_dev_record.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_shadow_eval.py",
+   "to": "scripts/shadow-eval.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_standalone_without_runtime.py",
+   "to": "scripts/run-evals.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "agentsmith/gateway_telemetry.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/evals_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/gate_tracing.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/local_agent_stack.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/multi_agent_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/rules_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_telemetry_contract.py",
+   "to": "scripts/security_port.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_tenant_adopt.py",
+   "to": "scripts/agent_logger.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_tenant_adopt.py",
+   "to": "scripts/run-security-checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_tenant_adopt.py",
+   "to": "scripts/send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_trace_graph.py",
+   "to": "agentsmith/compliance.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_trace_graph.py",
+   "to": "agentsmith/runtime_server.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_trace_graph.py",
+   "to": "examples/oil-price-agent/workflows/activities.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_trace_graph.py",
+   "to": "scripts/compliance_checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_vendored_markers.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_vendoring_retired.py",
+   "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_vendoring_retired.py",
+   "to": "scripts/run-security-checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_vendoring_retired.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_verify_system_modes.py",
+   "to": "scripts/verify_system.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_vouched_files.py",
+   "to": "scripts/vouched_files.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/trace_graph.py",
+   "to": "agentsmith/compliance.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/trace_graph.py",
+   "to": "scripts/compliance_checks.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/verify_system.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/verify_system.py",
+   "to": "scripts/run-security-checks.py",
+   "type": "runs",
+   "kind": "derived"
   }
  ],
  "summary": {
@@ -24958,9 +26629,10 @@
    "review": 182
   },
   "edges": {
-   "imports:derived": 1425,
+   "imports:derived": 1426,
+   "runs:derived": 275,
    "evidence:declared": 49,
-   "exercises:derived": 532,
+   "exercises:derived": 533,
    "marks_output:derived": 2
   },
   "requirements": {

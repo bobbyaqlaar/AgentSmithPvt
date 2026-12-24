@@ -947,7 +947,9 @@ Node types:
 - `ProductionIncident` — distilled lessons from `.agent-history.log`
 
 Edge relation types:
-- `IMPORTS` — file-to-file import relationship. The only edge a committed graph holds.
+- `IMPORTS` — file-to-file import relationship.
+- `RUNS` — a Python file names another by path, as a script it runs (P4-R9). `IMPORTS` and `RUNS` are
+  the edges a committed graph holds; `kg impact` counts both as dependents.
 - `CAUSED_INCIDENT` — file linked to a production incident. Written by
   `inject_production_learning`; the HITL loop does not call it yet.
 

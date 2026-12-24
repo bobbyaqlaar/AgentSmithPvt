@@ -400,12 +400,12 @@ def _resolve_local_import(
 
 # Raised whenever what the parsers extract changes. It names the parse cache's format, so a
 # raise makes every file parse again; the graph itself is built from nothing on every run.
-PARSER_VERSION = 3
+PARSER_VERSION = 4
 
 # The node and edge types a walk makes. Anything else in an existing graph (a
 # ProductionIncident and its CAUSED_INCIDENT edge) is another tool's data, carried over.
 _OWNED_NODES = frozenset({"CodebaseFile", "Guardrail"})
-_OWNED_EDGES = frozenset({"IMPORTS"})
+_OWNED_EDGES = frozenset({"IMPORTS", "RUNS"})
 
 
 def _cache_path(root: Path) -> Optional[Path]:
@@ -459,11 +459,44 @@ def _parse(path: Path, lang: str, cached: Optional[dict]) -> tuple[dict, bool]:
     data = path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if (isinstance(cached, dict) and cached.get("sha256") == digest and cached.get("language") == lang
-            and isinstance(cached.get("symbols"), list) and isinstance(cached.get("imports"), list)):
+            and isinstance(cached.get("symbols"), list) and isinstance(cached.get("imports"), list)
+            and isinstance(cached.get("scripts"), list)):
         return cached, True
     parser = _PARSERS.get(lang)
-    symbols, imports = parser(path, data.decode("utf-8", errors="replace")) if parser else ([], [])
-    return {"sha256": digest, "language": lang, "symbols": symbols, "imports": imports}, False
+    source = data.decode("utf-8", errors="replace")
+    symbols, imports = parser(path, source) if parser else ([], [])
+    scripts = _named_scripts(source) if lang == "python" else []
+    return {"sha256": digest, "language": lang, "symbols": symbols, "imports": imports, "scripts": scripts}, False
+
+
+def _named_scripts(source: str) -> list[str]:
+    """Every string constant in a Python file that ends in `.py`: the scripts it may run by path
+    (`[sys.executable, "scripts/process_gate.py"]`, `scripts_dir / "gate_kg.py"`). `_script_edges`
+    keeps those that name a file of this tree."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):  # fail-open: an unparsable file names nothing, as it imports nothing
+        return []
+    found = [node.value for node in ast.walk(tree)
+             if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.endswith(".py")]
+    return list(dict.fromkeys(found))
+
+
+def _script_edges(source_rel: str, names: list[str], tracked_py: set[str]) -> list[str]:
+    """`RUNS` targets (P4-R9): for each name, the name itself if it is a mapped path; else
+    `scripts/<name>` if the name has no `/` and that is a mapped path; else nothing. Never the file
+    itself."""
+    targets = []
+    for name in names:
+        if name in tracked_py:
+            target = name
+        elif "/" not in name and f"scripts/{name}" in tracked_py:
+            target = f"scripts/{name}"
+        else:
+            continue
+        if target != source_rel:
+            targets.append(target)
+    return list(dict.fromkeys(targets))
 
 
 def _build(root: Path, cache: Optional[dict], verbose: bool = False) -> tuple[dict, dict, dict]:
@@ -489,17 +522,26 @@ def _build(root: Path, cache: Optional[dict], verbose: bool = False) -> tuple[di
         stats["unchanged" if hit else "upserted"] += 1
         nodes[rel_path] = {"id": rel_path, "node_type": "CodebaseFile", "language": lang,
                            "symbols": list(parse["symbols"])}
-        files.append((abs_path, rel_path, lang, parse["imports"]))
+        files.append((abs_path, rel_path, lang, parse["imports"], parse["scripts"]))
         if verbose:
             print(f"  [{lang}] {rel_path} — {len(parse['symbols'])} symbols, {len(parse['imports'])} imports")
 
     # Edges after every node exists: an edge's target must be a file this walk maps, or the graph
     # would hold a node for a file git does not (an ignored build output a relative import reaches).
-    for abs_path, rel_path, lang, raw_imports in files:
+    for abs_path, rel_path, lang, raw_imports, _names in files:
         for raw_imp in raw_imports:
             resolved = _resolve_local_import(abs_path, raw_imp, root, lang)
             if resolved and resolved != rel_path and resolved in nodes:
                 edges.add((rel_path, resolved, "IMPORTS"))
+    # A script named by path is a dependent too (P4-R9): `agentsmith/cli.py` runs
+    # `scripts/process_gate.py` by path and imports nothing of it. One edge per pair: where a file
+    # both imports and names another, the IMPORTS edge already says it depends on it, and a second
+    # edge between the same two nodes would be lost by any reader that loads a simple digraph.
+    tracked_py = {node for node in nodes if node.endswith(".py")}
+    for _abs_path, rel_path, _lang, _raw, names in files:
+        for target in _script_edges(rel_path, names, tracked_py):
+            if (rel_path, target, "IMPORTS") not in edges:
+                edges.add((rel_path, target, "RUNS"))
     stats["edges"] = len(edges)
 
     rails: list[dict] = []

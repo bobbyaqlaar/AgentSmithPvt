@@ -983,4 +983,87 @@ Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Pyt
 
 Levers reviewed: `rebuild-dont-add`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `claim-names-its-test`, `grep-for-siblings`, `docs-match-behaviour`, `gate-integrity`, `test-that-cannot-fail`, `untrusted-input-is-hostile`
 
-KG query: kg:0069155e651d
+This sign-off's scope hash (A6): `kg:0069155e651d` — prose since A7's commit, whose sign-off follows.
+
+## Pass 58 — findings: 6
+
+A7 (P4-R9, the design's commit 7), built on `7c89d95` after #173 merged. Levers: `rebuild-dont-add`,
+`independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `grep-for-siblings`, `docs-match-behaviour`,
+`ambiguous-signals`, `test-that-cannot-fail`.
+
+What was built: `map_codebase._named_scripts` (every Python string constant ending in `.py`, cached with the parse;
+`PARSER_VERSION` 4), `_script_edges` (the design's rule: the name if it is a mapped path, else `scripts/<name>` for a
+bare name, never the file itself), `RUNS` in `_OWNED_EDGES`, `gate_kg._dependents` counting `RUNS`; step E10 in the
+generator and a `RUNS` reader in the test file; `test_a_script_named_by_path_is_a_dependent`; the "What the graph does
+not see" paragraph and a "Limits, stated" line in `docs/process-gates.md`.
+
+1. **The trace graph would have called every `RUNS` edge an import** (`grep-for-siblings`, `ambiguous-signals`):
+   `trace_graph.Builder.code` took every edge of the knowledge graph as `imports`. A `RUNS` edge is now a `runs` edge
+   there, and the `imports` it hands on (which tests exercise which file) stay imports only.
+   `test_imports_come_from_the_knowledge_graph_not_a_second_resolver` compares each type with the knowledge graph's
+   and fails if the committed graph has no `RUNS` edge; a new `trace_graph` catalogue suite mutates the branch.
+2. **`AgentKnowledgeGraph.impacted_files` counted importers only** (`grep-for-siblings`): the API's one-hop lookup and
+   `kg impact` would have disagreed. Both types now; `test_impacted_files_counts_a_script_run_by_name`; mutant in the
+   `knowledge_graph` suite.
+3. **Two edges between one pair would collapse** (`rebuild-dont-add`): `AgentKnowledgeGraph` loads a simple digraph, so
+   a file that both imports a script and names it would keep one of its two edges after any save. A pair joined by an
+   import has its `IMPORTS` edge only; `test_a_file_that_imports_and_names_a_script_has_one_edge`; the oracle in the
+   generated test applies the same rule.
+4. **`local_knowledge_graph.py`'s module docstring said `IMPORTS` is the only edge a committed graph holds**
+   (`docs-match-behaviour`). Corrected, and `docs/DESIGN.md`'s ontology, which said the same.
+5. **Two catalogue anchors moved with this change** (`each-entry-mutated`): `files.append(...)` gained the script names
+   and `STEPS` gained E10, so A6's mutants no longer matched. Re-anchored; every anchor matches exactly once.
+6. **The generated comparison could pass with no `RUNS` edge seen** (`test-that-cannot-fail`): the test now counts the
+   `IMPORTS` and `RUNS` edges it compared across the seeds and fails if either is zero.
+
+Decisions made here: `scripts/trace_graph.py` is added to the design's scope (finding 1). The pass-4 report's counts
+for the limits were measured at `4120dee`; the paragraph gives counts measured on this tree for the two kinds a grep
+can count (45 references to `scripts/*.py` in 14 hook, workflow, YAML and shell files; 15 dynamic-import call sites
+outside the tests) and the pass-4 counts, so dated, for the other two. On this tree 275 `RUNS` edges are made: 117 from
+`scripts/mutation_catalogue.py` (its mutants anchor on those files' text, so it is a dependent of each), 43 from other
+non-test files (pass 4 counted about 35 at `4120dee`), the rest from tests.
+
+Mutants: the catalogue's `kg_rebuild` (14), `knowledge_graph` (5), `trace_graph` (1) and `kg_drift_gate` (8) suites,
+28 mutations, all caught — `RUNS` left out of `_dependents`, no `RUNS` edge made, a bare name no longer reaching
+`scripts/`, an imported pair also given a `RUNS` edge, a file naming itself, `impacted_files` importers only, a `RUNS`
+edge read as an import in the trace graph, and A6's, re-anchored.
+
+## Pass 59 — findings: 0
+
+A second pass over the diff with the same levers. Read again: every reader of the graph's edges (`gate_kg`,
+`trace_graph`, `local_knowledge_graph`, `verify_system`, `map_codebase`'s carry-over) — each either counts `RUNS` as a
+dependency or compares edges whole; `contract/gate/v3/protocol.md` and its schemas define no edge type; the `RUNS`
+reader in the test file shares no code with `map_codebase` (`ast` over the file, the rule written again from the
+design). The cache's format changed (a `scripts` list), so `PARSER_VERSION` is 4 and an entry without the list is not
+used. Nothing found.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one rule for a named script (`_script_edges`); `_dependents` and `impacted_files` name the same two edge types.
+Group 2 · Quality / safety — [x] checked — an unparsable file names nothing, as it imports nothing; a name that is not a file of the tree makes no edge.
+Group 3 · Architecture / hygiene — [x] checked — no new module or dependency; the trace graph gains an edge type, not a resolver.
+Group 4 · Process — [x] checked — the owner's build order (A7 after A6); the limits written where `kg impact` is documented, as the design asks.
+Group 5 · Intuitive UI — [x] n/a — no screen.
+Group 6 · Signal integrity — [x] checked — a run is never reported as an import (trace graph); the generated test fails if it compared no `RUNS` edge.
+Group 7 · Auth & session integrity — [x] n/a — no session or credential.
+Group 8 · Security engineering — [x] n/a — string constants are read, never run; nothing new crosses a trust boundary.
+Group 9 · Regulation & compliance — [x] n/a — no data, evidence or AI judgement change.
+Group 10 · Code optimisation — [x] checked — the names are read once per file and cached with its parse; the review scope grows by the files that run a changed script, and by `scripts/mutation_catalogue.py` for the 117 files it names.
+Group 11 · Invariants, not instances — [x] checked — `generated-not-reported` (E10 in the generator), `independent-oracle` (a `RUNS` reader in the test), `each-entry-mutated` (28 mutants), `claim-names-its-test` (the CHANGELOG names both tests).
+Oracle: `scripts/test/test_kg_rebuild.py::test_a_script_named_by_path_is_a_dependent`, `scripts/test/test_kg_rebuild.py::test_any_edit_sequence_builds_what_a_fresh_tree_builds`, `scripts/test/test_kg_rebuild.py::test_the_generator_makes_every_step`, `scripts/test/test_kg_rebuild.py::test_a_file_that_imports_and_names_a_script_has_one_edge`, `scripts/test/test_trace_graph.py::test_imports_come_from_the_knowledge_graph_not_a_second_resolver`, `scripts/test/test_knowledge_graph.py::test_impacted_files_counts_a_script_run_by_name`
+Ran on: n/a — ci_tree.py arrives in A1
+
+Defect kind and siblings checked: a dependency the graph did not see (scripts run by path; siblings: hooks, workflows, YAML, dynamic imports, parent packages, data files — documented as limits, not built); one edge type read as another (the trace graph); a one-hop lookup that disagreed with `kg impact` (`impacted_files`).
+Tests added: `scripts/test/test_kg_rebuild.py` (3 more, 13 in all; E10 in the generator), `scripts/test/test_knowledge_graph.py` (1), `scripts/test/test_trace_graph.py` (the imports test also compares `runs`).
+Reproduced before fixing: yes — on `7c89d95`, `gate_kg.impact` over the committed graph for `scripts/process_gate.py` lists 12 files, none that runs it by path; on this tree it lists 32, `agentsmith/cli_conformance.py`, `agentsmith/cli_scaffold.py` and `agentsmith/machine/governance.py` among the 20 added
+Mutation-checked: yes — 28 mutations in the four KG suites, all caught (Pass 58); `scripts/mutation_check.py --allow-dirty --changed-since origin/main` (with `AGENTSMITH_DIR` the checkout, `INV-A6`): 53 mutations across 6 suites, all caught (33 suites skipped, none of their files changed)
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` rebuilt from nothing from the staged tree.
+Performance measured: n/a — one more `ast` walk per Python file on a cache miss; the cache answers otherwise.
+Security gates: `ruff check .` (0.15.20) and `mypy` (1.14.1, `requirements-lint.txt`, Python 3.11 with `requirements.lock`) on the staged tree.
+Compliance evidence: n/a.
+Manual-only levers: none.
+Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Python 3.11 with `requirements.lock`, `AGENTSMITH_DIR` the export): 3767 passed, 23 skipped, 0 failed; `ruff check .`; `mypy`; `mutation_check.py --changed-since origin/main`; `trace_graph.py --check`; `verify_system.py --check-kg` then `git status --short` (empty); the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it.
+
+Levers reviewed: `rebuild-dont-add`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `grep-for-siblings`, `docs-match-behaviour`, `ambiguous-signals`, `test-that-cannot-fail`
+
+KG query: kg:a5e7078af871

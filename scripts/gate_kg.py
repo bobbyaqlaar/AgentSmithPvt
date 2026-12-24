@@ -57,7 +57,8 @@ class Impact(NamedTuple):
 
 def _dependents(graph: dict, path: str) -> Iterable[str]:
     for link in graph.get("links") or graph.get("edges") or []:
-        if link.get("edge_type") == "IMPORTS" and link.get("target") == path:
+        # A file that imports `path` and one that runs it by name (`RUNS`, P4-R9) both depend on it.
+        if link.get("edge_type") in ("IMPORTS", "RUNS") and link.get("target") == path:
             yield link["source"]
 
 

@@ -32,6 +32,21 @@
       "target": "scripts/gate_ides.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/adopt.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/adopt.py",
+      "target": "scripts/rules_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/adopt.py",
+      "target": "scripts/run-security-checks.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli.py",
       "target": "agentsmith/__init__.py"
@@ -127,6 +142,16 @@
       "target": "agentsmith/vector_store.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli.py",
+      "target": "scripts/compliance_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli_conformance.py",
       "target": "agentsmith/__init__.py"
@@ -160,6 +185,46 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli_conformance.py",
       "target": "agentsmith/runtime_server.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/evals_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/local_knowledge_graph.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/rules_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/security_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/trace_graph.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_conformance.py",
+      "target": "scripts/verify_system.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -207,6 +272,16 @@
       "target": "scripts/gate_ides.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_scaffold.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli_tenant.py",
       "target": "agentsmith/__init__.py"
@@ -235,6 +310,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/cli_tenant.py",
       "target": "agentsmith/machine/governance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/cli_tenant.py",
+      "target": "scripts/map_codebase.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -280,6 +360,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/conformance.py",
       "target": "agentsmith/telemetry_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/conformance.py",
+      "target": "scripts/rules_port.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -547,6 +632,11 @@
       "target": "agentsmith/machine/state.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/machine/governance.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/machine/ops.py",
       "target": "agentsmith/compliance.py"
@@ -570,6 +660,26 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/machine/ops.py",
       "target": "agentsmith/machine/state.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/machine/ops.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/machine/ops.py",
+      "target": "scripts/promote-learning.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/machine/ops.py",
+      "target": "scripts/run-evals.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/machine/ops.py",
+      "target": "scripts/sync-ui-feedback.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -752,6 +862,11 @@
       "target": "scripts/gate_ides.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/sync.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/temporal_client.py",
       "target": "agentsmith/config.py"
@@ -777,6 +892,11 @@
       "target": "agentsmith/tracing.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/conftest.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_architectures.py",
       "target": "agentsmith/__init__.py"
@@ -787,14 +907,34 @@
       "target": "agentsmith/architectures.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_chosen_ides.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_chosen_ides.py",
       "target": "agentsmith/cli.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_chosen_ides.py",
+      "target": "agentsmith/cli_scaffold.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_chosen_ides.py",
       "target": "agentsmith/config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_chosen_ides.py",
+      "target": "agentsmith/sync.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_chosen_ides.py",
+      "target": "scripts/generate-ide-config.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -835,6 +975,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_cli.py",
       "target": "agentsmith/version.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_cli.py",
+      "target": "scripts/promote-learning.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -1037,6 +1182,11 @@
       "target": "agentsmith/sync.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_framework_scripts_path.py",
+      "target": "scripts/gate_ides.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_framework_version.py",
       "target": "agentsmith/__init__.py"
@@ -1167,6 +1317,11 @@
       "target": "scripts/gate_tracing.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_https_only_egress.py",
+      "target": "scripts/send_dev_record.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_https_only_egress.py",
       "target": "scripts/verify_sovereign_endpoint.py"
@@ -1215,6 +1370,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_judging.py",
       "target": "agentsmith/judging.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_judging.py",
+      "target": "scripts/run-evals.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -1297,6 +1457,16 @@
       "target": "agentsmith/otlp.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_machine.py",
+      "target": "scripts/run-evals.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_machine.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_memory_and_vector.py",
       "target": "agentsmith/__init__.py"
@@ -1375,6 +1545,16 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_otlp_endpoint.py",
       "target": "agentsmith/otlp.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_otlp_endpoint.py",
+      "target": "scripts/local_agent_stack.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_otlp_endpoint.py",
+      "target": "scripts/multi_agent_system.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -1582,6 +1762,16 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "scripts/evals_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_stdlib_helpers.py",
+      "target": "scripts/rules_port.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_stdlib_helpers.py",
       "target": "scripts/security/registry.py"
@@ -1615,6 +1805,11 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_structured_output.py",
       "target": "agentsmith/structured_output.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_telemetry_wiring.py",
+      "target": "examples/oil-price-agent/worker.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -1725,6 +1920,16 @@
       "edge_type": "IMPORTS",
       "source": "agentsmith/test/test_tracing.py",
       "target": "agentsmith/tracing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_tracing.py",
+      "target": "scripts/local_agent_stack.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "agentsmith/test/test_tracing.py",
+      "target": "scripts/multi_agent_system.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -4617,6 +4822,11 @@
       "target": "scripts/compliance_checks.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/compliance_port.py",
+      "target": "scripts/security_port.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/cost_router.py",
       "target": "agentsmith/__init__.py"
@@ -4645,6 +4855,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/cost_router.py",
       "target": "scripts/network_watchdog.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/delivery_evidence.py",
+      "target": "agentsmith/input_guardrail.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -4805,6 +5020,21 @@
       "edge_type": "IMPORTS",
       "source": "scripts/gate_ides.py",
       "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/gate_pillars.py",
+      "target": "agentsmith/llm_gateway.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/gate_pillars.py",
+      "target": "agentsmith/provider_dispatch.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/gate_pillars.py",
+      "target": "scripts/cost_router.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5002,9 +5232,609 @@
       "target": "scripts/notifier.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/_stdlib.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/architectures.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/cli_conformance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/cli_scaffold.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/cli_tenant.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/conformance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/conversation_memory.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/dead_letter.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/embeddings.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/environment.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/gateway_budget.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/gateway_telemetry.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/idempotency.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/input_guardrail.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/intake.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/machine/state.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/ops_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/pii_patterns.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/prompt_guard.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/prompt_identity.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/replay_webhook_server.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/structured_output.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/sync.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/telemetry_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_chosen_ides.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_cli.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_config_choices.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_conformance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_degraded_defaults.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_idempotency_key.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_input_guardrail.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_intake.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_llm_gateway_budget.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_luhn_parity.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_memory_and_vector.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_prompt_guard.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_prompt_identity.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_replay_webhook_signature.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_structured_output.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_testing_double_parity.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_trace_redactor.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/testing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/trace_redactor.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/tracing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/vector_store.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/agent_logger.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/circuit_breaker.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/evals_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_change.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_ci.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_guardrails.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_ides.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_kg.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_steps.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/local_knowledge_graph.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/mutation_check.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/rules_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/security/redaction.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/security/runners/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/security/runners/delegating.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/security/runners/prompt_guard.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/security/runners/risk_register.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/security_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/send_dev_record.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_breaker_fail_open.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_circuit_breaker.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_cost_router.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_env_file_credentials.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_evals_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_framework_sync.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_contract_v2.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_contract_v3.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_guardrails.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_pillars.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_gate_steps.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_hook_chain.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_installer_templates.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_kg_drift_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_kg_rebuild.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_knowledge_graph.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_launch_small_fixes.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_ops_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_provider_resolution.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_record_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_release_artifact_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_release_install.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_rules_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_scaffold_review.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_scratch_tenants.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_security_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_security_first_run.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_security_prompt_guard_enforcement.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_send_dev_record.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_sync_workflow.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_telemetry_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_tenant_adopt.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_trace_graph.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_vendoring_retired.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_vouched_files.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_workflow_template_wiring.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/trace_graph.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/vouched_files.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_check.py",
+      "target": "agentsmith/test/conftest.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_check.py",
+      "target": "scripts/_shared.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/mutation_check.py",
       "target": "scripts/mutation_catalogue.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_check.py",
+      "target": "scripts/test/conftest.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5095,6 +5925,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/process_gate.py",
       "target": "scripts/gate_tracing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/process_gate.py",
+      "target": "scripts/generate-ide-config.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5287,6 +6122,11 @@
       "target": "scripts/security/report.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/_shared.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/security/runners/adversarial_eval.py",
       "target": "scripts/security/registry.py"
@@ -5327,6 +6167,31 @@
       "target": "scripts/security/runners/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/delegating.py",
+      "target": "agentsmith/test/test_compliance_runtime.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/delegating.py",
+      "target": "agentsmith/test/test_dead_letter.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/delegating.py",
+      "target": "agentsmith/test/test_hitl_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/delegating.py",
+      "target": "agentsmith/test/test_llm_gateway_budget.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/delegating.py",
+      "target": "agentsmith/test/test_self_correction.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/security/runners/delegating.py",
       "target": "scripts/gate_models.py"
@@ -5345,6 +6210,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/security/runners/delegating.py",
       "target": "scripts/security/runners/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/security/runners/delegating.py",
+      "target": "scripts/test/test_compliance_checks.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5797,6 +6667,16 @@
       "target": "scripts/verify_sovereign_endpoint.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_bare_except_tree.py",
+      "target": "scripts/check_bare_except.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_bare_except_tree.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_breaker_fail_open.py",
       "target": "scripts/agent_logger.py"
@@ -5845,6 +6725,16 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_cli_install.py",
       "target": "agentsmith/machine/ops.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_cli_symbol_homes.py",
+      "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_cli_symbol_homes.py",
+      "target": "agentsmith/cli_tenant.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5897,6 +6787,11 @@
       "target": "agentsmith/compliance.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_compliance_port.py",
+      "target": "agentsmith/test/test_compliance_runtime.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_compliance_port.py",
       "target": "scripts/compliance_port.py"
@@ -5912,9 +6807,19 @@
       "target": "scripts/gate_shell.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_compliance_port.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_context_budget.py",
       "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_context_budget.py",
+      "target": "scripts/process_gate.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5935,6 +6840,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_criteria_digest.py",
       "target": "scripts/eval_judge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_criteria_digest.py",
+      "target": "scripts/run-evals.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5962,14 +6872,44 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_delivery_model.py",
+      "target": "scripts/delivery_evidence.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_delivery_model.py",
+      "target": "scripts/delivery_model.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_design_and_validation_docs.py",
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_design_and_validation_docs.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_design_tree_drift.py",
+      "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_design_tree_drift.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_dev_record.py",
       "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_dev_record.py",
+      "target": "scripts/process_gate.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6047,6 +6987,11 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_evals_contract.py",
+      "target": "scripts/evals_port.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_evals_contract.py",
       "target": "scripts/gate_models.py"
@@ -6110,6 +7055,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_framework_sync.py",
       "target": "agentsmith/sync.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_framework_sync.py",
+      "target": "scripts/process_gate.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6207,6 +7157,11 @@
       "target": "scripts/process_gate.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_guardrails.py",
+      "target": "agentsmith/worker.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gate_guardrails.py",
       "target": "scripts/gate_guardrails.py"
@@ -6252,6 +7207,11 @@
       "target": "scripts/local_knowledge_graph.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_kg.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gate_kg.py",
       "target": "scripts/test/test_process_gate.py"
@@ -6260,6 +7220,21 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gate_models.py",
       "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_models.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_models.py",
+      "target": "scripts/mutation_check.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_pillars.py",
+      "target": "agentsmith/llm_gateway.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6272,9 +7247,19 @@
       "target": "scripts/gate_pillars.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_pillars.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gate_pillars.py",
       "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_records_single.py",
+      "target": "scripts/process_gate.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6292,6 +7277,11 @@
       "target": "scripts/gate_shell.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_shell.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gate_shell.py",
       "target": "scripts/test/test_process_gate.py"
@@ -6302,9 +7292,19 @@
       "target": "scripts/gate_steps.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_steps.py",
+      "target": "scripts/mutation_check.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gate_steps.py",
       "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_gate_sweep.py",
+      "target": "scripts/process_gate.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6342,6 +7342,11 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_generate_ide_config_governance.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_gha_expression.py",
       "target": "scripts/security/__init__.py"
@@ -6367,9 +7372,19 @@
       "target": "scripts/gate_history.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_governed_tenant.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_governed_tenant.py",
       "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_governed_tenant.py",
+      "target": "scripts/verify_system.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6432,6 +7447,11 @@
       "target": "scripts/local_knowledge_graph.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_invariants_section.py",
       "target": "scripts/test/test_process_gate.py"
@@ -6487,9 +7507,24 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_kg_drift_gate.py",
+      "target": "scripts/local_knowledge_graph.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_kg_drift_gate.py",
       "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_kg_drift_gate.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_kg_rebuild.py",
+      "target": "scripts/gate_kg.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6500,6 +7535,16 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_kg_rebuild.py",
       "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_knowledge_graph.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_knowledge_graph.py",
+      "target": "agentsmith/llm_gateway.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6532,9 +7577,59 @@
       "target": "scripts/mutation_check.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_journal.py",
+      "target": "scripts/rules_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/mutation_catalogue.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_mutation_check_scope.py",
       "target": "scripts/mutation_check.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/security/runners/delegating.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/test/conftest.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/test/test_ci_package_managers.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/test/test_scaffold_review.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_mutation_check_scope.py",
+      "target": "scripts/test/test_security_vendored_install.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6572,6 +7667,16 @@
       "target": "agentsmith/worker.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_package_name.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_package_name.py",
+      "target": "agentsmith/tracing.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_process_gate.py",
       "target": "agentsmith/__init__.py"
@@ -6582,14 +7687,119 @@
       "target": "agentsmith/mcp_pin.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/check_bare_except.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_artifacts.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_change.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_ci.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_guardrails.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_history.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_ides.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_kg.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_pillars.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_shell.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_sweep.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/gate_tracing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/local_knowledge_graph.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_process_gate.py",
       "target": "scripts/process_gate.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/send_dev_record.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/vouched_files.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_promotion_loop.py",
       "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_promotion_loop.py",
+      "target": "scripts/promote-learning.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6615,6 +7825,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_record_contract.py",
       "target": "scripts/send_dev_record.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_release_artifact_contract.py",
+      "target": "agentsmith/cli.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6692,6 +7907,11 @@
       "target": "scripts/compliance_port.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_scratch_tenants.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_security_contract.py",
       "target": "agentsmith/__init__.py"
@@ -6767,6 +7987,11 @@
       "target": "scripts/security/runners/risk_register.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_security_evidence_pack.py",
+      "target": "scripts/run-security-checks.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_security_evidence_pack.py",
       "target": "scripts/security/registry.py"
@@ -6802,6 +8027,11 @@
       "target": "scripts/gate_models.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_security_harness.py",
+      "target": "scripts/run-security-checks.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_security_harness_roots.py",
       "target": "scripts/_shared.py"
@@ -6835,6 +8065,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_security_port_agentic.py",
       "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_security_port_agentic.py",
+      "target": "scripts/security_port.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6902,6 +8137,16 @@
       "target": "scripts/security/runners/sso_revocation.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_send_dev_record.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_send_dev_record.py",
+      "target": "scripts/send_dev_record.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_send_dev_record.py",
       "target": "scripts/test/test_process_gate.py"
@@ -6915,6 +8160,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_shadow_eval.py",
       "target": "scripts/eval_judge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_shadow_eval.py",
+      "target": "scripts/shadow-eval.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6937,6 +8187,11 @@
       "target": "scripts/security/runners/sovereign_residency.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_standalone_without_runtime.py",
+      "target": "scripts/run-evals.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_telemetry_contract.py",
       "target": "agentsmith/__init__.py"
@@ -6947,6 +8202,11 @@
       "target": "agentsmith/conformance.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "agentsmith/gateway_telemetry.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_telemetry_contract.py",
       "target": "agentsmith/telemetry_contract.py"
@@ -6955,6 +8215,41 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_telemetry_contract.py",
       "target": "agentsmith/tracing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/evals_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/gate_tracing.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/local_agent_stack.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/multi_agent_system.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/rules_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_telemetry_contract.py",
+      "target": "scripts/security_port.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -6972,14 +8267,49 @@
       "target": "agentsmith/cli.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_tenant_adopt.py",
+      "target": "scripts/agent_logger.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_tenant_adopt.py",
       "target": "scripts/process_gate.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_tenant_adopt.py",
+      "target": "scripts/run-security-checks.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_tenant_adopt.py",
+      "target": "scripts/send_dev_record.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_tenant_adopt.py",
       "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_trace_graph.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_trace_graph.py",
+      "target": "agentsmith/runtime_server.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_trace_graph.py",
+      "target": "examples/oil-price-agent/workflows/activities.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_trace_graph.py",
+      "target": "scripts/compliance_checks.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -7007,6 +8337,11 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_vendored_markers.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_vendoring_retired.py",
       "target": "agentsmith/adopt.py"
@@ -7032,6 +8367,21 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_vendoring_retired.py",
+      "target": "scripts/process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_vendoring_retired.py",
+      "target": "scripts/run-security-checks.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_vendoring_retired.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_verify_system_install_hints.py",
       "target": "scripts/_shared.py"
@@ -7042,14 +8392,34 @@
       "target": "scripts/verify_system.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_verify_system_modes.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_vouched_files.py",
       "target": "scripts/test/test_process_gate.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_vouched_files.py",
+      "target": "scripts/vouched_files.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_workflow_template_wiring.py",
       "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/trace_graph.py",
+      "target": "agentsmith/compliance.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/trace_graph.py",
+      "target": "scripts/compliance_checks.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -7107,9 +8477,19 @@
       "target": "scripts/gate_history.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/verify_system.py",
+      "target": "scripts/local_knowledge_graph.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/verify_system.py",
       "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/verify_system.py",
+      "target": "scripts/run-security-checks.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -7128,7 +8508,7 @@
     }
   ],
   "graph": {
-    "parser_version": 3
+    "parser_version": 4
   },
   "multigraph": false,
   "nodes": [
@@ -15200,6 +16580,8 @@
         "load_cache",
         "save_cache",
         "_parse",
+        "_named_scripts",
+        "_script_edges",
         "_build",
         "build_graph",
         "_sorted",
@@ -17589,6 +18971,8 @@
         "_tree_files",
         "_python_targets",
         "_typescript_targets",
+        "_named_targets",
+        "_oracle_runs",
         "_oracle_edges",
         "Tree",
         "_e1",
@@ -17601,11 +18985,13 @@
         "_e7",
         "_e8",
         "_e9",
+        "_e10",
         "_e11",
         "_e12",
         "_generate",
         "_fresh_build",
         "_imports",
+        "_runs",
         "test_any_edit_sequence_builds_what_a_fresh_tree_builds",
         "test_the_generator_makes_every_step",
         "_edges",
@@ -17617,6 +19003,9 @@
         "test_outside_a_git_checkout_there_is_no_cache",
         "test_nodes_the_walk_does_not_own_are_carried_over",
         "test_an_import_of_a_file_git_ignores_makes_no_edge",
+        "test_a_script_named_by_path_is_a_dependent",
+        "test_a_file_that_imports_and_names_a_script_has_one_edge",
+        "test_a_name_that_is_not_a_file_of_the_tree_makes_no_edge",
         "__init__",
         "write",
         "lines",
@@ -17670,7 +19059,8 @@
         "_bump",
         "test_a_file_that_stops_importing_loses_its_edge",
         "test_an_edge_no_file_makes_does_not_survive_a_build",
-        "test_a_new_file_an_unchanged_file_already_imports_gets_its_edge"
+        "test_a_new_file_an_unchanged_file_already_imports_gets_its_edge",
+        "test_impacted_files_counts_a_script_run_by_name"
       ]
     },
     {
@@ -18731,6 +20121,7 @@
         "test_a_range_the_checkout_cannot_resolve_is_recorded_not_fatal",
         "test_marking_callers_surfaces_ast_call_sites_only",
         "test_repo_marking_callers_includes_sidecar_and_reference_example",
+        "edges",
         "git"
       ]
     },

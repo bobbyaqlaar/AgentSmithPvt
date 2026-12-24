@@ -30,10 +30,14 @@ def test_imports_come_from_the_knowledge_graph_not_a_second_resolver():
     """One resolver: the knowledge graph's. The reviewer's builder resolved imports itself."""
     graph = json.loads((REPO / ".agent-rfc/fixtures/knowledge_graph.json").read_text())
     builder = trace_graph.Builder(REPO)
-    expected = {(e["source"], e["target"]) for e in graph["edges"]
-                if e["source"] in builder.tset and e["target"] in builder.tset and e["source"] != e["target"]}
+    def edges(kind: str) -> set:
+        return {(e["source"], e["target"]) for e in graph["edges"] if e["edge_type"] == kind
+                and e["source"] in builder.tset and e["target"] in builder.tset and e["source"] != e["target"]}
     document = builder.build()
-    assert {(e["from"], e["to"]) for e in document["edges"] if e["type"] == "imports"} == expected
+    assert {(e["from"], e["to"]) for e in document["edges"] if e["type"] == "imports"} == edges("IMPORTS")
+    # A script named by path (P4-R9) is run, not imported: its own edge type, never an import.
+    assert {(e["from"], e["to"]) for e in document["edges"] if e["type"] == "runs"} == edges("RUNS")
+    assert edges("RUNS"), "the committed graph holds no RUNS edge, so the second assertion checked nothing"
 
 
 def test_the_committed_graph_is_what_the_tree_builds():

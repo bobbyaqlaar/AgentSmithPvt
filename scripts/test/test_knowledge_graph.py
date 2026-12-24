@@ -530,3 +530,14 @@ def test_a_new_file_an_unchanged_file_already_imports_gets_its_edge(repo):
 
 # The generated sequence of edits, and the check that fails on an edge no file makes, are in
 # test_kg_rebuild.py and test_kg_drift_gate.py (invariant 3, A6).
+
+
+def test_impacted_files_counts_a_script_run_by_name(repo):
+    """`impacted_files` is the API's one-hop lookup; a file that runs another by path depends on it
+    as an importer does (P4-R9)."""
+    (repo / "scripts").mkdir()
+    (repo / "scripts/tool.py").write_text("X = 1\n")
+    (repo / "importer.py").write_text("import tool\n")
+    (repo / "runner.py").write_text('ARGV = ["python3", "scripts/tool.py"]\n')
+    map_codebase.run_map()
+    assert sorted(AgentKnowledgeGraph().impacted_files("scripts/tool.py")) == ["importer.py", "runner.py"]

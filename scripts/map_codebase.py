@@ -4,7 +4,8 @@ map_codebase.py — AST-based codebase walker that populates the Knowledge Graph
 Walks .py, .ts, .tsx, .js, .jsx, and .go files in the repo root.
 Extracts top-level symbols (functions, classes, exports, interfaces).
 Detects import relationships and writes edges to the graph.
-Purges stale CodebaseFile nodes for deleted files.
+Builds the whole graph from nothing on every run (`build_graph`): no node or
+edge survives from an earlier graph, and no value in it depends on a clock.
 Wires Guardrail nodes from .cursorrules and .agent-rfc/ markdown files, and
 from docs/superpowers/{specs,plans}/ when a repo uses Anthropic's superpowers
 skill for its spec-before-code artifacts instead of (or alongside) .agent-rfc/
@@ -22,6 +23,7 @@ Also runnable directly: python3 scripts/map_codebase.py
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import subprocess
@@ -30,7 +32,7 @@ from typing import Optional
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-from _shared import _repo_root
+from _shared import _repo_root, fixtures_path
 
 
 IGNORED_DIRS = {
@@ -132,12 +134,13 @@ def _iter_source_files(root: Path, mapped: Optional[set[str]] = None):
 # ── Language-specific parsers ─────────────────────────────────────────────────
 
 
-def _parse_python(path: Path) -> tuple[list[str], list[str]]:
+def _parse_python(path: Path, source: Optional[str] = None) -> tuple[list[str], list[str]]:
     """Return (symbols, imported_modules)."""
     symbols: list[str] = []
     imports: list[str] = []
     try:
-        source = path.read_text(encoding="utf-8", errors="replace")
+        if source is None:
+            source = path.read_text(encoding="utf-8", errors="replace")
         tree = ast.parse(source, filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -171,11 +174,12 @@ def _parse_python(path: Path) -> tuple[list[str], list[str]]:
     return list(dict.fromkeys(symbols)), list(dict.fromkeys(imports))
 
 
-def _parse_typescript(path: Path) -> tuple[list[str], list[str]]:
+def _parse_typescript(path: Path, source: Optional[str] = None) -> tuple[list[str], list[str]]:
     symbols: list[str] = []
     imports: list[str] = []
     try:
-        source = path.read_text(encoding="utf-8", errors="replace")
+        if source is None:
+            source = path.read_text(encoding="utf-8", errors="replace")
         # Exported declarations
         for m in re.finditer(
             r"^export\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum)\s+(\w+)",
@@ -195,11 +199,12 @@ def _parse_typescript(path: Path) -> tuple[list[str], list[str]]:
     return list(dict.fromkeys(symbols)), list(dict.fromkeys(imports))
 
 
-def _parse_go(path: Path) -> tuple[list[str], list[str]]:
+def _parse_go(path: Path, source: Optional[str] = None) -> tuple[list[str], list[str]]:
     symbols: list[str] = []
     imports: list[str] = []
     try:
-        source = path.read_text(encoding="utf-8", errors="replace")
+        if source is None:
+            source = path.read_text(encoding="utf-8", errors="replace")
         # Exported identifiers (start with uppercase)
         for m in re.finditer(
             r"^func\s+(\([^)]*\)\s+)?([A-Z]\w*)\s*\(", source, re.MULTILINE
@@ -393,157 +398,200 @@ def _resolve_local_import(
 # ── Main walker ───────────────────────────────────────────────────────────────
 
 
-# Raised whenever what the parsers extract changes. Recorded in the graph; every run parses
-# every file now, so it no longer decides whether a file is parsed again (P3-R17, P4-R8).
-PARSER_VERSION = 2
+# Raised whenever what the parsers extract changes. It names the parse cache's format, so a
+# raise makes every file parse again; the graph itself is built from nothing on every run.
+PARSER_VERSION = 3
+
+# The node and edge types a walk makes. Anything else in an existing graph (a
+# ProductionIncident and its CAUSED_INCIDENT edge) is another tool's data, carried over.
+_OWNED_NODES = frozenset({"CodebaseFile", "Guardrail"})
+_OWNED_EDGES = frozenset({"IMPORTS"})
 
 
-def run_map(verbose: bool = False, force: bool = False) -> dict:
-    """Walk the repo into the Knowledge Graph.
-
-    Every file is parsed and every import edge is built from nothing on every run: an edge
-    depends on the whole tree (adding `b.py` makes `import b` in an unchanged `a.py` resolve),
-    so no edge is kept from a previous run. The incremental walk this replaces skipped files
-    whose mtime matched and only ever added edges, so an import removed from the code stayed
-    in the graph until its file was deleted — 94 stale edges in the committed graph, and
-    `--check-kg` passed over them because it compared with what the same walk added (the
-    4.1.0 review's fourth pass, P4-R8).
-
-    `force` is accepted and does nothing: every run is a full rebuild. `agentsmith/cli.py`
-    and `verify_system.py` still pass it.
-    """
-    del force
+def _cache_path(root: Path) -> Optional[Path]:
+    """`<git dir>/agentsmith/kg-parse-cache.json`, never tracked; None outside a git checkout."""
     try:
-        from local_knowledge_graph import AgentKnowledgeGraph
-    except ImportError:
-        from scripts.local_knowledge_graph import AgentKnowledgeGraph
+        found = subprocess.run(  # noqa: S603 -- git on PATH, argv list, no shell; the only variable is the repository root
+            ["git", "-C", str(root), "rev-parse", "--absolute-git-dir"],  # noqa: S607 -- git on PATH
+            capture_output=True, text=True, check=False,
+        )
+    except OSError:  # fail-open: no git, no cache — every file parses
+        return None
+    if found.returncode != 0 or not found.stdout.strip():
+        return None
+    return Path(found.stdout.strip()) / "agentsmith" / "kg-parse-cache.json"
 
-    kg = AgentKnowledgeGraph()
-    with kg.batch():
-        return _walk(kg, verbose)
+
+def load_cache(root: Path) -> dict:
+    """The parses a previous run saved, by repository-relative path. A cache that cannot be read,
+    or that another parser version wrote, is ignored: it only ever saves work."""
+    path = _cache_path(root)
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):  # fail-open: an unreadable cache is no cache
+        return {}
+    if not isinstance(data, dict) or data.get("parser_version") != PARSER_VERSION:
+        return {}
+    files = data.get("files")
+    return files if isinstance(files, dict) else {}
 
 
-def _walk(kg, verbose: bool) -> dict:
-    root = _repo_root()
-    kg._g.graph["parser_version"] = PARSER_VERSION
+def save_cache(root: Path, files: dict) -> None:
+    path = _cache_path(root)
+    if path is None:
+        return
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"parser_version": PARSER_VERSION, "files": files}, sort_keys=True),
+                        encoding="utf-8")
+    except OSError:  # fail-open: the graph is written; a cache that cannot be saved costs time only
+        pass
 
-    # Rebuild, don't add: every import edge goes, and the walk below makes the ones the tree
-    # makes now. Other edge types (CAUSED_INCIDENT) are another tool's data and stay.
-    kg._g.remove_edges_from([
-        (s, t) for s, t, d in kg._g.edges(data=True) if d.get("edge_type") == "IMPORTS"
-    ])
 
-    # Track which files we see during this walk
-    seen_files: set[str] = set()
-    # …and which guardrails this walk produces, for the purge after extraction.
-    seen_guardrails: set[str] = set()
+def _parse(path: Path, lang: str, cached: Optional[dict]) -> tuple[dict, bool]:
+    """(symbols and raw import strings, whether the cache answered) for one file.
+
+    The cache holds a file's parse, which depends on its bytes alone, under their sha256: never
+    an edge, because an edge depends on the whole tree (adding `b.py` makes `import b` in an
+    unchanged `a.py` resolve), and never a time, which says nothing about the bytes."""
+    data = path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if (isinstance(cached, dict) and cached.get("sha256") == digest and cached.get("language") == lang
+            and isinstance(cached.get("symbols"), list) and isinstance(cached.get("imports"), list)):
+        return cached, True
+    parser = _PARSERS.get(lang)
+    symbols, imports = parser(path, data.decode("utf-8", errors="replace")) if parser else ([], [])
+    return {"sha256": digest, "language": lang, "symbols": symbols, "imports": imports}, False
+
+
+def _build(root: Path, cache: Optional[dict], verbose: bool = False) -> tuple[dict, dict, dict]:
+    """(graph, the parses to cache, stats). Reads no existing graph."""
+    cache = cache or {}
+    parses: dict = {}
+    nodes: dict[str, dict] = {}
+    edges: set[tuple[str, str, str]] = set()
     stats = {"upserted": 0, "unchanged": 0, "edges": 0, "guardrails": 0, "purged": 0}
 
     # What git holds, decided once for the walk and the three extractions below.
     mapped = _mapped(root)
 
-    # ── Walk source files ─────────────────────────────────────────────────────
-    from datetime import datetime, timezone
-
+    files = []
     for abs_path in _iter_source_files(root, mapped):
         lang = EXTENSION_TO_LANG.get(abs_path.suffix, "unknown")
-        rel_path = str(abs_path.relative_to(root))
-        seen_files.add(rel_path)
+        rel_path = abs_path.relative_to(root).as_posix()
+        try:
+            parse, hit = _parse(abs_path, lang, cache.get(rel_path))
+        except OSError:  # fail-open: a file that vanished or cannot be read since the walk listed it
+            continue
+        parses[rel_path] = parse
+        stats["unchanged" if hit else "upserted"] += 1
+        nodes[rel_path] = {"id": rel_path, "node_type": "CodebaseFile", "language": lang,
+                           "symbols": list(parse["symbols"])}
+        files.append((abs_path, rel_path, lang, parse["imports"]))
+        if verbose:
+            print(f"  [{lang}] {rel_path} — {len(parse['symbols'])} symbols, {len(parse['imports'])} imports")
 
-        mtime_str = datetime.fromtimestamp(abs_path.stat().st_mtime, tz=timezone.utc).strftime(
-            "%Y-%m-%dT%H:%M:%SZ"
-        )
-
-        parser = _PARSERS.get(lang)
-        symbols, raw_imports = parser(abs_path) if parser else ([], [])
-
-        kg.upsert_file(
-            rel_path, language=lang, symbols=symbols, last_modified=mtime_str
-        )
-        stats["upserted"] += 1
-
-        # Resolve and wire import edges
+    # Edges after every node exists: an edge's target must be a file this walk maps, or the graph
+    # would hold a node for a file git does not (an ignored build output a relative import reaches).
+    for abs_path, rel_path, lang, raw_imports in files:
         for raw_imp in raw_imports:
             resolved = _resolve_local_import(abs_path, raw_imp, root, lang)
-            if resolved and resolved != rel_path:
-                kg.add_import(rel_path, resolved)
-                stats["edges"] += 1
+            if resolved and resolved != rel_path and resolved in nodes:
+                edges.add((rel_path, resolved, "IMPORTS"))
+    stats["edges"] = len(edges)
 
-        if verbose:
-            print(
-                f"  [{lang}] {rel_path} — {len(symbols)} symbols, {len(raw_imports)} imports"
-            )
-
-    # ── Purge CodebaseFile nodes this walk did not claim ──────────────────────
-    # "Not seen by this walk" is the whole question. It used to also require the
-    # file to be GONE from disk, which kept every node the walker had stopped
-    # claiming for any other reason — an ignored directory, or a checkout living
-    # inside the repo. That is why adding an ignore rule could not clean a graph
-    # that already held 196 nodes from an IDE worktree: the files were still
-    # there, so they were never stale. `seen_files` holds every file the walk
-    # included, so nothing of ours is in here.
-    stale = [
-        node_id
-        for node_id, attrs in kg._g.nodes(data=True)
-        if attrs.get("node_type") == "CodebaseFile" and node_id not in seen_files
-    ]
-    for node_id in stale:
-        kg.remove_node(node_id)
-        stats["purged"] += 1
-        if verbose:
-            print(f"  🗑  Purged stale node: {node_id}")
-
-    # ── Extract guardrails from .cursorrules ──────────────────────────────────
+    rails: list[dict] = []
     cursorrules = root / ".cursorrules"
     if cursorrules.exists() and _held(cursorrules, root, mapped):
-        for gr in _extract_guardrails_from_cursorrules(cursorrules, root):
-            kg.upsert_guardrail(
-                gr["rule_id"], gr["title"], gr["source_file"], gr["pillar"]
-            )
-            seen_guardrails.add(gr["rule_id"])
-            stats["guardrails"] += 1
-
-    # ── Extract guardrails from .agent-rfc/ markdown ──────────────────────────
+        rails += _extract_guardrails_from_cursorrules(cursorrules, root)
     rfc_dir = root / ".agent-rfc"
     if rfc_dir.exists():
-        for gr in _extract_guardrails_from_rfc(rfc_dir, root, mapped):
-            kg.upsert_guardrail(
-                gr["rule_id"], gr["title"], gr["source_file"], gr["pillar"]
-            )
-            seen_guardrails.add(gr["rule_id"])
-            stats["guardrails"] += 1
-
-    # ── Extract guardrails from docs/superpowers/ (specs + plans) ─────────────
+        rails += _extract_guardrails_from_rfc(rfc_dir, root, mapped)
     superpowers_dir = root / "docs" / "superpowers"
     if superpowers_dir.exists():
-        for gr in _extract_guardrails_from_superpowers(superpowers_dir, root, mapped):
-            kg.upsert_guardrail(
-                gr["rule_id"], gr["title"], gr["source_file"], gr["pillar"]
-            )
-            seen_guardrails.add(gr["rule_id"])
-            stats["guardrails"] += 1
+        rails += _extract_guardrails_from_superpowers(superpowers_dir, root, mapped)
+    for gr in rails:
+        nodes[gr["rule_id"]] = {"id": gr["rule_id"], "node_type": "Guardrail", "title": gr["title"],
+                                "source_file": gr["source_file"], "pillar": gr["pillar"]}
+        stats["guardrails"] += 1
 
-    # ── Purge Guardrail nodes this walk did not produce ───────────────────────
-    # A design, review, RFC or `.cursorrules` pillar becomes a Guardrail node,
-    # and nothing removed one: delete the document and the node stayed forever,
-    # read by fetch_subgraph_context_window as a rule still in force.
-    #
-    # After the three extractions, never beside the file purge above — run it
-    # before them and it deletes everything this run is about to add. Filtered
-    # by node type, because ProductionIncident nodes come from
-    # inject_production_learning rather than from a walk, and "not seen" alone
-    # would delete another tool's data (.agent-rfc/designs/kg-purges-guardrails.md).
-    stale_guardrails = [
-        node_id
-        for node_id, attrs in kg._g.nodes(data=True)
-        if attrs.get("node_type") == "Guardrail" and node_id not in seen_guardrails
-    ]
-    for node_id in stale_guardrails:
-        kg.remove_node(node_id)
-        stats["purged"] += 1
-        if verbose:
-            print(f"  🗑  Purged stale guardrail: {node_id}")
+    graph = {
+        "directed": True,
+        "multigraph": False,
+        "graph": {"parser_version": PARSER_VERSION},
+        "nodes": list(nodes.values()),
+        "edges": [{"source": s, "target": t, "edge_type": kind} for s, t, kind in edges],
+    }
+    return _sorted(graph), parses, stats
 
+
+def build_graph(root: Path, cache: Optional[dict] = None) -> dict:
+    """The graph of this tree, from nothing (invariant 3, "Rebuild, don't add"). Reads no
+    existing graph. `cache` maps a path to a parse made from the same bytes; a miss parses.
+    Returns node-link data, sorted, holding no clock value."""
+    return _build(root, cache)[0]
+
+
+def _sorted(graph: dict) -> dict:
+    edges = graph.get("edges", graph.get("links")) or []
+    return {
+        "directed": graph.get("directed", True),
+        "multigraph": graph.get("multigraph", False),
+        "graph": graph.get("graph") or {},
+        "nodes": sorted(graph.get("nodes") or [], key=lambda n: str(n.get("id"))),
+        "edges": sorted(edges, key=lambda e: (str(e.get("source")), str(e.get("target")),
+                                              str(e.get("edge_type")))),
+    }
+
+
+def serialise(graph: dict) -> str:
+    """The one way a graph is written: nodes by id, edges by (source, target, edge_type), keys
+    sorted, two-space indent and a final newline. Each node's `symbols` keep source order."""
+    return json.dumps(_sorted(graph), indent=2, sort_keys=True, default=str) + "\n"
+
+
+def run_map(verbose: bool = False, force: bool = False) -> dict:
+    """Build the graph from nothing, carry over the nodes the walk does not own, write the file,
+    save the parse cache.
+
+    The walk this replaces added to the graph it found: it skipped files whose mtime matched,
+    kept an import removed from the code until its file was deleted (94 stale edges, the 4.1.0
+    review's fourth pass, P4-R8), and wrote each file's mtime and each guardrail's first-seen
+    time into the graph, so two builds of one tree differed and `--check-kg` had to compare a
+    "shape" instead of the bytes it commits.
+
+    `force` is accepted and does nothing: every run is a full rebuild. `agentsmith gate kg build`
+    (agentsmith/cli_conformance.py) still passes `--force`.
+    """
+    del force
+    root = _repo_root()
+    path = fixtures_path("knowledge_graph.json", mkdir=True)
+    graph, parses, stats = _build(root, load_cache(root), verbose)
+
+    try:
+        old = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):  # fail-open: an unreadable graph has nothing worth carrying over
+        old = {}
+    if isinstance(old, dict):
+        ids = {n["id"] for n in graph["nodes"]}
+        # Reported, not done: a node the last graph held and this build does not make is simply
+        # not in it (a file deleted, ignored or inside another checkout; a document removed).
+        stats["purged"] = sum(1 for n in old.get("nodes") or []
+                              if isinstance(n, dict) and n.get("node_type") in _OWNED_NODES and n.get("id") not in ids)
+        # Another tool's node says whose it is: a node with no type, or no id, is nobody's to keep.
+        kept = [n for n in old.get("nodes") or []
+                if isinstance(n, dict) and isinstance(n.get("id"), str) and isinstance(n.get("node_type"), str)
+                and n.get("node_type") not in _OWNED_NODES and n.get("id") not in ids]
+        ids |= {n.get("id") for n in kept}
+        graph["nodes"] += kept
+        graph["edges"] += [e for e in old.get("edges", old.get("links")) or []
+                           if isinstance(e, dict) and (e.get("edge_type") or e.get("type")) not in _OWNED_EDGES
+                           and e.get("source") in ids and e.get("target") in ids]
+
+    path.write_text(serialise(graph), encoding="utf-8")
+    save_cache(root, parses)
     return stats
 
 

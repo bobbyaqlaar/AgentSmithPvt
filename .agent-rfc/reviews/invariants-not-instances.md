@@ -882,4 +882,105 @@ Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Pyt
 
 Levers reviewed: `independent-oracle`, `each-entry-mutated`, `claim-names-its-test`, `grep-for-siblings`, `untrusted-input-is-hostile`, `docs-match-behaviour`, `backlog-discipline`, `one-verdict`
 
-KG query: kg:74b481a84daa
+This sign-off's scope hash (B2's second commit): `kg:74b481a84daa` — prose since A6's commit, whose sign-off follows.
+
+## Pass 56 — findings: 5
+
+A6 (invariant 3, "Rebuild, don't add"), built on `85b8037` after #172 merged. Levers: `rebuild-dont-add`,
+`independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `grep-for-siblings`, `docs-match-behaviour`,
+`gate-integrity`, `test-that-cannot-fail`, `untrusted-input-is-hostile`.
+
+What was built: `map_codebase.build_graph` (reads no graph), `serialise` (one order, sorted keys, final newline),
+`_parse` with a sha256-keyed parse cache in `<git dir>/agentsmith/kg-parse-cache.json`, `run_map` = build, carry
+over another tool's nodes, write, save the cache; `local_knowledge_graph` writes no `last_modified`/`created_at` and
+saves through `serialise`; `verify_system.tracked_only`, `_kg_compare` and `_graph_differences` replace `_kg_shape`,
+and `check_kg_fresh`/`check_kg` compare the committed graph with a cache-less build and write only when it is stale.
+`RUNS` edges, E10 and `test_a_script_named_by_path_is_a_dependent` are A7's (the design's commit table puts P4-R9 in
+row 7); the "What the graph does not see" paragraph goes with them.
+
+1. **The failure message lost the word "stale"** (`docs-match-behaviour`, `grep-for-siblings`): the provider's `kg
+   check` is read by `test_kg_check_fails_a_stale_graph_and_passes_once_regenerated`, which looks for it. Now
+   "knowledge_graph.json is stale — not what this tree builds:". Fixed; the vendoring mutant's anchor follows it.
+2. **An import that reaches a file git ignores made an edge to a node no fresh runner has** (`rebuild-dont-add`): a hand
+   mutant that kept such edges survived every test. `_build` now keeps an edge only when its target is a node of the
+   build. Test: `test_an_import_of_a_file_git_ignores_makes_no_edge`; mutant added to the `kg_rebuild` suite.
+3. **An import edge an older writer keyed `type` was carried over forever** (`rebuild-dont-add`): `run_map` judged
+   ownership by `edge_type` alone, and `_kg_shape` had read `edge_type or type`. Both keys are read now. Test: the
+   carry-over test's `{"type": "IMPORTS"}` edge; its mutant (`edge_type` only) fails it.
+4. **A node with no `node_type` or no `id` was carried over as another tool's** (`untrusted-input-is-hostile`): an
+   untyped leftover would have stayed in every build. Only a string id and a string type not the walk's are kept. Test:
+   the same carry-over test's `{"id": "untyped"}`.
+5. **`run_map`'s docstring said `verify_system.py` passes `force`** (`docs-match-behaviour`): it no longer does; only
+   `agentsmith gate kg build` (`cli_conformance.py`) passes `--force`. Fixed.
+
+Decisions made here, inside the design's room:
+- **`purged` counts** the nodes the last graph held that the build does not make (the design wrote `purged` = 0); the
+  three purge tests in `test_knowledge_graph.py` read it, and nothing is removed by it.
+- **`_parse` returns the cache entry and whether the cache answered**, not a 3-tuple: the third element (script names)
+  is A7's. The parsers take the bytes `_parse` hashed, so a parse is never paired with other bytes.
+- **When git cannot list tracked files the check compares nothing and says so** (`_kg_compare` → "unknown"), as
+  `_kg_shape` returning `None` did; an unreadable committed graph is now stale (regenerated), not "no graph yet".
+- **Tests removed with what they described** (the design names the first two): `test_shape_ignores_mtime`,
+  `test_shape_ignores_guardrail_created_at`; and `test_shape_ignores_symbol_order` (symbols keep source order, so a
+  reorder is a real change), `test_shape_is_none_when_git_cannot_answer`, `test_missing_or_unreadable_graph_is_none`,
+  `test_an_empty_graph_has_a_shape_and_is_not_none` and `test_the_gate_forces_a_full_rebuild`, each replaced by a test
+  of `_kg_compare`'s answer or of the build the check uses (`test_nothing_is_compared_when_git_cannot_answer`,
+  `test_an_unreadable_graph_is_stale_not_absent`, `test_a_missing_graph_passes_with_a_warning`,
+  `test_the_check_builds_from_nothing_with_no_cache`). In `test_knowledge_graph.py`:
+  `test_a_graph_built_by_another_parser_is_parsed_again_whole` (the design names it), and the P4-R8
+  `test_any_edit_sequence_builds_what_a_fresh_tree_builds` and `test_the_check_fails_on_a_committed_edge_no_file_makes`,
+  replaced by the generated test and by `test_the_check_fails_on_an_edge_no_file_has`.
+  `test_walker_rebuilds_every_run_and_purges` stays: it asserts no removed mechanism.
+- **Scope:** `scripts/mutation_catalogue.py` added to the design's scope; its `_kg_shape` mutants had to move.
+
+Hand mutants, each applied alone and its test run (`scratchpad/mut/run3.py`), all killed: a file node's mtime (the
+check on a current graph dirties the tree); a guardrail's `created_at` = now; `upsert_file` and `upsert_guardrail`
+writing their times again; a `ProductionIncident` dropped by the walk; a carried-over edge to a gone file kept; an
+unreadable graph read as absent; git that cannot answer read as nothing tracked; an import of an ignored file kept;
+the `type`-keyed edge carried over. With the catalogue's `kg_drift_gate` (8) and `kg_rebuild` (9) suites, each design
+mutant is in one of the two: `run_map` starting from the existing edges, the cache keyed by mtime (E12), only re-parsed
+files resolved (E5), a clock value written, the `scripts/` root dropped, either TypeScript form no longer read, a step
+removed from the generator, and the check building through `run_map` on the existing file.
+
+## Pass 57 — findings: 0
+
+A second pass over the whole diff, the same levers. Read again: every reader of `knowledge_graph.json` (`gate_kg`,
+`trace_graph`, `gate_models`, `gate_config`, `adopt`, `sync`, `cli_scaffold`, `architectures`) — none reads
+`last_modified`, `created_at` or the order of nodes; the published schema (`contract/gate/v3/knowledge_graph.schema.json`)
+pins neither time; `kg check`'s contract (exit 1 when stale, regenerating in place) holds. The generated test's two
+oracles share no code with `map_codebase` (the edge reader is `ast` and a regex in the test file; the other is a
+fresh copy with new file times, built with no cache). Done means 1 and 2: `grep -n "add_import\|last_modified\|created_at\|has_node" scripts/map_codebase.py` prints nothing; the committed graph has no
+`last_modified` or `created_at` and no edge from `portal/proxy.ts` to `portal/lib/constantTime.ts`. Done means 3 and
+4: in the one-commit export, `verify_system.py --check-kg && git status --short` passes and lists no file, and the
+CHANGELOG's counts are the ones it prints. Nothing found. After this pass, `ruff check .` on the export flagged one line of `scripts/mutation_catalogue.py` over 120 characters (the `type`-keyed anchor); it is split into two literals with the same value, every catalogue anchor still matches exactly once, and no other file changed.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one writer's format (`serialise`) for `map_codebase` and `AgentKnowledgeGraph`; one tracked filter (`tracked_only`) for both checks; one comparison (`_kg_compare`).
+Group 2 · Quality / safety — [x] checked — an unreadable graph or cache fails open where it only saves work (the cache) and fails closed where it is the evidence (the committed graph is stale).
+Group 3 · Architecture / hygiene — [x] checked — `build_graph` needs no networkx; no new module or dependency; the cache lives in the git dir, never tracked.
+Group 4 · Process — [x] checked — the owner's build order (A6 after B2); RUNS edges left to A7 as the design's commit table says; `INV-A6` holds what is left.
+Group 5 · Intuitive UI — [x] n/a — no screen; the check names the first five differences and says the graph was regenerated.
+Group 6 · Signal integrity — [x] checked — the check compares bytes with a cache-less build from nothing; a current graph is never rewritten; "unknown" is said when git cannot list the tracked files.
+Group 7 · Auth & session integrity — [x] n/a — no session or credential.
+Group 8 · Security engineering — [x] checked — the parse cache is local and keyed by each file's sha256; the check never reads it, so a planted entry cannot make a stale graph pass.
+Group 9 · Regulation & compliance — [x] n/a — no data, evidence or AI judgement change.
+Group 10 · Code optimisation — [x] checked — a full build here is 2.1 s from nothing and 0.7 s from the cache (measured 2026-12-24 on this checkout, 524 source files).
+Group 11 · Invariants, not instances — [x] checked — `rebuild-dont-add` (the invariant itself), `generated-not-reported` (ten seeds of twelve steps from E1–E9, E11, E12), `independent-oracle` (a fresh copy, and an import reader in the test), `each-entry-mutated` (27 mutants), `claim-names-its-test` (the CHANGELOG names both tests).
+Oracle: `scripts/test/test_kg_rebuild.py::test_any_edit_sequence_builds_what_a_fresh_tree_builds`, `scripts/test/test_kg_rebuild.py::test_the_generator_makes_every_step`, `scripts/test/test_kg_rebuild.py::test_the_graph_holds_no_clock_value`, `scripts/test/test_kg_rebuild.py::test_a_scripts_import_from_outside_scripts_resolves`, `scripts/test/test_kg_rebuild.py::test_export_from_and_dynamic_import_each_make_an_edge`, `scripts/test/test_kg_drift_gate.py::test_the_check_fails_on_an_edge_no_file_has`, `scripts/test/test_kg_drift_gate.py::test_a_check_on_a_current_graph_changes_no_file`
+Ran on: n/a — ci_tree.py arrives in A1
+
+Defect kind and siblings checked: a derived file built by adding to its last version (the walk's edges and nodes; siblings: the trace graph is already built whole by `trace_graph.py`, and its `--check` compares a fresh build); a value that depends on a clock (`last_modified`, `created_at`; `resolved_at` on a `ProductionIncident` is the incident's, set once by its tool, and carried over unchanged); a check that rewrites what it checks (`check_kg_fresh`, `check_kg`).
+Tests added: `scripts/test/test_kg_rebuild.py` (10), `scripts/test/test_kg_drift_gate.py` rewritten (16), two catalogue suites (`kg_drift_gate` 8, `kg_rebuild` 9).
+Reproduced before fixing: yes — on `85b8037`, `gate kg build` in a fresh one-commit export rewrote all 524 file nodes of the committed graph (`last_modified` is the checkout's mtime), and `touch scripts/gate_kg.py` then changed its bytes again; `check_kg_fresh` called `run_map` on every run, so it rewrote even a current graph.
+Mutation-checked: yes — 10 hand mutants, all killed (Pass 56); `scripts/mutation_check.py --allow-dirty --changed-since origin/main`: 47 mutations across 6 suites, all caught (`vendoring_retired`'s 13 run again with `AGENTSMITH_DIR` the checkout, after its baseline failed against a machine install older than A6 — `INV-A6`)
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` rebuilt from nothing from the staged tree (no timestamps to keep); `.agent-rfc/fixtures/trace_graph.json` rebuilt from the same tree.
+Performance measured: a full build 2.1 s, 0.7 s with the cache (2026-12-24, this checkout); the generated test about 14 s (`INV-A6`).
+Security gates: `ruff check .` (0.15.20) and `mypy` (1.14.1, `requirements-lint.txt`, Python 3.11 with `requirements.lock`) on the staged tree.
+Compliance evidence: n/a.
+Manual-only levers: none.
+Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Python 3.11 with `requirements.lock`, `AGENTSMITH_DIR` the export): 3762 passed, 23 skipped, 1 failed — `test_the_committed_graph_is_what_the_tree_builds`, because the wrapped catalogue line (Pass 57) was copied into that export after its graphs were built; both graphs were then rebuilt from the final index and, on a fresh export, the 64 tests of `test_trace_graph.py`, `test_kg_rebuild.py`, `test_kg_drift_gate.py` and `test_knowledge_graph.py` pass; `ruff check .`; `mypy`; `mutation_check.py --changed-since origin/main`; `trace_graph.py --check`; `verify_system.py --check-kg` then `git status --short` (empty); the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it.
+
+Levers reviewed: `rebuild-dont-add`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `claim-names-its-test`, `grep-for-siblings`, `docs-match-behaviour`, `gate-integrity`, `test-that-cannot-fail`, `untrusted-input-is-hostile`
+
+KG query: kg:0069155e651d

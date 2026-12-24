@@ -1168,6 +1168,7 @@
     "scripts/test/test_ci_tree.py",
     "scripts/test/test_collection.py",
     "scripts/mutation_check.py",
+    "scripts/mutation_catalogue.py",
     "scripts/test/test_mutation_check_lists.py",
     "scripts/test/test_claims.py",
     "portal/test/scripts.test.ts",
@@ -1209,7 +1210,6 @@
     "scripts/test/test_gha_expression_oracle.py",
     "scripts/test/gha_oracle/**",
     "scripts/test/test_range_verdict.py",
-    "scripts/test/test_kg_rebuild.py",
     "scripts/ci_tree.py",
     "scripts/test/test_ci_tree.py",
     "scripts/test/test_collection.py",
@@ -5109,6 +5109,14 @@
     ],
     [
      55,
+     0
+    ],
+    [
+     56,
+     5
+    ],
+    [
+     57,
      0
     ]
    ],
@@ -11555,16 +11563,16 @@
   {
    "id": "scripts/local_knowledge_graph.py",
    "type": "file",
-   "loc": 347,
+   "loc": 349,
    "in_kg": true,
    "symbols": 15
   },
   {
    "id": "scripts/map_codebase.py",
    "type": "file",
-   "loc": 571,
+   "loc": 619,
    "in_kg": true,
-   "symbols": 15
+   "symbols": 22
   },
   {
    "id": "scripts/multi_agent_system.py",
@@ -11576,7 +11584,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2132,
+   "loc": 2216,
    "in_kg": true,
    "symbols": 2
   },
@@ -12276,16 +12284,23 @@
   {
    "id": "scripts/test/test_kg_drift_gate.py",
    "type": "test",
-   "loc": 310,
+   "loc": 249,
    "in_kg": true,
-   "symbols": 21
+   "symbols": 23
+  },
+  {
+   "id": "scripts/test/test_kg_rebuild.py",
+   "type": "test",
+   "loc": 563,
+   "in_kg": true,
+   "symbols": 43
   },
   {
    "id": "scripts/test/test_knowledge_graph.py",
    "type": "test",
-   "loc": 597,
+   "loc": 532,
    "in_kg": true,
-   "symbols": 39
+   "symbols": 35
   },
   {
    "id": "scripts/test/test_launch_small_fixes.py",
@@ -12724,9 +12739,9 @@
   {
    "id": "scripts/verify_system.py",
    "type": "file",
-   "loc": 1389,
+   "loc": 1410,
    "in_kg": true,
-   "symbols": 25
+   "symbols": 29
   },
   {
    "id": "scripts/verify_ttft.py",
@@ -15728,6 +15743,18 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_kg_rebuild.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_kg_rebuild.py",
+   "to": "scripts/map_codebase.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_knowledge_graph.py",
    "to": "scripts/local_knowledge_graph.py",
    "type": "exercises",
@@ -15736,12 +15763,6 @@
   {
    "from": "scripts/test/test_knowledge_graph.py",
    "to": "scripts/map_codebase.py",
-   "type": "exercises",
-   "kind": "derived"
-  },
-  {
-   "from": "scripts/test/test_knowledge_graph.py",
-   "to": "scripts/verify_system.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -22298,14 +22319,14 @@
    "kind": "derived"
   },
   {
-   "from": "scripts/map_codebase.py",
-   "to": "scripts/_shared.py",
+   "from": "scripts/local_knowledge_graph.py",
+   "to": "scripts/map_codebase.py",
    "type": "imports",
    "kind": "derived"
   },
   {
    "from": "scripts/map_codebase.py",
-   "to": "scripts/local_knowledge_graph.py",
+   "to": "scripts/_shared.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -24152,6 +24173,18 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_kg_rebuild.py",
+   "to": "scripts/local_knowledge_graph.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_kg_rebuild.py",
+   "to": "scripts/map_codebase.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_knowledge_graph.py",
    "to": "scripts/local_knowledge_graph.py",
    "type": "imports",
@@ -24160,12 +24193,6 @@
   {
    "from": "scripts/test/test_knowledge_graph.py",
    "to": "scripts/map_codebase.py",
-   "type": "imports",
-   "kind": "derived"
-  },
-  {
-   "from": "scripts/test/test_knowledge_graph.py",
-   "to": "scripts/verify_system.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -24925,15 +24952,15 @@
  "summary": {
   "counts": {
    "file": 323,
-   "test": 246,
+   "test": 247,
    "requirement": 65,
    "design": 172,
    "review": 182
   },
   "edges": {
-   "imports:derived": 1424,
+   "imports:derived": 1425,
    "evidence:declared": 49,
-   "exercises:derived": 531,
+   "exercises:derived": 532,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -25543,7 +25570,6 @@
     "scripts/test/test_gha_expression_oracle.py",
     "scripts/test/gha_oracle/**",
     "scripts/test/test_range_verdict.py",
-    "scripts/test/test_kg_rebuild.py",
     "scripts/ci_tree.py",
     "scripts/test/test_ci_tree.py",
     "scripts/test/test_collection.py",

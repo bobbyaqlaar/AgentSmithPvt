@@ -638,6 +638,18 @@ and a duplicate message; all four are fixed in #172 (review record, Pass 53). Th
 - **P1 — per-commit fields still read from the first sign-off.** `Gates run` and `Tests added` change per commit as
   `Mutation-checked` does, but are read from the first sign-off, by the design's choice. Trigger: the owner's call.
 
+### `INV-A6` Left by invariants A6, the graph built from nothing (2026-12-24)
+
+- **A machine install older than A6 fails one test locally.** `tenant init` maps a scaffold with the installed
+  framework (`~/.agent-framework`), so where that predates A6 the scaffold's graph still carries `created_at`, and
+  `scripts/test/test_vendoring_retired.py::test_kg_check_fails_a_stale_graph_and_passes_once_regenerated` fails its
+  first check against this checkout's `kg check`. CI has no older install, so it is local only; `AGENTSMITH_DIR=<checkout>`
+  or re-running `install-ai-stack.sh` clears it. Trigger: the next time a slice changes what the mapper writes.
+- **`_git_tracked_files` splits `git ls-files` on whitespace** (`scripts/verify_system.py`), so a tracked path holding
+  a space is never in the compared set, and its node is not checked. Fix: `ls-files -z`, as `map_codebase._mapped` does.
+- **The generated rebuild test takes about 14 s** (ten seeds of twelve steps, two `git` calls per build). A1's
+  `pytest-xdist` spreads it across workers.
+
 ### `PIN-1` Installs outside the locks that predate 4.1.0 (2026-12-07)
 
 The 4.1.0 release review (Passes 10 and 11 of `.agent-rfc/reviews/release-4-1-0.md`) moved the manual's "production

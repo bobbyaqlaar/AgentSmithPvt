@@ -107,9 +107,13 @@ class AgentKnowledgeGraph:
     def save(self) -> None:
         if self._batching:
             return
-        data = nx_json.node_link_data(self._g)
-        with self._path.open("w") as fh:
-            json.dump(data, fh, indent=2, default=str)
+        # One writer's format: map_codebase builds the graph and this class edits it, and both
+        # write through `serialise`, so a graph written by either is ordered the same way.
+        try:
+            from map_codebase import serialise
+        except ImportError:
+            from scripts.map_codebase import serialise
+        self._path.write_text(serialise(nx_json.node_link_data(self._g, edges="edges")), encoding="utf-8")
 
     # ── Node operations ───────────────────────────────────────────────────────
 
@@ -119,15 +123,14 @@ class AgentKnowledgeGraph:
         *,
         language: str = "unknown",
         symbols: Optional[list[str]] = None,
-        last_modified: Optional[str] = None,
     ) -> None:
-        """Add or update a CodebaseFile node."""
+        """Add or update a CodebaseFile node. It holds no time: a file's mtime says when a
+        checkout wrote it, not what it holds, and made two builds of one tree differ."""
         self._g.add_node(
             rel_path,
             node_type="CodebaseFile",
             language=language,
             symbols=symbols or [],
-            last_modified=last_modified or _iso_now(),
         )
         self.save()
 
@@ -145,7 +148,6 @@ class AgentKnowledgeGraph:
             title=title,
             source_file=source_file,
             pillar=pillar,
-            created_at=self._g.nodes.get(rule_id, {}).get("created_at", _iso_now()),
         )
         self.save()
 

@@ -1067,3 +1067,15 @@ Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Pyt
 Levers reviewed: `rebuild-dont-add`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `grep-for-siblings`, `docs-match-behaviour`, `ambiguous-signals`, `test-that-cannot-fail`
 
 KG query: kg:a5e7078af871
+
+## Pass 60 — findings: 0
+
+A repair, for the gate the main checkout still runs (2026-12-25), as Pass 55 was for B2. That checkout's gate code is
+from before B2 (`cdf04e1`), and its `kg impact` counts `IMPORTS` edges only, so for `91e71b2` it computes the scope
+`kg:9c8321b9aa45`; the sign-off above carries `kg:a5e7078af871`, the scope A7's own code computes once `RUNS` edges are
+dependents. Under the rules `91e71b2` ships it passes: the commit hook and `process_gate.py ci --base origin/main --head
+HEAD` from the branch. No one `KG query:` line can satisfy both, since the two gates count different edges.
+
+This commit carries `Repairs: 91e71b2cbe`, touches only this record (no gated path; the trace graph is unchanged),
+and changes no code, test, fixture or verdict. The main checkout's sweep stops refusing
+once it reads this repair; bringing that checkout up to date with `main` ends the disagreement for good.

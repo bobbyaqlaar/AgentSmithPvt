@@ -6763,6 +6763,16 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/test/test_build_loop_playbook.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_build_loop_playbook.py",
+      "target": "scripts/generate-ide-config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/test/test_calibrate_judge.py",
       "target": "scripts/calibrate_judge.py"
     },
@@ -14713,6 +14723,13 @@
       "title": "Review \u2014 branch-protection-enabled"
     },
     {
+      "id": "rfc:reviews/build-loop-cost.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/build-loop-cost.md",
+      "title": "Review \u2014 build loop cost"
+    },
+    {
       "id": "rfc:reviews/caps-at-load-and-guard-tests.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -16719,8 +16736,12 @@
         "_token_lines",
         "_design_start_block",
         "render_registry",
+        "_write_or_compare",
         "_registry_mode",
         "_gates_mode",
+        "_section",
+        "render_build_loop_playbook",
+        "_build_loop_playbook_mode",
         "_compliance_mode",
         "_hooks_mode",
         "_render_cursorrules",
@@ -17599,6 +17620,47 @@
         "_unimportable_breaker",
         "test_llm_call_survives_a_breaker_it_cannot_import",
         "test_the_unmetered_warning_names_the_cause"
+      ]
+    },
+    {
+      "id": "scripts/test/test_build_loop_playbook.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_group",
+        "_rule_text",
+        "expected",
+        "mismatches",
+        "_generator",
+        "_render",
+        "test_the_oracle_reads_the_whole_group",
+        "test_the_committed_playbook_is_a_fresh_render",
+        "test_the_playbook_states_every_build_loop_lever_as_the_docs_give_it",
+        "test_the_playbook_names_no_agentsmith_command",
+        "test_the_cli_check_fails_on_drift_where_no_rules_file_exists",
+        "test_a_lever_that_names_an_agentsmith_command_stops_the_render",
+        "_copy",
+        "_sentence",
+        "_edit",
+        "_lines",
+        "_reword",
+        "_own",
+        "_widened",
+        "add",
+        "remove",
+        "reword_in_group",
+        "reword_widened",
+        "rename",
+        "test_a_lever_edit_drifts_until_the_playbook_is_rendered_again",
+        "_git",
+        "repo",
+        "_build",
+        "_refused",
+        "test_the_hook_refuses_a_stale_derived_file_and_says_what_to_run",
+        "test_the_hook_reads_the_index_git_commit_a_hands_it",
+        "test_the_hook_reads_the_index_git_commit_paths_hands_it",
+        "test_a_builder_that_fails_refuses_the_commit",
+        "test_a_builder_that_is_not_installed_refuses_the_commit_and_says_so"
       ]
     },
     {

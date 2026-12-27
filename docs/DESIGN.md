@@ -1476,9 +1476,10 @@ AgentSmith/
 │   ├── delivery-model.md
 │   ├── rag-memory.md
 │   ├── team-observability.md
-│   ├── review-levers.md         # The checklist a review pass runs against (11 groups)
+│   ├── review-levers.md         # The checklist a review pass runs against (12 groups)
 │   ├── review-lever-notes.md   # Why each lever exists, and what it caught
 │   ├── design-review-checklist.md   # review-levers.md reframed as build-time guidance
+│   ├── build-loop-playbook.md   # Group 12 for any repo, no AgentSmith (generated: --playbook)
 │   ├── validation-checklist.md      # review-levers.md worked group-by-group, pre-merge
 │   ├── testbed-tenant-spec.md   # Proposed "KYC Sentinel" E2E testbed tenant (multi-LLM, multi-agent)
 │   ├── scratch-tenants.md       # The scratch tenants: apps built here, CI run in their own repos

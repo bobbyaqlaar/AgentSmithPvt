@@ -261,8 +261,7 @@
     "scripts/mutation_seconds.json",
     "scripts/test/test_mutation_shard.py",
     ".github/workflows/post-merge.yml",
-    "scripts/test/test_post_merge.py",
-    "scripts/test/test_build_loop_playbook.py"
+    "scripts/test/test_post_merge.py"
    ]
   },
   {
@@ -3294,6 +3293,21 @@
     ],
     [
      4,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
+   "id": ".agent-rfc/reviews/build-loop-cost.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
      0
     ]
    ],
@@ -11668,9 +11682,9 @@
   {
    "id": "scripts/generate-ide-config.py",
    "type": "file",
-   "loc": 828,
+   "loc": 973,
    "in_kg": true,
-   "symbols": 26
+   "symbols": 30
   },
   {
    "id": "scripts/local_agent_stack.py",
@@ -12007,6 +12021,13 @@
    "loc": 78,
    "in_kg": true,
    "symbols": 3
+  },
+  {
+   "id": "scripts/test/test_build_loop_playbook.py",
+   "type": "test",
+   "loc": 358,
+   "in_kg": true,
+   "symbols": 34
   },
   {
    "id": "scripts/test/test_calibrate_judge.py",
@@ -13281,7 +13302,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 361
+   "resolves": 362
   },
   {
    "from": "REQ-B7",
@@ -15158,6 +15179,12 @@
   {
    "from": "scripts/test/test_breaker_fail_open.py",
    "to": "scripts/agent_logger.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_build_loop_playbook.py",
+   "to": "scripts/_shared.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -23580,6 +23607,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_build_loop_playbook.py",
+   "to": "scripts/_shared.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_calibrate_judge.py",
    "to": "scripts/calibrate_judge.py",
    "type": "imports",
@@ -26330,6 +26363,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_build_loop_playbook.py",
+   "to": "scripts/generate-ide-config.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_ci_tree.py",
    "to": "scripts/test/conftest.py",
    "type": "runs",
@@ -26963,16 +27002,16 @@
  "summary": {
   "counts": {
    "file": 325,
-   "test": 249,
+   "test": 250,
    "requirement": 65,
    "design": 173,
-   "review": 182
+   "review": 183
   },
   "edges": {
-   "imports:derived": 1444,
-   "runs:derived": 287,
+   "imports:derived": 1445,
+   "runs:derived": 288,
    "evidence:declared": 49,
-   "exercises:derived": 539,
+   "exercises:derived": 540,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -27013,7 +27052,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 361,
+    "evidence_files": 362,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -27502,8 +27541,7 @@
     "scripts/mutation_seconds.json",
     "scripts/test/test_mutation_shard.py",
     ".github/workflows/post-merge.yml",
-    "scripts/test/test_post_merge.py",
-    "scripts/test/test_build_loop_playbook.py"
+    "scripts/test/test_post_merge.py"
    ],
    ".agent-rfc/designs/chosen-ide-is-recorded.md": [
     "runtime/cli.py",

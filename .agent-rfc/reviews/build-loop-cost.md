@@ -101,3 +101,16 @@ Gates run: the push stamp above; `ruff check .`; `mypy`; `mutation_check.py --ch
 Levers reviewed: `runnable-docs`, `rebuild-dont-add`, `generator-reads-the-tree`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `gate-integrity`, `test-that-cannot-fail`, `no-copy-paste`, `grep-for-siblings`, `when-the-fallback-fails`, `docs-match-behaviour`, `honest-assurance`, `implemented-not-invoked`
 
 KG query: kg:5b4ef0e51a9a
+
+## Pass 3 — findings: 0
+
+A repair, as A1's Pass 68 was (`invariants-not-instances.md`): the Stop hook's sweep ran the main checkout's gate
+code (`cdf04e1`), which predates B2 and counts `IMPORTS` edges only, so for `232c70b` it computes the scope
+`kg:8c56726d0b36` where the sign-off carries `kg:5b4ef0e51a9a`, the scope this checkout's code computes with `RUNS`
+edges. `232c70b` passes under the rules it ships: the commit hook, `process_gate.py ci --base origin/main --head
+HEAD`, the sweep with `AGENTSMITH_DIR` this checkout, and the push rule (the stamp `ci-tree d92fea649351 full all
+exit 0` matches `HEAD`). The same old code also reads its own `templates/governance.json`, which lacks the new
+`docs/build-loop-playbook.md` reference entry, so it reports the playbook as a stray; that clears when the main
+checkout's code is updated, and no commit here can change it. This commit carries `Repairs: 232c70b22c`, touches
+only this record and the trace graph that holds it (no gated file, so the stamp still matches), and changes no
+code, test or verdict.

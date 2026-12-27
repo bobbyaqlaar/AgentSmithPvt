@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -182,16 +183,15 @@ def render_registry(rules: dict) -> str:
     return json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
 
 
-def _registry_mode(rules_file: Path, rules: dict, check_only: bool) -> int:
-    target = rules_file.with_name("governance.json")
-    expected = render_registry(rules)
+def _write_or_compare(target: Path, expected: str, source: str, flag: str, check_only: bool) -> int:
+    """Write a generated file, or with --check-only compare the committed one and print the diff."""
     if check_only:
         actual = target.read_text(encoding="utf-8") if target.exists() else None
         if actual == expected:
-            print(f"✅ {target.name} matches {rules_file.name}")
+            print(f"✅ {target.name} matches {source}")
             return 0
         state = 'is missing' if actual is None else 'has drifted'
-        print(f"❌ {target} {state} — run generate-ide-config.py --registry")
+        print(f"❌ {target} {state} — run generate-ide-config.py {flag}")
         if actual is not None:
             sys.stdout.writelines(difflib.unified_diff(
                 actual.splitlines(keepends=True), expected.splitlines(keepends=True),
@@ -199,8 +199,13 @@ def _registry_mode(rules_file: Path, rules: dict, check_only: bool) -> int:
             ))
         return 1
     target.write_text(expected, encoding="utf-8")
-    print(f"✅ Written {target} from {rules_file.name}")
+    print(f"✅ Written {target} from {source}")
     return 0
+
+
+def _registry_mode(rules_file: Path, rules: dict, check_only: bool) -> int:
+    return _write_or_compare(rules_file.with_name("governance.json"), render_registry(rules),
+                             rules_file.name, "--registry", check_only)
 
 
 def _gates_mode(repo_root: Path, check_only: bool) -> int:
@@ -222,20 +227,152 @@ def _gates_mode(repo_root: Path, check_only: bool) -> int:
     head, rest = text.split(gs.BEGIN, 1)
     _old, tail = rest.split(gs.END, 1)
     expected = head + gs.BEGIN + "\n" + gs.render_table(gs.gates(repo_root)) + gs.END + tail
-    if check_only:
-        if text == expected:
-            print("✅ validation-checklist.md gates table matches the workflow tags")
-            return 0
-        print(f"❌ {target} has drifted from the `{gs.TAG}` tags — "
-              "run generate-ide-config.py --gates")
-        sys.stdout.writelines(difflib.unified_diff(
-            text.splitlines(keepends=True), expected.splitlines(keepends=True),
-            fromfile="committed/validation-checklist.md", tofile="generated/validation-checklist.md",
-        ))
+    return _write_or_compare(target, expected, f"the `{gs.TAG}` tags", "--gates", check_only)
+
+
+BUILD_LOOP_PLAYBOOK = "docs/build-loop-playbook.md"
+# The playbook is for repositories with no AgentSmith, so it may name none of
+# its commands or paths; a lever line that cites one stops the render.
+PLAYBOOK_FORBIDDEN = ("agentsmith", ".agenticframework", ".agent-rfc", "process-gates.json", "scripts/",
+                      "process_gate", "gate_sync", "ci_tree", "map_codebase", "trace_graph", "mutation_check",
+                      "generate-ide-config", "gates sync", "gates ready", "gates run", "gate kg")
+_LEVER_LINE = re.compile(r"^- `([a-z][a-z0-9-]*)` — (?:\*\*\([^)]*\)\*\* )?(.+)$", re.M)
+_REFRAME_LINE = re.compile(r"^- \*\*`([a-z][a-z0-9-]*)`\*\* — (.+)$", re.M)
+PLAYBOOK_HOOK = '''\
+#!/usr/bin/env python3
+"""pre-commit: refuse a commit whose derived files differ from a fresh build."""
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+# Each derived file, and the command that rebuilds it from the repository root.
+DERIVED = {
+    "docs/api.md": ["python3", "tools/build_api_doc.py"],
+}
+
+
+def main() -> int:
+    stale = []
+    with tempfile.TemporaryDirectory() as tmp:
+        # The index being committed, not the working tree: `git commit -a` and
+        # `git commit <paths>` hand the hook a temporary index, and this reads it.
+        subprocess.run(["git", "checkout-index", "--all", f"--prefix={tmp}/"], check=True)
+        for path, command in DERIVED.items():
+            target = Path(tmp, path)
+            staged = target.read_bytes() if target.is_file() else None
+            try:
+                built = subprocess.run(command, cwd=tmp).returncode == 0
+            except OSError:  # the builder's program is not installed here
+                built = False
+            if not built:
+                stale.append((path, command, "its build failed"))
+            elif staged != (target.read_bytes() if target.is_file() else None):
+                stale.append((path, command, "it differs from a fresh build"))
+    for path, command, why in stale:
+        print(f"refused: {path} — {why}.\\n  run:  {' '.join(command)}\\n  then: git add {path}",
+              file=sys.stderr)
+    return 1 if stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+
+def _section(text: str, heading: str, source: str) -> str:
+    """The body of the `## ` section whose heading matches `heading`, up to the next `## `."""
+    match = re.search(rf"^## {heading}.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not match:
+        raise ValueError(f"{source} has no section headed `## {heading}`")
+    return match.group(1)
+
+
+def render_build_loop_playbook(levers_text: str, checklist_text: str) -> str:
+    """docs/build-loop-playbook.md — Group 12 of the levers, and the two levers its
+    introduction names from other groups, as rule and build-time reframe, plus the
+    hand-run form of OD1 (.agent-rfc/designs/build-loop-cost.md › Owner decisions)."""
+    group = _section(levers_text, r"\d+ · The build loop", "review-levers.md")
+    reframes_group = _section(checklist_text, r"Group \d+ · The build loop", "design-review-checklist.md")
+    intro = group.split("\n- `", 1)[0].strip()
+    reframe_intro = reframes_group.split("\n- **`", 1)[0].strip()
+    rules = dict(_LEVER_LINE.findall(levers_text))
+    reframes = dict(_REFRAME_LINE.findall(checklist_text))
+    own = [slug for slug, _ in _LEVER_LINE.findall(group)]
+    widened = [s for s in dict.fromkeys(re.findall(r"`([a-z][a-z0-9-]*)`", intro)) if s in rules and s not in own]
+    if not own or len(widened) != 2:
+        raise ValueError(f"the build-loop group parsed to {len(own)} levers and {len(widened)} named from "
+                         "other groups; expected some, and two")
+    missing = [s for s in own + widened if s not in reframes]
+    if missing:
+        raise ValueError(f"no build-time reframe in design-review-checklist.md for {', '.join(missing)}")
+    out = [
+        "# The build loop — a portable playbook",
+        "",
+        "<!-- Generated from the review-lever documents. Do not edit this copy by hand. -->",
+        "",
+        "Where each check in a build runs, how often, and on what. It needs no tool: copy it into any",
+        "repository, adopt the levers that fit, and use the hook at the end for derived files.",
+        "",
+        "## Why",
+        "",
+        intro,
+        "",
+        reframe_intro,
+        "",
+        "## The levers",
+        "",
+        "Each lever has a rule, which a review checks, and a reframe, which you apply while you build.",
+        "",
+    ]
+    for slug in own + widened:
+        out += [f"### `{slug}`", "", f"**Rule.** {rules[slug].strip()}", "",
+                f"**When you build.** {reframes[slug].strip()}", ""]
+    out += [
+        "## Derived files at the commit, by hand",
+        "",
+        "A derived file is one a command writes from other files in the repository: a generated table, a",
+        "graph, a registry compiled from a rules file. It is never edited by hand, and the commit that",
+        "changes its inputs carries its rebuilt copy.",
+        "",
+        "1. Keep one table of every derived file: its path and the command that rebuilds it from nothing,",
+        "   run from the repository root.",
+        "2. When a change touches a file's inputs, run that file's command, then `git add` the file. Do this",
+        "   for each derived file, before you commit.",
+        "3. Refuse the commit while any derived file differs from a fresh build of what is staged. Refuse;",
+        "   do not rebuild and stage inside the hook: for `git commit -a` and `git commit <paths>` git hands",
+        "   the hook a temporary index, so staging from a hook works on one route and silently not on the",
+        "   other, and the commit stops being exactly what was staged.",
+        "4. Leave out of that table a builder whose output depends on the machine — installed packages,",
+        "   the clock, the host: run it only in the environment it pins (`generator-reads-the-tree`).",
+        "",
+        "The hook below is standard-library Python. Save it as `.git/hooks/pre-commit` (or in the",
+        "directory `core.hooksPath` names), make it executable, and replace the example in `DERIVED`. It",
+        "builds every derived file in an export of the index being committed and refuses the commit,",
+        "naming the command to run and the file to add, when one differs.",
+        "",
+        "```python",
+        PLAYBOOK_HOOK.rstrip("\n"),
+        "```",
+        "",
+    ]
+    rendered = "\n".join(out)
+    named = [term for term in PLAYBOOK_FORBIDDEN if term in rendered.lower()]
+    if named:
+        raise ValueError(f"the playbook would name {', '.join(named)}; it is for repositories without AgentSmith")
+    return rendered
+
+
+def _build_loop_playbook_mode(repo_root: Path, check_only: bool) -> int:
+    try:
+        expected = render_build_loop_playbook(
+            (repo_root / "docs" / "review-levers.md").read_text(encoding="utf-8"),
+            (repo_root / "docs" / "design-review-checklist.md").read_text(encoding="utf-8"),
+        )
+    except (OSError, ValueError) as exc:
+        print(f"❌ build-loop playbook not rendered: {exc}")
         return 1
-    target.write_text(expected, encoding="utf-8")
-    print(f"✅ Written the gates table in {target} from the workflow tags")
-    return 0
+    return _write_or_compare(repo_root / BUILD_LOOP_PLAYBOOK, expected, "the lever docs", "--playbook", check_only)
 
 
 COMPLIANCE_BEGIN = "<!-- BEGIN agentsmith:compliance -->"
@@ -742,9 +879,17 @@ def main() -> None:
         help="Compile agent-rules.yaml into governance.json beside it (the process gate's registry); "
         "with --check-only, exit 1 when the committed one differs.",
     )
+    ap.add_argument(
+        "--playbook",
+        action="store_true",
+        help=f"Render {BUILD_LOOP_PLAYBOOK} from the build-loop levers in docs/review-levers.md and "
+        "docs/design-review-checklist.md; with --check-only, exit 1 when the committed one differs.",
+    )
     args = ap.parse_args()
 
     repo_root = Path(args.repo_root)
+    if args.playbook:  # reads no rules file, so no missing one may skip it
+        sys.exit(_build_loop_playbook_mode(repo_root.resolve(), args.check_only))
 
     rules_file = (
         Path(args.rules_file)

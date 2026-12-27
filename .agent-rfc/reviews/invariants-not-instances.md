@@ -1242,3 +1242,12 @@ being committed, as configured (`python3 -m pytest -q -n auto`, `AGENTSMITH_DIR`
 rebuilt from the index: 3806 passed, 23 skipped, 0 failed in 665 s, last line `ci-tree 7540aaf87092 full all exit 0`,
 which the sign-off's `Ran on:` now quotes (an earlier run on this same tree, before the graphs were rebuilt, failed only
 `test_the_committed_graph_is_what_the_tree_builds`). Nothing found.
+
+## Pass 68 — findings: 0
+
+A repair, as Pass 60 was for A7: the main checkout's gate code predates B2 (`cdf04e1`) and counts `IMPORTS` edges only,
+so for `83d8a2d` it computes the scope `kg:14d4b2b7acb5`, where the sign-off carries `kg:0cad542b8e63`, the scope A1's
+own code computes with `RUNS` edges. `83d8a2d` passes under the rules it ships (the commit hook, `process_gate.py ci
+--base origin/main --head HEAD`, and the push rules: the stamp `ci-tree 7540aaf87092 full all exit 0` matches `HEAD`).
+It also names `90d6590b68`, A7's commit as it landed on `main` by rebase: A7's repair (`f5f5d9e`, Pass 60) names the pre-rebase `91e71b2cbe`, so the same old sweep refuses the rebased commit once a local branch holds it. This commit carries `Repairs: 83d8a2d155` and `Repairs: 90d6590b68`, touches only this record and the trace graph that holds it (no gated file,
+so the stamp still matches), and changes no code, test or verdict.

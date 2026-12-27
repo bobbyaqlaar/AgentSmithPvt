@@ -50,6 +50,9 @@ FIXTURE_CONFIG["artifacts"] = "report"
 # And `invariants` off: these fixture designs and reviews predate the section
 # and the sign-off additions; test_invariants_section.py sets the mode it needs.
 FIXTURE_CONFIG["invariants"] = "off"
+# And no `verified_tree`: a push here would otherwise need a `ci_tree.py` stamp of the full suite;
+# test_ci_tree.py sets the rule each of its tests needs.
+FIXTURE_CONFIG.pop("verified_tree", None)
 AGENTSMITH = pg.Config(dict(FIXTURE_CONFIG))
 REGISTRY = AGENTSMITH.load_registry(lambda _p: None)[0]
 DESIGN_PILLARS = ", ".join(f"P{p.id}" for p in REGISTRY.pillars if "design" in p.check)
@@ -463,6 +466,12 @@ GATE_FILES = {
     "scripts/gate_shell.py": REPO / "scripts/gate_shell.py",
     "scripts/gate_kg.py": REPO / "scripts/gate_kg.py",
     "scripts/gate_history.py": REPO / "scripts/gate_history.py",
+    # The push rules (invariant 4, A1): the stamp and the graphs-current check, which builds the
+    # knowledge graph with map_codebase and compares it as verify_system does.
+    "scripts/ci_tree.py": REPO / "scripts/ci_tree.py",
+    "scripts/collection_check.py": REPO / "scripts/collection_check.py",
+    "scripts/map_codebase.py": REPO / "scripts/map_codebase.py",
+    "scripts/verify_system.py": REPO / "scripts/verify_system.py",
     "scripts/local_knowledge_graph.py": REPO / "scripts/local_knowledge_graph.py",
     # local_knowledge_graph's CLI reaches for the shared helpers; the GATE does
     # not — it imports gate_kg.py, which is why that split exists.

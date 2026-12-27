@@ -144,8 +144,13 @@ def _check_review_trailer(
     arming: bool,
     errors: List[str],
     notes: List[str],
+    digest: Optional[str] = None,
+    design_body: Optional[str] = None,
 ) -> None:
     single = config.records_mode == "single"
+    # A1's `Ran on:` rules, where this commit's config has `verified_tree` on (gm.check_gated_signoff).
+    strict = config.verified_tree_mode != "off"
+    no_invariants = gm.states_no_invariant(gr._section(design_body, "Invariants")) if design_body else None
     review_wanted = f"{gc.REVIEW_ARTIFACT}#<slug>" if single else f"{gc.REVIEWS_DIR}/<slug>.md"
     review_value = gr.trailer(message, "Review")
     if review_value is None:
@@ -170,12 +175,14 @@ def _check_review_trailer(
         errors.extend(
             f"Review: {path} {e}"
             for e in gr.check_review(
-                text, registry, config.registry_declared, read=read, invariants=config.invariants_mode
+                text, registry, config.registry_declared, read=read, invariants=config.invariants_mode,
+                digest=digest, strict=strict, no_invariants=no_invariants,
             )
         )
         if config.registry_declared:
             notes.extend(
-                f"Review: {path} {n}" for n in gr.signoff_notes(text, registry, read, config.invariants_mode)
+                f"Review: {path} {n}"
+                for n in gr.signoff_notes(text, registry, read, config.invariants_mode, digest, strict, no_invariants)
             )
         if config.kg_mode in ("report", "enforce"):
             scope = [f"Review: {path} {e}" for e in gr.kg_problems(files, text, read)]
@@ -200,8 +207,12 @@ def check_change(
     previous: Optional[gc.Reader] = None,
     evidence: Optional["gp.Resolver"] = None,
     arming: bool = False,
+    digest: Optional[str] = None,
 ) -> Tuple[List[str], List[str]]:
     """One commit's worth of files against its message. -> (errors, notes).
+
+    `digest` — the commit's `ci_tree.gated_digest`, which its review's `Ran on:` must name
+    where its config has `verified_tree` on; None skips that comparison (the stop route).
 
     `arming` — this commit's parent carries no gate config: a root commit or an
     adoption, the only commit that may claim to be the untouched scaffold
@@ -252,7 +263,8 @@ def check_change(
         else:
             notes.extend(f"pillars (report): {problem}" for problem in mechanical)
 
-    _check_review_trailer(message, files, gated, gated_lines, read, config, registry, arming, errors, notes)
+    _check_review_trailer(message, files, gated, gated_lines, read, config, registry, arming, errors, notes,
+                          digest, design_body)
     return errors, notes
 
 
@@ -315,6 +327,17 @@ def _log_declaration_change(root: Path, problems: List[str], summary: Optional[D
 
 
 # ── Checking commits ─────────────────────────────────────────────────────────
+
+
+def _digest(root: Path, config: gc.Config, treeish: Optional[str]) -> Optional[str]:
+    """The gated files' digest a review's `Ran on:` names (`ci_tree.gated_digest`) — computed only
+    where the commit's config asks for it (`verified_tree` on), since it costs a listing of the tree."""
+    if config.verified_tree_mode == "off" or config.invariants_mode == "off":
+        return None
+    import ci_tree
+
+    return ci_tree.gated_digest(root, config.is_gated, treeish)
+
 
 
 def check_commits(
@@ -388,6 +411,7 @@ def check_commits(
             previous,
             evidence,
             arming=previous is None or previous(gc.CONFIG) is None,
+            digest=_digest(root, config, commit),
         )
         if errors:
             failures.append((commit, subject, errors))

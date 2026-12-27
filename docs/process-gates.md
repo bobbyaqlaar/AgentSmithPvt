@@ -811,6 +811,46 @@ The rules are identical either way: the same pillars, deviations, dependencies,
 passes and sign-off. A section is normalised into the shape the checkers already
 read, so there is one set of rules, not two.
 
+## Before a push — the tree being pushed, and its graphs
+
+Two rules run on the two routes a push takes, `.githooks/pre-push` (`process_gate.py sweep`) and gate
+contract 3's `push` decision (`sweep --decision`); never at session start, at a turn's end, or in
+pre-commit's `sweep --report`. `agentsmith gates repair` runs the same sweep, so it lists them too.
+
+**The stamp (`verified_tree`).** With `"verified_tree": {"mode": "enforce", "command": "<command>"}`
+(the command defaults to `extends.test_command`), a push is refused unless the last
+`scripts/ci_tree.py` run passed, with that command word for word, on the gated files `HEAD` holds:
+
+    python3 scripts/ci_tree.py -- python3 -m pytest -q -n auto
+
+`ci_tree.py` exports the index with `git checkout-index` into a repository of one commit (authored
+at the epoch, subject `ci-tree`, no tags), links each `node_modules` in, and runs the command there
+with `CI` unset and `AGENTSMITH_CI_TREE=1`; a test that reads this repository's tags or history
+fails there as it fails in CI's depth-1 checkout. It stops first, exit 2, when a test file is
+untracked (CI will not see it), when the command asks for `-n` and its Python has no pytest-xdist,
+or when a test that exists is not collected (`scripts/collection_check.py`: every `test*` function
+pytest should find, by `ast`, against what pytest collects; every TypeScript test file against what
+vitest or jest lists, a note where there is no such runner). The stamp — `{digest, command,
+selection, ran, exit, at}` — is written to `<git dir>/agentsmith/ci-tree.json`; `--no-stamp` runs
+the same without writing it. The last line printed, `ci-tree <12 hex> <kind> <n or all> exit
+<code>`, is what a review's `Ran on:` quotes. Records and `.md` files are not gated, so writing the
+review after the run does not invalidate the stamp; any change to a gated file does. AgentSmith
+runs it in `enforce` with `python3 -m pytest -q -n auto`. In `report` the sentence is printed and
+the push allowed. CI's own run stays the authority: the stamp is a pre-flight that stops a red push.
+
+**The graphs.** Wherever `knowledge_graph` is not `off`, whatever `verified_tree` is, a push is
+refused (`enforce`) or told (`report`) when the committed knowledge graph is not a build from
+nothing of `HEAD`'s tree, or, where the tree tracks it, when `trace_graph.py --check` fails there.
+The check builds in an export and writes nothing in the working tree. A tenant made by `tenant init`
+or `tenant adopt` has `knowledge_graph: off`, so its first push is not refused for a graph it has not
+built. An unknown `knowledge_graph` value is a config problem.
+
+`ci_tree.py --print-selection` prints the pytest files a staged change reaches — the closure of
+`IMPORTS` and `RUNS` dependents from the changed files, and from the files that name a changed
+path the graph has no node for — for the per-commit feedback run. It is never a gate: a change to
+`conftest.py`, `pytest.ini`, a lock, a `package.json` or a workflow, a deleted file, or a path
+nothing names makes it the full suite, and it then prints only the changed test files.
+
 ## The sweep — what catches a bypass
 
 The commit gate is skippable: `git commit --no-verify`, a clone that never ran
@@ -899,6 +939,9 @@ see Provisioning, above.
 
 ## Limits, stated
 
+- **The push stamp proves which tree was claimed, not that CI will agree.** It is a local pre-flight;
+  `git push --no-verify` skips it and CI runs the suite anyway. A review's `Ran on:` digest can be
+  computed without running anything: the line names the tree, and CI's run proves the tests.
 - **The knowledge graph misses four kinds of dependency**, so a review scoped by `kg impact` can
   leave out a file that depends on the change: see "What the graph does not see" under "The scope a
   review covered".

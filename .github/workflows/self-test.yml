@@ -254,10 +254,10 @@ jobs:
           key: temporal-testsrv-${{ runner.os }}
       - name: "pytest (agentsmith/test/)"
         # agentsmith:gate
-        run: pytest agentsmith/test/ -v
+        run: pytest agentsmith/test/ -v -n auto
       - name: "pytest (scripts/test/ — shadow eval sampling)"
         # agentsmith:gate
-        run: pytest scripts/test/ -v
+        run: pytest scripts/test/ -v -n auto
       - name: "verify_system.py --check-idempotency"
         # agentsmith:gate
         run: python3 scripts/verify_system.py --check-idempotency

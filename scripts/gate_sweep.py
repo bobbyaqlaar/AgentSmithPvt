@@ -13,6 +13,7 @@ from typing import List, Optional, Tuple
 import gate_artifacts as ga
 import gate_change as gch
 import gate_config as gc
+import gate_history as gh
 import gate_records as gr
 
 # ── The sweep ────────────────────────────────────────────────────────────────
@@ -175,10 +176,80 @@ def sweep(root: Path) -> Tuple[int, List[str], gch.Failures]:
     return (1, report, still_failing) if still_failing else (art_code, report, [])
 
 
+def graphs_current_problem(root: Path, config: "gc.Config") -> Optional[str]:
+    """Wherever `knowledge_graph` is not `off`, whatever `verified_tree` is: are the committed
+    graphs builds from nothing of the tree being pushed (invariant 4, A1)? None, or the sentence."""
+    if config.kg_mode == "off":
+        return None
+    import ci_tree
+
+    problem = ci_tree.graphs_current(root, "HEAD")
+    return f"{problem} — run `agentsmith gate kg build` and commit it" if problem else None
+
+
+def tree_verified_problem(root: Path, config: "gc.Config") -> Optional[str]:
+    """None when `verified_tree` is off, or when the last `ci_tree.py` stamp passed, with the
+    effective configured command, on the gated files HEAD holds. Otherwise the sentence to print."""
+    if config.verified_tree_mode == "off":
+        return None
+    import shlex
+
+    import ci_tree
+
+    command = config.verified_tree_command or ""
+    stamp = gh.last_ci_tree(root) or {}
+    digest = ci_tree.gated_digest(root, config.is_gated, "HEAD")
+    try:
+        same_command = shlex.split(str(stamp.get("command") or "")) == shlex.split(command)
+    except ValueError:
+        same_command = False
+    kind = (stamp.get("selection") or {}).get("kind") if isinstance(stamp.get("selection"), dict) else None
+    if (stamp.get("digest") == digest and stamp.get("exit") == 0 and same_command
+            and kind in ("full", "run")):
+        return None
+    return (f"the test command has not passed on the tree being pushed — run `python3 scripts/ci_tree.py -- "
+            f"{command}`")
+
+
+def push_problems(root: Path) -> List[Tuple[str, str]]:
+    """(sentence, mode) for each push rule HEAD's config switches on and HEAD fails: the two
+    routes a push takes (`cmd_sweep` without `--report`, and contract 3's `push`) ask this, and
+    nothing else does. A config that cannot be read is the commit checks' to report."""
+    config, problems = gc.parse_config(gc._reader_at(root, "HEAD")(gc.CONFIG))
+    if problems or config is None:
+        return []
+    found = []
+    graphs = graphs_current_problem(root, config)
+    if graphs:
+        found.append((graphs, config.kg_mode))
+    tree = tree_verified_problem(root, config)
+    if tree:
+        found.append((tree, config.verified_tree_mode))
+    return found
+
+
+def push_verdict(root: Path) -> Tuple[int, List[str]]:
+    """(1 when a push rule in `enforce` fails, the lines to print)."""
+    lines, code = [], 0
+    for problem, mode in push_problems(root):
+        if mode == "enforce":
+            lines.append(f"❌ {problem}")
+            code = 1
+        else:
+            lines.append(f"ℹ️  ({mode}) {problem}")
+    return code, lines
+
+
 def cmd_sweep(report_only: bool = False) -> int:
     """`--report` is what pre-commit runs: the commit being made may be the
     repair, and its message — the only place that says so — does not exist yet.
-    commit-msg makes that call; this re-arms the hooks and says what is pending."""
-    code, report, _failures = sweep(gc.repo_root())
+    commit-msg makes that call; this re-arms the hooks and says what is pending.
+    Without it this is the push hook, which also asks the push rules."""
+    root = gc.repo_root()
+    code, report, _failures = sweep(root)
+    if not report_only:
+        push_code, push_lines = push_verdict(root)
+        report = [*report, *push_lines]
+        code = code or push_code
     print("\n".join(report))
     return 0 if report_only else code

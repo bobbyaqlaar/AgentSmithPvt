@@ -17,6 +17,21 @@ test("no test file is left out of npm test and npm run test:db", () => {
   assert.deepEqual(missing, []);
 });
 
+// A test written below a file's last top-level `process.exit(...)` never runs, and the file still
+// reports green (.agent-rfc/designs/invariants-not-instances.md, invariant 4 (b)).
+test("no test file has code after its exit", () => {
+  const folder = new URL("../test/", import.meta.url);
+  const late: string[] = [];
+  for (const name of readdirSync(folder).filter((file) => file.endsWith(".test.ts"))) {
+    const lines = readFileSync(new URL(name, folder), "utf-8").split("\n");
+    const exits = lines.flatMap((line, i) => (/^(if \(.*\) )?process\.exit\(/.test(line) ? [i] : []));
+    if (exits.length === 0) continue;
+    const after = lines.slice(exits[exits.length - 1] + 1).filter((line) => line.trim() !== "" && !line.trimStart().startsWith("//"));
+    if (after.length > 0) late.push(`${name}: ${after[0].trim()}`);
+  }
+  assert.deepEqual(late, []);
+});
+
 test("no script calls `next lint`, which Next.js 16 removed (R27)", () => {
   assert.ok(!Object.values(pkg.scripts as Record<string, string>).some((s) => /\bnext lint\b/.test(s)));
 });

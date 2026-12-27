@@ -405,13 +405,15 @@ def test_an_entry_says_why_it_is_there(enforcing):
 
 def test_the_count_is_of_exemptions_taken_not_markers_written(enforcing):
     """A printed number is one someone can watch grow — as long as it counts
-    exemptions taken, not the sentences explaining them."""
+    exemptions taken, not the sentences explaining them. Measured as what this commit adds: the
+    gate's own modules in the fixture carry exemptions of their own."""
+    before = gp.exemption_count(enforcing)
     _write(enforcing, "docs/how-secrets-work.md", f"A line that must hold one ends `# {gp.NOT_A_SECRET} why`.\n")
     _write(enforcing, "scripts/tool.py", SECRET_LINE.rstrip("\n") + f"  # {gp.NOT_A_SECRET} fixture\n")
     _git(enforcing, "add", "-A")
     _git(enforcing, "commit", "-qm", "docs: the marker, and one use of it", "--no-verify")
 
-    assert gp.exemption_count(enforcing) == 1
+    assert gp.exemption_count(enforcing) == before + 1
 
 
 # ── the command, and one verdict ─────────────────────────────────────────────

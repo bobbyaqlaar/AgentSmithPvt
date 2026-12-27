@@ -26,6 +26,7 @@ from typing import Optional
 
 LOG = ".agent-history.log"
 GATES_RUN = "agentsmith/gates-run.json"  # under .git/: local truth about this clone
+CI_TREE = "agentsmith/ci-tree.json"  # the push stamp (ci_tree.py), beside it
 
 
 def _now() -> str:
@@ -126,6 +127,34 @@ def record_gates_run(root: Path, passed: int, failed: int, skipped: int,
         # list passing, and `--governed` must not read it as if it were.
         "only": only,
     }) + "\n", encoding="utf-8")
+
+
+def record_ci_tree(root: Path, digest: str, command: str, selection: dict, ran: str, code: int) -> None:
+    """The last `ci_tree.py` run that is a push stamp: which gated files it ran on (`digest`),
+    the command as it received it, what kind of run that was, and its exit. In `.git/`, beside the
+    gates run, for the same reason: a fact about this clone, never committed."""
+    git_dir = _git_dir(root)
+    if git_dir is None:
+        return
+    target = git_dir / CI_TREE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps({
+        "at": _now(), "digest": digest, "command": command, "selection": selection, "ran": ran, "exit": code,
+    }) + "\n", encoding="utf-8")
+
+
+def last_ci_tree(root: Path) -> Optional[dict]:
+    git_dir = _git_dir(root)
+    if git_dir is None:
+        return None
+    target = git_dir / CI_TREE
+    if not target.is_file():
+        return None
+    try:
+        found = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return found if isinstance(found, dict) else None
 
 
 def last_gates_run(root: Path) -> Optional[dict]:

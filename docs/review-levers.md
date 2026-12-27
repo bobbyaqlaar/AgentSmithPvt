@@ -61,7 +61,7 @@ drops the mark the day it catches something. Cite one from code as
 - `small-verified-slices` — **(legacy)** Ship small, testable slices. Verify before claiming done.
 - `review-the-branch` — **(+)** Scope the pass by what the branch ships and what CI checks, not by the files you edited.
 - `grep-for-siblings` — **(+)** When a fix lands, grep for its siblings — following the DATA, not the directory.
-- `run-the-gates-ci-lists` — **(+)** Run the gates CI lists, not the ones you remember, against the state CI will see. `agentsmith gates run` reads them from the workflow and says which ones could not run here.
+- `run-the-gates-ci-lists` — **(+)** Run the gates CI lists, not the ones you remember, against the state CI will see. `agentsmith gates run` reads them from the workflow and says which ones could not run here. A gate whose CI run is broad and parallel runs here over this commit's change only (`narrow-locally-broad-in-ci`).
 - `fix-the-class-not-the-case` — **(2026-11-19, unevidenced)** A reported defect is one instance of a kind. Name the kind, list the other routes to the same fault, and say in words what the fix does not cover.
 - `prove-it-fails-first` — **(2026-11-19, unevidenced)** A finding that was only read is made to happen before anything changes. If it will not fail, the finding or the understanding is wrong.
 
@@ -150,7 +150,7 @@ Optimisation means less code and less work, never cleverness. A change justified
 - `bounded-by-default` — **(2026-11-19, unevidenced)** Every list a screen or API returns is paged, filtered and counted in the database. It is never fetched whole and sifted in the app, and never silently capped by an inherited number.
 - `stream-what-must-be-whole` — **(2026-11-19, unevidenced)** An export meant to include everything streams row by row, so its size is not limited by the process's memory.
 - `read-once` — **(2026-11-19, unevidenced)** A request reads each thing once. Load per request, or cache with an explicit invalidation rule.
-- `dont-redo-finished-work` — **(2026-11-19, unevidenced)** A retry resumes from what already succeeded. The cache it resumes from is keyed by everything that changes the answer, including model identity and version.
+- `dont-redo-finished-work` — **(2026-11-19; evidenced 2026-12-28)** A retry resumes from what already succeeded. The cache it resumes from is keyed by everything that changes the answer, including model identity and version. A check's pass is recorded against the tree it ran on: the same tree again — a rebase merge, a re-push — reuses it, and any doubt that the trees match runs the check again.
 - `measure-at-real-volume` — **(2026-11-19, unevidenced)** Time a path with data at the size a working system reaches, and record the figure and the date it was measured.
 - `index-what-you-filter` — **(2026-11-19, unevidenced)** Every filter, sort and join a screen uses at scale has an index, designed together with the query.
 - `batch-not-one-at-a-time` — **(2026-11-19, unevidenced)** Where users act on many items, design the batch operation and the batch query, not one round trip per item.
@@ -164,19 +164,16 @@ A fix shaped by the reported example lets the next spelling, route or case throu
 - `independent-oracle` — **(2026-11-15)** What a test or check compares with shares no code and no path with the thing checked.
 - `generated-not-reported` — **(2026-11-15)** Cases come from a generator that names its families; the reported example must be one of its outputs, never the test.
 - `judge-the-ends` — **(2026-11-15)** A before-and-after rule reads the state before and the state after; no step in between changes the verdict.
-- `rebuild-dont-add` — **(2026-11-15)** A derived file is rebuilt from nothing and compared with a from-nothing build; it holds no clock value.
+- `rebuild-dont-add` — **(2026-11-15; widened 2026-12-28)** A derived file is rebuilt from nothing and compared with a from-nothing build; it holds no clock value and copies nothing that changes on every edit — counts, line numbers, the text of records. One command rebuilds it, and the commit that changes its inputs is refused while it is stale; it is never edited by hand and never first found stale in CI.
 - `each-entry-mutated` — **(2026-11-15)** "The list was checked" means one mutant per entry, each killed by a behavioural test.
 - `collected-and-counted` — **(2026-11-15)** Every test function written is collected and run by the command CI runs; nothing sits after an exit, under a duplicate name, or untracked.
 - `claim-names-its-test` — **(2026-11-15)** Every sentence about behaviour in a changelog or record names the test that proves it; a count names the command that printed it.
 
 ## 12 · The build loop — each check once, in the right place **(+ new group, 2026-12-28, from PRs #172–#175)**
 
-A check that runs late, twice on the same tree, or broad where narrow decides the same costs minutes, tokens and attention, and the cost teaches people to skip it. Put each check where it can first fail, run it once per input, and measure what it costs.
+A check that runs late, twice on the same tree, or broad where narrow decides the same costs minutes, tokens and attention, and the cost teaches people to skip it. Put each check where it can first fail, run it once per input, and measure what it costs. Two levers elsewhere belong to the same loop: `rebuild-dont-add` (a derived file is checked at the commit) and `dont-redo-finished-work` (a pass is reused for the same tree).
 
-- `derived-at-the-commit` — **(2026-12-28)** A file built from other files is rebuilt by one command and checked at the commit that changes its inputs. It is never edited by hand and never first found stale in CI.
-- `derived-holds-only-what-it-is-for` — **(2026-12-28)** A derived file copies nothing that changes on every edit — counts, line numbers, the text of records. If it does, it goes stale on edits that change nothing it exists for.
 - `generator-reads-the-tree` — **(2026-12-28)** A committed generator's output is a function of the tree. One that reads the environment — installed packages, the clock, the host — runs only in the environment it pins, or its output is not committed.
-- `verdict-keyed-by-tree` — **(2026-12-28)** A check's pass is recorded against the tree it ran on. The same tree again — a rebase merge, a re-push — reuses it; any doubt that the trees match runs the check again.
 - `split-by-measured-cost` — **(2026-12-28)** Parallel work is split by measured duration, refreshed from real runs. An unmeasured item is estimated from its size, never given a flat default.
 - `narrow-locally-broad-in-ci` — **(2026-12-28)** Locally, the expensive checks run over what this commit changes; the broad run over the branch is CI's, in parallel. A local run that takes hours is a CI job in the wrong place.
 - `triggers-name-inputs` — **(2026-12-28)** A "run everything" trigger lists only files that change what the check selects or executes. A file that changes only its environment is covered by the full run on a schedule, and the residue is said.

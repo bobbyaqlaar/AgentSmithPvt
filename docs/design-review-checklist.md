@@ -350,7 +350,7 @@ and after; a change justified as faster with no number is a guess.
 - **`bounded-by-default`** — Every list a screen or API returns is paged, filtered and counted in the database, never fetched whole and sifted in the app, and never silently capped by an inherited number.
 - **`stream-what-must-be-whole`** — An export meant to include everything streams row by row, so its size is not the size of the process's memory.
 - **`read-once`** — A request reads each thing once. Load it once per request, or cache it with an explicit invalidation rule.
-- **`dont-redo-finished-work`** — A retry resumes from what already succeeded. The cache it resumes from is keyed by everything that changes the answer, including model identity and version.
+- **`dont-redo-finished-work`** — A retry resumes from what already succeeded. The cache it resumes from is keyed by everything that changes the answer, including model identity and version. For a check's result, write down the key it is reused under: the tree hash, not the commit or the branch name, and make "cannot tell" mean "run it".
 - **`measure-at-real-volume`** — Time the path with data at the size a working system reaches, and record the figure and the date.
 - **`index-what-you-filter`** — Every filter, sort and join a screen uses at scale has an index, designed with the query.
 - **`batch-not-one-at-a-time`** — Where users act on many items, design the batch operation and the batch query, not one round trip per item.
@@ -366,7 +366,7 @@ A fix shaped by the reported example is a fix of the instance. Before you call i
 - **`independent-oracle`** — Before the code, name what the test will compare with. If it is your own function, a copy of it, or a value you computed by reading your code, find another.
 - **`generated-not-reported`** — Write the generator's families in the design. Add the reported example to a regression table only after the generator produces it.
 - **`judge-the-ends`** — For each rule that compares before and after, write its two inputs. If one of them is "a commit", "a step" or "an event", it is the wrong input.
-- **`rebuild-dont-add`** — For each file you derive, write the function that builds it from nothing; a cache may hold only what depends on one input's bytes.
+- **`rebuild-dont-add`** — For each file you derive, write the function that builds it from nothing; a cache may hold only what depends on one input's bytes. Name the one command that rebuilds it and the commit check that refuses it stale, and list its fields with the question each answers: drop any field nobody reads, above all one that changes on every edit.
 - **`each-entry-mutated`** — For each list the code decides by, plan one mutant per entry and the behavioural test that kills it.
 - **`collected-and-counted`** — New tests go where the CI command looks; stage them before you run; nothing goes below a file's exit.
 - **`claim-names-its-test`** — Draft the changelog bullet with its test beside it. No test, no bullet, or say `no test:` and why.
@@ -376,10 +376,7 @@ A fix shaped by the reported example is a fix of the instance. Before you call i
 
 Every check you add runs on every commit, push or pull request from then on. Decide where it first can fail, what it runs on, and what it costs, before you write it.
 
-- **`derived-at-the-commit`** — For each file your change derives, name the one command that rebuilds it and the commit check that refuses it stale. If the first place it can fail is CI, move the check.
-- **`derived-holds-only-what-it-is-for`** — List the fields the derived file holds and, for each, the question someone answers with it. Drop any field nobody reads, above all one that changes on every edit.
 - **`generator-reads-the-tree`** — Run the generator twice, in two environments, on one tree. If the outputs differ, pin its environment or stop committing its output.
-- **`verdict-keyed-by-tree`** — Write down the key a result is reused under. Use the tree hash, not the commit or branch name, and make "cannot tell" mean "run it".
 - **`split-by-measured-cost`** — Before you shard, record each item's measured duration and its date, and the rule for an item with none; refresh them from the scheduled full run.
 - **`narrow-locally-broad-in-ci`** — For each slow check, write the local command (this commit's change) and CI's (the whole branch, in parallel). If they are the same command, one of them is in the wrong place.
 - **`triggers-name-inputs`** — For each "run everything" trigger, say what in that file changes the selection or the execution. If the answer is "the environment", it belongs to the scheduled full run.

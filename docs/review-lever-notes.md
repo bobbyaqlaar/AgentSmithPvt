@@ -749,11 +749,11 @@ the defect in its place.
 
 *Not yet caught. `(unevidenced)`.*
 
-### `dont-redo-finished-work` — A retry resumes, and its cache is keyed by the model
+### `dont-redo-finished-work` — A retry resumes; a cache or a pass is keyed by everything that changes the answer
 
-**Why.** A cache that survives a model upgrade serves answers the new model never gave.
+**Why.** A cache that survives a model upgrade serves answers the new model never gave. A rebase merge produces new commits with the tree a pull request already passed; running everything again buys nothing.
 
-*Not yet caught. `(unevidenced)`.*
+*Caught 2026-12-28 (`.agent-rfc/designs/build-loop-cost.md`): Self-Test re-ran in full on every push to `main`, on trees the pull request had already passed (run 52028410747: 36 min wall, 80 % mutations).*
 
 ### `measure-at-real-volume` — Time it at the size a working system reaches
 
@@ -809,11 +809,11 @@ its test were shaped by the example in the report.
 
 *Caught: P4-R4, a weakening made inside a merge commit, which CI's per-commit verdict skipped while the hook would have refused it.*
 
-### `rebuild-dont-add` — A derived file is built from nothing, and checked against such a build
+### `rebuild-dont-add` — A derived file is built from nothing, by one command, and checked at the commit
 
-**Why.** Edges that are only ever added outlive the code that made them, and clock values make two correct builds differ.
+**Why.** Edges that are only ever added outlive the code that made them, and clock values make two correct builds differ. A field copied from records or source makes every edit a derived-file change, so the file is always stale and its check is noise. And a derived file found stale in CI or at the push costs a round trip after the context that staled it is gone.
 
-*Caught: P4-R8 (stale edges never removed) and P4-R11 (file times in the committed graph, and a check that rewrote them).*
+*Caught: P4-R8 (stale edges never removed) and P4-R11 (file times in the committed graph, and a check that rewrote them). Widened 2026-12-28 (`.agent-rfc/designs/build-loop-cost.md`): the trace graph went stale in 4 of 4 slices of PRs #172–#175 (B2, A6 and A7 in CI, A1 at the push stamp), and the generated gates table once, none of them at the commit that staled it; the trace graph held each review's passes and sign-off and each file's line count, which no reader used, so a new review pass staled it.*
 
 ### `each-entry-mutated` — One mutant per entry of a list the code decides by
 
@@ -838,30 +838,15 @@ its test were shaped by the example in the report.
 From the cost of PRs #172–#175 (invariants slices B2, A6, A7 and A1, 2026-12-24..28), designed in
 `.agent-rfc/designs/build-loop-cost.md`. CI took ≈ 24 min per pull request, 84 % of it mutation shards, and the
 whole of Self-Test ran again on `main` after each merge. The checks were sound; their place and cost were not.
-
-### `derived-at-the-commit` — Rebuilt by one command, checked at the commit
-
-**Why.** A derived file found stale in CI or at the push costs a round trip after the context that staled it is gone.
-
-*Caught: the trace graph went stale in 4 of 4 slices (B2, A6 and A7 in CI, A1 at the push stamp), and the generated gates table once; none was found at the commit that staled it.*
-
-### `derived-holds-only-what-it-is-for` — No copies of what changes on every edit
-
-**Why.** A field copied from records or source makes every edit a derived-file change, so the file is always stale and its check is noise.
-
-*Caught: the trace graph held each review's passes and sign-off and each file's line count; no reader used them, and a new review pass staled it.*
+Three levers from this review widened existing ones instead of standing alone (owner, 2026-12-28): a pass reused
+for the same tree is `dont-redo-finished-work`; a derived file checked at the commit and holding only what it is
+for is `rebuild-dont-add`.
 
 ### `generator-reads-the-tree` — A committed output is a function of the tree
 
 **Why.** A generator that reads the environment commits the committer's machine, and two correct runs disagree.
 
 *Caught: on a clean `main` (3fbe42a), `scripts/third_party_notices.py` rewrote 11 licence strings in another Python environment, because it reads installed package metadata.*
-
-### `verdict-keyed-by-tree` — Reuse a pass for the same tree
-
-**Why.** A rebase merge produces new commits with the tree a pull request already passed; running everything again buys nothing. Related: `dont-redo-finished-work`.
-
-*Caught: Self-Test re-ran in full on every push to `main` (run 52028410747: 36 min wall, 80 % mutations).*
 
 ### `split-by-measured-cost` — Shard by measured seconds
 

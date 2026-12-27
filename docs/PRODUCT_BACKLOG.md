@@ -11,7 +11,17 @@
 > install works for anyone", on the strength of a 200 and a checksum. Run from scratch, a stranger's first commit
 > was refused.
 
-## Current state (2026-12-18)
+## Current state (2026-12-28)
+
+**2026-12-28:** `v4.1.2` is tagged. The invariants build (`s44`) has landed B2 (#172), A6 (#173), A7 (#174) and A1
+(#175); `main` is `3fbe42a`; A2 (claims cite their test) is next. **Before A2, the build loop (owner, 2026-12-28;
+design `.agent-rfc/designs/build-loop-cost.md`, owner decisions OD1–OD4 settled):** review-lever Group 12 "The build
+loop" is written (`docs/review-levers.md`, with three levers folded into `rebuild-dont-add` and
+`dont-redo-finished-work`); then C0 a portable playbook any repository can copy, a docs-only release 4.1.3, sync PRs in
+the active tenants, and C1–C7 (derived files checked at the commit, one command before a push, the post-merge run
+skipped for a tested tree, shards by measured seconds, a duplicate-block check, the code-health ratchet). B7 folds
+into C7. Measured cost it answers: CI ≈ 24 min per PR (84 % mutation shards), a 36 min re-run after every merge,
+≈ 150–200 Actions minutes and ≈ 5 h of local mutation runs per slice. The paragraph below is as of 2026-12-18.
 
 **Where to pick up:** Phase A (`v4.1.1`, PR #156 `287c2fd`, published 2026-12-15) and the Launch patch slices per D7 & D8 are complete — **P1** (#157 `9e1023e`, `install-conformance-and-trace-flush`), **P2** (#158 `92696fc`, `portal-audit-coverage-evidence`, closing `OB-AUDIT-COVERAGE`), and **P2b** (#159 `314224c`, `portal-html-login`) — and **release 4.1.2** is cut on `release/4.1.2` (base `314224c`). `v4.1.1` remains the latest tagged release until the 4.1.2 PR merges by rebase and `v4.1.2` is tagged with `release.yml` green; next is the second-machine test (`s26`) and the launch post (`s27`, `s28`), then Phase B (4.2.0, `s44`–`s51`). The historical summary below this paragraph is as of 2026-12-10 except where the launch plan replaces it.
 
@@ -116,7 +126,7 @@ standards and laws; and do both on the tenant's own machines with local open-wei
 | Security | Shipped: security harness and `SEC-*` controls, supply-chain template, OWASP LLM and Agentic grading in evidence packs. 4.1.0: `SEC-CIAGENT-001` accepts only an author guard that restricts, and reads whole event objects; 4.1.1 (A5 `#150`, A6 `#153`): MCP drift check in the gate for every tenant (gap 3), off-profile kill switch (gap 4, D2), https-or-loopback on model egress, and ESLint (`eslint-config-next`, `npm run lint`) wired into `portal/` and Self-Test | `docs/security-framework-map.md` | ASI03, ASI04, ASI05, ASI07 (gaps 1, 12, 13); live HTTP `mcp-verify` testing (gap 3 rest) |
 | Cost and token use | Shipped: cost budgets in the gateway. 4.1.0: per-role input and output caps (each fallback tier held to its own), per-run token and tool-call limits, trajectory `max_tokens` (`not_gradable` when a trace reports no usage), per-commit `Agent-Tokens:` counted per session, from the main checkout or a linked worktree, rule-file and session-start budgets | `agentsmith/token_limits.py`, `scripts/agent_tokens.py` | Cache, summarisation, routing by difficulty, per-run and per-agent aggregation ("Use fewer tokens, the rest") |
 | Explainability | Shipped: commit, design, review and approvals linked; a run reports `APP_COMMIT`. 4.1.0: `Agent:` on each commit made from Claude Code; other agents' commits carry none, and CI does not check it (gap 6) | `.agent-rfc/`, portal run view | Gate verdicts unsigned (gap 5, tenant-held key); who judged a change (gap 6, rest) |
-| Guards against AI slop | Shipped: review levers, curated and hand mutation checks, knowledge-graph impact, design-tree and drift tests, code-health check v1 (4.1.1 A6, warning-only per D5) | `docs/review-levers.md`, `scripts/mutation_check.py` | Code-health check moving from warning to failure (Phase B item B7, D5) |
+| Guards against AI slop | Shipped: review levers, curated and hand mutation checks, knowledge-graph impact, design-tree and drift tests, code-health check v1 (4.1.1 A6, warning-only per D5) | `docs/review-levers.md`, `scripts/mutation_check.py` | Code-health check moving from warning to failure: `build-loop-cost` C7, which closes B7 (D5, OD4 2026-12-28) |
 | Monitoring against standards | Shipped: six eval suites, evidence packs, the opt-in `dubai-gov` profile (DESC ISR, NIST AI RMF, ISO 42001, UAE laws), a preview in 4.1.0 with the third review's open minors as its known limits (CHANGELOG); 4.1.0: its checks read what the evidence does, recurring signatures expire on the catalogue's period, and leaving an enforced profile needs an approval; 4.1.1 (A4 `#149`, A7 `#154`): judge `calibrated_for` mismatch visibility and Article 50 marking wired into runtime server, reference example and `dubai-gov` scratch tenant | `contract/compliance/v1/`, `scripts/compliance_checks.py` | Trajectory approvals and CI (gap 9); EU AI Act Article 19 gate-read retention period (gap 8 rest); a calibrated in-border judge by default (`gemma3:4b` is calibrated for the reference example in 4.1.0 with `scripts/calibrate_judge.py`; the framework default, `falcon3:3b`, could not be, S2-15); `OB-AUDIT-COVERAGE` cites a route, not a test: it is the one named known gap in AgentSmith's provider evidence (`scripts/compliance_port.py provider-evidence`, run by Self-Test and attached to each release), and a tenant reads it as `pending`, until a test proves every sign-in and human action is audited; attestation lines are unsigned (gap 5) |
 | Human in the loop | Shipped: HITL v1 in the portal and runtime. 4.1.0: on the profile, a decision answers only the request it names (its record and its input's digest), on the Temporal and store paths alike, and `requested_by` must be a sign-in email; one real round trip through the portal on owned hardware (#123, `docs/assets/stage2/`) | `agentsmith/`, `portal/` | The queue's query is held by a text test, its database test not yet written |
 | Sovereign: own machines, local models | Shipped: Compose stack, Ollama route, sovereign template. Build side: the CI runner as a setting (4.1.0), and the manual names what the workflows still reach outside. 4.1.0: the reference example on one owned machine with local models and a calibrated local judge, its listeners on loopback (#123) | `docker-compose.yml`, `workflow-templates/`, `docs/UserManual.md` | The second-machine test, on the Phase A release; the promotion and KYC Sentinel (step 17); no air-gapped runner: the templates name GitHub-hosted actions and the AgentSmith repository with no mirror setting, the CD templates push images to `ghcr.io` (not yet named in the manual), and read PyPI, npm and the Go proxy; no Compose file starts Ollama or Temporal; the named coding agents still use vendor cloud models (said in the README) |
@@ -139,7 +149,7 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
 | D2 | Kill switch off the profile: the stop flag lives in the Ops database when one is declared; where there is no flag store, an environment flag stops the app, and the gateway refuses its calls (gap 4). |
 | D3 | `PG-1`: `psycopg[binary]` in `requirements-pipeline.txt` and a rebuilt lock, the same choice the runtime made with `psycopg2-binary`. |
 | D4 | First-run friction: build the scope-derived pillar subset in 4.2.0 (Phase B). The hold is lifted. |
-| D5 | The code-health check warns in the first release that ships it (Phase A) and fails from the release after. |
+| D5 | The code-health check warns in the first release that ships it (Phase A) and fails from the release after. *2026-12-28 (OD4): AgentSmith's own code fails on breaches a change adds now; the tenant templates fail from 4.2.0; B7 is `build-loop-cost` C7.* |
 | D6 | The baseline introspection (owner, 2026-11-29) runs after Phase B and before Phase C. |
 
 **Phase A, before the launch post.** Each has a row on the owner's burn-down (in brackets).
@@ -179,7 +189,8 @@ the `dubai-gov` profile only (gaps 3, 4), and `compliance.marking_headers()` exi
 **Phase B, 4.2.0.** The invariants build (#121's PR-2 to PR-4, with the parallel full-suite push stamp); the
 `approval-binding` design; the gate's version in the record (gap 6); one bounded stdin reader for the seven callers;
 `S2-20`'s trailer parsing; the scope-derived pillar subset (D4); the code-health check moves from warning to failure
-(D5); the Dependabot pull requests.
+(D5; since 2026-12-28 slice C7 of `build-loop-cost`); the Dependabot pull requests. **Inserted 2026-12-28, before A2:**
+the build loop (`build-loop-cost`: Group 12 levers, C0 portable playbook, release 4.1.3, tenant sync PRs, C1–C7).
 
 **Then the baseline introspection (D6).** On one named commit with both graphs current and the suite green: what was
 built and used against where AgentSmith started, and what to keep, change and cut. It can reorder Phase C.
@@ -380,7 +391,7 @@ Sources: [Gartner AI governance platforms](https://www.gartner.com/reviews/marke
 
 **Use fewer tokens, the rest (owner, 2026-11-10).** Shipped in 4.1.0: per-commit agent token trailers, a context note, rule-file and session-start budgets, per-role caps, per-run token and tool-call limits, trajectory `max_tokens`, and tokens in the portal. Still open: an exact-match cache for deterministic calls and a prompt layout for local prefix caching; summarising long conversations; routing by difficulty to the smallest capable local model, gated by the evals; tokens per run and per agent aggregated in the portal; a token-regression check that re-runs the app rather than reading recorded traces. On the commit trailer: subagents' tokens are not counted. They are in `<session>/subagents/agent-*.jsonl` beside the transcript, and a subagent commits under its parent's session id, so its commit carries only the parent's spend (trigger: the next token slice). A Claude Code that does not set `CLAUDE_CODE_SESSION_ID` gets no `Agent-Tokens:` while a repository has two sessions recorded.
 
-**A code-health check (Phase B: move warning → failure, B7).** AI slop is held back by process (designs, reviews, mutation tests) and not measured. **Shipped in 4.1.1 (A6, `code-health-v1`):** size and complexity budgets in tenant CI (`workflow-templates/ci-python-fastapi.yml` via Ruff `C901`/`PLR0911`/`PLR0912`/`PLR0913`/`PLR0915`, `workflow-templates/ci-ts-react.yml` via ESLint `complexity`/`max-lines`/`max-lines-per-function`/`max-depth`/`max-params`/`max-statements`) warning-only per **D5**, plus ESLint in `portal/` (`npm run lint` in Self-Test). **Open for Phase B (B7):** promote breaches from warning to failing the gate (D5) and add duplication budgets if needed.
+**A code-health check (Phase B: move warning → failure, B7).** AI slop is held back by process (designs, reviews, mutation tests) and not measured. **Shipped in 4.1.1 (A6, `code-health-v1`):** size and complexity budgets in tenant CI (`workflow-templates/ci-python-fastapi.yml` via Ruff `C901`/`PLR0911`/`PLR0912`/`PLR0913`/`PLR0915`, `workflow-templates/ci-ts-react.yml` via ESLint `complexity`/`max-lines`/`max-lines-per-function`/`max-depth`/`max-params`/`max-statements`) warning-only per **D5**, plus ESLint in `portal/` (`npm run lint` in Self-Test). **Open for Phase B (B7, now `build-loop-cost` C7, owner 2026-12-28):** a ratchet on AgentSmith's own code (a breach a change adds fails; the 180 existing ones are listed), the tenant templates failing from 4.2.0, and the duplication budget as `scripts/dry_check.py` (a block-level AST hash; 3 duplicate groups repo-wide today).
 
 **A test leaks state across files.** `scripts/test/test_compliance_checks.py` fails three tests when `scripts/test/test_vendoring_retired.py` runs first, and passes alone and in CI's alphabetical order. Found 2026-11-11. **Fix:** find what the vendoring tests leave behind (a mode or install state) and reset it in a fixture.
 
@@ -481,6 +492,11 @@ from `caught` and from `survived`. Small and additive; the runner already parses
 pytest's output.
 
 ### `MINUTES` is measured in CI and goes stale silently
+
+**Folded into `build-loop-cost` C4 (owner, 2026-12-28).** Weights become measured seconds in
+`scripts/mutation_seconds.json`, refreshed from the weekly full run; an unmeasured suite weighs its mutation count ×
+the median seconds per mutation. Measured on #175: 10 of 41 suites missing, `hook_payload` 348–434 s at a 60 s
+weight, shard 3 at 1410 s against 921–1077.
 
 Raised 2026-11-01, same slice. `scripts/mutation_check.py::MINUTES` holds per-suite
 CI durations measured once, on Self-Test run 38470842052 (2026-10-14), and a suite
@@ -609,6 +625,26 @@ The proposal is `.agent-rfc/designs/traceability-graph.md` (status `proposed`): 
 inferred, and a matrix, defect trace and graph view in the portal. Phase 0, report only, is on `main` for 4.1.0
 (`scripts/trace_graph.py`); four more phases, each its own design once the owner approves.
 Trigger: the owner's decisions D1–D7 in that design.
+
+### `LOOP-1` The mutation job installs packages outside the lock (2026-12-28)
+
+`.github/workflows/self-test.yml`'s mutation step installs `requirements.lock` with `--require-hashes`, then runs
+`pip install pytest pytest-asyncio pydantic pyyaml httpx tenacity tiktoken` unpinned. An already-satisfied package is
+not upgraded, so today it changes nothing; a package the lock drops would arrive at whatever version is newest. Found
+while verifying OD3 of `build-loop-cost`. Trigger: C4 of that design, which edits the same step.
+
+### `LOOP-2` One suite sets the floor of a full mutation run (2026-12-28)
+
+`security_contract` took 845–1345 s on its own (runs 52152908414, 52028410747), more than a quarter of the whole
+catalogue's seconds on `main`, so no balancing brings a full run's wall time under it. Splitting a suite's mutations
+across shards (the baseline then runs once per shard) would. Trigger: the weekly full run's wall time mattering, after
+C4 and C5 of `build-loop-cost` land.
+
+### `GATE-D1` An active design the gate counts as incomplete (2026-12-28)
+
+`.agent-rfc/designs/compliance-readiness.md` is `status: active` and has no `## Invariants` section, so with
+`invariants: enforce` the gate reports it incomplete and it unlocks no edit in its scope. Either add the section or
+set it `done`. Trigger: the next change in its scope, or the owner's word that it is finished.
 
 ### `BP-1` Nothing re-reads that `main` requires its checks (2026-12-04)
 

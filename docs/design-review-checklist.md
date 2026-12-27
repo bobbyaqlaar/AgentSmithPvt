@@ -31,7 +31,8 @@ new content here — the RULE lives in one place.
    ships a build, Group 9 for personal or government data, an AI judgement or
    audit evidence, Group 10 for any path whose size grows with use, and
    Group 11 for any fix of a reported defect and any check, list or derived
-   file.
+   file, and Group 12 before you add a check, a generator, a trigger or a CI
+   step.
 3. This is a design aid, not a gate. The gate is
    [`validation-checklist.md`](./validation-checklist.md) and the CI run —
    this document exists so fewer findings reach that stage in the first
@@ -369,6 +370,21 @@ A fix shaped by the reported example is a fix of the instance. Before you call i
 - **`each-entry-mutated`** — For each list the code decides by, plan one mutant per entry and the behavioural test that kills it.
 - **`collected-and-counted`** — New tests go where the CI command looks; stage them before you run; nothing goes below a file's exit.
 - **`claim-names-its-test`** — Draft the changelog bullet with its test beside it. No test, no bullet, or say `no test:` and why.
+
+
+## Group 12 · The build loop — before you add a check, a generator or a CI step
+
+Every check you add runs on every commit, push or pull request from then on. Decide where it first can fail, what it runs on, and what it costs, before you write it.
+
+- **`derived-at-the-commit`** — For each file your change derives, name the one command that rebuilds it and the commit check that refuses it stale. If the first place it can fail is CI, move the check.
+- **`derived-holds-only-what-it-is-for`** — List the fields the derived file holds and, for each, the question someone answers with it. Drop any field nobody reads, above all one that changes on every edit.
+- **`generator-reads-the-tree`** — Run the generator twice, in two environments, on one tree. If the outputs differ, pin its environment or stop committing its output.
+- **`verdict-keyed-by-tree`** — Write down the key a result is reused under. Use the tree hash, not the commit or branch name, and make "cannot tell" mean "run it".
+- **`split-by-measured-cost`** — Before you shard, record each item's measured duration and its date, and the rule for an item with none; refresh them from the scheduled full run.
+- **`narrow-locally-broad-in-ci`** — For each slow check, write the local command (this commit's change) and CI's (the whole branch, in parallel). If they are the same command, one of them is in the wrong place.
+- **`triggers-name-inputs`** — For each "run everything" trigger, say what in that file changes the selection or the execution. If the answer is "the environment", it belongs to the scheduled full run.
+- **`one-command-before-push`** — Write the steps before a push in order and make them one command that reads its flags from config. Run it once, after the last commit.
+- **`debt-ratchet`** — Measure duplication and size on today's tree first. Fail what the change adds; list what was there.
 
 ---
 

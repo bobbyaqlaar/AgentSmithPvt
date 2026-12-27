@@ -75,7 +75,8 @@ def commit_verdict(message: str, amend: bool = False) -> Tuple[int, List[str], L
     previous = gc._reader_at(root, base[0])
     evidence = gp.evidence_resolver(root, "") if config.pillar_policy.mode != "off" else None
     errors, notes = gch.check_change(
-        files, lines, message, read, config, added, previous, evidence, arming=previous(gc.CONFIG) is None
+        files, lines, message, read, config, added, previous, evidence, arming=previous(gc.CONFIG) is None,
+        digest=gch._digest(root, config, None),
     )
     gch._log_declaration_change(root, *gch._declaration_change(files, message, read, previous))
     if config.guardrails_mode == "on":
@@ -145,18 +146,22 @@ def cmd_commit_decision(
 
 
 def cmd_push_decision() -> int:
-    """Gate contract 3's `push`: the bypass sweep, as one decision."""
-    code, report, _failures = gsw.sweep(gc.repo_root())
+    """Gate contract 3's `push`: the bypass sweep and the push rules, as one decision."""
+    root = gc.repo_root()
+    code, report, _failures = gsw.sweep(root)
+    push_code, push_lines = gsw.push_verdict(root)
+    text = (
+        "commits in this history did not pass the gate — repair them (agentsmith gates repair), then push again"
+        if code
+        else "this push does not meet the push rules — see the report"
+        if push_code
+        else "this history may be pushed"
+    )
     print(
         gm.DecisionV2(
-            decision="deny" if code else "allow",
-            text=(
-                "commits in this history did not pass the gate — repair them (agentsmith gates repair), "
-                "then push again"
-            )
-            if code
-            else "this history may be pushed",
-            report="\n".join(report),
+            decision="deny" if code or push_code else "allow",
+            text=text,
+            report="\n".join([*report, *push_lines]),
         ).model_dump_json()
     )
     return 0

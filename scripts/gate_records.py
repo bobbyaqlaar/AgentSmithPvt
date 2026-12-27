@@ -133,11 +133,14 @@ _PASS = re.compile(r"^##\s+Pass\s+(\d+)\s+[—–-]+\s+findings:\s*(\d+)\s*$", r
 _PASS_LOOSE = re.compile(r"^##\s*Pass\b.*$", re.M)
 
 
-def signoff_additions(text: str, registry: "gm.Registry", read: Optional[gc.Reader]) -> List[str]:
+def signoff_additions(text: str, registry: "gm.Registry", read: Optional[gc.Reader],
+                      digest: Optional[str] = None, strict: bool = False,
+                      no_invariants: Optional[bool] = None) -> List[str]:
     """Groups 8–11, `Oracle:` and `Ran on:` of the last sign-off — the one call
     both `enforce` (errors) and `report` (notes) read. Without a reader no test
-    id resolves, so an `Oracle:` id is a problem rather than a pass."""
-    return gm.check_gated_signoff(text, registry, read or (lambda _path: None))
+    id resolves, so an `Oracle:` id is a problem rather than a pass. `digest`,
+    `strict` and `no_invariants`: A1's `Ran on:` rules (gm.check_gated_signoff)."""
+    return gm.check_gated_signoff(text, registry, read or (lambda _path: None), digest, strict, no_invariants)
 
 
 def check_review(
@@ -147,9 +150,15 @@ def check_review(
     *,
     read: Optional[gc.Reader] = None,
     invariants: str = "off",
+    digest: Optional[str] = None,
+    strict: bool = False,
+    no_invariants: Optional[bool] = None,
 ) -> List[str]:
     """`read` reads the commit, for the `Oracle:` ids; `invariants` is the
-    repository's mode: in `enforce` the sign-off additions are errors."""
+    repository's mode: in `enforce` the sign-off additions are errors. `digest`
+    is the commit's `gated_digest` (None skips the comparison, never the parse),
+    `strict` whether its config has `verified_tree` on, `no_invariants` whether
+    its design says `none — <why>` (None: not known)."""
     passes = [(int(n), int(k)) for n, k in _PASS.findall(text)]
     unparsed = [line for line in _PASS_LOOSE.findall(text) if not _PASS.match(line)]
     if unparsed:
@@ -176,15 +185,18 @@ def check_review(
         # checked, what did not apply and what is a declared gap.
         errors.extend(gm.check_signoff(text, registry))
         if invariants == "enforce":
-            errors.extend(signoff_additions(text, registry, read))
+            errors.extend(signoff_additions(text, registry, read, digest, strict, no_invariants))
     return errors
 
 
-def signoff_notes(text: str, registry: "gm.Registry", read: Optional[gc.Reader], mode: str) -> List[str]:
+def signoff_notes(text: str, registry: "gm.Registry", read: Optional[gc.Reader], mode: str,
+                  digest: Optional[str] = None, strict: bool = False,
+                  no_invariants: Optional[bool] = None) -> List[str]:
     """In `report`, what `enforce` would refuse in the last sign-off, as notes."""
     if mode != "report":
         return []
-    return [f"invariants (report): {p}" for p in signoff_additions(text, registry, read)]
+    return [f"invariants (report): {p}"
+            for p in signoff_additions(text, registry, read, digest, strict, no_invariants)]
 
 
 def kg_query(text: str) -> Optional[str]:

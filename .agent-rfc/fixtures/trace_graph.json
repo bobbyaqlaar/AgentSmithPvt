@@ -1191,6 +1191,10 @@
     "scripts/gate_config.py",
     "scripts/gate_records.py",
     "scripts/gate_change.py",
+    "scripts/gate_sweep.py",
+    "scripts/gate_ci.py",
+    "requirements.txt",
+    "requirements.lock",
     "scripts/collection_check.py",
     "scripts/test/**",
     "agentsmith/machine/governance.py",
@@ -1211,12 +1215,8 @@
     "scripts/test/test_gha_expression_oracle.py",
     "scripts/test/gha_oracle/**",
     "scripts/test/test_range_verdict.py",
-    "scripts/ci_tree.py",
-    "scripts/test/test_ci_tree.py",
-    "scripts/test/test_collection.py",
     "scripts/test/test_mutation_check_lists.py",
-    "scripts/test/test_claims.py",
-    "scripts/collection_check.py"
+    "scripts/test/test_claims.py"
    ]
   },
   {
@@ -5130,6 +5130,34 @@
     ],
     [
      60,
+     0
+    ],
+    [
+     61,
+     7
+    ],
+    [
+     62,
+     3
+    ],
+    [
+     63,
+     0
+    ],
+    [
+     64,
+     4
+    ],
+    [
+     65,
+     0
+    ],
+    [
+     66,
+     1
+    ],
+    [
+     67,
      0
     ]
    ],
@@ -11282,7 +11310,7 @@
   {
    "id": "portal/test/scripts.test.ts",
    "type": "test",
-   "loc": 81,
+   "loc": 96,
    "in_kg": true,
    "symbols": 0
   },
@@ -11399,9 +11427,23 @@
    "symbols": 0
   },
   {
+   "id": "scripts/ci_tree.py",
+   "type": "file",
+   "loc": 452,
+   "in_kg": true,
+   "symbols": 23
+  },
+  {
    "id": "scripts/circuit_breaker.py",
    "type": "file",
    "loc": 297,
+   "in_kg": true,
+   "symbols": 10
+  },
+  {
+   "id": "scripts/collection_check.py",
+   "type": "file",
+   "loc": 198,
    "in_kg": true,
    "symbols": 10
   },
@@ -11464,23 +11506,23 @@
   {
    "id": "scripts/gate_change.py",
    "type": "file",
-   "loc": 397,
+   "loc": 421,
    "in_kg": true,
-   "symbols": 11
+   "symbols": 12
   },
   {
    "id": "scripts/gate_ci.py",
    "type": "file",
-   "loc": 400,
+   "loc": 405,
    "in_kg": true,
    "symbols": 15
   },
   {
    "id": "scripts/gate_config.py",
    "type": "file",
-   "loc": 344,
+   "loc": 374,
    "in_kg": true,
-   "symbols": 25
+   "symbols": 26
   },
   {
    "id": "scripts/gate_guardrails.py",
@@ -11492,9 +11534,9 @@
   {
    "id": "scripts/gate_history.py",
    "type": "file",
-   "loc": 141,
+   "loc": 170,
    "in_kg": true,
-   "symbols": 7
+   "symbols": 9
   },
   {
    "id": "scripts/gate_ides.py",
@@ -11513,9 +11555,9 @@
   {
    "id": "scripts/gate_models.py",
    "type": "file",
-   "loc": 1360,
+   "loc": 1395,
    "in_kg": true,
-   "symbols": 92
+   "symbols": 94
   },
   {
    "id": "scripts/gate_pillars.py",
@@ -11527,7 +11569,7 @@
   {
    "id": "scripts/gate_records.py",
    "type": "file",
-   "loc": 633,
+   "loc": 645,
    "in_kg": true,
    "symbols": 31
   },
@@ -11548,9 +11590,9 @@
   {
    "id": "scripts/gate_sweep.py",
    "type": "file",
-   "loc": 184,
+   "loc": 255,
    "in_kg": true,
-   "symbols": 7
+   "symbols": 11
   },
   {
    "id": "scripts/gate_tracing.py",
@@ -11597,7 +11639,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2265,
+   "loc": 2470,
    "in_kg": true,
    "symbols": 2
   },
@@ -11924,6 +11966,13 @@
    "symbols": 26
   },
   {
+   "id": "scripts/test/test_ci_tree.py",
+   "type": "test",
+   "loc": 551,
+   "in_kg": true,
+   "symbols": 40
+  },
+  {
    "id": "scripts/test/test_circuit_breaker.py",
    "type": "test",
    "loc": 254,
@@ -11950,6 +11999,13 @@
    "loc": 100,
    "in_kg": true,
    "symbols": 7
+  },
+  {
+   "id": "scripts/test/test_collection.py",
+   "type": "test",
+   "loc": 96,
+   "in_kg": true,
+   "symbols": 5
   },
   {
    "id": "scripts/test/test_compliance_checks.py",
@@ -12185,7 +12241,7 @@
   {
    "id": "scripts/test/test_gate_pillars.py",
    "type": "test",
-   "loc": 718,
+   "loc": 720,
    "in_kg": true,
    "symbols": 56
   },
@@ -12276,9 +12332,9 @@
   {
    "id": "scripts/test/test_invariants_section.py",
    "type": "test",
-   "loc": 573,
+   "loc": 666,
    "in_kg": true,
-   "symbols": 37
+   "symbols": 43
   },
   {
    "id": "scripts/test/test_judge_model_resolution.py",
@@ -12430,7 +12486,7 @@
   {
    "id": "scripts/test/test_process_gate.py",
    "type": "test",
-   "loc": 1365,
+   "loc": 1374,
    "in_kg": true,
    "symbols": 101
   },
@@ -15060,6 +15116,36 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/ci_tree.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/gate_config.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/gate_history.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/gate_sweep.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/map_codebase.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_circuit_breaker.py",
    "to": "scripts/circuit_breaker.py",
    "type": "exercises",
@@ -15662,6 +15748,12 @@
   {
    "from": "scripts/test/test_invariants_section.py",
    "to": "agentsmith/machine/governance.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/ci_tree.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -21882,6 +21974,42 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/collection_check.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/gate_history.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/gate_kg.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/map_codebase.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/verify_system.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/circuit_breaker.py",
    "to": "scripts/_shared.py",
    "type": "imports",
@@ -21890,6 +22018,12 @@
   {
    "from": "scripts/circuit_breaker.py",
    "to": "scripts/notifier.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/collection_check.py",
+   "to": "scripts/ci_tree.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -22046,6 +22180,12 @@
   {
    "from": "scripts/gate_change.py",
    "to": "scripts/_shared.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_change.py",
+   "to": "scripts/ci_tree.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -22219,6 +22359,12 @@
   },
   {
    "from": "scripts/gate_sweep.py",
+   "to": "scripts/ci_tree.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_sweep.py",
    "to": "scripts/gate_artifacts.py",
    "type": "imports",
    "kind": "derived"
@@ -22232,6 +22378,12 @@
   {
    "from": "scripts/gate_sweep.py",
    "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/gate_sweep.py",
+   "to": "scripts/gate_history.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -23382,6 +23534,48 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/ci_tree.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/gate_config.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/gate_history.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/gate_sweep.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/map_codebase.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/test/test_gate_sweep.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/test/test_process_gate.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_circuit_breaker.py",
    "to": "scripts/circuit_breaker.py",
    "type": "imports",
@@ -24092,6 +24286,12 @@
   {
    "from": "scripts/test/test_invariants_section.py",
    "to": "agentsmith/machine/governance.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_invariants_section.py",
+   "to": "scripts/ci_tree.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -25220,6 +25420,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/ci_tree.py",
+   "to": "scripts/trace_graph.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/compliance_port.py",
    "to": "scripts/security_port.py",
    "type": "runs",
@@ -25557,7 +25763,19 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/ci_tree.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "scripts/circuit_breaker.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/collection_check.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -25618,6 +25836,12 @@
   {
    "from": "scripts/mutation_catalogue.py",
    "to": "scripts/gate_steps.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/gate_sweep.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -25707,6 +25931,12 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_ci_tree.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_circuit_breaker.py",
    "type": "runs",
    "kind": "derived"
@@ -25786,6 +26016,12 @@
   {
    "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_installer_templates.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_invariants_section.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -26026,6 +26262,18 @@
   {
    "from": "scripts/test/test_bare_except_tree.py",
    "to": "scripts/process_gate.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/test/conftest.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_ci_tree.py",
+   "to": "scripts/trace_graph.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -26307,6 +26555,18 @@
   },
   {
    "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/ci_tree.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/collection_check.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
    "to": "scripts/gate_artifacts.py",
    "type": "runs",
    "kind": "derived"
@@ -26403,7 +26663,19 @@
   },
   {
    "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/map_codebase.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
    "to": "scripts/send_dev_record.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_process_gate.py",
+   "to": "scripts/verify_system.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -26626,17 +26898,17 @@
  ],
  "summary": {
   "counts": {
-   "file": 323,
-   "test": 247,
+   "file": 325,
+   "test": 249,
    "requirement": 65,
    "design": 172,
    "review": 182
   },
   "edges": {
-   "imports:derived": 1426,
-   "runs:derived": 275,
+   "imports:derived": 1444,
+   "runs:derived": 287,
    "evidence:declared": 49,
-   "exercises:derived": 533,
+   "exercises:derived": 539,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -27246,12 +27518,8 @@
     "scripts/test/test_gha_expression_oracle.py",
     "scripts/test/gha_oracle/**",
     "scripts/test/test_range_verdict.py",
-    "scripts/ci_tree.py",
-    "scripts/test/test_ci_tree.py",
-    "scripts/test/test_collection.py",
     "scripts/test/test_mutation_check_lists.py",
-    "scripts/test/test_claims.py",
-    "scripts/collection_check.py"
+    "scripts/test/test_claims.py"
    ],
    ".agent-rfc/designs/launch-small-fixes.md": [
     "templates/shell/ai-compat.sh"
@@ -27470,12 +27738,12 @@
    "portal/lib/tokenRoutes.ts",
    "portal/lib/useDarkMode.ts",
    "scripts/check_bare_except.py",
+   "scripts/collection_check.py",
    "scripts/delivery_evidence.py",
    "scripts/delivery_model.py",
    "scripts/gate_artifacts.py",
    "scripts/gate_change.py",
    "scripts/gate_ci.py",
-   "scripts/gate_sweep.py",
    "scripts/generate-ide-config.py",
    "scripts/local_agent_stack.py",
    "scripts/mutation_catalogue.py",

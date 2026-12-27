@@ -571,3 +571,96 @@ def test_a_seven_group_signoff_on_the_commit_routes(tmp_path, monkeypatch, mode)
     judged = _ci(repo, base)
     assert (judged.returncode != 0) is (mode == "enforce"), judged.stdout
     assert ("no line for Group 11" in judged.stdout) is (mode != "off"), judged.stdout
+
+
+# ── A1: `Ran on:` names the commit's own tree ────────────────────────────────
+
+DIGEST = "0123456789ab" + "c" * 52
+NONE_SECTION = "none — the change states no property a test could check\n"
+
+
+def _ran_on_errors(ran_on: str = RAN_ON, oracle: str = f"`{ORACLE_ID}`", **kwargs: object) -> list[str]:
+    text = _review(_gated_lines(oracle=oracle, ran_on=ran_on))
+    return [e for e in gr.check_review(text, REGISTRY, read=read, invariants="enforce", **kwargs)
+            if "Ran on" in e or "Oracle" in e]
+
+
+def test_ran_on_names_the_commits_tree_where_verified_tree_is_on():
+    assert _ran_on_errors(digest=DIGEST, strict=True, no_invariants=False) == []
+    wrong = _ran_on_errors(digest="f" * 64, strict=True, no_invariants=False)
+    assert len(wrong) == 1 and "names tree 0123456789ab, but this commit's gated files are ffffffffffff" in wrong[0]
+    assert _ran_on_errors(digest="f" * 64, strict=False) == [], "before A1 a commit is judged by the rule of its day"
+    assert _ran_on_errors(digest=None, strict=True, no_invariants=False) == [], "no digest: the parse only"
+    assert _ran_on_errors("ci-tree 0123456789ab full all exit 1", digest=DIGEST, strict=True) != []
+
+
+@pytest.mark.parametrize("field", ["Ran on", "Oracle"])
+def test_na_is_accepted_only_where_the_design_states_none(field):
+    na = "n/a — nothing to run"
+    lines = {"ran_on": na} if field == "Ran on" else {"oracle": na}
+    refused = _ran_on_errors(**lines, digest=DIGEST, strict=True, no_invariants=False)
+    assert len(refused) == 1 and f"'{field}: n/a' is accepted only where" in refused[0]
+    assert _ran_on_errors(**lines, digest=DIGEST, strict=True, no_invariants=True) == []
+    assert _ran_on_errors(**lines, digest=DIGEST, strict=False, no_invariants=False) == [], "B2 to A7"
+    assert _ran_on_errors(**lines, digest=DIGEST, strict=True, no_invariants=None) == [], "design not known"
+
+
+def test_a_design_states_none_only_with_the_none_line_alone():
+    assert gm.states_no_invariant(NONE_SECTION)
+    assert not gm.states_no_invariant(SECTION)
+    assert not gm.states_no_invariant(SECTION + NONE_SECTION)
+    assert not gm.states_no_invariant(None)
+
+
+@needs_git
+def test_each_commit_route_compares_ran_on_with_its_own_tree(tmp_path, monkeypatch):
+    """The hook compares with the index, `ci` with each commit: a line quoting another tree is
+    refused by both, and the line `ci_tree.py` printed for this one passes both."""
+    import ci_tree
+
+    config = {**FIXTURE_CONFIG, "invariants": "enforce", "verified_tree": {"mode": "enforce", "command": "true"}}
+    repo = _make_repo(tmp_path, "repo-ran-on", {
+        **GATE_FILES, **AGENTSMITH_MARKERS, "docs/review-levers.md": REPO / "docs/review-levers.md",
+        gc.CONFIG: json.dumps(config, indent=2) + "\n", **HOOK_FILES,
+    }, monkeypatch)
+    base = _git(repo, "rev-parse", "HEAD").stdout.strip()
+    _write(repo, DESIGN_PATH, GOOD_DESIGN)
+    _write(repo, "scripts/tool.py", "print(1)\n")
+    _write(repo, "CHANGELOG.md", "# Changelog\n\n- the tool\n")
+    oracle = "`scripts/process_gate.py::main`"
+    _write(repo, ".agent-rfc/reviews/change.md", _review(_gated_lines(oracle=oracle)))
+    hooked = _commit(repo, MESSAGE)
+    assert hooked.returncode != 0 and "names tree 0123456789ab" in hooked.stdout + hooked.stderr
+    _git(repo, "commit", "-qm", MESSAGE, "--no-verify")
+    bypass = _git(repo, "rev-parse", "HEAD").stdout.strip()
+    assert "names tree 0123456789ab" in _ci(repo, base).stdout
+
+    _write(repo, "scripts/tool.py", "print(2)\n")
+    _write(repo, "CHANGELOG.md", "# Changelog\n\n- the tool, twice\n")
+    _git(repo, "add", "-A")
+    digest = ci_tree.gated_digest(repo, gc.Config(config).is_gated)
+    _write(repo, ".agent-rfc/reviews/change.md",
+           _review(_gated_lines(oracle=oracle, ran_on=f"ci-tree {digest[:12]} collect 0 exit 0")))
+    hooked = _commit(repo, f"{MESSAGE.rstrip()}\nRepairs: {bypass[:10]}\n")
+    assert hooked.returncode == 0, hooked.stdout + hooked.stderr
+    head = _git(repo, "rev-parse", "HEAD^").stdout.strip()
+    judged = _ci(repo, head)
+    assert judged.returncode == 0, judged.stdout
+
+
+@needs_git
+def test_a_commit_without_verified_tree_keeps_the_rule_of_its_day(tmp_path, monkeypatch):
+    """B2 to A7 wrote `Ran on: n/a` under designs that state invariants; their configs carry no
+    `verified_tree`, so the hook (and any later sweep) judges them as it did then."""
+    config = {**FIXTURE_CONFIG, "invariants": "enforce"}
+    repo = _make_repo(tmp_path, "repo-before-a1", {
+        **GATE_FILES, **AGENTSMITH_MARKERS, "docs/review-levers.md": REPO / "docs/review-levers.md",
+        gc.CONFIG: json.dumps(config, indent=2) + "\n", **HOOK_FILES,
+    }, monkeypatch)
+    _write(repo, DESIGN_PATH, GOOD_DESIGN)
+    _write(repo, "scripts/tool.py", "print(1)\n")
+    _write(repo, "CHANGELOG.md", "# Changelog\n\n- the tool\n")
+    _write(repo, ".agent-rfc/reviews/change.md",
+           _review(_gated_lines(oracle="`scripts/process_gate.py::main`", ran_on="n/a — ci_tree.py arrives in A1")))
+    hooked = _commit(repo, MESSAGE)
+    assert hooked.returncode == 0, hooked.stdout + hooked.stderr

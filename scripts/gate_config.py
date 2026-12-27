@@ -124,6 +124,7 @@ class Config:
     def __init__(self, data: dict) -> None:
         self.gated: List[str] = list(data.get("gated") or [])
         self.not_gated: List[str] = list(data.get("not_gated") or [])
+        self.extends_data = data.get("extends")
         self.levers_doc: str = _document(data, "levers_doc", "docs/review-levers.md")
         self.design_checklist: str = _document(data, "design_checklist", "docs/design-review-checklist.md")
         changelog = data.get("changelog") or {}
@@ -159,13 +160,23 @@ class Config:
         # .agent-rfc/designs/invariants-not-instances.md B2). Read at the
         # commit, so history is judged by the rule of its day; absent is "off".
         self.invariants_mode: str = str(data.get("invariants") or "off")
+        # Whether a push needs a passing `ci_tree.py` run of the configured command on the gated
+        # files it pushes (invariant 4, A1): {"mode": off|report|enforce, "command": "<text>"}.
+        # Absent is "off". The command defaults to `extends.test_command`; the one after that
+        # default is the effective command, which a stamp must have run.
+        verified = data.get("verified_tree")
+        self.verified_tree_raw = verified
+        verified = verified if isinstance(verified, dict) else {}
+        self.verified_tree_mode: str = str(verified.get("mode") or "off")
+        extends = self.extends_data if isinstance(self.extends_data, dict) else {}
+        command = verified.get("command") or extends.get("test_command")
+        self.verified_tree_command: Optional[str] = str(command) if command else None
         # The commit checks the machine-wide hooks made (gate_guardrails.py):
         # "on" unless a repo says otherwise, as the hooks were wherever they ran.
         self.guardrails_mode: str = str(data.get("commit_guardrails") or "on")
         self.pillars_declared: bool = "pillars" in data
         self.pillar_policy, self.pillar_problems = gp.parse_policy(data.get("pillars"))
         self.compliance = data.get("compliance")
-        self.extends_data = data.get("extends")
 
     def problems(self) -> List[str]:
         errors = []
@@ -182,6 +193,10 @@ class Config:
         if self.invariants_mode not in MODES:
             # Fail closed: a mistyped mode would otherwise read as "off".
             errors.append(f"{CONFIG} 'invariants' is {self.invariants_mode!r}, not one of {', '.join(MODES)}")
+        if self.kg_mode not in MODES:
+            # Same reason: `"on"` read as a mode nothing names, which checked nothing.
+            errors.append(f"{CONFIG} 'knowledge_graph' is {self.kg_mode!r}, not one of {', '.join(MODES)}")
+        errors.extend(f"{CONFIG} {problem}" for problem in self._verified_tree_problems())
         if self.changelog_file and not self.changelog_paths:
             errors.append(f"{CONFIG} names a changelog file but no paths that require it")
         errors.extend(f"{CONFIG} {problem}" for problem in self.pillar_problems)
@@ -192,6 +207,21 @@ class Config:
             except gm.ValidationError as exc:
                 errors.append(f"{CONFIG} 'extends' is invalid: {exc.errors()[0]['loc']} {exc.errors()[0]['msg']}")
         return errors
+
+    def _verified_tree_problems(self) -> List[str]:
+        raw = self.verified_tree_raw
+        if raw is None:
+            return []
+        if not isinstance(raw, dict):
+            return [f"'verified_tree' must be an object with 'mode' and 'command', not {type(raw).__name__}"]
+        problems = [f"'{key}' is not a 'verified_tree' key" for key in sorted(raw) if key not in ("mode", "command")]
+        if self.verified_tree_mode not in MODES:
+            problems.append(f"'verified_tree' mode is {self.verified_tree_mode!r}, not one of {', '.join(MODES)}")
+        if "command" in raw and not (isinstance(raw["command"], str) and raw["command"].strip()):
+            problems.append("'verified_tree' command must be the command text")
+        if self.verified_tree_mode != "off" and not self.verified_tree_command:
+            problems.append("'verified_tree' is on but names no command, and 'extends' gives no test_command")
+        return problems
 
     def load_registry(self, read: Reader) -> Tuple[Optional["gm.Registry"], List[str]]:
         """-> (registry merged with `extends`, problems). A missing or invalid

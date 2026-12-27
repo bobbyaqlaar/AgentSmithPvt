@@ -1066,7 +1066,7 @@ Gates run: full `pytest` on a one-commit, tagless export of the staged tree (Pyt
 
 Levers reviewed: `rebuild-dont-add`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `grep-for-siblings`, `docs-match-behaviour`, `ambiguous-signals`, `test-that-cannot-fail`
 
-KG query: kg:a5e7078af871
+This sign-off's scope hash (A7): `kg:a5e7078af871` — prose since A1's commit, whose sign-off follows.
 
 ## Pass 60 — findings: 0
 
@@ -1079,3 +1079,166 @@ HEAD` from the branch. No one `KG query:` line can satisfy both, since the two g
 This commit carries `Repairs: 91e71b2cbe`, touches only this record (no gated path; the trace graph is unchanged),
 and changes no code, test, fixture or verdict. The main checkout's sweep stops refusing
 once it reads this repair; bringing that checkout up to date with `main` ends the disagreement for good.
+
+## Pass 61 — findings: 7
+
+A1 (invariant 4, the design's commit 1), built on `8aec649` after #174 merged. Levers: `independent-oracle`,
+`generated-not-reported`, `each-entry-mutated`, `collected-and-counted`, `judge-the-ends`, `gate-integrity`,
+`test-that-cannot-fail`, `ambiguous-signals`, `grep-for-siblings`, `docs-match-behaviour`, `untrusted-input-is-hostile`.
+
+What was built: `scripts/ci_tree.py` (`export`, `gated_digest`, `untracked_tests`, `is_pytest_command`, the `-n` check,
+`run_kind` and the last line, the stamp, `--print-selection` with `select_tests`, `readers`, `FULL_SUITE_TRIGGERS`,
+`graphs_current`); `scripts/collection_check.py` (Python and TypeScript); `gate_history.record_ci_tree`/`last_ci_tree`;
+`gate_config`'s `verified_tree` key and a config problem for an unknown `knowledge_graph`; `gate_sweep`'s
+`graphs_current_problem`, `tree_verified_problem` and `push_verdict` on `cmd_sweep` (not `--report`) and
+`gate_ci.cmd_push_decision`; the `Ran on:` digest comparison and the `n/a` rule (`gm.check_gated_signoff`, with
+`digest` from `commit_verdict` and `check_commits`); AgentSmith's `verified_tree` in `enforce` with
+`python3 -m pytest -q -n auto`; `-n auto` in CI's `python-behaviour` job; the portal's exit rule; three packages in the
+lock. The design places `tree_verified_problem` in `process_gate.py`; since the split the push routes live in
+`gate_sweep.py` and `gate_ci.py`, which are added to the design's scope with the two requirements files.
+
+1. **A file pytest skips whole was reported as not collected** (`ambiguous-signals`): the first run on this tree named
+   `agentsmith/test/test_pg_budget_live.py`'s two tests, which `pytest.skip(..., allow_module_level=True)` hides
+   when there is no database. Such a file is read from pytest's `-rs` summary and named in a note; CI's job, which
+   has the database, runs it. Same reading in `test_collection.py`.
+2. **A test in a file pytest does not match was invisible to both readers** (`collected-and-counted`): both scanned
+   only files named `test_*.py`, so renaming one hid its tests from the check too. Both now read every module under
+   `testpaths` (conftest aside). Hand mutant: `git mv` of a test file to `kg_drift_gate_checks.py`, caught.
+3. **`ci_tree.py`'s notes printed after the command's output** (`ambiguous-signals`): stdout was not flushed before
+   the command ran. Flushed.
+4. **`ci_tree.py` raised a traceback outside a git repository** (`untrusted-input-is-hostile`): now "not inside a
+   git repository", exit 2.
+5. **The gate fixture took AgentSmith's new `verified_tree`** (`test-that-cannot-fail`, reversed: every fixture push
+   would have needed a full-suite stamp): `FIXTURE_CONFIG` drops it, as it turns off the other modes, and
+   `GATE_FILES` gains the four modules the push rules import.
+6. **A catalogue anchor moved with this change** (`each-entry-mutated`): `cmd_push_decision`'s `decision=` line now
+   reads the push rules too; the `gate_contract_v3` mutant is re-anchored to remove the sweep's half of it.
+7. **The design's Dependencies said "No Python package is added"** (`docs-match-behaviour`): the owner's decision 4
+   (2026-11-26) adds `pytest-xdist` and `pytest-timeout`. Dependencies now lists them and `execnet` (all MIT), and
+   `THIRD_PARTY_LICENSES.md` is regenerated (three lines).
+
+Decisions made here, inside the design's room:
+- **A1's `Ran on:` rules apply where the commit's config has `verified_tree` on.** The design introduces the digest
+  comparison and "n/a only where the section is none" in A1, and says B2 to A7 accept `n/a`, but not how history is
+  judged; a fresh clone's sweep re-checks local history with today's code, so B2, A6 and A7 would otherwise fail.
+  Gate configs are read at each commit, so tying the rules to the key A1 adds judges each commit by the rule of its
+  day. A tenant without `verified_tree` is unaffected.
+- **The copy is committed with no hook** (`-c core.hooksPath=/dev/null`) and both dates at the epoch: a machine-wide
+  hook that tags or pushes would otherwise give the one-commit tree history.
+- **`agentsmith gates repair` shows the push rules**: it runs the same sweep as `.githooks/pre-push` ("the list a
+  person reads is the list that is refusing their commit").
+- **A runner that cannot list its files is a note**, like a package with no runner (`outage-is-not-a-finding`).
+- `select_tests` diffs the index with `--cached` for `treeish` None (the design's command line compares the working
+  tree); the stamp's `ran` is the command as received.
+
+Incident: while wiring `digest` into `check_change`, a stray `"""` left `gate_change.py` unparsable; the pre-tool hook
+then refused every command and edit, including the fix. The owner approved one command in the Terminal panel that
+removed it (2026-12-27); nothing else was done outside the gate.
+
+Hand mutants, each killed: a `test(...)` appended below `apps.test.ts`'s `process.exit` (the portal's new test); a
+duplicated test name in `test_kg_drift_gate.py` and the file renamed (`test_every_test_function_is_collected`).
+
+## Pass 62 — findings: 3
+
+A second pass over A1, the same levers, with the catalogue's two new suites run (`ci_tree` 25, `ran_on` 6).
+
+1. **`--print-selection`'s full case listed the files changed since `HEAD`, not since the base `select_tests`
+   measured from** (`one-verdict`): the two halves of one answer read two different change sets. Both now use the
+   base (`HEAD` only when there is none).
+2. **The mutant "a changed test file is left out of the selection" survived** (`each-entry-mutated`): every test's
+   changed test file was already a node, so it was in the closure anyway. The case that needs the rule — a test file
+   added since the graph was built, named by a reader — is now `test_a_changed_test_file_the_graph_does_not_know_is_selected`.
+3. **The mutant "the rules apply to a commit from before verified_tree" survived** (`judge-the-ends`): no route test
+   had `invariants` on and `verified_tree` off. `test_a_commit_without_verified_tree_keeps_the_rule_of_its_day`
+   commits B2–A7's `Ran on: n/a` under a design that states invariants, through the hook.
+
+The other 29 catalogue mutants were caught.
+
+## Pass 63 — findings: 0
+
+Pass 62's three fixes checked: `print_selection` reads the change set from the base `select_tests` used; the two new
+tests pass, and the catalogue's `ci_tree` (25) and `ran_on` (6) suites, run again, catch all 31 mutations, both former
+survivors included. A last read of the push routes and the `Ran on:` wiring (`grep -n "check_review(\|check_change("
+scripts/*.py agentsmith/*.py`: `gate_change._check_review_trailer` passes `digest`, `strict` and `no_invariants`;
+`commit_verdict` and `check_commits` pass `digest`; `process_gate._review_staleness_problem`, the stop route, passes
+none, so it parses `Ran on:` and compares nothing) found nothing. After it, `ruff check .` asked for line wraps and for each `subprocess` call's `noqa` to carry its reason; only those lines changed.
+
+## Pass 64 — findings: 4
+
+The first full run in the one-commit tree (`ci_tree.py -- python3 -m pytest -q -n auto -p no:cacheprovider`:
+3802 passed, 23 skipped, 4 failed in 307 s, the last line `ci-tree 6efd15d57eb2 run all exit 1`) found what the
+targeted runs had not:
+
+1. **`run_kind` read the interpreter's `-m` as pytest's marker option** (`ambiguous-signals`): every
+   `python3 -m pytest` command, AgentSmith's configured one included, was labelled `run all`, not `full all`. pytest's
+   arguments are now read after `python -m pytest`; `test_the_last_line_names_the_run` covers both `-m`s.
+2. **The generated gates table in `docs/validation-checklist.md` still showed CI's pytest steps without `-n auto`**
+   (`docs-match-behaviour`, `test_the_checklist_holds_the_generated_table`): regenerated with
+   `generate-ide-config.py --gates`.
+3. **`docs/DESIGN.md`'s tree and script table did not name `ci_tree.py` or `collection_check.py`**
+   (`test_every_tracked_second_level_entry_is_in_the_tree`): both added.
+4. **`test_the_count_is_of_exemptions_taken_not_markers_written` asserted a repository-wide count of 1**
+   (`test-that-pins-a-defect`): the gate fixture now ships `verify_system.py`, whose two `not-a-secret:` lines are real
+   exemptions. The test measures what its own commit adds, which is what it is about.
+
+Not a finding: `test_kg_check_fails_a_stale_graph_and_passes_once_regenerated` failed because the run had no
+`AGENTSMITH_DIR`, so `tenant init` mapped the scaffold with the machine install, which predates A6 (`INV-A6`). The
+stamp is run again with `AGENTSMITH_DIR` naming the checkout.
+
+## Pass 65 — findings: 0
+
+Pass 64's four fixes checked, and the push stamp run as the design writes it, in AgentSmith's configured command
+(`AGENTSMITH_DIR=<checkout> python3 scripts/ci_tree.py -- python3 -m pytest -q -n auto`, Python 3.11 from
+`requirements.lock`): 3806 passed, 23 skipped, 0 failed in 294 s, last line `ci-tree 0566a67d3e4c full all exit 0`;
+the stamp in `<git dir>/agentsmith/ci-tree.json` names that digest, that command, kind `full`, exit 0 (done means 1).
+The collection check ran first: no test missing; notes for `test_pg_budget_live.py` (skipped whole without a
+database), the two scratch TypeScript apps (vitest cannot list without `node_modules`) and the portal (no runner it
+can ask). Done means 2, a push refused without the stamp, is `test_a_push_requires_a_passing_stamp_for_this_tree`
+against a bare remote with the real `.githooks/pre-push`; the refusal reads "❌ the test command has not passed on the
+tree being pushed — run `python3 scripts/ci_tree.py -- sh -c 'test -n "$PASS"'`". Nothing found.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one export (`ci_tree.export`) for the stamp and the graphs check; one digest (`gated_digest`) for the stamp, the push rule and `Ran on:`; one predicate for a pytest command.
+Group 2 · Quality / safety — [x] checked — a check that cannot answer says so (a runner that cannot list, a module skipped whole, git with no repository) and never reads as a pass.
+Group 3 · Architecture / hygiene — [x] checked — `ci_tree.py` is standard library at module level and imports the gate only inside `main`; the graphs check needs no networkx; three test-only packages, all MIT, hash-pinned.
+Group 4 · Process — [x] checked — the owner's decision 4 (2026-11-26): the full suite at push, in parallel; selection for per-commit feedback only; `verified_tree` in `enforce` for AgentSmith; B6's open question decided in Pass 61.
+Group 5 · Intuitive UI — [x] n/a — no screen; each refusal names the command to run.
+Group 6 · Signal integrity — [x] checked — the stamp is refused for another tree, another command, a failure or a collection-only run; `Ran on:` must name the commit's own tree where `verified_tree` is on.
+Group 7 · Auth & session integrity — [x] n/a — no session or credential.
+Group 8 · Security engineering — [x] checked — the copy is committed with no hook, so no machine-wide hook tags or pushes it; `npx --no-install`, never a registry fetch; the command runs as the caller gave it.
+Group 9 · Regulation & compliance — [x] n/a — no data, evidence or AI judgement change.
+Group 10 · Code optimisation — [x] checked — the full suite at push in parallel, 294 s here (measured 2026-12-27); the per-commit run is the selection or `--co`; the graphs check builds once per push.
+Group 11 · Invariants, not instances — [x] checked — `generated-not-reported` (five generated chains for the selection), `independent-oracle` (git's export; `ast` against pytest's collector; a breadth-first walk written in the test), `each-entry-mutated` (31 catalogue mutants), `collected-and-counted` (the rule itself), `claim-names-its-test`.
+Oracle: `scripts/test/test_ci_tree.py::test_a_push_requires_a_passing_stamp_for_this_tree`, `scripts/test/test_ci_tree.py::test_the_export_is_the_index_not_the_working_tree`, `scripts/test/test_ci_tree.py::test_the_export_has_one_commit_and_no_tags`, `scripts/test/test_ci_tree.py::test_the_selection_follows_dependents_to_any_depth`, `scripts/test/test_ci_tree.py::test_a_stale_graph_refuses_the_push`, `scripts/test/test_collection.py::test_every_test_function_is_collected`, `scripts/test/test_invariants_section.py::test_each_commit_route_compares_ran_on_with_its_own_tree`
+Ran on: ci-tree 7540aaf87092 full all exit 0
+
+Defect kind and siblings checked: a test that passes only where it was written (history, tags, an untracked file, a test pytest never collects; siblings: TypeScript files, a module skipped whole, a file renamed out of pytest's pattern); a claim of where a run happened that nothing checked (`Ran on:`; sibling: the push stamp); a derived file current only when someone remembers (the graphs at push; sibling: the trace graph).
+Tests added: `scripts/test/test_ci_tree.py` (27, 31 cases), `scripts/test/test_collection.py` (3), `scripts/test/test_invariants_section.py` (5 more, 6 cases), `portal/test/scripts.test.ts` (1); `test_gate_pillars.py` measures its commit's delta.
+Reproduced before fixing: yes — on `8aec649`, `test_pg_budget_live.py`'s tests are defined and never collected without a database, unreported; nothing read `Ran on:`'s digest; a push needed no run of any test.
+Mutation-checked: yes — the catalogue's `ci_tree` (25) and `ran_on` (6) suites, all caught (Pass 63); hand mutants in Pass 61; `scripts/mutation_check.py --allow-dirty --changed-since origin/main` (with `AGENTSMITH_DIR` the checkout): 320 mutations across all 41 suites, all caught — 303 in the run, and the 17 of `security_contract` and `trace_graph` once more after their baselines failed there (a test of `security_contract` while the machine slept; the trace graph before this record's last pass was rebuilt into it), both suites green on their own first
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json` rebuilt from nothing from the staged tree.
+Performance measured: the push stamp 294 s for the full suite with `-n auto` (2026-12-27, this machine); a graphs check per push of one export and one build.
+Security gates: `ruff check .` (0.15.20) and `mypy` (1.14.1, `requirements-lint.txt`, Python 3.11 with `requirements.lock`) on the staged tree.
+Compliance evidence: n/a.
+Manual-only levers: none.
+Gates run: the push stamp above (the full suite in the one-commit tree); `ruff check .`; `mypy`; `mutation_check.py --changed-since origin/main`; `trace_graph.py --check`; `verify_system.py --check-kg`; the commit hook; `process_gate.py ci --base origin/main --head HEAD` after it.
+
+Levers reviewed: `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `collected-and-counted`, `judge-the-ends`, `gate-integrity`, `test-that-cannot-fail`, `ambiguous-signals`, `grep-for-siblings`, `docs-match-behaviour`, `untrusted-input-is-hostile`, `one-verdict`, `test-that-pins-a-defect`
+
+KG query: kg:0cad542b8e63
+
+## Pass 66 — findings: 1
+
+The commit hook's cross-reference rule refused the first attempt to commit: the comment added to `requirements.txt`
+pointed at "A1" in the design, a row of its commit table, not a name the document defines. It now names the heading,
+"Invariant 4 — Verify where it will run". `requirements.txt` is gated, so the push stamp and `Ran on:` are run again on
+the new tree (Pass 67); `uv pip compile` gives the same lock.
+
+## Pass 67 — findings: 0
+
+Pass 66's fix checked: no new line points at a name the design does not define. The push stamp run again on the tree
+being committed, as configured (`python3 -m pytest -q -n auto`, `AGENTSMITH_DIR` the checkout), after both graphs were
+rebuilt from the index: 3806 passed, 23 skipped, 0 failed in 665 s, last line `ci-tree 7540aaf87092 full all exit 0`,
+which the sign-off's `Ran on:` now quotes (an earlier run on this same tree, before the graphs were rebuilt, failed only
+`test_the_committed_graph_is_what_the_tree_builds`). Nothing found.

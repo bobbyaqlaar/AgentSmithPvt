@@ -1336,9 +1336,37 @@ def _oracle_problems(value: str, read) -> list[str]:
     ]
 
 
-def check_gated_signoff(text: str, registry: Registry, read) -> list[str]:
+def states_no_invariant(section: str | None) -> bool:
+    """Does a design's '## Invariants' section say `none — <why>` and nothing else?"""
+    if section is None:
+        return False
+    lines = [line.rstrip() for line in section.splitlines()]
+    return any(_NO_INVARIANTS.match(line) for line in lines) and not any(_INVARIANT.match(line) for line in lines)
+
+
+def _ran_on_problems(value: str, digest: str | None) -> list[str]:
+    """`Ran on:` names the tree it ran on; where the commit's gated files are known, it must be
+    theirs (A1). The line proves which tree is claimed, not that anything ran: CI's run proves that."""
+    if not _RAN_ON.match(value) or digest is None:
+        return []
+    claimed = value.split()[1]
+    if claimed != digest[:12]:
+        return [f"sign-off 'Ran on:' names tree {claimed}, but this commit's gated files are {digest[:12]} — "
+                "run `python3 scripts/ci_tree.py --no-stamp -- <command>` on this commit's staged tree and quote "
+                "its last line"]
+    return []
+
+
+def check_gated_signoff(text: str, registry: Registry, read, digest: str | None = None,
+                        strict: bool = False, no_invariants: bool | None = None) -> list[str]:
     """Groups 8–11, `Oracle:` and `Ran on:`, read from the last sign-off —
-    asked only where the repository's `invariants` mode is on."""
+    asked only where the repository's `invariants` mode is on.
+
+    `strict` — the commit's config has `verified_tree` on (A1): `Ran on:` must name `digest` (when
+    known; None skips the comparison, never the parse), and `n/a — <why>` on either line is
+    accepted only where the design's section is `none — <why>` (`no_invariants`; None when the
+    design is not known). A commit from before A1 carries no `verified_tree`, and keeps the rule
+    of its day."""
     section = _last_signoff_section(text)
     if section is None:
         return []  # check_signoff already says the record has no sign-off
@@ -1352,9 +1380,16 @@ def check_gated_signoff(text: str, registry: Registry, read) -> list[str]:
             value = _field(section, field)
             if value is None:
                 errors.append(f"sign-off has no '{field}:' line (Group {number} · {group})")
+                continue
+            if strict and no_invariants is False and _NOT_APPLICABLE.match(value):
+                errors.append(f"sign-off '{field}: n/a' is accepted only where the design's '## Invariants' is "
+                              f"`none — <why>`; this design states invariants, so the line must name "
+                              + ("their tests" if field == "Oracle" else "the ci_tree run"))
             elif field == "Oracle":
                 errors.extend(_oracle_problems(value, read))
             elif not (_RAN_ON.match(value) or _NOT_APPLICABLE.match(value)):
                 errors.append(f"sign-off 'Ran on:' must be 'ci-tree <12 hex> full|run|collect <n or all> exit 0' "
                               f"or 'n/a — <why>', got {value!r}")
+            elif strict:
+                errors.extend(_ran_on_problems(value, digest))
     return errors

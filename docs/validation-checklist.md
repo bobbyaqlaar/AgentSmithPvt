@@ -175,8 +175,8 @@ CI stays the authority.
 | A tenant on the last release upgrades to this commit | `.github/workflows/self-test.yml` · Python scripts/runtime/examples | `bash scripts/check_tenant_upgrade.sh` | yes |
 | Delivery evidence pack script | `.github/workflows/self-test.yml` · Python scripts/runtime/examples | `python3 scripts/delivery_evidence.py` | yes |
 | Unit tests — delivery model + fairness + input guardrail | `.github/workflows/self-test.yml` · Python scripts/runtime/examples | (script) | yes |
-| pytest (agentsmith/test/) | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `pytest agentsmith/test/ -v` | needs services |
-| pytest (scripts/test/ — shadow eval sampling) | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `pytest scripts/test/ -v` | needs services |
+| pytest (agentsmith/test/) | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `pytest agentsmith/test/ -v -n auto` | needs services |
+| pytest (scripts/test/ — shadow eval sampling) | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `pytest scripts/test/ -v -n auto` | needs services |
 | verify_system.py --check-idempotency | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `python3 scripts/verify_system.py --check-idempotency` | needs services |
 | verify_system.py --check-dlq | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `python3 scripts/verify_system.py --check-dlq` | needs services |
 | AgentSmith's own evidence for its provider obligations | `.github/workflows/self-test.yml` · Python runtime behaviour tests (Postgres-backed) | `python3 scripts/compliance_port.py provider-evidence --out provider-evidence.json` | needs services |
@@ -278,9 +278,17 @@ run`. A record holds one `## Sign-off` per batch of passes: Groups 8–11,
 newest `KG query:` from the last one or a pass written below it, everything
 else from the first. Each `Oracle:` id must name a test
 the commit carries — a `.py` file that defines it, or another file that holds
-its title in quotes. `Ran on:` is the last line `scripts/ci_tree.py` prints;
-until that script exists, write `n/a — <why>`. Where the mode is off, the
-reviewer checks Groups 8–11 and records the result here.
+its title in quotes. `Ran on:` is the last line `scripts/ci_tree.py` prints for
+a run on this commit's own staged tree — the per-commit feedback run is enough:
+
+    sel="$(python3 scripts/ci_tree.py --print-selection)" && python3 scripts/ci_tree.py --no-stamp -- python3 -m pytest -q ${sel:---co}
+
+Where the repository's `verified_tree` is on, the gate recomputes the 12 hex
+from the commit's gated files and requires them to match, and `n/a — <why>` on
+`Oracle:` or `Ran on:` is accepted only where the design's `## Invariants` is
+`none — <why>`. Before `verified_tree` (and for a commit made before it), write
+`n/a — <why>` when there is no run to quote. Where the `invariants` mode is off,
+the reviewer checks Groups 8–11 and records the result here.
 
 A gap declared here and never revisited is `backlog-discipline`'s job to
 catch, not this document's — file it, with the trigger that would bring

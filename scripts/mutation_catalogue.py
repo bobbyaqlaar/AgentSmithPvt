@@ -1809,8 +1809,8 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "a push carrying a commit that skipped the gate is allowed",
                 "scripts/gate_ci.py",
-                'decision="deny" if code else "allow",',
-                'decision="allow",',
+                'decision="deny" if code or push_code else "allow",',
+                'decision="deny" if push_code else "allow",',
             ),
             Mutation(
                 "the provider answers with a tenant's vendored copy of the gate",
@@ -2115,6 +2115,211 @@ CATALOGUE: tuple[Suite, ...] = (
                 "scripts/trace_graph.py",
                 '''                if e.get("edge_type") == "RUNS":''',
                 "                if False:",
+            ),
+        ),
+    ),
+    # .agent-rfc/designs/invariants-not-instances.md, invariant 4 (A1): the tree being pushed, the
+    # stamp, the per-commit selection, the graphs before a push, and every test collected.
+    Suite(
+        name="ci_tree",
+        tests=("scripts/test/test_ci_tree.py",),
+        mutations=(
+            Mutation(
+                "the export copies the working tree, not the index",
+                "scripts/ci_tree.py",
+                '        _git(root, "checkout-index", "--all", f"--prefix={prefix}")\n    else:',
+                "        shutil.copytree(root, target, dirs_exist_ok=True, ignore=shutil.ignore_patterns(\".git\"))\n"
+                "    else:",
+            ),
+            Mutation(
+                "an untracked test file goes unnoticed",
+                "scripts/ci_tree.py",
+                '    return sorted(p for p in listed.split("\\0") if p and _named(p, TEST_NAMES))',
+                "    return []",
+            ),
+            Mutation(
+                "the digest is over every file, not the gated ones",
+                "scripts/ci_tree.py",
+                '    text = "\\n".join(line for path, line in sorted(lines) if is_gated(path))',
+                '    text = "\\n".join(line for path, line in sorted(lines))',
+            ),
+            Mutation(
+                "a stamp for another tree satisfies the push",
+                "scripts/gate_sweep.py",
+                '    if (stamp.get("digest") == digest and stamp.get("exit") == 0 and same_command',
+                '    if (stamp.get("exit") == 0 and same_command',
+            ),
+            Mutation(
+                "a failing stamp satisfies the push",
+                "scripts/gate_sweep.py",
+                '    if (stamp.get("digest") == digest and stamp.get("exit") == 0 and same_command',
+                '    if (stamp.get("digest") == digest and same_command',
+            ),
+            Mutation(
+                "a stamp of another command satisfies the push",
+                "scripts/gate_sweep.py",
+                '    if (stamp.get("digest") == digest and stamp.get("exit") == 0 and same_command',
+                '    if (stamp.get("digest") == digest and stamp.get("exit") == 0',
+            ),
+            Mutation(
+                "a collection-only stamp satisfies the push",
+                "scripts/gate_sweep.py",
+                '            and kind in ("full", "run")):',
+                "            and True):",
+            ),
+            Mutation(
+                "the push hook no longer asks the push rules",
+                "scripts/gate_sweep.py",
+                "        push_code, push_lines = push_verdict(root)\n        report = [*report, *push_lines]",
+                "        push_code, push_lines = 0, []\n        report = [*report, *push_lines]",
+            ),
+            Mutation(
+                "contract 3's push decision no longer asks the push rules",
+                "scripts/gate_ci.py",
+                "    push_code, push_lines = gsw.push_verdict(root)",
+                "    push_code, push_lines = 0, []",
+            ),
+            Mutation(
+                "the graphs check is asked only where verified_tree is on",
+                "scripts/gate_sweep.py",
+                '    if config.kg_mode == "off":\n        return None\n    import ci_tree\n\n    problem',
+                '    if config.verified_tree_mode == "off":\n        return None\n    import ci_tree\n\n    problem',
+            ),
+            Mutation(
+                "the graphs check runs with knowledge_graph off",
+                "scripts/gate_sweep.py",
+                '    if config.kg_mode == "off":\n        return None\n    import ci_tree\n\n    problem',
+                "    import ci_tree\n\n    problem",
+            ),
+            Mutation(
+                "the knowledge graph is built from the working tree, not the export",
+                "scripts/ci_tree.py",
+                "            built = tracked_only(map_codebase.build_graph(tree), tracked)",
+                "            built = tracked_only(map_codebase.build_graph(root), tracked)",
+            ),
+            Mutation(
+                "the selection follows one hop only",
+                "scripts/ci_tree.py",
+                "                seen.add(dependent)\n                queue.append(dependent)",
+                "                seen.add(dependent)",
+            ),
+            Mutation(
+                "a changed test file is left out of the selection",
+                "scripts/ci_tree.py",
+                "    tests = sorted(p for p in seen | set(changed) if p in present and _is_pytest_file(p, testpaths))",
+                "    tests = sorted(p for p in seen if p in present and _is_pytest_file(p, testpaths))",
+            ),
+            Mutation(
+                "conftest.py no longer selects the full suite",
+                "scripts/ci_tree.py",
+                'FULL_SUITE_TRIGGERS = ("conftest.py", "pytest.ini",',
+                'FULL_SUITE_TRIGGERS = ("pytest.ini",',
+            ),
+            Mutation(
+                "a deleted file is not a reason for the full suite",
+                "scripts/ci_tree.py",
+                "        if path not in present:\n            return Selection",
+                "        if False:\n            return Selection",
+            ),
+            Mutation(
+                "a stale graph is not a reason for the full suite",
+                "scripts/ci_tree.py",
+                "    if graphs_problem is not None:",
+                "    if False:",
+            ),
+            Mutation(
+                "a path the graph does not know has no readers",
+                "scripts/ci_tree.py",
+                "    return sorted({p[len(prefix):] if prefix and p.startswith(prefix) else p for p in "
+                'out.split("\\0") if p} - {path})',
+                "    return []",
+            ),
+            Mutation(
+                "a TypeScript test is printed as a pytest file",
+                "scripts/ci_tree.py",
+                "    if not _named(path, PYTEST_NAMES):\n        return False",
+                "    if False:\n        return False",
+            ),
+            Mutation(
+                "`-n` is not checked against the interpreter",
+                "scripts/ci_tree.py",
+                "    if is_pytest_command(command) and parallel(command):",
+                "    if False:",
+            ),
+            Mutation(
+                "`--numprocesses=2` is not recognised as `-n`",
+                "scripts/ci_tree.py",
+                '               or word.startswith("--numprocesses=") for word in argv[1:])',
+                "               for word in argv[1:])",
+            ),
+            Mutation(
+                "TypeScript collection is not checked",
+                "scripts/collection_check.py",
+                '    if any(posixpath.basename(p) == "package.json" for p in _tracked(tree)):',
+                "    if False:",
+            ),
+            Mutation(
+                "an unknown TypeScript runner passes in silence",
+                "scripts/collection_check.py",
+                "        if runner is None:\n            notes.append(",
+                "        if runner is None:\n            continue\n            notes.append(",
+            ),
+            Mutation(
+                "a test name defined twice goes unnoticed",
+                "scripts/collection_check.py",
+                "                if node.name in seen:",
+                "                if False:",
+            ),
+            Mutation(
+                "a test pytest does not collect goes unnoticed",
+                "scripts/collection_check.py",
+                '            problems += [f"{test} is defined but pytest does not collect it" '
+                "for test in ids if test not in collected]",
+                "            pass",
+            ),
+        ),
+    ),
+    # A1's `Ran on:` rules: the line names the commit's own tree, and `n/a` needs a design that says `none`.
+    Suite(
+        name="ran_on",
+        tests=("scripts/test/test_invariants_section.py",),
+        mutations=(
+            Mutation(
+                "`Ran on:` may name any tree",
+                "scripts/gate_models.py",
+                "    if claimed != digest[:12]:",
+                "    if False:",
+            ),
+            Mutation(
+                "`n/a` is accepted whatever the design says",
+                "scripts/gate_models.py",
+                "            if strict and no_invariants is False and _NOT_APPLICABLE.match(value):",
+                "            if False:",
+            ),
+            Mutation(
+                "the rules apply to a commit from before verified_tree",
+                "scripts/gate_change.py",
+                '    strict = config.verified_tree_mode != "off"',
+                "    strict = True",
+            ),
+            Mutation(
+                "the commit hook does not compare with the index",
+                "scripts/gate_ci.py",
+                "        digest=gch._digest(root, config, None),",
+                "        digest=None,",
+            ),
+            Mutation(
+                "ci does not compare with each commit",
+                "scripts/gate_change.py",
+                "            digest=_digest(root, config, commit),",
+                "            digest=None,",
+            ),
+            Mutation(
+                "a design that states invariants reads as `none`",
+                "scripts/gate_models.py",
+                "    return any(_NO_INVARIANTS.match(line) for line in lines) and not "
+                "any(_INVARIANT.match(line) for line in lines)",
+                "    return any(_NO_INVARIANTS.match(line) for line in lines)",
             ),
         ),
     ),

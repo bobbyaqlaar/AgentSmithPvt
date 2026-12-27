@@ -526,6 +526,8 @@ Note: `.claudecode.json` is deprecated. All Claude Code configuration uses `CLAU
 | `security/` | Harness internals: `registry.py` (control registry loader), `report.py` (evidence-pack rendering), `runners/` (one module per control check — prompt guard, tool allowlist, PII pre/post-call, moderation hook, adversarial eval, structured output, SSO revocation, risk register, noop). |
 | `delivery_model.py` | Enterprise Delivery Model soft gate: reads org policy + tenant.yaml `delivery.*`; returns ok/warn/skip, never hard-fails CI. |
 | `delivery_evidence.py` | Promote-time evidence pack (JSON + Markdown) collecting scorecard/fairness/redaction/HITL artifacts into `.agent-rfc/fixtures/`. |
+| `ci_tree.py` | Runs a command in a one-commit export of the index (no tags, no history) and writes the push stamp `.githooks/pre-push` reads where `verified_tree` is on; `--print-selection` prints the pytest files a staged change reaches. Its last line is a review's `Ran on:`. |
+| `collection_check.py` | Before `ci_tree.py` runs a command: every `test*` function under `testpaths` (by `ast`) must be one pytest collects, and every TypeScript test file one vitest or jest lists. |
 | `check_bare_except.py` | AST detector for empty exception handlers (the commit gate's guardrails); `# fail-open: <reason>` opts a handler out. |
 | `vouched_files.py` | Which staged files `.agenticframework/scaffold.json` vouches for and that still hash to what it recorded — the files AgentSmith wrote into a tenant. The commit gate's guardrails skip exactly those, asked of the files the commit judges. Every failure (no manifest, unreadable, no git) vouches for nothing, so everything is checked. |
 | `_shared.py` | Consolidated helpers (`_repo_root`, Phoenix REST get/post, `judge_model()` — reads the `judge` role from `models.yaml` via a lazy, optional `agentsmith/` import). Helpers are otherwise deliberately not shared with `agentsmith/` (vendoring boundary — see module docstring). |
@@ -1334,6 +1336,8 @@ AgentSmith/
 │   ├── gate_records.py          # Design/review record checks, trailers, KG scope, manifests, dev-record summaries
 │   ├── gate_change.py           # Policy/declaration transitions, check_change, check_commits, guardrails, MCP pin check
 │   ├── gate_sweep.py            # Local bypass sweep and verified-commit store
+│   ├── ci_tree.py               # Runs a command in the tree being pushed (one commit, no tags); the push stamp; per-commit selection
+│   ├── collection_check.py      # Every test that exists is one the command collects (Python ast vs pytest; TS vs vitest/jest)
 │   ├── gate_ci.py               # Commit/push/CI verdicts and contract decision commands
 │   ├── gate_models.py           # Pydantic V2 models the gate validates with: IDE payloads, registry, config, approvals, sign-off
 │   ├── gate_pillars.py          # The pillars a script can check (P3 tracing, P7 Pydantic), the per-repo policy and its ratchet, evidence-token resolution

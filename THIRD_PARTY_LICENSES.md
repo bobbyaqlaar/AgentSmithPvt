@@ -25,6 +25,7 @@ restricts offering it as a hosted or managed service) and PostgreSQL (PostgreSQL
 | charset-normalizer | 3.5.1 | MIT |
 | colorama | 0.4.6 | BSD-3-Clause |
 | cryptography | 50.0.2 | Apache-2.0 OR BSD-3-Clause |
+| execnet | 2.1.2 | MIT |
 | frozenlist | 1.8.0 | Apache-2.0 |
 | google-auth | 2.58.0 | Apache Software License |
 | googleapis-common-protos | 1.75.3 | Apache-2.0 |
@@ -62,6 +63,8 @@ restricts offering it as a hosted or managed service) and PostgreSQL (PostgreSQL
 | pyjwt | 2.15.1 | MIT |
 | pytest | 9.2.0 | MIT |
 | pytest-asyncio | 1.4.1.post1 | Apache-2.0 |
+| pytest-timeout | 2.4.0 | DFSG approved / MIT License |
+| pytest-xdist | 3.9.0 | MIT |
 | python-dateutil | 2.9.0.post0 | BSD License / Apache Software License |
 | pyyaml | 6.0.3 | MIT License |
 | redis | 5.3.1 | MIT License |

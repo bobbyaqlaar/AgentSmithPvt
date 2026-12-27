@@ -4773,6 +4773,41 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/collection_check.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/gate_history.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/gate_kg.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/trace_graph.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/ci_tree.py",
+      "target": "scripts/verify_system.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/circuit_breaker.py",
       "target": "scripts/_shared.py"
     },
@@ -4780,6 +4815,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/circuit_breaker.py",
       "target": "scripts/notifier.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/collection_check.py",
+      "target": "scripts/ci_tree.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -4920,6 +4960,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/gate_change.py",
       "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_change.py",
+      "target": "scripts/ci_tree.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5079,6 +5124,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/gate_sweep.py",
+      "target": "scripts/ci_tree.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_sweep.py",
       "target": "scripts/gate_artifacts.py"
     },
     {
@@ -5090,6 +5140,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/gate_sweep.py",
       "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/gate_sweep.py",
+      "target": "scripts/gate_history.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5489,7 +5544,17 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/ci_tree.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/circuit_breaker.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/collection_check.py"
     },
     {
       "edge_type": "RUNS",
@@ -5540,6 +5605,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "scripts/gate_steps.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/gate_sweep.py"
     },
     {
       "edge_type": "RUNS",
@@ -5614,6 +5684,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_ci_tree.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_circuit_breaker.py"
     },
     {
@@ -5680,6 +5755,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_installer_templates.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_invariants_section.py"
     },
     {
       "edge_type": "RUNS",
@@ -6698,6 +6778,51 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/ci_tree.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/gate_history.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/gate_sweep.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/test/conftest.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/test/test_gate_sweep.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_ci_tree.py",
+      "target": "scripts/trace_graph.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/test/test_circuit_breaker.py",
       "target": "scripts/circuit_breaker.py"
     },
@@ -7429,6 +7554,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_invariants_section.py",
+      "target": "scripts/ci_tree.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_invariants_section.py",
       "target": "scripts/gate_config.py"
     },
     {
@@ -7699,6 +7829,16 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/ci_tree.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/collection_check.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
       "target": "scripts/gate_artifacts.py"
     },
     {
@@ -7777,6 +7917,11 @@
       "target": "scripts/local_knowledge_graph.py"
     },
     {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/map_codebase.py"
+    },
+    {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_process_gate.py",
       "target": "scripts/process_gate.py"
@@ -7785,6 +7930,11 @@
       "edge_type": "RUNS",
       "source": "scripts/test/test_process_gate.py",
       "target": "scripts/send_dev_record.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_process_gate.py",
+      "target": "scripts/verify_system.py"
     },
     {
       "edge_type": "RUNS",
@@ -15891,6 +16041,36 @@
       ]
     },
     {
+      "id": "scripts/ci_tree.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "Selection",
+        "_git",
+        "_named",
+        "untracked_tests",
+        "gated_digest",
+        "export",
+        "default_links",
+        "_is_python",
+        "is_pytest_command",
+        "pytest_interpreter",
+        "parallel",
+        "run_kind",
+        "_tree_files",
+        "readers",
+        "_testpaths",
+        "_is_pytest_file",
+        "_trigger",
+        "select_tests",
+        "_base",
+        "print_selection",
+        "graphs_current",
+        "_usage",
+        "main"
+      ]
+    },
+    {
       "id": "scripts/circuit_breaker.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -15905,6 +16085,23 @@
         "get_status",
         "reset_monthly",
         "__init__"
+      ]
+    },
+    {
+      "id": "scripts/collection_check.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_tracked",
+        "testpaths",
+        "_under",
+        "defined_tests",
+        "python_problems",
+        "_runner",
+        "typescript_problems",
+        "_listed",
+        "problems",
+        "take"
       ]
     },
     {
@@ -16103,6 +16300,7 @@
         "_mcp_problems",
         "_guardrail_errors",
         "_log_declaration_change",
+        "_digest",
         "check_commits"
       ]
     },
@@ -16151,6 +16349,7 @@
         "_now",
         "__init__",
         "problems",
+        "_verified_tree_problems",
         "load_registry",
         "is_gated",
         "lists",
@@ -16181,6 +16380,8 @@
         "_git_dir",
         "head",
         "record_gates_run",
+        "record_ci_tree",
+        "last_ci_tree",
         "last_gates_run"
       ]
     },
@@ -16315,6 +16516,8 @@
         "_field",
         "check_signoff",
         "_oracle_problems",
+        "states_no_invariant",
+        "_ran_on_problems",
         "check_gated_signoff",
         "_one_entry_per_path",
         "_a_rule",
@@ -16461,6 +16664,10 @@
         "rearm_hooks",
         "_format_sweep_results",
         "sweep",
+        "graphs_current_problem",
+        "tree_verified_problem",
+        "push_problems",
+        "push_verdict",
         "cmd_sweep"
       ]
     },
@@ -17468,6 +17675,53 @@
       ]
     },
     {
+      "id": "scripts/test/test_ci_tree.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_repo",
+        "_run",
+        "test_the_export_is_the_index_not_the_working_tree",
+        "test_the_export_has_one_commit_and_no_tags",
+        "test_a_test_that_reads_this_repositorys_history_fails_in_the_tree",
+        "test_an_untracked_test_file_stops_the_run",
+        "test_the_stamp_names_the_gated_files_it_ran_on",
+        "test_the_last_line_names_the_run",
+        "_with_rule",
+        "_stamp",
+        "_push",
+        "test_a_push_requires_a_passing_stamp_for_this_tree",
+        "test_both_push_routes_apply_the_rule",
+        "test_report_mode_prints_the_rule_and_allows_the_push",
+        "test_only_the_configured_full_run_satisfies_a_push",
+        "_mapped_repo",
+        "test_graphs_are_compared_in_the_export_not_the_working_tree",
+        "test_the_trace_graph_is_checked_where_the_tree_tracks_it",
+        "test_graphs_current_runs_without_networkx",
+        "test_a_stale_graph_refuses_the_push",
+        "test_a_stale_graph_refuses_the_push_with_the_stamp_rule_on_too",
+        "test_a_stale_graph_in_report_or_off",
+        "_chain_repo",
+        "test_the_selection_follows_dependents_to_any_depth",
+        "test_a_changed_test_file_the_graph_does_not_know_is_selected",
+        "test_each_trigger_selects_the_full_suite",
+        "test_a_path_the_graph_has_no_node_for_selects_its_readers",
+        "_with_base",
+        "test_only_pytest_files_are_printed",
+        "test_print_selection_prints_changed_files_when_full",
+        "_fake_python",
+        "test_a_parallel_command_without_xdist_stops_before_running",
+        "test_a_pytest_command_is_recognised_by_its_first_words",
+        "_fake_npx",
+        "test_a_typescript_test_file_the_runner_skips_stops_the_run",
+        "test_an_unknown_typescript_runner_is_a_note_not_a_pass",
+        "test_a_test_pytest_does_not_collect_stops_the_run",
+        "verdict",
+        "full_for",
+        "broken"
+      ]
+    },
+    {
       "id": "scripts/test/test_circuit_breaker.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -17540,6 +17794,18 @@
         "test_the_oracle_sees_the_split",
         "test_the_mention_reader_finds_each_form",
         "test_no_file_names_cli_py_as_home_of_a_moved_symbol"
+      ]
+    },
+    {
+      "id": "scripts/test/test_collection.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_tracked_tests",
+        "_defined",
+        "test_every_test_function_is_collected",
+        "test_no_test_file_lives_where_pytest_does_not_look",
+        "test_the_behaviour_job_checks_out_as_a_pull_request_does"
       ]
     },
     {
@@ -18876,6 +19142,12 @@
         "test_the_stop_gate_reads_the_last_signoff_under_the_mode",
         "test_the_dev_record_judges_the_review_by_the_commits_mode",
         "test_a_seven_group_signoff_on_the_commit_routes",
+        "_ran_on_errors",
+        "test_ran_on_names_the_commits_tree_where_verified_tree_is_on",
+        "test_na_is_accepted_only_where_the_design_states_none",
+        "test_a_design_states_none_only_with_the_none_line_alone",
+        "test_each_commit_route_compares_ran_on_with_its_own_tree",
+        "test_a_commit_without_verified_tree_keeps_the_rule_of_its_day",
         "anything"
       ]
     },

@@ -13502,6 +13502,13 @@
       "title": "Branch protection enabled on main"
     },
     {
+      "id": "rfc:designs/build-loop-cost.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/build-loop-cost.md",
+      "title": "Build loop cost: derived files at commit, each check once, a mechanical DRY and size check"
+    },
+    {
       "id": "rfc:designs/caps-at-load-and-guard-tests.md",
       "node_type": "Guardrail",
       "pillar": null,

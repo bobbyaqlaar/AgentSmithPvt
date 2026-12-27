@@ -206,6 +206,66 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/build-loop-cost.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/cli.py",
+    "agentsmith/cli_parser.py",
+    "agentsmith/test/test_cli.py",
+    "scripts/gate_sync.py",
+    "scripts/test/test_gate_sync.py",
+    "scripts/dry_check.py",
+    "scripts/test/test_dry_check.py",
+    "scripts/code_health.py",
+    "scripts/test/test_code_health*.py",
+    "scripts/trace_graph.py",
+    "scripts/test/test_trace_graph.py",
+    ".agent-rfc/fixtures/trace_graph.json",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    "scripts/ci_tree.py",
+    "scripts/collection_check.py",
+    "scripts/_shared.py",
+    "scripts/test/test_ci_tree.py",
+    "scripts/test/test_collection.py",
+    "scripts/mutation_check.py",
+    "scripts/mutation_seconds.json",
+    "scripts/mutation_catalogue.py",
+    "scripts/test/test_mutation_check_scope.py",
+    "scripts/test/test_mutation_shard.py",
+    "scripts/process_gate.py",
+    "scripts/gate_change.py",
+    "scripts/test/test_process_gate.py",
+    ".github/workflows/self-test.yml",
+    ".github/workflows/post-merge.yml",
+    "scripts/test/test_required_check_name.py",
+    "scripts/test/test_post_merge.py",
+    "workflow-templates/ci-python-fastapi.yml",
+    "workflow-templates/ci-ts-react.yml",
+    "portal/eslint.config.mjs",
+    "portal/test/**",
+    ".agenticframework/process-gates.json",
+    "templates/governance.json",
+    "scripts/generate-ide-config.py",
+    "scripts/third_party_notices.py",
+    "templates/agent-rules.yaml",
+    "scripts/test/test_build_loop_playbook.py"
+   ],
+   "scope_unmatched": [
+    "scripts/gate_sync.py",
+    "scripts/test/test_gate_sync.py",
+    "scripts/dry_check.py",
+    "scripts/test/test_dry_check.py",
+    "scripts/code_health.py",
+    "scripts/test/test_code_health*.py",
+    "scripts/mutation_seconds.json",
+    "scripts/test/test_mutation_shard.py",
+    ".github/workflows/post-merge.yml",
+    "scripts/test/test_post_merge.py",
+    "scripts/test/test_build_loop_playbook.py"
+   ]
+  },
+  {
    "id": ".agent-rfc/designs/caps-at-load-and-guard-tests.md",
    "type": "design",
    "status": "done",
@@ -13221,7 +13281,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 360
+   "resolves": 361
   },
   {
    "from": "REQ-B7",
@@ -26905,7 +26965,7 @@
    "file": 325,
    "test": 249,
    "requirement": 65,
-   "design": 172,
+   "design": 173,
    "review": 182
   },
   "edges": {
@@ -26953,7 +27013,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 360,
+    "evidence_files": 361,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -27431,6 +27491,19 @@
    ".agent-rfc/designs/artifact-consolidation.md": [
     "runtime/**",
     "hooks/**"
+   ],
+   ".agent-rfc/designs/build-loop-cost.md": [
+    "scripts/gate_sync.py",
+    "scripts/test/test_gate_sync.py",
+    "scripts/dry_check.py",
+    "scripts/test/test_dry_check.py",
+    "scripts/code_health.py",
+    "scripts/test/test_code_health*.py",
+    "scripts/mutation_seconds.json",
+    "scripts/test/test_mutation_shard.py",
+    ".github/workflows/post-merge.yml",
+    "scripts/test/test_post_merge.py",
+    "scripts/test/test_build_loop_playbook.py"
    ],
    ".agent-rfc/designs/chosen-ide-is-recorded.md": [
     "runtime/cli.py",

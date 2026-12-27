@@ -832,3 +832,63 @@ its test were shaped by the example in the report.
 **Why.** A gate that checks a record exists, not what it claims, lets a wrong statement ship with a green check.
 
 *Caught: P4-R13, three CHANGELOG statements about gate behaviour that no test proved and that were wrong.*
+
+## Group 12 · The build loop
+
+From the cost of PRs #172–#175 (invariants slices B2, A6, A7 and A1, 2026-12-24..28), designed in
+`.agent-rfc/designs/build-loop-cost.md`. CI took ≈ 24 min per pull request, 84 % of it mutation shards, and the
+whole of Self-Test ran again on `main` after each merge. The checks were sound; their place and cost were not.
+
+### `derived-at-the-commit` — Rebuilt by one command, checked at the commit
+
+**Why.** A derived file found stale in CI or at the push costs a round trip after the context that staled it is gone.
+
+*Caught: the trace graph went stale in 4 of 4 slices (B2, A6 and A7 in CI, A1 at the push stamp), and the generated gates table once; none was found at the commit that staled it.*
+
+### `derived-holds-only-what-it-is-for` — No copies of what changes on every edit
+
+**Why.** A field copied from records or source makes every edit a derived-file change, so the file is always stale and its check is noise.
+
+*Caught: the trace graph held each review's passes and sign-off and each file's line count; no reader used them, and a new review pass staled it.*
+
+### `generator-reads-the-tree` — A committed output is a function of the tree
+
+**Why.** A generator that reads the environment commits the committer's machine, and two correct runs disagree.
+
+*Caught: on a clean `main` (3fbe42a), `scripts/third_party_notices.py` rewrote 11 licence strings in another Python environment, because it reads installed package metadata.*
+
+### `verdict-keyed-by-tree` — Reuse a pass for the same tree
+
+**Why.** A rebase merge produces new commits with the tree a pull request already passed; running everything again buys nothing. Related: `dont-redo-finished-work`.
+
+*Caught: Self-Test re-ran in full on every push to `main` (run 52028410747: 36 min wall, 80 % mutations).*
+
+### `split-by-measured-cost` — Shard by measured seconds
+
+**Why.** The slowest shard sets the wall time; weights that are guessed, stale or a flat default leave one shard running long after the others.
+
+*Caught: shard 3 took 1410 s against 921–1077 (#175) and 2153 s against 738–949 (`main`); 10 of 41 suites had no measurement and weighed 1 min, `hook_payload` among them at 6–7 min.*
+
+### `narrow-locally-broad-in-ci` — The commit's checks locally, the branch's in CI
+
+**Why.** A serial local run of what four CI runners do in parallel costs hours and is repeated by CI anyway.
+
+*Caught: A1's local mutation run over the branch took ≈ 5 h (320 mutations, 41 suites) before the same run in CI.*
+
+### `triggers-name-inputs` — "Run everything" only for what changes the run
+
+**Why.** A trigger that matches a file every dependency change touches turns each such change into a full run.
+
+*Caught: `requirements.lock` in `SHARED_TRIGGERS` selected 41 of 41 mutation suites on #175 and locally.*
+
+### `one-command-before-push` — Regenerate, stage, run once
+
+**Why.** Hand-typed steps run out of order or with other flags, and the slow step is repeated.
+
+*Caught: A1 ran the full suite four times (5–11 min each); one run used `-p no:cacheprovider` and so was not the push stamp.*
+
+### `debt-ratchet` — Fail what a change adds; list what was there
+
+**Why.** A warning-only budget accumulates; a reviewer's eye misses a copy that differs around the edges.
+
+*Caught: the `testpaths` parser copied into `scripts/ci_tree.py` and `scripts/collection_check.py` (A1), found by an independent review, not a tool; 180 size and complexity breaches under warning-only budgets (D5).*

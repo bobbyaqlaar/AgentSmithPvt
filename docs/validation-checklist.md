@@ -48,7 +48,8 @@ government data, makes an AI judgement or produces audit evidence, Group 9
 (Regulation & compliance) is walked. If it adds a path whose size grows with
 use, Group 10 (Code optimisation) is walked. If it fixes a reported defect, or
 adds a check, a list the code decides by or a derived file, Group 11
-(Invariants, not instances) is walked.
+(Invariants, not instances) is walked. If it adds or moves a check, a generator, a trigger
+or a CI step, Group 12 (The build loop) is walked.
 
 ## Step 2 — Testing obligations
 

@@ -275,6 +275,15 @@ none — standard library (`ast`, `hashlib`, `tokenize`, `json`, `subprocess`) a
 
 ## Levers
 
+- `derived-at-the-commit` — `gates sync` is the one command; the commit gate's `derived` rule refuses a stale file at the commit that staled it (I1).
+- `derived-holds-only-what-it-is-for` — the trace graph drops `passes`, `signoff` and `loc`, which no reader uses (I2).
+- `generator-reads-the-tree` — `THIRD_PARTY_LICENSES.md` is rebuilt only in the lock's environment; every other derived file is a function of the index.
+- `verdict-keyed-by-tree` — `post-merge.yml` reuses a PR run's pass by tree hash; any doubt runs everything (I3).
+- `split-by-measured-cost` — shard weights from `mutation_seconds.json`, unmeasured suites estimated from their mutation count (I4).
+- `narrow-locally-broad-in-ci` — local mutation runs `--changed-since HEAD`; the branch-wide run is CI's four shards.
+- `triggers-name-inputs` — the requirements files leave `SHARED_TRIGGERS`; the residue is stated and covered by the weekly run (I5, OD3).
+- `one-command-before-push` — `gates ready` runs sync, the clean-tree check and the stamp, in that order, with the configured command.
+- `debt-ratchet` — `dry_check` and `code_health` fail what a change adds and list what was there (I6, I7).
 - `rebuild-dont-add` — every derived file is built from nothing over an export of the index and compared with that build (I1).
 - `fixture-truth` — the trace graph stops holding values that change with every record edit (`passes`, `signoff`, `loc`), so two correct builds of one tree are byte-equal and a review pass no longer stales it (I2).
 - `one-verdict` — a check's answer on a tree is reused, not recomputed: the post-merge run trusts the PR run that recorded the same tree (I3).

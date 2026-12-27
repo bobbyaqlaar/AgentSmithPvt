@@ -168,3 +168,17 @@ A fix shaped by the reported example lets the next spelling, route or case throu
 - `each-entry-mutated` — **(2026-11-15)** "The list was checked" means one mutant per entry, each killed by a behavioural test.
 - `collected-and-counted` — **(2026-11-15)** Every test function written is collected and run by the command CI runs; nothing sits after an exit, under a duplicate name, or untracked.
 - `claim-names-its-test` — **(2026-11-15)** Every sentence about behaviour in a changelog or record names the test that proves it; a count names the command that printed it.
+
+## 12 · The build loop — each check once, in the right place **(+ new group, 2026-12-28, from PRs #172–#175)**
+
+A check that runs late, twice on the same tree, or broad where narrow decides the same costs minutes, tokens and attention, and the cost teaches people to skip it. Put each check where it can first fail, run it once per input, and measure what it costs.
+
+- `derived-at-the-commit` — **(2026-12-28)** A file built from other files is rebuilt by one command and checked at the commit that changes its inputs. It is never edited by hand and never first found stale in CI.
+- `derived-holds-only-what-it-is-for` — **(2026-12-28)** A derived file copies nothing that changes on every edit — counts, line numbers, the text of records. If it does, it goes stale on edits that change nothing it exists for.
+- `generator-reads-the-tree` — **(2026-12-28)** A committed generator's output is a function of the tree. One that reads the environment — installed packages, the clock, the host — runs only in the environment it pins, or its output is not committed.
+- `verdict-keyed-by-tree` — **(2026-12-28)** A check's pass is recorded against the tree it ran on. The same tree again — a rebase merge, a re-push — reuses it; any doubt that the trees match runs the check again.
+- `split-by-measured-cost` — **(2026-12-28)** Parallel work is split by measured duration, refreshed from real runs. An unmeasured item is estimated from its size, never given a flat default.
+- `narrow-locally-broad-in-ci` — **(2026-12-28)** Locally, the expensive checks run over what this commit changes; the broad run over the branch is CI's, in parallel. A local run that takes hours is a CI job in the wrong place.
+- `triggers-name-inputs` — **(2026-12-28)** A "run everything" trigger lists only files that change what the check selects or executes. A file that changes only its environment is covered by the full run on a schedule, and the residue is said.
+- `one-command-before-push` — **(2026-12-28)** The steps before a push — regenerate, stage, run the suite the push requires — are one command, in the order they depend on each other, with the flags read from config, so the expensive step runs once and with the right flags.
+- `debt-ratchet` — **(2026-12-28)** Duplication and size budgets are measured by a tool on what a change adds: existing debt is listed, new debt fails. A budget that only warns is a budget nobody keeps.

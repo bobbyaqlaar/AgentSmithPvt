@@ -11,7 +11,7 @@ contribution here goes through the same gates.
 ## Setting up
 
 ```bash
-git clone https://github.com/bobbyaqlaar/AgentSmith && cd AgentSmith
+git clone https://github.com/bobbyaqlaar/AgentSmithPvt && cd AgentSmithPvt
 ./install-ai-stack.sh                # installs from this checkout
 git config core.hooksPath .githooks  # the gates, on your own commits
 agentsmith gates list                # what CI runs; `agentsmith gates run` runs it here

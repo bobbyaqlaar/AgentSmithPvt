@@ -189,7 +189,7 @@ A governed repository holds one declaration — `.agenticframework/providers.jso
     "gate": {
       "command": "agentsmith gate",
       "version": "^3",
-      "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v4.1.2"
+      "setup": "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v4.1.2"
     },
     "rules":    { "command": "agentsmith rules",    "version": "^3", "contract": 1 },
     "evals":    { "command": "agentsmith evals",    "version": "^3", "contract": 1 },
@@ -249,8 +249,9 @@ records and telemetry are published:
 ## Quick Start
 
 ```bash
-# 1. Install (once per machine) — latest published release
-curl -fsSL https://github.com/bobbyaqlaar/AgentSmith/releases/latest/download/install-ai-stack.sh | bash
+# 1. Install (once per machine) — latest published release of the private provider
+gh release download -R bobbyaqlaar/AgentSmithPvt -p install-ai-stack.sh --clobber   # private: needs read access
+AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh
 # → the `agentsmith` command at ~/.local/bin; nothing is added to your shell profile
 # From a checkout instead (no release download): ./install-ai-stack.sh
 

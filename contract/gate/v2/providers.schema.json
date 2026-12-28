@@ -53,7 +53,7 @@
                   ]
                 },
                 "setup": {
-                  "description": "The provider's own CI setup step, pinned: a GitHub Actions reference such as `bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v2.1.0`. Read by whatever writes the workflow; never executed from here.",
+                  "description": "The provider's own CI setup step, pinned: a GitHub Actions reference such as `bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v2.1.0`. Read by whatever writes the workflow, which may run it from a checkout of that repository at that ref; never executed from here.",
                   "type": "string",
                   "minLength": 1
                 }

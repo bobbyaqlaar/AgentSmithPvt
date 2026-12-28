@@ -39,7 +39,7 @@ below — there is no way to accidentally expose it unauthenticated.
 
 ```bash
 # Clone the framework
-git clone https://github.com/bobbyaqlaar/AgentSmith.git
+git clone https://github.com/bobbyaqlaar/AgentSmithPvt.git
 cd AgentSmith
 
 # Create a .env file with your credentials

@@ -31,7 +31,10 @@ INSTALLER = REPO / "install-ai-stack.sh"
 # Docs that hand a user a release URL to run or verify.
 DOC_FILES = ("README.md", "docs/UserManual.md")
 
-_REQUESTED = re.compile(r"\$\{RELEASE_BASE\}/([\w-]+(?:\.[\w-]+)*)")
+# An asset by URL, or by name to `fetch_release_asset`, which reads it from the
+# release base or through the API (.agent-rfc/designs/private-provider.md).
+_REQUESTED = re.compile(r"(?:\$\{RELEASE_BASE\}/|^\s*(?:if !|\|\| !)?\s*fetch_release_asset )([\w-]+(?:\.[\w-]+)*)",
+                        re.M)
 # Any release-download URL in the docs, pinned or latest.
 _DOC_RELEASE_URL = re.compile(r"releases/(?:latest/download|download/[^/\s]+)/([\w-]+(?:\.[\w-]+)*)")
 

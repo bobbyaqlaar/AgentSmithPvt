@@ -390,18 +390,19 @@ def test_the_gates_workflow_follows_the_framework_it_runs(tenant):
     it was adopted from."""
     import re
 
-    from agentsmith.adopt import SETUP_ACTION
+    from agentsmith.adopt import PROVIDER_REPO
 
     workflow = tenant / ".github" / "workflows" / "agentsmith-gates.yml"
-    older = re.sub(rf"{re.escape(SETUP_ACTION)}@v\S+", f"{SETUP_ACTION}@v1.9.0", workflow.read_text())
-    assert f"{SETUP_ACTION}@v1.9.0" in older, "the workflow pins the provider's setup step"
+    pinned = rf'(repository: {re.escape(PROVIDER_REPO)}\n +ref: )"v[^"]+"'
+    older = re.sub(pinned, r'\1"v1.9.0"', workflow.read_text())
+    assert 'ref: "v1.9.0"' in older, "the workflow checks the provider out at a pinned release"
     workflow.write_text(older)
     _as_an_older_framework_left_it(tenant, ".github/workflows/agentsmith-gates.yml")
 
     written = _sync(tenant)
 
     assert ".github/workflows/agentsmith-gates.yml" in written
-    assert f"{SETUP_ACTION}@v1.9.0" not in workflow.read_text()
+    assert 'ref: "v1.9.0"' not in workflow.read_text()
     assert "{{" not in workflow.read_text().replace("${{", "")
 
 
@@ -648,7 +649,7 @@ def test_an_adopted_config_naming_this_installs_paths_is_moved_to_provider_and_s
 # ── What moving a tenant forward must not do (.agent-rfc/designs/tenant-upgrade-test.md) ──
 _PROVIDERS = ".agenticframework/providers.json"
 _GRAPH = ".agent-rfc/fixtures/knowledge_graph.json"
-_ACTION = "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith"
+_ACTION = "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith"
 
 
 def _declare(root: Path, change) -> None:

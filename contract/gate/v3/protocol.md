@@ -155,8 +155,10 @@ provider implements one protocol here, not six dialects.
 At **3** `commit`, `push` and `ci` go to the declared command; at **2**, `ci` only; at **1** — and with
 no declaration — a caller keeps doing what it did before version 2. The gate entry may also name
 `setup`: the provider's own CI setup step, pinned (for AgentSmith,
-`bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@<release>`). It is read by whatever writes the
-repository's CI workflow, and never executed from the declaration.
+`bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@<release>`). It is read by whatever writes the
+repository's CI workflow, and never executed from the declaration. AgentSmith's repository is private,
+so the workflow it writes checks it out at that ref with the `AGENTSMITH_READ_TOKEN` secret and runs the
+step from that checkout: a public repository cannot `uses:` a private one's action.
 
 ## Conformance
 

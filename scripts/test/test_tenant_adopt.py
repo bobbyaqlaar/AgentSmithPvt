@@ -220,15 +220,18 @@ def test_the_gates_workflow_asks_the_declared_provider_and_names_no_framework_pa
     """Gate contract 2 (.agent-rfc/designs/gate-contract-ci.md): the workflow runs
     the provider's pinned setup step and asks through the tenant's own launcher.
     It used to check AgentSmith out and run two of its scripts by path."""
-    from agentsmith.adopt import SETUP_ACTION
+    from agentsmith.adopt import PROVIDER_CHECKOUT, PROVIDER_REPO
 
     _adopt(legacy, framework_ref="v9.9.9")
 
     workflow = (legacy / ".github/workflows/agentsmith-gates.yml").read_text()
-    assert f'uses: "{SETUP_ACTION}@v9.9.9"' in workflow
+    # The provider's setup step at the pinned release, from a checkout of the
+    # private provider (private-provider.md) — the release's files, not a path in it.
+    assert f'repository: {PROVIDER_REPO}\n          ref: "v9.9.9"' in workflow
+    assert f"uses: ./{PROVIDER_CHECKOUT}/.github/actions/setup-agentsmith" in workflow
     assert 'bash .githooks/process-gate ci --base "$BASE" --head "$HEAD_SHA"' in workflow
     steps = workflow.split("steps:", 1)[1]
-    for coupling in ("scripts/", "process_gate.py", "send_dev_record.py", "python3", "repository: bobbyaqlaar"):
+    for coupling in ("scripts/", "process_gate.py", "send_dev_record.py", "python3"):
         assert coupling not in steps, f"the workflow still names {coupling!r}"
     assert "{{" not in workflow.replace("${{", "")
 
@@ -440,7 +443,7 @@ def test_adopt_declares_who_governs_the_repository(legacy):
     assert declared["providers"]["gate"]["command"] == "agentsmith gate"
     assert declared["providers"]["gate"]["version"].startswith("^")
     assert declared["providers"]["gate"]["setup"].startswith(
-        "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v"), "CI pins the provider through it"
+        "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v"), "CI pins the provider through it"
     assert _adoption_commit(legacy, written).returncode == 0, "it is part of the adoption commit"
 
 

@@ -868,7 +868,8 @@ _COPY_REPLACEMENT = (
     ("runtime/", "the agentsmith-runtime package, pinned in your requirements, if your code imports it"),
     ("fixtures/security/", "the security provider's own registry and templates"),
     ("fixtures/", "the evals provider's own base datasets"),
-    (".github/actions/", "`uses: bobbyaqlaar/AgentSmith/.github/actions/<name>@<release>`"),
+    (".github/actions/", "`uses: bobbyaqlaar/AgentSmithPvt/.github/actions/<name>@<release>` in a workflow "
+                         "AgentSmith writes, which runs it from a checkout of the provider at that release"),
 )
 
 

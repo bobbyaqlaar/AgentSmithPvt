@@ -52,7 +52,7 @@ jobs:
       # provider's composite action at the release this repository pins —
       # referenced, never copied in.
       - name: Install project dependencies
-        uses: "bobbyaqlaar/AgentSmith/.github/actions/install-python-deps@{{AGENTSMITH_REF}}"
+        uses: "bobbyaqlaar/AgentSmithPvt/.github/actions/install-python-deps@{{AGENTSMITH_REF}}"
 
       - name: Install CI tooling
         run: |

@@ -91,7 +91,7 @@ jobs:
       # so any subsequent step calling google.auth.default() is authenticated.
       # See docs/UserManual.md › Deploy via GitHub CI/CD (GCP deployment specifics) for one-time setup instructions.
       - name: "Authenticate to GCP"
-        uses: "bobbyaqlaar/AgentSmith/.github/actions/gcp-auth@{{AGENTSMITH_REF}}"
+        uses: "bobbyaqlaar/AgentSmithPvt/.github/actions/gcp-auth@{{AGENTSMITH_REF}}"
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -104,14 +104,14 @@ jobs:
       # promotion pattern used by the AgentSmith Ops Portal.
       - name: "Build & push container image"
         id: image
-        uses: "bobbyaqlaar/AgentSmith/.github/actions/build-push-ghcr@{{AGENTSMITH_REF}}"
+        uses: "bobbyaqlaar/AgentSmithPvt/.github/actions/build-push-ghcr@{{AGENTSMITH_REF}}"
 
       # ── Deploy to production. Set the DEPLOY_COMMAND secret on this
       # tenant's GitHub Environment to wire in your platform — no workflow
       # YAML edit needed. Unset = no-op placeholder (docs/UserManual.md "Wire
       # your platform").
       - name: "Deploy to production"
-        uses: "bobbyaqlaar/AgentSmith/.github/actions/deploy-placeholder@{{AGENTSMITH_REF}}"
+        uses: "bobbyaqlaar/AgentSmithPvt/.github/actions/deploy-placeholder@{{AGENTSMITH_REF}}"
         env:
           IMAGE_REF: ${{ steps.image.outputs.image_ref }}
         with:
@@ -139,7 +139,7 @@ jobs:
 
       - name: "Rollback on smoke failure"
         if: failure()
-        uses: "bobbyaqlaar/AgentSmith/.github/actions/rollback-notify@{{AGENTSMITH_REF}}"
+        uses: "bobbyaqlaar/AgentSmithPvt/.github/actions/rollback-notify@{{AGENTSMITH_REF}}"
         with:
           slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
           teams_webhook_url: ${{ secrets.TEAMS_WEBHOOK_URL }}

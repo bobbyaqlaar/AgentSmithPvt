@@ -1,6 +1,6 @@
 # AgentSmith — Remaining To-Do Items
 
-**Last reviewed:** 2026-12-18 for "Current state" and the launch plan (4.1.2 cut); 2026-12-15 for Stage 1/2, "Glaring gaps", and the `sys.stdin.read()` line numbers; 2026-11-11 for the requirements table's older entries; 2026-11-09 for the entries the `dubai-gov` profile changed; 2026-11-03 for the rest, when every entry was checked against the code and CI. What that closed is in
+**Last reviewed:** 2026-12-28 for "Current state" (4.1.3 cut); 2026-12-18 for the launch plan (4.1.2 cut); 2026-12-15 for Stage 1/2, "Glaring gaps", and the `sys.stdin.read()` line numbers; 2026-11-11 for the requirements table's older entries; 2026-11-09 for the entries the `dubai-gov` profile changed; 2026-11-03 for the rest, when every entry was checked against the code and CI. What that closed is in
 `docs/PRODUCT_ARCHIVE.md`.
 
 > **Scope:** this document owns only *not-yet-done* work. Completed build history lives in
@@ -12,6 +12,8 @@
 > was refused.
 
 ## Current state (2026-12-28)
+
+**2026-12-28, release 4.1.3 (`s70`):** #176 (build-loop design), #177 (C0, the portable playbook) and #178 (every tenant runs AgentSmith from `AgentSmithPvt`) are merged by rebase; `main` is `8014450`. **4.1.3 is cut** on `release/4.1.3` (`.agent-rfc/designs/release-4-1-3.md`): a patch number by the owner's choice, since 4.2.0 is promised as the release where code-health budgets fail. `v4.1.2` stays the latest tag until the release PR merges by rebase and `v4.1.3` is tagged with `release.yml` green. Next: `s71`, the three local tenants (Tenant B included) synced to `v4.1.3`, one session each, each with the `AGENTSMITH_READ_TOKEN` secret; then C1–C7 and A2.
 
 **2026-12-28:** `v4.1.2` is tagged. The invariants build (`s44`) has landed B2 (#172), A6 (#173), A7 (#174) and A1
 (#175); `main` is `3fbe42a`; A2 (claims cite their test) is next. **Before A2, the build loop (owner, 2026-12-28;

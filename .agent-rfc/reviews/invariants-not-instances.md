@@ -1251,3 +1251,7 @@ own code computes with `RUNS` edges. `83d8a2d` passes under the rules it ships (
 --base origin/main --head HEAD`, and the push rules: the stamp `ci-tree 7540aaf87092 full all exit 0` matches `HEAD`).
 It also names `90d6590b68`, A7's commit as it landed on `main` by rebase: A7's repair (`f5f5d9e`, Pass 60) names the pre-rebase `91e71b2cbe`, so the same old sweep refuses the rebased commit once a local branch holds it. This commit carries `Repairs: 83d8a2d155` and `Repairs: 90d6590b68`, touches only this record and the trace graph that holds it (no gated file,
 so the stamp still matches), and changes no code, test or verdict.
+
+## Pass 69 — findings: 0
+
+Release `4.1.3` (`release-4-1-3`, `.agent-rfc/designs/release-4-1-3.md`): moved B1, B2, A6, A7 and A1's `## [Unreleased]` entries into `## [4.1.3]`, bumped `docs/UserManual.md`'s `pip install …@v4.1.3`, recorded the cut in `docs/PRODUCT_BACKLOG.md`, and rebuilt both graph fixtures (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/test/test_version_consistency.py`, `scripts/test/test_requirement_ranges.py` and the full suite through `scripts/ci_tree.py` pass on the staged tree; no change to this design's code, tests or invariants. Nothing new.

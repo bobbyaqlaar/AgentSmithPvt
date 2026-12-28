@@ -2535,7 +2535,7 @@ library instead of bootstrapping `sys.path`:
 
 ```bash
 pip install -e /path/to/AgenticFramework                     # local checkout
-pip install "agentsmith-runtime @ git+https://github.com/bobbyaqlaar/AgentSmithPvt@v4.1.2"   # needs read access
+pip install "agentsmith-runtime @ git+https://github.com/bobbyaqlaar/AgentSmithPvt@v4.1.3"   # needs read access
 ```
 
 Backends are extras, matching the runtime's own lazy imports — take only

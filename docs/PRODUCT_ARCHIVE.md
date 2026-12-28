@@ -7,6 +7,10 @@ has been identified. Active work lives in `docs/PRODUCT_BACKLOG.md`.
 
 ---
 
+## Release 4.1.3 (2026-12-28)
+
+Release cut from `main` at `8014450` (`.agent-rfc/designs/release-4-1-3.md`, burn-down `s70`), a patch number by the owner's choice (4.2.0 stays the release where code-health budgets fail). Since 4.1.2, merged by rebase: the Phase B preparation slices (shared Python helpers, the splits of `process_gate.py`, `mutation_check.py`, `llm_gateway.py` and `cli.py`, the portal code-health cleanup, `stale-cli-comments`), invariants B1 (#170), B2 (#172, `## Invariants` and sign-off Groups 8–11), A6 (#173, the graph built from nothing), A7 (#174, `RUNS` edges), A1 (#175, `scripts/ci_tree.py` and `verified_tree`), the build-loop design and lever Group 12 (#176), the portable build-loop playbook C0 (#177) and the private provider (#178, every tenant checks AgentSmith out of `bobbyaqlaar/AgentSmithPvt` with `AGENTSMITH_READ_TOKEN`).
+
 ## Release 4.1.2 (2026-12-18)
 
 Launch patch release (owner decisions D7 & D8; `.agent-rfc/designs/release-4-1-2.md`), shipping P1 (`#157`, `9e1023e`: `contract/gate/v1/cases.json` asset check + `agentsmith conformance --port gate` in `check_release_install.sh`, `agentsmith.tracing.flush_tracing()`, open-pipe stdin hang fix in `agentsmith security check` / `scripts/security_port.py`), P2 (`#158`, `92696fc`: AST symbol-level `portal/test/auditCoverage.test.ts` wired into `npm test`, missing `config_change` audits on tenant & widget-token routes, `OB-AUDIT-COVERAGE` closed with 0 known provider gaps in `provider-evidence`), and P2b (`#159`, `314224c`, D8: cookie-backed HTML `/login` form & header sign-out for non-SSO local portal mode, `mode: "local" | "sso"` JWT isolation, CSRF + lockout parity, Basic Auth preserved for API/CLI, `COMPLIANCE_PROFILE` strictly SSO-only). See `CHANGELOG.md`.

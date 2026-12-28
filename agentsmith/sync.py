@@ -178,13 +178,13 @@ def _refuse_a_downgrade(root: Path, version: str) -> None:
     """A sync moves a tenant forward. Only released versions of AgentSmith's own
     setup step compare: a branch ref or another provider's step is the tenant's
     (.agent-rfc/designs/tenant-upgrade-test.md)."""
-    from agentsmith.adopt import PROVIDERS, SETUP_ACTION
+    from agentsmith.adopt import PROVIDERS, is_agentsmith_setup
 
     try:
         setup = json.loads((root / PROVIDERS).read_text(encoding="utf-8"))["providers"]["gate"]["setup"]
     except (OSError, ValueError, KeyError, TypeError):
         return
-    if not isinstance(setup, str) or not setup.startswith(SETUP_ACTION + "@"):
+    if not isinstance(setup, str) or not is_agentsmith_setup(setup):
         return
     declared = setup.split("@", 1)[1]
     have, running = _release(declared), _release(version)
@@ -229,7 +229,7 @@ def _shared_files(plan: Plan) -> tuple[dict[str, str], set[str]]:
     import json as _json
 
     from agentsmith.adopt import GATES_WORKFLOW, PROVIDERS, SYNC_WORKFLOW, RulesUnavailable, providers_declaration, \
-        rendered_rules, rules_port, workflow_setup
+        render_provider, rendered_rules, rules_port, workflow_setup
     from agentsmith.cli import framework_scripts_on_path
 
     root, framework = plan.root, plan.framework
@@ -281,8 +281,8 @@ def _shared_files(plan: Plan) -> tuple[dict[str, str], set[str]]:
             # tenant that syncs starts running the new release in CI — unless it
             # declares another provider's step, which is never rewritten. The
             # sync workflow follows the latest release and has nothing to substitute.
-            shared[workflow] = template.read_text(encoding="utf-8").replace(
-                "{{PROVIDER_SETUP}}", workflow_setup(root, f"v{plan.version}"))
+            shared[workflow] = render_provider(template.read_text(encoding="utf-8"),
+                                               workflow_setup(root, f"v{plan.version}"), f"v{plan.version}")
     # The declaration itself, moved to gate contract 2 while it is the one the
     # framework wrote; a tenant that edited it — another provider, `none` — owns
     # it, and `ownership` leaves it alone and says so.

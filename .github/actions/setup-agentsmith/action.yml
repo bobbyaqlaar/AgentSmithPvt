@@ -2,13 +2,15 @@
 # rules, the evals and security — each port a tenant's providers.json declares
 # as `agentsmith <port>`.
 #
-# A tenant's gates workflow — or its eval workflow — runs this at a pinned release —
-#   uses: bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v2.1.0
-# — and then asks `agentsmith gate ci` through its own launcher. Everything
-# comes from the repository at the action's own ref, which the runner has
-# already fetched: the gate, its requirements and the CLI. Nothing checks
-# AgentSmith out at a branch, and the tenant holds none of it
-# (.agent-rfc/designs/gate-contract-ci.md).
+# A tenant's gates workflow — or its eval workflow — runs this at a pinned release,
+# and then asks `agentsmith gate ci` through its own launcher. The provider
+# repository is private and a public tenant cannot `uses:` a private action, so
+# the workflow AgentSmith writes checks bobbyaqlaar/AgentSmithPvt out at the
+# release (AGENTSMITH_READ_TOKEN) into .agentsmith-provider and runs
+#   uses: ./.agentsmith-provider/.github/actions/setup-agentsmith
+# (.agent-rfc/designs/private-provider.md). Everything comes from that checkout,
+# found from this action's own path: the gate, its requirements and the CLI. The
+# tenant holds none of it (.agent-rfc/designs/gate-contract-ci.md).
 name: "Set up AgentSmith (gate provider)"
 description: "Puts the `agentsmith` provider of this release on PATH — gate, rules, evals and security — with the environment they run in."
 runs:

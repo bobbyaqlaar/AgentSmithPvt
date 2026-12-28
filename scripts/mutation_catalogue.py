@@ -931,6 +931,26 @@ CATALOGUE: tuple[Suite, ...] = (
                 '''true''',
             ),
             Mutation(
+                "the release token is put on curl's command line, where `ps` shows it",
+                "install-ai-stack.sh",
+                'curl -fsSL -H @"$RELEASE_AUTH" -H "Accept: application/octet-stream" "$url" -o "$dest"',
+                'curl -fsSL -H "Authorization: Bearer $AGENTSMITH_READ_TOKEN" -H "Accept: application/octet-stream" '
+                '"$url" -o "$dest"',
+            ),
+            Mutation(
+                "the release token follows the redirect to the asset store",
+                "install-ai-stack.sh",
+                'curl -fsSL -H @"$RELEASE_AUTH" -H "Accept: application/octet-stream" "$url" -o "$dest"',
+                'curl -fsSL --location-trusted -H @"$RELEASE_AUTH" -H "Accept: application/octet-stream" "$url" '
+                '-o "$dest"',
+            ),
+            Mutation(
+                "a token is ignored and a private release is read without one",
+                "install-ai-stack.sh",
+                '[ -n "${AGENTSMITH_READ_TOKEN:-}" ] && [ -n "$RELEASE_SLUG" ]',
+                'false',
+            ),
+            Mutation(
                 "a failed release download carries on to a half-install",
                 "install-ai-stack.sh",
                 '''    exit 1
@@ -1607,7 +1627,7 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "a template expects a copied action again",
                 "workflow-templates/ci-python-fastapi.yml",
-                'uses: "bobbyaqlaar/AgentSmith/.github/actions/install-python-deps@{{AGENTSMITH_REF}}"',
+                'uses: "bobbyaqlaar/AgentSmithPvt/.github/actions/install-python-deps@{{AGENTSMITH_REF}}"',
                 "uses: ./.github/actions/install-python-deps",
             ),
             Mutation(
@@ -1833,6 +1853,7 @@ CATALOGUE: tuple[Suite, ...] = (
             "scripts/test/test_sync_workflow.py",
             "scripts/test/test_tenant_adopt.py",
             "scripts/test/test_workflow_template_wiring.py",
+            "scripts/test/test_private_provider.py",
         ),
         mutations=(
             Mutation(
@@ -1929,8 +1950,38 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "sync rewrites another provider's declared setup step to AgentSmith's",
                 "agentsmith/adopt.py",
-                '    if declared and not declared.startswith(SETUP_ACTION + "@"):',
+                '    if declared and not is_agentsmith_setup(declared):',
                 "    if False:",
+            ),
+            Mutation(
+                "a setup under AgentSmith's old public name is taken for another provider's",
+                "agentsmith/adopt.py",
+                '_AGENTSMITH_REPO = re.compile(rf"(?i:{re.escape(PROVIDER_REPO)}|{re.escape(LEGACY_PROVIDER_REPO)})")',
+                '_AGENTSMITH_REPO = re.compile(rf"(?i:{re.escape(PROVIDER_REPO)})")',
+            ),
+            Mutation(
+                "a public tenant is given a private action by remote reference",
+                "agentsmith/adopt.py",
+                "        if use is None or not _AGENTSMITH_REPO.fullmatch(use[\"repo\"]):",
+                "        if True:",
+            ),
+            Mutation(
+                "AgentSmith's actions run from a provider nobody checked out",
+                "agentsmith/adopt.py",
+                "            out[step:step] = _provider_checkout(indent, use[\"ref\"])",
+                "            pass",
+            ),
+            Mutation(
+                "the provider is checked out after the step that needs it",
+                "agentsmith/adopt.py",
+                "            step = len(out) if use[\"dash\"] else max(",
+                "            step = len(out) + 1 if use[\"dash\"] else 1 + max(",
+            ),
+            Mutation(
+                "the provider's checkout is left in the tenant's tree",
+                "agentsmith/adopt.py",
+                "        f'echo \"/{PROVIDER_CHECKOUT}/\" >> \"$d/info/exclude\"; fi',",
+                "        'true; fi',",
             ),
             Mutation(
                 "sync never moves an untouched declaration to contract 2",

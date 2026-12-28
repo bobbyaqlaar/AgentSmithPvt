@@ -1294,10 +1294,11 @@ tenant.id = "acme" AND environment = "production"
 
 ### Framework Distribution Repository
 
-Distributed from `github.com/bobbyaqlaar/AgentSmith` as a curl-able
-installer plus versioned release assets (`install-ai-stack.sh`, `agentsmith-source.tar.gz`, their
+Distributed from the private `github.com/bobbyaqlaar/AgentSmithPvt` (from 2026-12-28; the public
+`bobbyaqlaar/AgentSmith` holds launch material only) as an installer plus versioned release assets (`install-ai-stack.sh`, `agentsmith-source.tar.gz`, their
 checksums, `widget.js` — see `scripts/build_release_assets.sh`). Outside a checkout the installer
-fetches its own version's source archive and installs from it, the path a checkout takes. Installation commands, including pinned-
+fetches its own version's source archive — through GitHub's API with `AGENTSMITH_READ_TOKEN`, as the
+repository is private — and installs from it, the path a checkout takes. Installation commands, including pinned-
 version and checksum-verified variants, live in docs/UserManual.md › Install & Start.
 
 ### Repository Structure
@@ -1583,8 +1584,11 @@ callee makes GitHub reject the calling `ci-<stack>.yml` as an invalid workflow �
 writes them alongside the callers. Each asks the provider through `{{PROVIDER_SETUP}}`, the setup
 step the repository declares, and `.githooks/process-gate`. The composite actions (`gcp-auth`,
 `build-push-ghcr`, `deploy-placeholder`, `rollback-notify`, `install-python-deps`) are referenced at
-the provider, `bobbyaqlaar/AgentSmith/.github/actions/<name>@<ref>`, at the same release — never
-copied into the tenant (3.0.0).
+the provider, `bobbyaqlaar/AgentSmithPvt/.github/actions/<name>@<ref>`, at the same release — never
+copied into the tenant (3.0.0). The provider is private and a public tenant cannot `uses:` a private
+action, so the writer (`adopt.render_provider`) turns each into a checkout of AgentSmithPvt at that ref
+with the `AGENTSMITH_READ_TOKEN` secret and a local `uses: ./.agentsmith-provider/.github/actions/<name>`
+(`.agent-rfc/designs/private-provider.md`).
 
 All workflow files include a tenant-scoped header:
 

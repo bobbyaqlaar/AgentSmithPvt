@@ -80,8 +80,10 @@ def test_every_workflow_asks_the_provider_at_the_declared_release(scaffolded: Pa
         assert not PLACEHOLDER.search(text), f"{workflow.name} carries an unfilled placeholder"
         assert not re.search(r"python3? (-m )?(scripts/|runtime\.)", text), f"{workflow.name} runs a copy by path"
         assert "uses: ./.github/actions/" not in text, f"{workflow.name} expects a copied action"
-        for ref in re.findall(r"bobbyaqlaar/AgentSmith/\.github/actions/[a-z-]+@([^\"\s]+)", text):
-            assert ref == "abc1234", f"{workflow.name} takes an action from {ref}, not the declared release"
+        assert not re.search(r"(?i)bobbyaqlaar/AgentSmith(Pvt)?/\.github/actions/", text), \
+            f"{workflow.name} names an AgentSmith action by remote reference, which a public tenant cannot resolve"
+        for ref in re.findall(r'repository: bobbyaqlaar/AgentSmithPvt\n +ref: "([^"]+)"', text):
+            assert ref == "abc1234", f"{workflow.name} checks the provider out at {ref}, not the declared release"
 
 
 def test_init_copies_none_of_agentsmiths_code(scaffolded: Path):
@@ -128,7 +130,7 @@ def test_the_governed_check_names_each_copy_by_path(tmp_path: Path):
     copies = dict(_verify_system().framework_copies(_tenant_with_copies(tmp_path), REPO))
     assert set(copies) == {"scripts/process_gate.py", "scripts/run-security-checks.py", "runtime/llm_gateway.py",
                            ".github/actions/gcp-auth/action.yml", "fixtures/golden_evals_base.json"}
-    assert "uses: bobbyaqlaar/AgentSmith/.github/actions" in copies[".github/actions/gcp-auth/action.yml"]
+    assert "uses: bobbyaqlaar/AgentSmithPvt/.github/actions" in copies[".github/actions/gcp-auth/action.yml"]
 
 
 def test_the_governed_check_finds_nothing_in_agentsmith_itself():

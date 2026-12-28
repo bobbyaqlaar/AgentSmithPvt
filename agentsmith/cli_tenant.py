@@ -226,14 +226,13 @@ def render_workflow(text: str, tenant_id: str, setup: str) -> str:
     its composite actions at the same release — never a copy in the tenant
     (.agent-rfc/designs/vendoring-retired.md). `{{PROVIDER_SETUP}}` is the
     setup the repository declares (another platform's, if it names one), and
-    `{{AGENTSMITH_REF}}` the AgentSmith release the actions are taken from."""
-    from agentsmith.adopt import SETUP_ACTION
+    `{{AGENTSMITH_REF}}` the AgentSmith release the actions are taken from,
+    each run from a checkout of the provider (adopt.render_provider)."""
+    from agentsmith.adopt import is_agentsmith_setup, render_provider
 
     version_fn = _cli_attr("_default_framework_version", _default_framework_version)
-    ref = setup.split("@", 1)[1] if setup.startswith(SETUP_ACTION + "@") else "v" + version_fn()
-    return (text.replace("{{TENANT_ID}}", tenant_id)
-                .replace("{{PROVIDER_SETUP}}", setup)
-                .replace("{{AGENTSMITH_REF}}", ref))
+    ref = setup.split("@", 1)[1] if is_agentsmith_setup(setup) else "v" + version_fn()
+    return render_provider(text.replace("{{TENANT_ID}}", tenant_id), setup, ref)
 
 
 def _validate_init_args(

@@ -283,7 +283,9 @@ def test_each_app_builds_into_a_complete_tenant_offline(app, stack, install, tmp
     workflows = target / ".github" / "workflows"
     for name in (f"ci-{stack}.yml", "agentsmith-gates.yml", "agentsmith-sync.yml", "eval-security.yml"):
         assert (workflows / name).is_file(), name
-    assert f"setup-agentsmith@{REF}" in (workflows / "agentsmith-gates.yml").read_text(encoding="utf-8")
+    gates = (workflows / "agentsmith-gates.yml").read_text(encoding="utf-8")
+    assert f'repository: bobbyaqlaar/AgentSmithPvt\n          ref: "{REF}"' in gates
+    assert "uses: ./.agentsmith-provider/.github/actions/setup-agentsmith" in gates
     assert not (target / ".github" / "actions").exists()
     assert not (target / "agentsmith").exists()
     assert not (target / "scripts" / "process_gate.py").exists()
@@ -414,8 +416,8 @@ def test_adopt_sh_builds_a_tenant_whose_adoption_passed_its_own_gate(tmp_path):
     assert log == ["chore: adopt AgentSmith gates", "feat: the ledger and its CI, before AgentSmith"]
     assert subprocess.run(["git", "-C", str(target), "status", "--porcelain"], capture_output=True, text=True,
                           check=True).stdout == "", "everything adopt wrote is in the adoption commit"
-    setup = f"bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@{ref}"
-    assert setup in (target / ".github/workflows/agentsmith-gates.yml").read_text(encoding="utf-8")
+    setup = f"bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@{ref}"
+    assert f'ref: "{ref}"' in (target / ".github/workflows/agentsmith-gates.yml").read_text(encoding="utf-8")
     assert json.loads((target / ".agenticframework/providers.json").read_text())["providers"]["gate"]["setup"] == setup
     assert (target / ".github/workflows/ci.yml").read_bytes() == (ADOPTED / ".github/workflows/ci.yml").read_bytes()
     assert subprocess.run(["git", "-C", str(target), "config", "--get", "core.hooksPath"], capture_output=True,

@@ -5789,6 +5789,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_private_provider.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_process_gate.py"
     },
     {
@@ -7818,6 +7823,26 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/test/test_private_provider.py",
+      "target": "agentsmith/adopt.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_private_provider.py",
+      "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_private_provider.py",
+      "target": "scripts/test/test_framework_sync.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_private_provider.py",
+      "target": "scripts/test/test_process_gate.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/test/test_process_gate.py",
       "target": "agentsmith/__init__.py"
     },
@@ -8718,6 +8743,9 @@
         "rules_port",
         "declared_rules",
         "rendered_rules",
+        "is_agentsmith_setup",
+        "_provider_checkout",
+        "render_provider",
         "setup_reference",
         "declared_setup",
         "workflow_setup",
@@ -14128,6 +14156,13 @@
       "title": "PR #123 review fixes: a staging verdict stays labelled, and three guards that took too much"
     },
     {
+      "id": "rfc:designs/private-provider.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/private-provider.md",
+      "title": "The private repository is the provider every tenant runs on"
+    },
+    {
       "id": "rfc:designs/process-gates-tenants.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -15414,6 +15449,13 @@
       "pillar": null,
       "source_file": ".agent-rfc/reviews/pr123-review-fixes.md",
       "title": "Review \u2014 PR #123 review fixes (`.agent-rfc/designs/pr123-review-fixes.md`)"
+    },
+    {
+      "id": "rfc:reviews/private-provider.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/private-provider.md",
+      "title": "Review: private-provider"
     },
     {
       "id": "rfc:reviews/process-gates-tenants.md",
@@ -19666,6 +19708,27 @@
       ]
     },
     {
+      "id": "scripts/test/test_private_provider.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_owner_repo",
+        "_unresolved",
+        "_setups",
+        "test_every_rendered_template_resolves_for_either_tenant",
+        "test_the_remote_form_fails_the_resolver_for_a_public_tenant",
+        "_local",
+        "test_the_render_adds_one_checkout_per_job_and_keeps_every_step",
+        "test_two_refs_in_one_job_are_refused",
+        "_setup_cases",
+        "test_agentsmiths_own_setup_is_told_from_another_providers",
+        "_every_workflow_resolves",
+        "test_adopt_writes_workflows_that_resolve",
+        "test_sync_moves_a_tenant_pinned_to_the_public_name_onto_the_private_provider",
+        "test_init_writes_workflows_that_resolve"
+      ]
+    },
+    {
       "id": "scripts/test/test_process_gate.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -19872,7 +19935,18 @@
         "test_run_as_a_file_a_checkout_is_still_a_checkout",
         "_step9",
         "test_the_install_passes_on_the_version_it_announces",
-        "test_another_version_fails_the_install_and_says_so"
+        "test_another_version_fails_the_install_and_says_so",
+        "_archive",
+        "fake_github",
+        "_install_private",
+        "test_with_a_token_the_release_comes_through_the_api_and_the_token_stays_off_the_command_line",
+        "test_without_a_token_a_private_release_installs_nothing_and_names_the_secret",
+        "test_a_token_that_cannot_read_the_repository_installs_nothing",
+        "test_a_release_without_the_asset_installs_nothing",
+        "Handler",
+        "log_message",
+        "_send",
+        "do_GET"
       ]
     },
     {

@@ -13,7 +13,7 @@
 # and a tenant can just depend on the framework:
 #
 #     pip install -e /path/to/AgenticFramework          # local checkout
-#     pip install "agentsmith-runtime @ git+https://github.com/bobbyaqlaar/AgentSmith@v1.1.0"
+#     pip install "agentsmith-runtime @ git+https://github.com/bobbyaqlaar/AgentSmithPvt@v4.1.2"
 #
 # Scope: only `agentsmith/` is packaged. `scripts/` stays file-invoked — it is
 # installed to ~/.agent-framework by install-ai-stack.sh and run as

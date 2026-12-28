@@ -1878,6 +1878,42 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/private-provider.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "agentsmith/adopt.py",
+    "agentsmith/sync.py",
+    "agentsmith/cli_tenant.py",
+    "agentsmith/cli.py",
+    "agentsmith/test/test_cli.py",
+    "install-ai-stack.sh",
+    "workflow-templates/agentsmith-sync.yml",
+    "workflow-templates/cd-staging.yml",
+    "workflow-templates/cd-production.yml",
+    "workflow-templates/ci-python-fastapi.yml",
+    "contract/gate/v2/providers.schema.json",
+    "contract/gate/v3/providers.schema.json",
+    ".github/actions/setup-agentsmith/action.yml",
+    "scripts/verify_system.py",
+    "scripts/mutation_catalogue.py",
+    "pyproject.toml",
+    "scripts/test/test_private_provider.py",
+    "scripts/test/test_tenant_adopt.py",
+    "scripts/test/test_framework_sync.py",
+    "scripts/test/test_scratch_tenants.py",
+    "scripts/test/test_vendoring_retired.py",
+    "scripts/test/test_ci_package_managers.py",
+    "scripts/test/test_workflow_template_wiring.py",
+    "scripts/test/test_release_install.py",
+    "scripts/test/test_release_artifact_contract.py",
+    "scripts/test/test_sync_workflow.py",
+    ".agent-rfc/fixtures/trace_graph.json",
+    ".agent-rfc/fixtures/knowledge_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/process-gates-tenants.md",
    "type": "design",
    "status": "done",
@@ -6200,6 +6236,25 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/private-provider.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/process-gates-tenants.md",
    "type": "review",
    "passes": [
@@ -9187,9 +9242,9 @@
   {
    "id": "agentsmith/adopt.py",
    "type": "file",
-   "loc": 634,
+   "loc": 724,
    "in_kg": true,
-   "symbols": 29
+   "symbols": 32
   },
   {
    "id": "agentsmith/architectures.py",
@@ -9229,7 +9284,7 @@
   {
    "id": "agentsmith/cli_tenant.py",
    "type": "file",
-   "loc": 465,
+   "loc": 464,
    "in_kg": true,
    "symbols": 11
   },
@@ -9572,7 +9627,7 @@
   {
    "id": "agentsmith/test/test_cli.py",
    "type": "test",
-   "loc": 537,
+   "loc": 541,
    "in_kg": true,
    "symbols": 35
   },
@@ -10160,7 +10215,7 @@
   {
    "id": "install-ai-stack.sh",
    "type": "file",
-   "loc": 747,
+   "loc": 799,
    "in_kg": false,
    "symbols": 0
   },
@@ -11721,7 +11776,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2470,
+   "loc": 2521,
    "in_kg": true,
    "symbols": 2
   },
@@ -12260,7 +12315,7 @@
   {
    "id": "scripts/test/test_framework_sync.py",
    "type": "test",
-   "loc": 752,
+   "loc": 753,
    "in_kg": true,
    "symbols": 54
   },
@@ -12573,6 +12628,13 @@
    "symbols": 4
   },
   {
+   "id": "scripts/test/test_private_provider.py",
+   "type": "test",
+   "loc": 249,
+   "in_kg": true,
+   "symbols": 14
+  },
+  {
    "id": "scripts/test/test_process_gate.py",
    "type": "test",
    "loc": 1374,
@@ -12603,16 +12665,16 @@
   {
    "id": "scripts/test/test_release_artifact_contract.py",
    "type": "test",
-   "loc": 151,
+   "loc": 154,
    "in_kg": true,
    "symbols": 13
   },
   {
    "id": "scripts/test/test_release_install.py",
    "type": "test",
-   "loc": 142,
+   "loc": 280,
    "in_kg": true,
-   "symbols": 12
+   "symbols": 23
   },
   {
    "id": "scripts/test/test_required_check_name.py",
@@ -12666,7 +12728,7 @@
   {
    "id": "scripts/test/test_scratch_tenants.py",
    "type": "test",
-   "loc": 637,
+   "loc": 639,
    "in_kg": true,
    "symbols": 40
   },
@@ -12792,7 +12854,7 @@
   {
    "id": "scripts/test/test_tenant_adopt.py",
    "type": "test",
-   "loc": 488,
+   "loc": 491,
    "in_kg": true,
    "symbols": 30
   },
@@ -12827,7 +12889,7 @@
   {
    "id": "scripts/test/test_vendoring_retired.py",
    "type": "test",
-   "loc": 320,
+   "loc": 322,
    "in_kg": true,
    "symbols": 22
   },
@@ -12897,7 +12959,7 @@
   {
    "id": "scripts/verify_system.py",
    "type": "file",
-   "loc": 1410,
+   "loc": 1411,
    "in_kg": true,
    "symbols": 29
   },
@@ -13306,7 +13368,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 362
+   "resolves": 364
   },
   {
    "from": "REQ-B7",
@@ -16041,6 +16103,18 @@
   {
    "from": "scripts/test/test_ops_contract.py",
    "to": "agentsmith/worker.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/adopt.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/cli.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -24595,6 +24669,30 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/adopt.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/cli.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "scripts/test/test_framework_sync.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "scripts/test/test_process_gate.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_process_gate.py",
    "to": "agentsmith/__init__.py",
    "type": "imports",
@@ -26158,6 +26256,12 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_private_provider.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_process_gate.py",
    "type": "runs",
    "kind": "derived"
@@ -27006,16 +27110,16 @@
  "summary": {
   "counts": {
    "file": 325,
-   "test": 250,
+   "test": 251,
    "requirement": 65,
-   "design": 173,
-   "review": 183
+   "design": 174,
+   "review": 184
   },
   "edges": {
-   "imports:derived": 1445,
-   "runs:derived": 288,
+   "imports:derived": 1449,
+   "runs:derived": 289,
    "evidence:declared": 49,
-   "exercises:derived": 540,
+   "exercises:derived": 542,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -27056,7 +27160,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 362,
+    "evidence_files": 364,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -27080,7 +27184,7 @@
     "evidence_files": 338,
     "designs": null,
     "code_files": 204,
-    "tests": 150
+    "tests": 151
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",

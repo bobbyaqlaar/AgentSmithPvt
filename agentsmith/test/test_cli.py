@@ -133,7 +133,7 @@ def test_composite_actions_are_referenced_at_the_provider_never_copied(tmp_path:
     emptied so the checkout's own templates are used, not an older install's."""
     import re as _re
 
-    from agentsmith.adopt import SETUP_ACTION
+    from agentsmith.adopt import PROVIDER_CHECKOUT, PROVIDER_REPO
 
     monkeypatch.setenv("HOME", str(tmp_path / "empty-home"))
     repo = tmp_path / "repo"
@@ -144,10 +144,14 @@ def test_composite_actions_are_referenced_at_the_provider_never_copied(tmp_path:
     for wf in (repo / ".github" / "workflows").glob("*.yml"):
         text = wf.read_text()
         assert "./.github/actions/" not in text, f"{wf.name} expects a copied action"
-        referenced |= set(_re.findall(r"bobbyaqlaar/AgentSmith/\.github/actions/([\w-]+)@v9\.9\.9", text))
+        # Run from the provider's checkout at the declared release (private-provider.md).
+        referenced |= set(_re.findall(rf"uses: \./{_re.escape(PROVIDER_CHECKOUT)}/\.github/actions/([\w-]+)", text))
+        assert set(_re.findall(rf'repository: {PROVIDER_REPO}\n +ref: "([^"]+)"', text)) <= {"v9.9.9"}, wf.name
     assert {"gcp-auth", "build-push-ghcr", "deploy-placeholder", "rollback-notify"} <= referenced
     assert not (repo / ".github" / "actions").exists()
-    assert f"{SETUP_ACTION}@v9.9.9" in (repo / ".github" / "workflows" / "cd-production.yml").read_text()
+    production = (repo / ".github" / "workflows" / "cd-production.yml").read_text()
+    assert f"uses: ./{PROVIDER_CHECKOUT}/.github/actions/setup-agentsmith" in production
+    assert f'repository: {PROVIDER_REPO}\n          ref: "v9.9.9"' in production
     assert "{{" + "TENANT_ID}}" not in (repo / ".github" / "workflows" / "cd-production.yml").read_text()
 
 

@@ -106,8 +106,9 @@ provider implements one protocol here, not six dialects.
 At **2** the `ci` event goes to the declared command. At **1** — including every declaration written
 before version 2 — a caller keeps doing what it did, so no repository's meaning changes because this
 version exists. The gate entry may also name `setup`: the provider's own CI setup step, pinned
-(for AgentSmith, `bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@<release>`). It is read by
-whatever writes the repository's CI workflow, and never executed from the declaration.
+(for AgentSmith, `bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@<release>`). It is read by
+whatever writes the repository's CI workflow, and never executed from the declaration (AgentSmith's
+writer runs it from a checkout of its private repository: contract/gate/v3/protocol.md).
 
 ## Conformance
 

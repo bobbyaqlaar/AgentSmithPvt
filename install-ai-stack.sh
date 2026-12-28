@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  AgentSmith Installer — v1.1.0
-#  https://github.com/bobbyaqlaar/AgentSmith  (override AI_STACK_FRAMEWORK_REPO for forks)
+#  https://github.com/bobbyaqlaar/AgentSmithPvt  (override AI_STACK_FRAMEWORK_REPO for forks)
 #
 #  Installs once per machine. Safe to re-run (idempotent).
 #  Supports macOS, Linux, and Windows (via WSL/Git Bash).
 #
-#  Usage:
-#    curl -fsSL https://github.com/bobbyaqlaar/AgentSmith/releases/latest/download/install-ai-stack.sh | bash
+#  Usage — the repository is private, so a release is read with a token that can
+#  read it (Contents: read), given as AGENTSMITH_READ_TOKEN:
+#    gh release download v<version> -R bobbyaqlaar/AgentSmithPvt -p install-ai-stack.sh
+#    AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh
 #    # or, from a cloned repo:
 #    chmod +x install-ai-stack.sh && ./install-ai-stack.sh
 #
@@ -65,7 +67,9 @@ FRAMEWORK_VERSION="4.1.2"
 # release-download fallback paths (SCRIPTS_URL etc. below), which would
 # fail outright the moment any of those fallback paths actually executed
 # (docs/PRODUCT_ARCHIVE.md 5.10).
-FRAMEWORK_REPO="${AI_STACK_FRAMEWORK_REPO:-https://github.com/bobbyaqlaar/AgentSmith}"
+# The provider's own repository is private from 2026-12-28; the public
+# bobbyaqlaar/AgentSmith holds launch material only (.agent-rfc/designs/private-provider.md).
+FRAMEWORK_REPO="${AI_STACK_FRAMEWORK_REPO:-https://github.com/bobbyaqlaar/AgentSmithPvt}"
 FRAMEWORK_DIR="$HOME/.agent-framework"
 TEMPLATE_DIR="$HOME/.git_templates"
 SCRIPTS_DIR="$FRAMEWORK_DIR/scripts"
@@ -212,20 +216,68 @@ fi
 # exit 0. It left a machine whose first commit the gate refused, and no CI ran it
 # (.agent-rfc/designs/release-install-path.md). A download that fails stops here,
 # before anything is written. AI_STACK_RELEASE_BASE: a mirror, or CI's built assets.
+#
+# The provider's repository is private (.agent-rfc/designs/private-provider.md), and
+# a private release's download URL does not take a token. With AGENTSMITH_READ_TOKEN
+# set, the assets come through GitHub's API instead (AI_STACK_GITHUB_API: another
+# API host). The token reaches curl only in a header file in this run's private
+# temporary directory — never on a command line, where `ps` shows it — and goes only
+# to the API host: curl does not resend it across the redirect to the asset store.
 RELEASE_SOURCE=""
+CHECKOUT_HINT="Or install from a checkout: git clone ${FRAMEWORK_REPO} && ./${FRAMEWORK_REPO##*/}/install-ai-stack.sh"
 if [ -z "$INSTALLER_DIR" ]; then
   RELEASE_BASE="${AI_STACK_RELEASE_BASE:-${FRAMEWORK_REPO}/releases/download/v${FRAMEWORK_VERSION}}"
   RELEASE_SOURCE="$(mktemp -d)"
   trap 'rm -rf "$RELEASE_SOURCE"' EXIT
-  info "Downloading AgentSmith ${FRAMEWORK_VERSION} from ${RELEASE_BASE}..."
+  RELEASE_API=""
+  RELEASE_SLUG=""
+  case "$FRAMEWORK_REPO" in
+    https://github.com/*/*) RELEASE_SLUG="${FRAMEWORK_REPO#https://github.com/}"
+                            RELEASE_SLUG="${RELEASE_SLUG%/}"
+                            RELEASE_SLUG="${RELEASE_SLUG%.git}" ;;
+  esac
+  if [ -z "${AI_STACK_RELEASE_BASE:-}" ] && [ -n "${AGENTSMITH_READ_TOKEN:-}" ] && [ -n "$RELEASE_SLUG" ]; then
+    RELEASE_API="${AI_STACK_GITHUB_API:-https://api.github.com}/repos/${RELEASE_SLUG}"
+    RELEASE_AUTH="$RELEASE_SOURCE/authorization.header"
+    (umask 077 && printf 'Authorization: Bearer %s\n' "$AGENTSMITH_READ_TOKEN" > "$RELEASE_AUTH")
+    info "Downloading AgentSmith ${FRAMEWORK_VERSION} from release v${FRAMEWORK_VERSION} of ${FRAMEWORK_REPO}, with AGENTSMITH_READ_TOKEN..."
+  else
+    info "Downloading AgentSmith ${FRAMEWORK_VERSION} from ${RELEASE_BASE}..."
+  fi
   if ! command_exists curl; then
-    error "curl is required to install from a release. Or install from a checkout: git clone ${FRAMEWORK_REPO} && ./AgentSmith/install-ai-stack.sh"
+    error "curl is required to install from a release. $CHECKOUT_HINT"
     exit 1
   fi
-  if ! curl -fsSL "${RELEASE_BASE}/agentsmith-source.tar.gz" -o "$RELEASE_SOURCE/agentsmith-source.tar.gz" \
-     || ! curl -fsSL "${RELEASE_BASE}/agentsmith-source.tar.gz.sha256" -o "$RELEASE_SOURCE/agentsmith-source.tar.gz.sha256"; then
-    error "Could not download ${RELEASE_BASE}/agentsmith-source.tar.gz. Nothing was installed."
-    error "Or install from a checkout: git clone ${FRAMEWORK_REPO} && ./AgentSmith/install-ai-stack.sh"
+  # One asset of this release to a file: from the release base, or through the API.
+  fetch_release_asset() {
+    local name="$1" dest="$2" url
+    if [ -z "$RELEASE_API" ]; then
+      curl -fsSL "${RELEASE_BASE}/${name}" -o "$dest"
+      return
+    fi
+    if [ ! -f "$RELEASE_SOURCE/release.json" ]; then
+      curl -fsSL -H @"$RELEASE_AUTH" -H "Accept: application/vnd.github+json" \
+        "${RELEASE_API}/releases/tags/v${FRAMEWORK_VERSION}" -o "$RELEASE_SOURCE/release.json" || return 1
+    fi
+    # The asset's own API address: the `url` an asset object gives before its
+    # `name`. Only this API's /releases/assets/<digits> is accepted.
+    url="$(tr ',{}' '\n\n\n' < "$RELEASE_SOURCE/release.json" | awk -v want="\"name\":\"$name\"" \
+           -v prefix="${RELEASE_API}/releases/assets/" '
+      { gsub(/[ \t\r]/, "") }
+      index($0, "\"url\":\"" prefix) == 1 { u = substr($0, 8); sub(/"$/, "", u); next }
+      $0 == want && substr(u, length(prefix) + 1) ~ /^[0-9]+$/ { print u; exit }')"
+    [ -n "$url" ] || return 1
+    curl -fsSL -H @"$RELEASE_AUTH" -H "Accept: application/octet-stream" "$url" -o "$dest"
+  }
+  if ! fetch_release_asset agentsmith-source.tar.gz "$RELEASE_SOURCE/agentsmith-source.tar.gz" \
+     || ! fetch_release_asset agentsmith-source.tar.gz.sha256 "$RELEASE_SOURCE/agentsmith-source.tar.gz.sha256"; then
+    if [ -n "$RELEASE_API" ]; then
+      error "Could not download agentsmith-source.tar.gz from release v${FRAMEWORK_VERSION} of ${FRAMEWORK_REPO} with AGENTSMITH_READ_TOKEN: it needs Contents: read on that repository. Nothing was installed."
+    else
+      error "Could not download ${RELEASE_BASE}/agentsmith-source.tar.gz. Nothing was installed."
+      error "If ${FRAMEWORK_REPO} is private, set AGENTSMITH_READ_TOKEN to a token that can read it (for example \"\$(gh auth token)\")."
+    fi
+    error "$CHECKOUT_HINT"
     exit 1
   fi
   if command_exists shasum; then

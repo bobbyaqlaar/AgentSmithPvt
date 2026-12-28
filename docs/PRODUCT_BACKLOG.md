@@ -626,6 +626,19 @@ inferred, and a matrix, defect trace and graph view in the portal. Phase 0, repo
 (`scripts/trace_graph.py`); four more phases, each its own design once the owner approves.
 Trigger: the owner's decisions D1–D7 in that design.
 
+### `PVT-1` What the private provider leaves to the owner (2026-12-28)
+
+`private-provider` moved every tenant onto `bobbyaqlaar/AgentSmithPvt`, checked out with `AGENTSMITH_READ_TOKEN`. Open:
+
+- **The secret, per tenant.** The scratch tenants hold no `AGENTSMITH_READ_TOKEN` (KYC Sentinel does), so their runs
+  fail at the provider checkout until it is set (`docs/scratch-tenants.md`, setup step 3). An owner action.
+- **`tenant init`'s CI/CD workflows already in tenants** (`ci-<stack>.yml`, `cd-*.yml`, the eval workflows) still name
+  `bobbyaqlaar/AgentSmith/.github/actions/…`: `sync` refreshes only the gates and sync workflows. Re-render them by
+  hand, or extend `sync`. Trigger: the first real tenant on a `tenant init` scaffold syncing to the next release.
+- **The public face.** `NOTICE`, the portal's AGPL source offer (`portal/lib/legal.ts`), the widget's licence header,
+  `pyproject.toml`'s `Homepage` and `.github/ISSUE_TEMPLATE/config.yml`'s security link still name the public
+  repository, which will hold no code. The owner's (and counsel's) call.
+
 ### `LOOP-1` The mutation job installs packages outside the lock (2026-12-28)
 
 `.github/workflows/self-test.yml`'s mutation step installs `requirements.lock` with `--require-hashes`, then runs

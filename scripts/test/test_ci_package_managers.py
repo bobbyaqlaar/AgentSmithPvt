@@ -175,7 +175,7 @@ def test_both_python_callers_install_through_the_one_action():
     ci = _steps("ci-python-fastapi.yml")
     # A tenant references the action at the provider (3.0.0, never a copy);
     # AgentSmith's own security job uses its own.
-    assert any(s.get("uses") == "bobbyaqlaar/AgentSmith/.github/actions/install-python-deps@{{AGENTSMITH_REF}}"
+    assert any(s.get("uses") == "bobbyaqlaar/AgentSmithPvt/.github/actions/install-python-deps@{{AGENTSMITH_REF}}"
                for s in ci)
     own = yaml.safe_load((REPO / ".github" / "workflows" / "eval-security.yml").read_text(encoding="utf-8"))
     assert any(s.get("uses") == "./.github/actions/install-python-deps" for s in own["jobs"]["security"]["steps"])

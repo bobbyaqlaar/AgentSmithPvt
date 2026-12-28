@@ -8,9 +8,9 @@
 # branch: a person merges, and this repository's own gates judge the result.
 #
 # It needs, in Settings → Actions → General, "Allow GitHub Actions to create
-# and approve pull requests". AGENTSMITH_READ_TOKEN — the same secret the gates
-# workflow uses — is required only while the provider is private; against a
-# public one the run's own token reads the release and the checkout.
+# and approve pull requests", and AGENTSMITH_READ_TOKEN (Contents: read on
+# bobbyaqlaar/AgentSmithPvt) — the same secret the gates workflow's provider
+# checkout uses. The run's own token reads only this repository.
 name: "AgentSmith sync"
 
 "on":
@@ -35,19 +35,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.AGENTSMITH_READ_TOKEN || github.token }}
         run: |
-          tag="$(gh api repos/bobbyaqlaar/AgentSmith/releases/latest --jq .tag_name)"
+          tag="$(gh api repos/bobbyaqlaar/AgentSmithPvt/releases/latest --jq .tag_name || true)"
           if [ -z "$tag" ]; then
-            echo "::error::could not read AgentSmith's latest release — if the provider is private, set AGENTSMITH_READ_TOKEN with Contents: read"
+            echo "::error::could not read AgentSmith's latest release from bobbyaqlaar/AgentSmithPvt — set AGENTSMITH_READ_TOKEN with Contents: read on it"
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
-          repository: bobbyaqlaar/AgentSmith
+          repository: bobbyaqlaar/AgentSmithPvt
           ref: ${{ steps.release.outputs.tag }}
           token: ${{ secrets.AGENTSMITH_READ_TOKEN || github.token }}
           path: .agentsmith-framework
+          persist-credentials: false
+      # Untracked, the checkout kept `git status` from ever being clean below and
+      # `git add -A` would stage it as an embedded repository.
+      - name: "Keep the framework out of this repository's tree"
+        run: d="$(git rev-parse --git-dir)" && mkdir -p "$d/info" && echo "/.agentsmith-framework/" >> "$d/info/exclude"
 
       - uses: actions/setup-python@v5
         with:

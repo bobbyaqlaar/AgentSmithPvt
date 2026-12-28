@@ -231,7 +231,7 @@ tenant's files.
 
 ```json
 { "contract": 3, "providers": { "gate": { "command": "agentsmith gate", "version": "^2",
-  "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v2.1.0" } } }
+  "setup": "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v2.1.0" } } }
 ```
 
 For the three contract events the launcher asks `$GOVERNANCE_PROVIDER`, then that command, then

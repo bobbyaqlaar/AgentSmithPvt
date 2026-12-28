@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -34,9 +35,20 @@ PROVIDERS = ".agenticframework/providers.json"
 # The contract version a repository adopted today speaks, and this framework's
 # own major as the range it expects (contract/gate/v1/protocol.md).
 GATE_CONTRACT = 3
+# The repository every tenant, private or public, runs AgentSmith from. It is
+# private, and a public repository cannot `uses:` a private one's action, so a
+# workflow reaches it through a checkout (render_provider;
+# .agent-rfc/designs/private-provider.md).
+PROVIDER_REPO = "bobbyaqlaar/AgentSmithPvt"
+# Its public name until 2026-12-28, when that repository became launch material
+# only: a declaration naming it is AgentSmith's, and the next sync moves it.
+LEGACY_PROVIDER_REPO = "bobbyaqlaar/AgentSmith"
 # AgentSmith's own CI setup step: what a tenant pins to pin the provider in CI
 # (contract/gate/v2/protocol.md, .agent-rfc/designs/gate-contract-ci.md).
-SETUP_ACTION = "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith"
+SETUP_ACTION = f"{PROVIDER_REPO}/.github/actions/setup-agentsmith"
+# Where a job checks the provider out, inside the workspace (actions/checkout
+# allows no other place) and kept out of the tenant's own tree.
+PROVIDER_CHECKOUT = ".agentsmith-provider"
 GATES_WORKFLOW = ".github/workflows/agentsmith-gates.yml"
 # Weekly, it brings the repository up to the framework's latest release and
 # opens a pull request (.agent-rfc/designs/sync-pull-request.md). Written here
@@ -434,6 +446,84 @@ def rendered_rules(root: Path, framework: Optional[Path] = None):
             f"{done.returncode}: {'.'.join(str(p) for p in first['loc'])} {first['msg']})") from exc
 
 
+_AGENTSMITH_REPO = re.compile(rf"(?i:{re.escape(PROVIDER_REPO)}|{re.escape(LEGACY_PROVIDER_REPO)})")
+# A workflow line that runs one of AgentSmith's actions by remote reference: a
+# step's `- uses:`, or the `uses:` key under a step's `- name:`.
+_ACTION_USE = re.compile(r'^(?P<indent> *)(?P<dash>- )?uses: *"?(?P<repo>[\w.-]+/[\w.-]+)/\.github/actions/'
+                         r'(?P<action>[\w-]+)@(?P<ref>[^"\s]+)"? *$')
+_JOB = re.compile(r"^  [\w-]+: *$")
+
+
+def is_agentsmith_setup(setup: str) -> bool:
+    """Whether a declared `setup` is AgentSmith's own step, under its name now
+    or its public one before (GitHub names ignore case). Anything else is
+    another provider's, written as declared and never rewritten."""
+    repo, sep, rest = setup.rpartition("/.github/actions/setup-agentsmith@")
+    return bool(sep) and bool(rest) and not any(c.isspace() for c in rest) \
+        and _AGENTSMITH_REPO.fullmatch(repo) is not None
+
+
+def _provider_checkout(indent: str, ref: str) -> list[str]:
+    """The steps that put AgentSmith at `ref` where a job's local `uses:` finds
+    it: the checkout, named for the secret it needs so a failed run says what
+    to set, and the provider kept out of the tenant's own `git status`, `git
+    add -A` and linters."""
+    lines = [
+        f'- name: "AgentSmith {ref}, the provider (needs the AGENTSMITH_READ_TOKEN secret: Contents read on '
+        f'{PROVIDER_REPO})"',
+        "  uses: actions/checkout@v4",
+        "  with:",
+        f"    repository: {PROVIDER_REPO}",
+        f'    ref: "{ref}"',
+        "    token: ${{ secrets.AGENTSMITH_READ_TOKEN || github.token }}",
+        f"    path: {PROVIDER_CHECKOUT}",
+        "    persist-credentials: false",
+        '- name: "Keep the provider out of this repository\'s tree"',
+        "  shell: bash",
+        f'  run: if d="$(git rev-parse --git-dir 2>/dev/null)"; then mkdir -p "$d/info" && '
+        f'echo "/{PROVIDER_CHECKOUT}/" >> "$d/info/exclude"; fi',
+    ]
+    return [f"{indent}{line}\n" for line in lines]
+
+
+def render_provider(text: str, setup: str, ref: Optional[str] = None) -> str:
+    """A workflow template as a tenant runs it: `{{PROVIDER_SETUP}}` is the
+    declared setup, `{{AGENTSMITH_REF}}` the release AgentSmith's actions come
+    from (default: the setup's own ref when it is AgentSmith's, else this
+    release). Then every step that names an AgentSmith action by remote
+    reference runs it from a checkout of the provider made earlier in the same
+    job, after the job's own checkout — the one route that works for a public
+    tenant and a private one alike. Another provider's step is left as
+    declared. The one function adopt, init and sync write through."""
+    if ref is None:
+        from agentsmith.cli import _default_framework_version
+
+        ref = setup.split("@", 1)[1] if is_agentsmith_setup(setup) else "v" + _default_framework_version()
+    out: list[str] = []
+    checked_out: Optional[str] = None
+    in_jobs = False
+    for line in text.replace("{{PROVIDER_SETUP}}", setup).replace("{{AGENTSMITH_REF}}", ref).splitlines(True):
+        if line.startswith("jobs:"):
+            in_jobs = True
+        elif in_jobs and _JOB.match(line):
+            checked_out = None
+        use = _ACTION_USE.match(line.rstrip("\n"))
+        if use is None or not _AGENTSMITH_REPO.fullmatch(use["repo"]):
+            out.append(line)
+            continue
+        if checked_out not in (None, use["ref"]):
+            raise ValueError(f"one job uses AgentSmith at {checked_out} and at {use['ref']}")
+        if checked_out is None:
+            # The step starts at this line (`- uses:`) or at the `- ` item two
+            # columns left of its `uses:` key.
+            indent = use["indent"] if use["dash"] else use["indent"][:-2]
+            step = len(out) if use["dash"] else max(i for i, prior in enumerate(out) if prior.startswith(indent + "- "))
+            out[step:step] = _provider_checkout(indent, use["ref"])
+            checked_out = use["ref"]
+        out.append(f'{use["indent"]}{use["dash"] or ""}uses: ./{PROVIDER_CHECKOUT}/.github/actions/{use["action"]}\n')
+    return "".join(out)
+
+
 def setup_reference(ref: Optional[str] = None) -> str:
     """AgentSmith's CI setup step at `ref` (default: this release)."""
     from agentsmith.cli import _default_framework_version
@@ -456,7 +546,7 @@ def workflow_setup(root: Path, ref: Optional[str] = None) -> str:
     and never rewritten; AgentSmith's own, at `ref` — so a sync to a new release
     moves the tenant's CI to it."""
     declared = declared_setup(root)
-    if declared and not declared.startswith(SETUP_ACTION + "@"):
+    if declared and not is_agentsmith_setup(declared):
         return declared
     return setup_reference(ref)
 
@@ -614,7 +704,7 @@ def provider_workflows(root: Path, framework: Path, setup: str) -> dict:
         if template is None:
             print(f"  ! {name} template not found — re-run install-ai-stack.sh", file=sys.stderr)
             continue
-        out[workflow] = template.read_text(encoding="utf-8").replace("{{PROVIDER_SETUP}}", setup)
+        out[workflow] = render_provider(template.read_text(encoding="utf-8"), setup)
     return out
 
 

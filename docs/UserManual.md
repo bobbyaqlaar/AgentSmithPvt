@@ -57,8 +57,13 @@ docker --version
 
 ```bash
 # From a checkout instead (no release download): ./install-ai-stack.sh
-curl -fsSL https://github.com/bobbyaqlaar/AgentSmith/releases/latest/download/install-ai-stack.sh | bash
+gh release download -R bobbyaqlaar/AgentSmithPvt -p install-ai-stack.sh --clobber   # private: needs read access
+AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh
 ```
+
+`bobbyaqlaar/AgentSmithPvt` is private, so the installer reads its release with `AGENTSMITH_READ_TOKEN`, a token
+with Contents: read on it, through GitHub's API; the token never appears on a command line. Without one it
+stops before writing anything and says so.
 
 The installer:
 - Installs the provider — `agentsmith`, its scripts, runtime and templates — under `~/.agent-framework/`. It arms **no** git hook outside a repository: a repository comes under the gates with `agentsmith tenant init` or `agentsmith tenant adopt`, which write its own `.githooks`. An install before 3.0.0 set git's global `init.templateDir`; this one puts back the value it recorded and removes AgentSmith's old templates
@@ -854,7 +859,7 @@ AgentSmith's running app needs no cloud: every model role is local by default, a
 |---|---|---|
 | CI runners | GitHub's hosted runners | Set the repository or organisation variable `AGENTSMITH_RUNNER` to your self-hosted runner's label (for example `self-hosted`). Every job AgentSmith gives you reads it, on GitHub.com or GitHub Enterprise Server; unset, they run on `ubuntu-latest`. The Python stack's CI starts a Postgres service, so its runner needs Docker. GitLab CI is not supported. |
 | GitHub-hosted actions | `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/setup-go`, `actions/upload-artifact` and `pnpm/action-setup` are fetched from GitHub on each run | On GitHub Enterprise Server, sync them into your instance (GitHub's `actions-sync` tool). On GitHub.com the runner must reach github.com. |
-| AgentSmith itself | The setup step and the deploy steps use `bobbyaqlaar/AgentSmith/.github/actions/*` at your pinned release, and the sync workflow checks out `bobbyaqlaar/AgentSmith` by name | Mirror the repository at the release you pin. The templates name it directly, so a mirror means editing those `uses:` and `repository:` lines in your copy; `agentsmith sync` will offer them back. A setting for this is open work. Mirroring `install-ai-stack.sh` alone covers a machine install, not a workflow. |
+| AgentSmith itself | Each job that uses AgentSmith checks out `bobbyaqlaar/AgentSmithPvt` at your pinned release (with the `AGENTSMITH_READ_TOKEN` secret) and runs its actions from `.agentsmith-provider/`, and the sync workflow checks out `bobbyaqlaar/AgentSmithPvt` by name | Mirror the repository at the release you pin. The templates name it directly, so a mirror means editing those `uses:` and `repository:` lines in your copy; `agentsmith sync` will offer them back. A setting for this is open work. Mirroring `install-ai-stack.sh` alone covers a machine install, not a workflow. |
 | Packages | `pip install` reads PyPI, the Node stacks read npm, the Go stack the Go module proxy, and the supply-chain job runs `pip-audit`, `npm audit`, `govulncheck` and the CycloneDX tools from the same places | Point pip, npm and Go at an internal mirror (`PIP_INDEX_URL`, `.npmrc`, `GOPROXY`) through your runner's environment. The vulnerability databases those audits read are online services too. |
 | Coverage | Two CI templates upload coverage with `codecov/codecov-action` | Remove those steps, or replace them with a coverage report kept as a build artifact. |
 | Coding agents | Claude Code, Cursor, Codex, Gemini CLI, Copilot and Antigravity use their vendors' cloud models, so the code and prompts you give them leave your boundary | Use a coding agent configured with a model you host. AgentSmith's own gates call no model, so they work the same with any agent. |
@@ -1023,10 +1028,11 @@ agentsmith scrub /path/to/project
 ### As Needed: Upgrade the Framework
 
 ```bash
-# If AgentSmith is private for you, this returns 404 and installs nothing —
-# run `./install-ai-stack.sh` from an updated checkout instead (see Install
-# the Framework).
-curl -fsSL https://github.com/bobbyaqlaar/AgentSmith/releases/latest/download/install-ai-stack.sh | bash
+# The provider is private: without a token that can read it this installs
+# nothing — or run `./install-ai-stack.sh` from an updated checkout (see
+# Install the Framework).
+gh release download -R bobbyaqlaar/AgentSmithPvt -p install-ai-stack.sh --clobber   # private: needs read access
+AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh
 
 # Then bring each governed repository up to date with it: the gate hooks, the
 # provider declaration, the rule files and the gates workflow. It prints the
@@ -1556,13 +1562,12 @@ Set these in **Settings → Secrets and variables → Actions** for each tenant 
 
 ```bash
 # Pinned version (recommended for team environments).
-# Set VERSION to a published tag — see github.com/bobbyaqlaar/AgentSmith/releases
+# Set VERSION to a published tag — see github.com/bobbyaqlaar/AgentSmithPvt/releases
 # (this example is deliberately not a real tag: a number written here goes stale
 #  the next release, and v1.1.1 sat here two majors behind the page's own links)
 VERSION=vX.Y.Z
-BASE=https://github.com/bobbyaqlaar/AgentSmith/releases/download/$VERSION
-
-curl -fsSL "$BASE/install-ai-stack.sh" | bash
+gh release download "$VERSION" -R bobbyaqlaar/AgentSmithPvt -p install-ai-stack.sh --clobber
+AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh   # installs $VERSION, verified by its checksum
 ```
 
 ```bash
@@ -1596,7 +1601,8 @@ nothing about origin.
 # runtime and templates) under ~/.agent-framework. No git hook is armed outside
 # a repository.
 # From a checkout instead (no release download): ./install-ai-stack.sh
-curl -fsSL https://github.com/bobbyaqlaar/AgentSmith/releases/latest/download/install-ai-stack.sh | bash
+gh release download -R bobbyaqlaar/AgentSmithPvt -p install-ai-stack.sh --clobber   # private: needs read access
+AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh
 # Nothing to reload: `agentsmith` is linked at ~/.local/bin (the installer says
 # if that is not on your PATH).
 
@@ -1826,7 +1832,7 @@ through the pinned setup step, and its hooks ask the provider installed on the m
 This writes:
 - `.agenticframework/tenant.yaml` — tenant id, isolation tier, framework version pin, per-environment Phoenix namespaces and eval thresholds
 - `.agenticframework/providers.json` — who governs the repository: AgentSmith's gate, rules, evals and security ports, with the CI setup step at `--framework-ref` (default: this install's release)
-- `.github/workflows/ci-<stack>.yml`, `cd-staging.yml`, `cd-production.yml`, plus the reusable eval / security workflows the CI file calls (`eval-scorecard.yml`, `eval-fairness.yml`, `eval-hallucination.yml`, `eval-security.yml`) and `agentsmith-gates.yml` / `agentsmith-sync.yml`. Each asks the provider through its pinned setup step and `.githooks/process-gate`; composite actions are referenced at the provider (`bobbyaqlaar/AgentSmith/.github/actions/<name>@<ref>`), never copied
+- `.github/workflows/ci-<stack>.yml`, `cd-staging.yml`, `cd-production.yml`, plus the reusable eval / security workflows the CI file calls (`eval-scorecard.yml`, `eval-fairness.yml`, `eval-hallucination.yml`, `eval-security.yml`) and `agentsmith-gates.yml` / `agentsmith-sync.yml`. Each asks the provider through its pinned setup step and `.githooks/process-gate`; composite actions are referenced at the provider (`bobbyaqlaar/AgentSmithPvt/.github/actions/<name>@<ref>`) and run from a checkout of it at that ref (the `AGENTSMITH_READ_TOKEN` secret: the provider is private), never copied
 - Seeds, never overwriting: the security templates into `.agent-rfc/security/` (risk register, agency manifest, tool allowlist, NIST profile). No eval dataset is seeded — the framework's base cases carry no `actual_output`, which the evals contract requires of a repository's own dataset; `providers.json` declares the judged suites a warning until you add one — see [docs/security-framework-map.md](security-framework-map.md). **CI is red until you edit two of them:** the security port fails on the shipped placeholder `risk_register.yaml` and `agency_manifest.yaml`, on every stack
 
 Re-running is idempotent — existing files are never overwritten (`--force` replaces them, and
@@ -1847,7 +1853,7 @@ agentsmith tenant adopt acme --architecture hexagonal
 
 ```json
 { "contract": 3, "providers": { "gate": { "command": "agentsmith gate", "version": "^2",
-  "setup": "bobbyaqlaar/AgentSmith/.github/actions/setup-agentsmith@v2.1.0" } } }
+  "setup": "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v2.1.0" } } }
 ```
 
 `.githooks/process-gate` reads that before it falls back to the framework's own paths, so the hooks
@@ -2529,7 +2535,7 @@ library instead of bootstrapping `sys.path`:
 
 ```bash
 pip install -e /path/to/AgenticFramework                     # local checkout
-pip install "agentsmith-runtime @ git+https://github.com/bobbyaqlaar/AgentSmith@v1.0.0"
+pip install "agentsmith-runtime @ git+https://github.com/bobbyaqlaar/AgentSmithPvt@v4.1.2"   # needs read access
 ```
 
 Backends are extras, matching the runtime's own lazy imports — take only

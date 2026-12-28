@@ -98,9 +98,20 @@ The job pushes to other repositories, which `GITHUB_TOKEN` cannot do.
    - Expiry: your choice. When it lapses, every job fails at its scratch-repository checkout step with `Bad credentials`. Make a new one and store it (step 2)
 2. Store it on AgentSmith:
    ```bash
-   gh secret set SCRATCH_TENANTS_TOKEN -R bobbyaqlaar/AgentSmith
+   gh secret set SCRATCH_TENANTS_TOKEN -R bobbyaqlaar/AgentSmithPvt
    ```
-3. Run it once: `gh workflow run scratch-tenants.yml -R bobbyaqlaar/AgentSmith`
+3. Give every scratch repository the provider's read token. Their workflows check out the private
+   `bobbyaqlaar/AgentSmithPvt` (`.agent-rfc/designs/private-provider.md`), so each needs
+   `AGENTSMITH_READ_TOKEN`: a fine-grained token with **Contents → Read-only** on `AgentSmithPvt` only.
+   ```bash
+   for r in agentsmith-scratch-python agentsmith-scratch-python-uv agentsmith-scratch-adopted agentsmith-scratch-go \
+            agentsmith-scratch-ts-react agentsmith-scratch-ts-react-pnpm agentsmith-scratch-dubai-gov; do
+     gh secret set AGENTSMITH_READ_TOKEN -R "bobbyaqlaar/$r"
+   done
+   ```
+   Without it a tenant's run fails at the step named "AgentSmith <ref>, the provider (needs the
+   AGENTSMITH_READ_TOKEN secret …)".
+4. Run it once: `gh workflow run scratch-tenants.yml -R bobbyaqlaar/AgentSmithPvt`
 
 Without the secret every run fails at its first step with
 `SCRATCH_TENANTS_TOKEN is not set` — deliberately loud rather than skipped.

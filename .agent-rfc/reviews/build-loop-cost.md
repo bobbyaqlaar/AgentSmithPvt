@@ -114,3 +114,7 @@ exit 0` matches `HEAD`). The same old code also reads its own `templates/governa
 checkout's code is updated, and no commit here can change it. This commit carries `Repairs: 232c70b22c`, touches
 only this record and the trace graph that holds it (no gated file, so the stamp still matches), and changes no
 code, test or verdict.
+
+## Pass 4 — findings: 0
+
+Release `4.1.3` (`release-4-1-3`, `.agent-rfc/designs/release-4-1-3.md`): moved C0's `## [Unreleased]` entry into `## [4.1.3]` and rebuilt both graph fixtures (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/test/test_version_consistency.py`, `scripts/test/test_requirement_ranges.py` and the full suite through `scripts/ci_tree.py` pass on the staged tree; no change to this design's code, tests or invariants. Nothing new.

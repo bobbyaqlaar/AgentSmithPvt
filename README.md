@@ -36,12 +36,12 @@ from its first commit.
 A governed repository points at a **provider**, not at AgentSmith's files, so the coupling is to a
 published contract rather than to a file layout — see *How a repository is governed* below.
 
-**Where AgentSmith stands (2026-12-18).**
+**Where AgentSmith stands (2026-12-28).**
 
-- **Latest release:** 4.1.2 (2026-12-18); [CHANGELOG.md](CHANGELOG.md) has its section.
-- **In 4.1.2 (Launch patch):** release-install verification of `contract/gate/v1/cases.json` and `agentsmith conformance --port gate`, `agentsmith.tracing.flush_tracing()`, open-pipe stdin hang fix on `agentsmith security check` (P1); AST symbol-level `portal/test/auditCoverage.test.ts` closing `OB-AUDIT-COVERAGE` with zero known provider gaps plus missing `config_change` audits on tenant and widget-token routes (P2); cookie-backed HTML `/login` form and header sign-out for non-SSO local portal mode while keeping Basic Auth for API/CLI and SSO-only under `COMPLIANCE_PROFILE` (P2b, D8). Builds on 4.1.1 (Phase A): fresh-install/doctor fixes, redacted LLM span payloads and `environment` on spans and the Ops wire, `no_verdict` eval guard and judge `calibrated_for` warnings, off-profile kill switch / MCP drift gate / https-or-loopback egress, warning-only code-health v1 and Ops Portal ESLint, and Article 50 marking headers.
-- **Moved to 4.2.0 (Phase B):** the invariants build, the approval-binding design, scope-derived pillar subsets, and enforcing code-health budgets as CI failures (see [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md), "Current state").
-- **Not yet:** KYC Sentinel on the stack, a live production-trace shadow-eval run, and the second-machine rehearsal on 4.1.2.
+- **Latest release:** 4.1.3 (2026-12-28); [CHANGELOG.md](CHANGELOG.md) has its section.
+- **In 4.1.3:** every tenant runs AgentSmith from the private `bobbyaqlaar/AgentSmithPvt`, checked out with the `AGENTSMITH_READ_TOKEN` secret (the one thing a tenant must set while `AgentSmithPvt` is private); the first part of the invariants build, each opt-in for a tenant: a design's `## Invariants` section and sign-off Groups 8–11 (`"invariants"`), tests run on the tree being pushed (`scripts/ci_tree.py`, `"verified_tree"`), a knowledge graph built from nothing with `RUNS` edges for scripts named by path; lever Group 12 "The build loop" and a portable build-loop playbook (`docs/build-loop-playbook.md`); the Phase B splits of `process_gate.py`, `mutation_check.py`, `llm_gateway.py` and `cli.py`, shared Python helpers and the portal code-health cleanup. Builds on 4.1.2 (Launch patch: release-install gate conformance, `flush_tracing()`, `OB-AUDIT-COVERAGE` closed, the portal's HTML `/login`) and 4.1.1 (Phase A).
+- **Moved to 4.2.0 (Phase B):** the rest of the invariants build (A2 onwards), the approval-binding design, scope-derived pillar subsets, and enforcing code-health budgets as CI failures (see [docs/PRODUCT_BACKLOG.md](docs/PRODUCT_BACKLOG.md), "Current state").
+- **Not yet:** KYC Sentinel on the stack, a live production-trace shadow-eval run, and the second-machine rehearsal on 4.1.3.
 
 **Where the portal stands.** One portal with three areas. **Dev** shows, for
 every app, how each change was designed, reviewed and gated — sent by the app's
@@ -189,7 +189,7 @@ A governed repository holds one declaration — `.agenticframework/providers.jso
     "gate": {
       "command": "agentsmith gate",
       "version": "^3",
-      "setup": "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v4.1.2"
+      "setup": "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v4.1.3"
     },
     "rules":    { "command": "agentsmith rules",    "version": "^3", "contract": 1 },
     "evals":    { "command": "agentsmith evals",    "version": "^3", "contract": 1 },

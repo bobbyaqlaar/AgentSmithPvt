@@ -122,3 +122,7 @@ KG query: kg:b6ae1e2b8ffe
 Follow-ups, not this change's: `security_contract`'s whole-repository test sits at `mutation_check`'s 120-second limit
 on this machine and walks the `node_modules` a `ci_tree` export links in (backlog `LOOP-2` is the same suite's
 weight); `test_installer_templates.py` reads a `/test` anywhere in the absolute path as a test directory.
+
+## Pass 4 — findings: 0
+
+Release `4.1.3` (`release-4-1-3`, `.agent-rfc/designs/release-4-1-3.md`): bumped `pyproject.toml` (`version` and the install comment's `AgentSmithPvt@v4.1.3`) and `install-ai-stack.sh`'s `FRAMEWORK_VERSION` to `4.1.3`, moved this design's `## [Unreleased]` entry into `## [4.1.3]` with a matrix clause saying when a tenant needs `AGENTSMITH_READ_TOKEN`, and rebuilt both graph fixtures (overlapping this design's scope). Checked against `docs/review-levers.md`; `scripts/test/test_version_consistency.py`, `scripts/test/test_requirement_ranges.py` and the full suite through `scripts/ci_tree.py` pass on the staged tree; no change to this design's code, tests or invariants. Nothing new.

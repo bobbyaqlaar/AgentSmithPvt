@@ -1302,6 +1302,12 @@ CATALOGUE: tuple[Suite, ...] = (
         tests=("scripts/test/test_evals_contract.py", "scripts/test/test_launch_small_fixes.py"),
         mutations=(
             Mutation(
+                "a fairness dataset with nothing to compare is graded",
+                "scripts/evals_port.py",
+                'run_evals.no_pair_problem(cases) if suite == "fairness" else None',
+                "None",
+            ),
+            Mutation(
                 "whoever runs a suite can add to its denylist",
                 "scripts/evals_port.py",
                 'AMBIENT_ENV = (*THRESHOLD_ENV, "PROMPT_DENYLIST_PATH")',
@@ -2648,6 +2654,18 @@ CATALOGUE: tuple[Suite, ...] = (
                 "scripts/run-evals.py",
                 "        or unfair\n",
                 "",
+            ),
+            Mutation(
+                "0.9 and 0.1 are the same answer",
+                "agentsmith/judging.py",
+                "values = [float(v) for v in values if v is not None]",
+                "values = [int(v) for v in values if v is not None]",
+            ),
+            Mutation(
+                "a fairness suite with nothing to compare is judged by hand",
+                "scripts/run-evals.py",
+                'no_pair_problem(cases) if suite == "fairness" else None',
+                "None",
             ),
             Mutation(
                 "one unfair member makes a pair unfair on both sides",

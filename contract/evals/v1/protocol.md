@@ -73,7 +73,7 @@ loop and evidence pack read.
 | `pass` | every case graded and every bar cleared |
 | `fail` | a bar missed, on whatever did grade |
 | `no_verdict` | the judge did not answer — unreachable, refused, out of quota — for every case, or for some on a run that would otherwise pass |
-| `not_gradable` | no dataset, a case that does not match its schema (a judged case without its output), or fewer cases than the suite needs |
+| `not_gradable` | no dataset, a case that does not match its schema (a judged case without its output), fewer cases than the suite needs, or a fairness dataset in which no two cases share a `pair_id` |
 
 ## Who asks
 

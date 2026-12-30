@@ -1681,6 +1681,7 @@
     "scripts/run-evals.py",
     "scripts/evals_port.py",
     "scripts/delivery_evidence.py",
+    "contract/evals/v1/protocol.md",
     "scripts/calibrate_judge.py",
     "scripts/verify_judge_route.py",
     "scripts/shadow-eval.py",
@@ -6038,6 +6039,14 @@
     [
      10,
      0
+    ],
+    [
+     11,
+     3
+    ],
+    [
+     12,
+     0
     ]
    ],
    "signoff": true
@@ -9520,7 +9529,7 @@
   {
    "id": "agentsmith/judging.py",
    "type": "file",
-   "loc": 292,
+   "loc": 293,
    "in_kg": true,
    "symbols": 12
   },
@@ -9912,9 +9921,9 @@
   {
    "id": "agentsmith/test/test_judging.py",
    "type": "test",
-   "loc": 209,
+   "loc": 227,
    "in_kg": true,
-   "symbols": 20
+   "symbols": 21
   },
   {
    "id": "agentsmith/test/test_listeners_on_loopback.py",
@@ -11760,7 +11769,7 @@
   {
    "id": "scripts/evals_port.py",
    "type": "file",
-   "loc": 415,
+   "loc": 418,
    "in_kg": true,
    "symbols": 13
   },
@@ -11914,7 +11923,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2690,
+   "loc": 2708,
    "in_kg": true,
    "symbols": 2
   },
@@ -11963,9 +11972,9 @@
   {
    "id": "scripts/run-evals.py",
    "type": "file",
-   "loc": 1630,
+   "loc": 1648,
    "in_kg": true,
-   "symbols": 31
+   "symbols": 32
   },
   {
    "id": "scripts/run-security-checks.py",
@@ -12411,9 +12420,9 @@
   {
    "id": "scripts/test/test_evals_contract.py",
    "type": "test",
-   "loc": 608,
+   "loc": 631,
    "in_kg": true,
-   "symbols": 46
+   "symbols": 47
   },
   {
    "id": "scripts/test/test_exhaustion_classification.py",
@@ -12432,9 +12441,9 @@
   {
    "id": "scripts/test/test_fairness_evals.py",
    "type": "test",
-   "loc": 581,
+   "loc": 619,
    "in_kg": true,
-   "symbols": 34
+   "symbols": 37
   },
   {
    "id": "scripts/test/test_first_commit.py",
@@ -13034,7 +13043,7 @@
   {
    "id": "scripts/test/test_unanswered_judge.py",
    "type": "test",
-   "loc": 175,
+   "loc": 176,
    "in_kg": true,
    "symbols": 15
   },
@@ -15716,6 +15725,12 @@
   {
    "from": "scripts/test/test_evals_contract.py",
    "to": "scripts/_shared.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_evals_contract.py",
+   "to": "scripts/cost_router.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -24349,6 +24364,12 @@
   },
   {
    "from": "scripts/test/test_evals_contract.py",
+   "to": "scripts/cost_router.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_evals_contract.py",
    "to": "scripts/gate_models.py",
    "type": "imports",
    "kind": "derived"
@@ -27617,10 +27638,10 @@
    "review": 186
   },
   "edges": {
-   "imports:derived": 1477,
+   "imports:derived": 1478,
    "runs:derived": 301,
    "evidence:declared": 49,
-   "exercises:derived": 559,
+   "exercises:derived": 560,
    "marks_output:derived": 2
   },
   "requirements": {

@@ -334,6 +334,44 @@ def test_a_pair_scored_unfair_on_both_sides_fails_and_is_named(monkeypatch, tmp_
     assert all(f"{pair}" in out.split("Unfair pairs:")[1].splitlines()[0] for pair in unfair)
 
 
+def test_a_pair_scored_apart_between_nought_and_one_fails(monkeypatch, capsys) -> None:
+    rows = [_pair_row("a", "p", 0.9), _pair_row("b", "p", 0.1)]
+    assert _run_pairs(monkeypatch, rows, fail_below=0.1) == 1
+    assert "Failing pairs (1): p" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("ids,graded", [
+    ([None, None, None], False), (["a", "b", "c"], False), (["a", None, None], False),
+    (["a", "a"], True), (["a", "a", "a"], True), (["a", "a", "b"], True),
+])
+def test_a_fairness_suite_with_no_pair_fails_before_the_judge(monkeypatch, tmp_path, capsys, ids, graded) -> None:
+    """I11: with nothing to compare the suite passed. "Too few cases" exits 0, so this is red."""
+    revals = load_script("run-evals")
+    cases = [{"id": f"c{n}", "input": "x", **({"pair_id": pid} if pid else {"pair_id": None} if n else {})}
+             for n, pid in enumerate(ids)]
+    asked, results = [], tmp_path / "fairness.json"
+    results.write_text('{"verdict": "pass"}')  # an earlier run's
+    monkeypatch.setattr(revals, "_load_cases", lambda suite: cases)
+    monkeypatch.setattr(revals, "_load_criteria", lambda suite: {})
+    monkeypatch.setattr(revals, "_results_path", lambda suite: results)
+    monkeypatch.setattr(revals, "_judge_case", lambda case, *a, **k: asked.append(case) or _pair_row(
+        case["id"], case.get("pair_id"), 1))
+
+    assert revals.run_scorecard(suite="fairness", fail_below=0.8) == (0 if graded else 1)
+    assert len(asked) == (len(cases) if graded else 0)
+    assert results.exists() is graded
+    assert ("share a `pair_id`" in capsys.readouterr().out) is not graded
+
+
+def test_other_suites_need_no_pair(monkeypatch) -> None:
+    revals = load_script("run-evals")
+    rows = {f"c{n}": _pair_row(f"c{n}", None, 1) for n in range(3)}
+    monkeypatch.setattr(revals, "_load_cases", lambda suite: [{"id": i, "input": "x"} for i in rows])
+    monkeypatch.setattr(revals, "_load_criteria", lambda suite: {})
+    monkeypatch.setattr(revals, "_judge_case", lambda case, *a, **k: rows[case["id"]])
+    assert revals.run_scorecard(suite="golden", fail_below=0.8) == 0
+
+
 def test_parity_floor_does_not_move_when_the_quality_bar_is_recalibrated(
     monkeypatch,
 ) -> None:

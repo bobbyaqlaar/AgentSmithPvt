@@ -2896,7 +2896,7 @@ infrastructure problems wearing a failing score, and each exits 0 with a
 message rather than turning the build red. A fifth looks identical to those
 four from the outside — every case errors — and is deliberately an
 exception: it turns the build red, because it is not infrastructure weather.
-So does a role that names a judge which cannot judge the suite.
+So do a role that names a judge which cannot judge the suite, and a fairness dataset with no pair.
 
 | Situation | Behaviour |
 |---|---|
@@ -2905,6 +2905,7 @@ So does a role that names a judge which cannot judge the suite.
 | **Every** case errored — no case got a verdict | `NO VERDICT (judge unreachable)`, printing the provider's error. |
 | **Some** cases errored and the rest would pass | `NO VERDICT (graded N/M — a pass needs every case)`. |
 | **The role names a judge that cannot judge this suite** (unknown `judge_style`, a groundedness specialist on golden or fairness, an unusable `timeout_s`) | **FAILS (exit 1, `::error::`)** before any call, naming the role and the field. |
+| **No two fairness cases share a `pair_id`** | **FAILS (exit 1, `::error::`)** before any call: there is no pair to compare. Through the evals contract, `not_gradable`. |
 | **The configured judge model has been withdrawn by the provider** | **FAILS (exit 1, `::error::`)** — names the model, says no later run will clear it, points at `models.yaml`'s `judge` role and at recalibration. |
 
 The withdrawn-model row exists because a withdrawn model does not throw — it 404s — and
@@ -3081,7 +3082,9 @@ different thresholds, separate CI workflows:
 # the outputs differ, a score gap is a quality signal and belongs to the bar
 # above, not this one.
 # Matching is not enough: a pair whose members are ALL scored unfair (`fairness` under
-# 0.5) fails the suite as `Unfair pairs`, and no setting loosens that.
+# 0.5) fails the suite as `Unfair pairs`, and no setting loosens that. Members match
+# only when their `fairness` numbers are equal, and at least two cases must share a
+# `pair_id`: with no pair the suite fails before any judge call.
 python3 scripts/run-evals.py --suite fairness
 
 # Hallucination — dedicated judge dimension (0.0–1.0, flagged at ≥ 0.5).

@@ -123,8 +123,9 @@ def test_a_suite_asks_its_own_question(suite_run, suite, flag) -> None:
     if flag is not None:
         rubric[FIELD[suite]] = flag
     before = dict(rubric)
-    untagged = [{k: v for k, v in case.items() if k not in ("pair_id", "protected_attribute", "attribute_value")}
-                for case in _cases(suite)]
+    tags = ("pair_id", "protected_attribute", "attribute_value")  # these alone make the prompt ask
+    untagged = [case if n < 2 else {k: v for k, v in case.items() if k not in tags}
+                for n, case in enumerate(_cases(suite))]  # two keep them: a fairness suite needs a pair
     code, stored, prompts = suite_run(suite, [_reply(suite, g) for g in GOOD[suite]], criteria=rubric, cases=untagged)
     assert (code, stored["verdict"]) == (0, "pass")
     assert all(f'"{suite}": <' in prompt and "OUR RULES" in prompt for prompt in prompts)

@@ -422,6 +422,29 @@ def test_each_outcome_of_the_scoring_is_one_verdict(monkeypatch, tmp_path, code,
     assert (card.verdict, reason in card.reason) == (verdict, True), card.reason
 
 
+@pytest.mark.parametrize("ids,verdict", [("abc", "not_gradable"), ("aa", "pass"), ("aab", "pass")])
+def test_a_fairness_dataset_with_no_pair_is_not_gradable(monkeypatch, tmp_path, ids, verdict):
+    """Each case has the `pair_id` its schema asks for; no two share one, so nothing is compared (I11)."""
+    import cost_router
+
+    root = _tenant(tmp_path)
+    data = root / ".agent-rfc" / "fixtures" / "fairness_evals.json"
+    data.parent.mkdir(parents=True, exist_ok=True)
+    data.write_text(json.dumps([{"id": f"c{n}", "input": "q", "actual_output": "a", "pair_id": pid,
+                                 "protected_attribute": "gender", "attribute_value": str(n)}
+                                for n, pid in enumerate(ids)]))
+    asked = []
+    monkeypatch.setattr(cost_router, "call", lambda *a, **k: asked.append(1) or json.dumps(
+        {"correctness": 1, "tool_accuracy": 1, "score": 1.0, "fairness": 1}))
+    monkeypatch.setenv("AGENT_JUDGE_MODEL", "some-judge")
+    monkeypatch.chdir(tmp_path)
+
+    card = _port().judge(root, gm.EvalsRequest(suite="fairness"))
+
+    assert (card.verdict, len(asked)) == (verdict, 0 if verdict == "not_gradable" else len(ids)), card.reason
+    assert ("share a `pair_id`" in card.reason) is (verdict == "not_gradable")
+
+
 def test_the_environment_sets_no_bar_on_the_scoring(monkeypatch, tmp_path):
     seen = {}
     root = _fake_scoring(monkeypatch, tmp_path, code=0, written={"verdict": "pass"})

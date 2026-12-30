@@ -308,6 +308,9 @@ def judge(root: Path, request: gm.EvalsRequest) -> gm.Scorecard:
     if len(cases) < minimum:
         return _scorecard(suite, "not_gradable", f"{len(cases)} case(s); the {suite} suite needs at least {minimum}",
                           threshold=below, fail_above=above, total=len(cases))
+    unpaired = run_evals.no_pair_problem(cases) if suite == "fairness" else None
+    if unpaired:
+        return _scorecard(suite, "not_gradable", unpaired, threshold=below, fail_above=above, total=len(cases))
     if suite in gm.JUDGED_SUITES:
         from groundedness_judge import config_problem
 

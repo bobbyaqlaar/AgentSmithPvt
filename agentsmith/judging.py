@@ -173,7 +173,8 @@ def pair_parity(results: Sequence[dict], *, outcome_key: str = "fairness") -> di
             # The `is not None` filter is redundant after the guard above and
             # is what makes the narrowing visible to a type checker — the same
             # reason the gateway's usage guard stopped going through a bool.
-            values = [int(v) for v in values if v is not None]
+            # `float`, not `int`: whole numbers made 0.9 and 0.1 both 0, and a match.
+            values = [float(v) for v in values if v is not None]
 
         first = values[0]
         out[pid] = 1.0 if all(outcomes_match(first, v) for v in values[1:]) else 0.0

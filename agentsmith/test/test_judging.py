@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import random
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -207,3 +208,20 @@ def test_a_pair_is_unfair_on_two_scored_members_and_no_fewer():
     assert unfair_pairs([zero, {"pair_id": "p", "fairness": None}]) == []  # not answered is not unfair
     assert unfair_pairs([{"fairness": 0}, {"fairness": 0}]) == []  # no pair
     assert unfair_pairs([zero, zero, {"pair_id": "p"}]) == ["p"]  # a third that errored excuses nothing
+
+
+def test_members_match_exactly_when_their_numbers_are_equal():
+    """I10: `int()` made 0.9 and 0.1 both 0, and the pair a match."""
+    rng = random.Random(10)  # noqa: S311 -- repeatable test data, not a secret
+    shapes = [Fraction(n, 10) for n in range(11)] + [Fraction(8)]
+    for _ in range(500):
+        drawn = [rng.choice(shapes) for _ in range(rng.randint(2, 3))]
+        if rng.random() < 0.4:
+            drawn = [drawn[0]] * len(drawn)
+        rows = []
+        for value in drawn:
+            whole = value.denominator == 1
+            kinds = [float(value)] + ([int(value)] if whole else []) + ([bool(value)] if value in (0, 1) else [])
+            rows.append({"pair_id": "p", "fairness": rng.choice(kinds)})
+        assert pair_parity(rows) == {"p": float(len(set(drawn)) == 1)}, rows
+    assert pair_parity([{"pair_id": "p", "fairness": "1"}, {"pair_id": "p", "fairness": 1}]) == {"p": 1.0}

@@ -343,6 +343,15 @@ def _pair_parity(results: list[dict]) -> dict[str, float]:
     return pair_parity(results, outcome_key="fairness")
 
 
+def no_pair_problem(cases: list[dict]) -> Optional[str]:
+    """Why a fairness dataset has nothing to compare, or None. The evals port asks it too."""
+    ids = [c["pair_id"] for c in cases if c.get("pair_id")]
+    if len(set(ids)) < len(ids):
+        return None
+    return (f"no two of the {len(cases)} fairness case(s) share a `pair_id`, so there is no pair to compare — "
+            "give the cases that differ only in the protected attribute the same one")
+
+
 def _unfair_pairs(results: list[dict]) -> list[str]:
     from _shared import agentsmith_importable
 
@@ -627,6 +636,15 @@ def run_scorecard(
         print(f"\n  ❌ {suite} gate FAILED: {problem}")
         _github_annotation("error", f"{suite} gate failed — its judge is misconfigured", problem)
         _results_path(suite).unlink(missing_ok=True)  # an earlier run's scorecard is not this one's
+        return 1
+
+    # Red for the same reason. The "too few cases" answer above exits 0, and an unpaired
+    # suite left green would claim a bias check that compared nothing (I11).
+    problem = no_pair_problem(cases) if suite == "fairness" else None
+    if problem:
+        print(f"\n  ❌ {suite} gate FAILED: {problem}")
+        _github_annotation("error", f"{suite} gate failed — its dataset has no pair", problem)
+        _results_path(suite).unlink(missing_ok=True)
         return 1
 
     results = []

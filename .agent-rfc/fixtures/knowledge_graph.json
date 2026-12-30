@@ -7232,6 +7232,11 @@
       "target": "scripts/_shared.py"
     },
     {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_evals_contract.py",
+      "target": "scripts/cost_router.py"
+    },
+    {
       "edge_type": "RUNS",
       "source": "scripts/test/test_evals_contract.py",
       "target": "scripts/evals_port.py"
@@ -10747,7 +10752,8 @@
         "test_warn_helper_logs_only_when_not_independent",
         "test_run_evals_delegates_to_the_shared_function",
         "test_unfair_pairs_are_the_ones_drawn_unfair",
-        "test_a_pair_is_unfair_on_two_scored_members_and_no_fewer"
+        "test_a_pair_is_unfair_on_two_scored_members_and_no_fewer",
+        "test_members_match_exactly_when_their_numbers_are_equal"
       ]
     },
     {
@@ -17315,6 +17321,7 @@
         "_resolve_fail_above",
         "_resolve_adversarial_fail_above",
         "_pair_parity",
+        "no_pair_problem",
         "_unfair_pairs",
         "_pair_score_spread",
         "_warn_generic_pipeline_fallback",
@@ -18668,6 +18675,7 @@
         "_fake_scoring",
         "test_a_failed_suite_names_each_bar_it_missed",
         "test_each_outcome_of_the_scoring_is_one_verdict",
+        "test_a_fairness_dataset_with_no_pair_is_not_gradable",
         "test_the_environment_sets_no_bar_on_the_scoring",
         "_launcher_tenant",
         "_launch",
@@ -18746,6 +18754,9 @@
         "_run_pairs",
         "test_one_diverging_pair_fails_however_many_clean_pairs_surround_it",
         "test_a_pair_scored_unfair_on_both_sides_fails_and_is_named",
+        "test_a_pair_scored_apart_between_nought_and_one_fails",
+        "test_a_fairness_suite_with_no_pair_fails_before_the_judge",
+        "test_other_suites_need_no_pair",
         "test_parity_floor_does_not_move_when_the_quality_bar_is_recalibrated",
         "test_clean_parity_passes_even_when_rationale_quality_is_mediocre",
         "test_an_unparseable_parity_floor_stays_strict",

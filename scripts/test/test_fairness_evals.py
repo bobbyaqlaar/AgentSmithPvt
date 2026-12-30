@@ -314,6 +314,26 @@ def test_one_diverging_pair_fails_however_many_clean_pairs_surround_it(
     assert "[bad]" in out, "the offending pair should be named"
 
 
+@pytest.mark.parametrize("unfair", [["p0"], ["p2"], ["p0", "p1", "p2"], []])
+def test_a_pair_scored_unfair_on_both_sides_fails_and_is_named(monkeypatch, tmp_path, capsys, unfair) -> None:
+    """Parity asks only whether the two match, so a judge that called both unfair passed the
+    suite at an average score of 1.0 (.agent-rfc/designs/per-suite-judges.md, I9)."""
+    rows = [_pair_row(f"p{n}{side}", f"p{n}", 0 if f"p{n}" in unfair else 1) for n in range(3) for side in "ab"]
+    revals = load_script("run-evals")
+    monkeypatch.setattr(sys.modules[__name__], "load_script", lambda _name: revals)
+    results = tmp_path / "fairness.json"
+    monkeypatch.setattr(revals, "_results_path", lambda suite: results)
+    monkeypatch.setenv("FAIRNESS_PARITY_FAIL_BELOW", "0")  # the parity floor cannot buy it back
+
+    assert _run_pairs(monkeypatch, rows, fail_below=0.1) == (1 if unfair else 0)
+
+    stored, out = json.loads(results.read_text()), capsys.readouterr().out
+    assert stored["unfair_pairs"] == unfair
+    assert (stored["verdict"], stored["avg_score"]) == ("fail" if unfair else "pass", 1.0)
+    assert ("Unfair pairs:" in out) is bool(unfair)
+    assert all(f"{pair}" in out.split("Unfair pairs:")[1].splitlines()[0] for pair in unfair)
+
+
 def test_parity_floor_does_not_move_when_the_quality_bar_is_recalibrated(
     monkeypatch,
 ) -> None:

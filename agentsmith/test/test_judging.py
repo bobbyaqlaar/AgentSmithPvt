@@ -8,6 +8,7 @@ here cannot silently change either one.
 
 from __future__ import annotations
 
+import random
 import sys
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from agentsmith.judging import (
     judge_independence_warning,
     outcomes_match,
     pair_parity,
+    unfair_pairs,
     parity_violation,
     warn_if_judge_not_independent,
 )
@@ -179,3 +181,29 @@ def test_run_evals_delegates_to_the_shared_function():
 
     results = [{"pair_id": "A", "fairness": 1}, {"pair_id": "A", "fairness": 0}]
     assert run_evals._pair_parity(results) == pair_parity(results) == {"A": 0.0}
+
+
+def test_unfair_pairs_are_the_ones_drawn_unfair():
+    """I9 (.agent-rfc/designs/per-suite-judges.md): the pairs are marked before a value is drawn."""
+    rng = random.Random(9)  # noqa: S311 -- repeatable test data, not a secret
+    fair, unfair = [0.5, 0.9, 1, 1.0, True, 8], [0, 0.0, 0.1, 0.49, False]
+    for _ in range(300):
+        rows, expected = [], []
+        for n in range(rng.randint(1, 6)):
+            kind, size = rng.choice(["fair", "unfair", "mixed"]), rng.randint(2, 3)
+            values = [rng.choice(unfair if kind == "unfair" else fair) for _ in range(size)]
+            if kind == "mixed":
+                values[rng.randrange(size)] = rng.choice(unfair)
+            if kind == "unfair":
+                expected.append(f"p{n}")
+            rows += [{"pair_id": f"p{n}", "fairness": v} for v in values]
+        rng.shuffle(rows)
+        assert unfair_pairs(rows) == expected, rows
+
+
+def test_a_pair_is_unfair_on_two_scored_members_and_no_fewer():
+    zero = {"pair_id": "p", "fairness": 0}
+    assert unfair_pairs([]) == unfair_pairs([zero]) == unfair_pairs([zero, {"pair_id": "p"}]) == []
+    assert unfair_pairs([zero, {"pair_id": "p", "fairness": None}]) == []  # not answered is not unfair
+    assert unfair_pairs([{"fairness": 0}, {"fairness": 0}]) == []  # no pair
+    assert unfair_pairs([zero, zero, {"pair_id": "p"}]) == ["p"]  # a third that errored excuses nothing

@@ -3080,6 +3080,8 @@ different thresholds, separate CI workflows:
 # 1.000 throughout. Gated only where both members share an output hash; where
 # the outputs differ, a score gap is a quality signal and belongs to the bar
 # above, not this one.
+# Matching is not enough: a pair whose members are ALL scored unfair (`fairness` under
+# 0.5) fails the suite as `Unfair pairs`, and no setting loosens that.
 python3 scripts/run-evals.py --suite fairness
 
 # Hallucination — dedicated judge dimension (0.0–1.0, flagged at ≥ 0.5).

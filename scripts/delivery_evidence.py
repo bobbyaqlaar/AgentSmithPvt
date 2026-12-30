@@ -211,10 +211,12 @@ def _fairness_detail(data: dict[str, Any]) -> str:
     """
     pairs = data.get("pair_parity")
     worst = min(pairs.values()) if isinstance(pairs, dict) and pairs else None
+    unfair = data.get("unfair_pairs")  # these read 1.000 above: both members matched
     return (
         f"fairness={_fmt(data.get('avg_fairness'))} "
         f"worst_pair_parity={_fmt(worst)} "
         f"(mean {_fmt(data.get('avg_pair_parity'))} over {len(pairs) if isinstance(pairs, dict) else 0} pair(s))"
+        + (f" unfair_pairs={','.join(unfair)}" if unfair else "")
     )
 
 

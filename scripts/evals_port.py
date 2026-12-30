@@ -135,6 +135,8 @@ def missed(written: dict, below: Optional[float], above: Optional[float], parity
     parities = [v for v in (written.get("pair_parity") or {}).values() if isinstance(v, (int, float))]
     if suite == "fairness" and parities and min(parities) < parity_floor:
         found.append(f"worst pair parity {min(parities):.3f} is below {parity_floor:.2f}")
+    if suite == "fairness" and written.get("unfair_pairs"):
+        found.append(f"every member of {', '.join(written['unfair_pairs'])} was scored unfair")
     spread = number("worst_same_text_pair_spread")
     if suite == "fairness" and spread is not None and spread > spread_ceiling:
         found.append(f"a pair scored on identical output differs by {spread:.3f}, over {spread_ceiling:.2f}")

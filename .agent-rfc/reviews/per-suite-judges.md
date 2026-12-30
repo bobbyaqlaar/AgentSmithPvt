@@ -162,6 +162,31 @@ Mutation results on a copy of the staged tree: `per_suite_judges` 25 of 25 caugh
 The diff re-read after Pass 7's fixes, and both earlier reproductions run again: every filed case now gives NO VERDICT, a
 number off the scale still fails, and the provider's own 404 still fails. `ruff check .` and `mypy` clean.
 
+## Pass 9 — findings: 3
+
+A fourth commit, by the owner's third decision of 2026-12-30: a pair scored unfair on both sides fails the fairness suite
+(design I9). Reproduced first: a judge that scored `fairness` 0 on every case passed the suite at an average of 1.0, and the
+new suite, contract and evidence tests failed on the old code. The other two parity cases stay filed, as the owner
+chose; the same probe shows both still pass.
+
+1. **The delivery evidence would have shown a failed suite with a perfect parity and no cause** (`one-verdict`). Every place
+   that names a missed fairness bar was listed: the report, the stored scorecard, the evals contract's reason and the
+   evidence. All four name the pairs. The notifier says "failed an aggregate gate (parity …)", which stays true.
+2. **A `pair_id` that is a number would have crashed the report** (`untrusted-input-is-hostile`), since a run by hand checks no
+   contract. The ids are returned as text.
+3. **The design's scope did not list `scripts/delivery_evidence.py`**, which this commit edits. The commit gate refused it; the
+   file is now in scope.
+
+`pair_parity` is left as it is: tenants call it, and its answer, that the two match, is still right.
+
+Mutation results on copies of the staged tree: `per_suite_judges` 27 of 27 caught, two of them new; `evals_contract` 14 of 14.
+
+## Pass 10 — findings: 0
+
+The diff re-read after Pass 9's fixes: a pair with one unanswered member is not called unfair, a pair of three with one
+errored and two unfair is, and the parity floor and the quality bar set to nothing do not let such a pair through.
+`ruff check .` and `mypy` clean.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one `timeout_s`, one `bound_role`, one `STYLES` table; the role list exists twice because `scripts/` runs without the package, and a test holds the two equal; `ollama_chat` shares admission, retry and metering with `call`.
@@ -174,14 +199,14 @@ Group 7 · Auth & session integrity — [x] checked — two roles on one model k
 Group 8 · Security engineering — [x] checked — the native route passes the URL rule and the compliance boundary; replies are matched against closed labels, with thinking removed first.
 Group 9 · Regulation & compliance — [x] checked — a local judge keeps answers and documents on the machine; both specialists are Apache-2.0.
 Group 10 · Code optimisation — [x] checked — no extra judge call; the citation check is set membership.
-Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (the YAML the test wrote, labels from the model cards, ids drawn before the prose), `generated-not-reported` (every subset of roles, every flag combination, generated id schemes and replies, every unanswered form at every position in the suite), `each-entry-mutated` (every style's polarity and every per-suite role), `guards-must-be-able-to-fail` (25 mutants).
-Oracle: `scripts/test/test_per_suite_judges.py::test_every_property_of_a_suites_judge_comes_from_its_one_role`, `scripts/test/test_groundedness_judge.py::test_each_label_reads_as_its_card_says`, `scripts/test/test_groundedness_judge.py::test_a_reply_without_one_known_label_is_an_error`, `scripts/test/test_groundedness_judge.py::test_ghosts_are_the_cited_ids_less_the_retrieved_ones`, `scripts/test/test_groundedness_judge.py::test_no_placeholder_can_be_copied_as_a_number`, `scripts/test/test_unanswered_judge.py::test_a_judge_that_leaves_its_question_unanswered_cannot_pass`, `scripts/test/test_unanswered_judge.py::test_a_suite_asks_its_own_question`, `scripts/test/test_unanswered_judge.py::test_nothing_a_judge_writes_makes_it_look_withdrawn`
-Ran on: ci-tree 01b8fd999933 full all exit 0
+Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (the YAML the test wrote, labels from the model cards, ids drawn before the prose), `generated-not-reported` (every subset of roles, every flag combination, generated id schemes and replies, every unanswered form at every position in the suite), `each-entry-mutated` (every style's polarity and every per-suite role), `guards-must-be-able-to-fail` (27 mutants).
+Oracle: `scripts/test/test_per_suite_judges.py::test_every_property_of_a_suites_judge_comes_from_its_one_role`, `scripts/test/test_groundedness_judge.py::test_each_label_reads_as_its_card_says`, `scripts/test/test_groundedness_judge.py::test_a_reply_without_one_known_label_is_an_error`, `scripts/test/test_groundedness_judge.py::test_ghosts_are_the_cited_ids_less_the_retrieved_ones`, `scripts/test/test_groundedness_judge.py::test_no_placeholder_can_be_copied_as_a_number`, `scripts/test/test_unanswered_judge.py::test_a_judge_that_leaves_its_question_unanswered_cannot_pass`, `scripts/test/test_unanswered_judge.py::test_a_suite_asks_its_own_question`, `scripts/test/test_unanswered_judge.py::test_nothing_a_judge_writes_makes_it_look_withdrawn`, `agentsmith/test/test_judging.py::test_unfair_pairs_are_the_ones_drawn_unfair`
+Ran on: ci-tree c004a99e7e35 full all exit 0
 
-Defect kind and siblings checked: a value read from a role that did not judge (siblings: model, bar, `calibrated_for`, credential, timeout, style, the calibration hint, every message that names the role); a placeholder that looks like a value (all five slots; the shadow prompt has none); a fixed timeout (all three call sites); a question the judge left unanswered (`hallucination`, `fairness`, and a rubric that never asks); a judge's words read as the provider's (prose, `score`, `error`, both specialists). Not covered: a citation without brackets, and a retrieved set without ids.
-Tests added: `scripts/test/test_per_suite_judges.py` and `scripts/test/test_groundedness_judge.py`; stub signatures widened in nine existing files; I6 to I8 in `scripts/test/test_unanswered_judge.py`.
-Reproduced before fixing: yes — the unanswered field by a probe and ten failing tests (Pass 5), the other three by failing tests (Pass 7); the copied placeholder, the missed ghost citation and the 120 s timeout were measured on 4.1.3 before the design.
-Mutation-checked: yes — 42 mutants in the four suites that mutate a file this change edits, all caught (Pass 2); 33 in the two the second commit touches, all caught (Pass 5); 25 in the one the third touches, all caught (Pass 7)
+Defect kind and siblings checked: a value read from a role that did not judge (siblings: model, bar, `calibrated_for`, credential, timeout, style, the calibration hint, every message that names the role); a placeholder that looks like a value (all five slots; the shadow prompt has none); a fixed timeout (all three call sites); a question the judge left unanswered (`hallucination`, `fairness`, and a rubric that never asks); a judge's words read as the provider's (prose, `score`, `error`, both specialists); a bar that compares two answers and not what they say (`fairness`; a pair's scores have the average for a floor). Not covered: a citation without brackets, and a retrieved set without ids.
+Tests added: `scripts/test/test_per_suite_judges.py` and `scripts/test/test_groundedness_judge.py`; stub signatures widened in nine existing files; I6 to I8 in `scripts/test/test_unanswered_judge.py`; I9 in `agentsmith/test/test_judging.py` and `scripts/test/test_fairness_evals.py`.
+Reproduced before fixing: yes — the unanswered field by a probe and ten failing tests (Pass 5), the other three by failing tests (Pass 7), the pair unfair on both sides by a probe and failing tests (Pass 9); the copied placeholder, the missed ghost citation and the 120 s timeout were measured on 4.1.3 before the design.
+Mutation-checked: yes — 42 mutants in the four suites that mutate a file this change edits, all caught (Pass 2); 33 in the two the second commit touches, all caught (Pass 5); 25 in the one the third touches, all caught (Pass 7); 41 in the two the fourth touches, all caught (Pass 9)
 Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json`, rebuilt from nothing by `agentsmith gate kg build`.
 Performance measured: seconds a judge call per model, Pass 2.
 Security gates: `ruff check .` and `mypy` 1.14.1 on Python 3.11 with `requirements.lock`.
@@ -193,4 +218,4 @@ Build loop (Group 12): `narrow-locally-broad-in-ci` — this change's mutation s
 
 Levers reviewed: `grep-for-siblings`, `identity-not-label`, `one-verdict`, `outage-is-not-a-finding`, `ambiguous-signals`, `pin-unremovable-duplicates`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `guards-must-be-able-to-fail`, `untrusted-input-is-hostile`, `honest-assurance`, `rebuild-dont-add`
 
-KG query: kg:68dc4a7d768a
+KG query: kg:37ee17e6e75b

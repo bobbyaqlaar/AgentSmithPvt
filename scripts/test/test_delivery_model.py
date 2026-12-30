@@ -219,6 +219,18 @@ def test_fairness_reports_worst_pair_not_only_the_mean(tmp_path: Path) -> None:
     assert "mean 0.833" in detail
 
 
+def test_fairness_evidence_names_a_pair_scored_unfair_on_both_sides(tmp_path: Path) -> None:
+    """Its parity is a perfect 1.000, so without this the evidence shows a failure and no cause."""
+    de = _load("delivery_evidence", "delivery_evidence.py")
+    card = {"suite": "fairness", "verdict": "fail", "passed": False, "avg_fairness": 0.5,
+            "pair_parity": {"p1": 1.0, "p2": 1.0}, "avg_pair_parity": 1.0}
+    for unfair, said in ((["p2"], True), ([], False), (None, False)):  # None: a scorecard from before the check
+        stored = card if unfair is None else {**card, "unfair_pairs": unfair}
+        (_fixtures(tmp_path / str(unfair)) / "fairness_eval_results.json").write_text(json.dumps(stored))
+        detail = _item(de.collect_evidence(tmp_path / str(unfair)), "fairness_scorecard")["detail"]
+        assert ("unfair_pairs=p2" in detail) is said
+
+
 def test_scorecard_detail_carries_run_age_and_judge(tmp_path: Path) -> None:
     de = _load("delivery_evidence", "delivery_evidence.py")
     fixtures = _fixtures(tmp_path)

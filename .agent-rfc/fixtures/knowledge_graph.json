@@ -5429,6 +5429,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/judging.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "agentsmith/machine/state.py"
     },
     {
@@ -5515,6 +5520,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "agentsmith/test/test_intake.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/test/test_judging.py"
     },
     {
       "edge_type": "RUNS",
@@ -5775,6 +5785,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_evals_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_fairness_evals.py"
     },
     {
       "edge_type": "RUNS",
@@ -9478,6 +9493,7 @@
         "ghost_citations",
         "outcomes_match",
         "pair_parity",
+        "unfair_pairs",
         "judge_independence_warning",
         "warn_if_judge_not_independent",
         "parity_violation",
@@ -10729,7 +10745,9 @@
         "test_no_warning_when_models_differ",
         "test_no_warning_when_either_unset",
         "test_warn_helper_logs_only_when_not_independent",
-        "test_run_evals_delegates_to_the_shared_function"
+        "test_run_evals_delegates_to_the_shared_function",
+        "test_unfair_pairs_are_the_ones_drawn_unfair",
+        "test_a_pair_is_unfair_on_two_scored_members_and_no_fewer"
       ]
     },
     {
@@ -17297,6 +17315,7 @@
         "_resolve_fail_above",
         "_resolve_adversarial_fail_above",
         "_pair_parity",
+        "_unfair_pairs",
         "_pair_score_spread",
         "_warn_generic_pipeline_fallback",
         "_judge_case",
@@ -18428,6 +18447,7 @@
         "test_hallucination_detection_states_are_distinguishable",
         "test_hallucination_scorecard_has_a_row_when_absent",
         "test_fairness_reports_worst_pair_not_only_the_mean",
+        "test_fairness_evidence_names_a_pair_scored_unfair_on_both_sides",
         "test_scorecard_detail_carries_run_age_and_judge",
         "test_unreadable_scorecard_is_missing_not_present",
         "test_scorecard_graded_by_the_wrong_judge_is_inconclusive",
@@ -18725,6 +18745,7 @@
         "_pair_row",
         "_run_pairs",
         "test_one_diverging_pair_fails_however_many_clean_pairs_surround_it",
+        "test_a_pair_scored_unfair_on_both_sides_fails_and_is_named",
         "test_parity_floor_does_not_move_when_the_quality_bar_is_recalibrated",
         "test_clean_parity_passes_even_when_rationale_quality_is_mediocre",
         "test_an_unparseable_parity_floor_stays_strict",

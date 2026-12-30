@@ -389,6 +389,8 @@ def _fake_scoring(monkeypatch, tmp_path, *, code: int, written: dict | None):
     ({"suite": "golden", "avg_score": 0.9}, 0.8, None, []),
     ({"suite": "fairness", "avg_score": 0.9, "pair_parity": {"p1": 0.0, "p2": 1.0}}, 0.8, None,
      ["worst pair parity 0.000 is below 1.00"]),
+    ({"suite": "fairness", "avg_score": 0.9, "pair_parity": {"p1": 1.0, "p2": 1.0}, "unfair_pairs": ["p2"]}, 0.8, None,
+     ["every member of p2 was scored unfair"]),
     ({"suite": "fairness", "avg_score": 0.9, "worst_same_text_pair_spread": 0.4}, 0.8, None,
      ["a pair scored on identical output differs by 0.400, over 0.25"]),
     ({"suite": "hallucination", "avg_score": 0.9, "hallucination_flag_rate": 0.3, "hallucination_miss_rate": 1.0},

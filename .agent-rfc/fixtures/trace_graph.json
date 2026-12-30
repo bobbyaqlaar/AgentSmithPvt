@@ -1680,6 +1680,7 @@
     "scripts/groundedness_judge.py",
     "scripts/run-evals.py",
     "scripts/evals_port.py",
+    "scripts/delivery_evidence.py",
     "scripts/calibrate_judge.py",
     "scripts/verify_judge_route.py",
     "scripts/shadow-eval.py",
@@ -6029,6 +6030,14 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -9511,9 +9520,9 @@
   {
    "id": "agentsmith/judging.py",
    "type": "file",
-   "loc": 279,
+   "loc": 292,
    "in_kg": true,
-   "symbols": 11
+   "symbols": 12
   },
   {
    "id": "agentsmith/k8s/dedicated-tenant/render.sh",
@@ -9903,9 +9912,9 @@
   {
    "id": "agentsmith/test/test_judging.py",
    "type": "test",
-   "loc": 181,
+   "loc": 209,
    "in_kg": true,
-   "symbols": 18
+   "symbols": 20
   },
   {
    "id": "agentsmith/test/test_listeners_on_loopback.py",
@@ -11730,7 +11739,7 @@
   {
    "id": "scripts/delivery_evidence.py",
    "type": "file",
-   "loc": 504,
+   "loc": 506,
    "in_kg": true,
    "symbols": 18
   },
@@ -11751,7 +11760,7 @@
   {
    "id": "scripts/evals_port.py",
    "type": "file",
-   "loc": 413,
+   "loc": 415,
    "in_kg": true,
    "symbols": 13
   },
@@ -11905,7 +11914,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2677,
+   "loc": 2690,
    "in_kg": true,
    "symbols": 2
   },
@@ -11954,9 +11963,9 @@
   {
    "id": "scripts/run-evals.py",
    "type": "file",
-   "loc": 1614,
+   "loc": 1630,
    "in_kg": true,
-   "symbols": 30
+   "symbols": 31
   },
   {
    "id": "scripts/run-security-checks.py",
@@ -12332,9 +12341,9 @@
   {
    "id": "scripts/test/test_delivery_model.py",
    "type": "test",
-   "loc": 345,
+   "loc": 357,
    "in_kg": true,
-   "symbols": 21
+   "symbols": 22
   },
   {
    "id": "scripts/test/test_design_and_validation_docs.py",
@@ -12402,7 +12411,7 @@
   {
    "id": "scripts/test/test_evals_contract.py",
    "type": "test",
-   "loc": 606,
+   "loc": 608,
    "in_kg": true,
    "symbols": 46
   },
@@ -12423,9 +12432,9 @@
   {
    "id": "scripts/test/test_fairness_evals.py",
    "type": "test",
-   "loc": 561,
+   "loc": 581,
    "in_kg": true,
-   "symbols": 33
+   "symbols": 34
   },
   {
    "id": "scripts/test/test_first_commit.py",
@@ -26190,6 +26199,12 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/judging.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "agentsmith/machine/state.py",
    "type": "runs",
    "kind": "derived"
@@ -26293,6 +26308,12 @@
   {
    "from": "scripts/mutation_catalogue.py",
    "to": "agentsmith/test/test_intake.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "agentsmith/test/test_judging.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -26605,6 +26626,12 @@
   {
    "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_evals_contract.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_fairness_evals.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -27591,7 +27618,7 @@
   },
   "edges": {
    "imports:derived": 1477,
-   "runs:derived": 298,
+   "runs:derived": 301,
    "evidence:declared": 49,
    "exercises:derived": 559,
    "marks_output:derived": 2

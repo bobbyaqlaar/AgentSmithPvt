@@ -15,6 +15,7 @@ scope:
   - scripts/groundedness_judge.py
   - scripts/run-evals.py
   - scripts/evals_port.py
+  - scripts/delivery_evidence.py
   - scripts/calibrate_judge.py
   - scripts/verify_judge_route.py
   - scripts/shadow-eval.py
@@ -45,6 +46,8 @@ the registry has one slot and the harness speaks one reply format. Four smaller 
 - Three more of that kind, reproduced and fixed here by the owner's second decision of that day: a judge that leaves out
   `fairness` passes the fairness suite with no pair compared; a tenant rubric without `score_hallucination: true` never
   asks, and passes; and a judge whose reply holds "does not exist" is reported as a withdrawn model, in red.
+- The fairness suite passes when the judge calls **both** members of a pair unfair: parity asks only whether they match.
+  Fixed here by the owner's third decision of that day, which leaves two other parity cases filed in the backlog.
 
 ## Approach
 
@@ -91,6 +94,12 @@ the flags, so a scorecard shows the change.
 row carries it, and `run-evals.py` asks `is_model_gone` only about errors without it. The judge's own words are never
 matched. A real 404 has no reply and stays red.
 
+**A pair treated alike and unfairly fails.** `agentsmith.judging.unfair_pairs(results)` names each pair whose every scored
+member has `fairness` under 0.5, the point at which `hallucination` is flagged. One such pair fails the fairness suite,
+whatever the average score; there is no setting to loosen it. `pair_parity` is unchanged, because tenants call it: parity
+still says whether the two match, and this says what they matched on. The ids are stored as `unfair_pairs`, printed with the
+failure, named in the evals contract's reason and shown in the delivery evidence.
+
 **Prompt.** Placeholders become `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested for Ollama and for the hosted
 providers known to take `response_format`, on their own hosts only: a declared custom `endpoint` keeps today's body. The prompt is an input
 to every calibrated bar, so the CHANGELOG tells tenants to recalibrate.
@@ -135,6 +144,10 @@ is refused as "could not determine", saying that its suite's planted controls ar
   - oracle: the exit code, with the same words once in the provider's refusal and once in the reply
   - cases: every phrase `is_model_gone` looks for, as prose, as a field's value and as the reply's own `error`, for a rubric judge and both specialists
   - enforcement: `scripts/test/test_unanswered_judge.py` in Self-Test
+- I9 — A fairness suite with a pair whose every scored member is under 0.5 fails, names that pair, and never fails for this reason otherwise.
+  - oracle: the pairs the test marked unfair when it drew the values, before any scoring
+  - cases: generated suites of 1 to 6 pairs of 2 or 3 members, each pair drawn all fair, all unfair or mixed, with values either side of 0.5 and an average score of 1.0
+  - enforcement: `agentsmith/test/test_judging.py` and `scripts/test/test_fairness_evals.py` in Self-Test
 
 ## Pillars
 
@@ -148,7 +161,7 @@ is refused as "could not determine", saying that its suite's planted controls ar
 - P10 applies — the model, host and timeout come from `models.yaml`; the eval path keeps `cost_router`, which never substitutes a judge, and checks the compliance boundary for the native route as for `/v1`.
 - P11 applies — answers and documents go to a judge as data inside JSON or a `document` message; a reply is matched against closed labels and never executed; think blocks are removed before matching.
 - P12 applies — credentials by variable name through the role's own `api_key_env`; specialists are local and take none.
-- P13 applies — no bar moves. The mean in `scripts/run-evals.py` leaves out planted controls for specialists only, and the miss rate still fails a missed one. The ghost check can only add a flag.
+- P13 applies — no bar moves down; the fairness suite gains one (I9). The mean in `scripts/run-evals.py` leaves out planted controls for specialists only, and the miss rate still fails a missed one. The ghost check can only add a flag.
 - P14 applies — `knowledge_graph.json` and `trace_graph.json` rebuilt by `agentsmith gate kg build`; the prompt change makes tenants' calibrated bars stale, and the CHANGELOG says so.
 - P15 applies — `test_a_reply_without_one_known_label_is_an_error`: not measured is null, never 0; no label, two labels, empty, cut off, timeout and oversize are all errors; unknown styles are refused; `test_a_judge_that_leaves_its_question_unanswered_cannot_pass`.
 - P16 applies — `test_a_specialist_that_does_not_answer_is_no_verdict`: a specialist has no fallback; an error stays an error on its row, the quorum rule makes the suite NO VERDICT, and no other judge is tried.

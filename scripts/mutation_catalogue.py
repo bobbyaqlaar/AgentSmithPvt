@@ -2520,7 +2520,8 @@ CATALOGUE: tuple[Suite, ...] = (
     Suite(
         name="per_suite_judges",
         tests=("scripts/test/test_per_suite_judges.py", "scripts/test/test_groundedness_judge.py",
-               "scripts/test/test_unanswered_judge.py"),
+               "scripts/test/test_unanswered_judge.py", "scripts/test/test_fairness_evals.py",
+               "agentsmith/test/test_judging.py"),
         mutations=(
             Mutation(
                 "golden's own judge role is ignored by the scripts",
@@ -2641,6 +2642,18 @@ CATALOGUE: tuple[Suite, ...] = (
                 "scripts/eval_judge.py",
                 "isinstance(value, (int, float)) and 0 <= value < math.inf)",
                 "isinstance(value, (int, float)))",
+            ),
+            Mutation(
+                "a pair scored unfair on both sides passes",
+                "scripts/run-evals.py",
+                "        or unfair\n",
+                "",
+            ),
+            Mutation(
+                "one unfair member makes a pair unfair on both sides",
+                "agentsmith/judging.py",
+                "max(values) < 0.5",
+                "min(values) < 0.5",
             ),
             Mutation(
                 "a missed or caught control is averaged into a specialist's score",

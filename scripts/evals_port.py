@@ -345,7 +345,7 @@ def judge(root: Path, request: gm.EvalsRequest) -> gm.Scorecard:
             f"the configured judge model is no longer served — repoint the {_shared.judge_role(suite)} role")
     elif said == "no_verdict":
         verdict = "no_verdict"
-        reason = ("no case received a verdict — the judge did not answer" if not graded else
+        reason = ("no case received a verdict — the judge did not answer, or not usably" if not graded else
                   f"graded {graded} of {total} — a pass needs every case")
     elif said in ("pass", "fail"):
         verdict = said

@@ -1113,7 +1113,7 @@ def run_scorecard(
                 f"so this run makes no claim either way"
             )
         else:
-            reason = "no case received a verdict — the judge was unreachable"
+            reason = "no case received a verdict — the judge was unreachable or its replies were unusable"
         if model_gone:
             print(
                 f"\n  ❌ {suite} gate FAILED: the configured judge model is gone.\n"

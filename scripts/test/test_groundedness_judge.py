@@ -220,12 +220,15 @@ def test_a_ghost_is_flagged_whatever_a_specialist_says(ollama, style, form, labe
     assert eval_judge.no_verdict(verdict) is None
 
 
-@pytest.mark.parametrize("reply", [{"score": 1.0, "hallucination": 0.0}, {"score": 0.2}, {"error": "down"}, {}])
-def test_a_ghost_is_flagged_for_a_rubric_judge_and_clears_no_error(monkeypatch, reply) -> None:
+@pytest.mark.parametrize("reply,answered", [
+    ({"score": 1.0, "hallucination": 0.0}, True), ({"score": 0.2, "hallucination": 1.0}, True),
+    ({"score": 0.2}, False), ({"error": "down"}, False), ({}, False),
+])
+def test_a_ghost_is_flagged_for_a_rubric_judge_and_clears_no_error(monkeypatch, reply, answered) -> None:
     monkeypatch.setattr(eval_judge, "run_judge", lambda *a, **k: dict(reply))
     verdict = eval_judge.judge_case({**GHOST, "score_hallucination": True}, {}, "m")
     assert verdict["hallucination"] == 1.0
-    assert bool(eval_judge.no_verdict(verdict)) == bool(eval_judge.no_verdict(dict(reply)))
+    assert (eval_judge.no_verdict(verdict) is None) is answered
     golden = eval_judge.judge_case(GHOST, {}, "m")
     assert "ghost_citations" not in golden  # only a case that scores hallucination is checked
 

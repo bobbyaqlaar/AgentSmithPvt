@@ -2519,7 +2519,8 @@ CATALOGUE: tuple[Suite, ...] = (
     ),
     Suite(
         name="per_suite_judges",
-        tests=("scripts/test/test_per_suite_judges.py", "scripts/test/test_groundedness_judge.py"),
+        tests=("scripts/test/test_per_suite_judges.py", "scripts/test/test_groundedness_judge.py",
+               "scripts/test/test_hallucination_evals.py"),
         mutations=(
             Mutation(
                 "golden's own judge role is ignored by the scripts",
@@ -2592,6 +2593,18 @@ CATALOGUE: tuple[Suite, ...] = (
                 "scripts/eval_judge.py",
                 "    if ghosts:\n",
                 "    if False:\n",
+            ),
+            Mutation(
+                "a judge that leaves `hallucination` out has given a verdict",
+                "scripts/eval_judge.py",
+                "        _require_hallucination(scored)\n",
+                "        pass\n",
+            ),
+            Mutation(
+                "a NaN or negative `hallucination` is an answer",
+                "scripts/eval_judge.py",
+                "isinstance(value, (int, float)) and value >= 0)",
+                "isinstance(value, (int, float)))",
             ),
             Mutation(
                 "a missed or caught control is averaged into a specialist's score",

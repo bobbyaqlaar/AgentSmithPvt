@@ -106,10 +106,38 @@ install's copy of `scripts/_shared.py` first, and that one is 4.1.3. With no old
 The two new tests and the edits of Passes 2 and 3 re-read; `ruff check .` and `mypy` clean; the change's own 17 mutants
 caught again on the code as it stands. Nothing new.
 
+## Pass 5 — findings: 4
+
+A second commit, by the owner's decision of 2026-12-30: a rubric judge that leaves out the `hallucination` it was asked
+for is a judge error (design I6). Reproduced first with only the model call replaced: absent, null, text, NaN and a
+negative number each passed the suite, also when only the planted case was unread. The ten new cases failed on the old
+code. One expected value moved, in `test_a_ghost_is_flagged_for_a_rubric_judge_and_clears_no_error`: a reply of a score
+alone used to be a verdict once the citation check had flagged it, and is now an error that keeps its flag.
+
+1. **The error quoted the judge, and `run-evals.py` reads errors for signs of a withdrawn model** (`one-verdict`,
+   `untrusted-input-is-hostile`). `"hallucination": "the cited policy does not exist"` turned the suite red with advice to
+   repoint the role. The error now names the type it got, and that reply is one of the test's cases. The same confusion for
+   a reply that is not JSON is older; it is in the backlog with its reproduction.
+2. **Two messages gave the wrong cause** (`honest-assurance`). With every case unanswered, `run-evals.py` said the judge was
+   unreachable and the evals port that it did not answer. Both now allow for a reply that could not be used.
+3. **A number over 1 was nearly made an error too** (`guards-must-be-able-to-fail`). It counts as flagged today, so an error
+   would have turned a red suite into one with no verdict. Left as it is; `test_an_answered_hallucination_field_is_still_a_verdict`.
+4. **Four ruff findings**: `zip` without `strict`, and lines too long. Fixed.
+
+Siblings, reproduced and filed in the backlog, not changed: `fairness` left out of a reply, and a tenant rubric that never
+asks for `hallucination`. A golden case that sets `score_hallucination` goes through the same check, and so does calibration.
+
+Mutation results on copies of the staged tree: `per_suite_judges` 19 of 19 caught, two of them new; `evals_contract` 14 of 14.
+
+## Pass 6 — findings: 0
+
+The diff re-read after Pass 5's fixes, and the reproduction run again: every unanswered form gives NO VERDICT, 8 still
+fails, the two filed siblings behave as filed. `ruff check .` and `mypy` clean.
+
 ## Sign-off
 
 Group 1 · DRY & shared code — [x] checked — one `timeout_s`, one `bound_role`, one `STYLES` table; the role list exists twice because `scripts/` runs without the package, and a test holds the two equal; `ollama_chat` shares admission, retry and metering with `call`.
-Group 2 · Quality / safety — [x] checked — no label, two labels, empty, cut off, timed out, refused and too long are all judge errors; a judge that cannot judge the suite is refused before any call.
+Group 2 · Quality / safety — [x] checked — no label, two labels, empty, cut off, timed out, refused and too long are all judge errors, and so is a rubric reply without the `hallucination` it was asked for; a judge that cannot judge the suite is refused before any call.
 Group 3 · Architecture / hygiene — [x] checked — one new module; no dependency; the framework's profiles bind no per-suite role.
 Group 4 · Process — [x] checked — design first; CHANGELOG, manual, design document and backlog updated; no owner step taken.
 Group 5 · Intuitive UI — [x] checked — each refusal names the role and the field; `n/a` where a judge does not measure; the scorecard names role, model and style.
@@ -118,14 +146,14 @@ Group 7 · Auth & session integrity — [x] checked — two roles on one model k
 Group 8 · Security engineering — [x] checked — the native route passes the URL rule and the compliance boundary; replies are matched against closed labels, with thinking removed first.
 Group 9 · Regulation & compliance — [x] checked — a local judge keeps answers and documents on the machine; both specialists are Apache-2.0.
 Group 10 · Code optimisation — [x] checked — no extra judge call; the citation check is set membership.
-Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (the YAML the test wrote, labels from the model cards, ids drawn before the prose), `generated-not-reported` (every subset of roles, every flag combination, generated id schemes and replies), `each-entry-mutated` (every style's polarity and every per-suite role), `guards-must-be-able-to-fail` (17 mutants).
-Oracle: `scripts/test/test_per_suite_judges.py::test_every_property_of_a_suites_judge_comes_from_its_one_role`, `scripts/test/test_groundedness_judge.py::test_each_label_reads_as_its_card_says`, `scripts/test/test_groundedness_judge.py::test_a_reply_without_one_known_label_is_an_error`, `scripts/test/test_groundedness_judge.py::test_ghosts_are_the_cited_ids_less_the_retrieved_ones`, `scripts/test/test_groundedness_judge.py::test_no_placeholder_can_be_copied_as_a_number`
-Ran on: ci-tree c7ce5957913a full all exit 0
+Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (the YAML the test wrote, labels from the model cards, ids drawn before the prose), `generated-not-reported` (every subset of roles, every flag combination, generated id schemes and replies, every unanswered form at every position in the suite), `each-entry-mutated` (every style's polarity and every per-suite role), `guards-must-be-able-to-fail` (19 mutants).
+Oracle: `scripts/test/test_per_suite_judges.py::test_every_property_of_a_suites_judge_comes_from_its_one_role`, `scripts/test/test_groundedness_judge.py::test_each_label_reads_as_its_card_says`, `scripts/test/test_groundedness_judge.py::test_a_reply_without_one_known_label_is_an_error`, `scripts/test/test_groundedness_judge.py::test_ghosts_are_the_cited_ids_less_the_retrieved_ones`, `scripts/test/test_groundedness_judge.py::test_no_placeholder_can_be_copied_as_a_number`, `scripts/test/test_hallucination_evals.py::test_a_judge_that_leaves_hallucination_unanswered_cannot_pass`
+Ran on: ci-tree c31dcec11633 full all exit 0
 
-Defect kind and siblings checked: a value read from a role that did not judge (siblings: model, bar, `calibrated_for`, credential, timeout, style, the calibration hint, every message that names the role); a placeholder that looks like a value (all five slots; the shadow prompt has none); a fixed timeout (all three call sites). Not covered: a citation without brackets, and a retrieved set without ids.
-Tests added: `scripts/test/test_per_suite_judges.py` and `scripts/test/test_groundedness_judge.py`; stub signatures widened in nine existing files.
-Reproduced before fixing: yes — the copied placeholder, the missed ghost citation and the 120 s timeout were measured on 4.1.3 before the design.
-Mutation-checked: yes — 42 mutants in the four suites that mutate a file this change edits, all caught (Pass 2)
+Defect kind and siblings checked: a value read from a role that did not judge (siblings: model, bar, `calibrated_for`, credential, timeout, style, the calibration hint, every message that names the role); a placeholder that looks like a value (all five slots; the shadow prompt has none); a fixed timeout (all three call sites); a question the judge left unanswered (`hallucination` fixed, `fairness` and a rubric that never asks filed). Not covered: a citation without brackets, and a retrieved set without ids.
+Tests added: `scripts/test/test_per_suite_judges.py` and `scripts/test/test_groundedness_judge.py`; stub signatures widened in nine existing files; I6 in `scripts/test/test_hallucination_evals.py`.
+Reproduced before fixing: yes — the unanswered field by a probe and ten failing tests (Pass 5); the copied placeholder, the missed ghost citation and the 120 s timeout were measured on 4.1.3 before the design.
+Mutation-checked: yes — 42 mutants in the four suites that mutate a file this change edits, all caught (Pass 2); 33 in the two the second commit touches, all caught (Pass 5)
 Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json`, rebuilt from nothing by `agentsmith gate kg build`.
 Performance measured: seconds a judge call per model, Pass 2.
 Security gates: `ruff check .` and `mypy` 1.14.1 on Python 3.11 with `requirements.lock`.
@@ -137,4 +165,4 @@ Build loop (Group 12): `narrow-locally-broad-in-ci` — this change's mutation s
 
 Levers reviewed: `grep-for-siblings`, `identity-not-label`, `one-verdict`, `outage-is-not-a-finding`, `ambiguous-signals`, `pin-unremovable-duplicates`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `guards-must-be-able-to-fail`, `untrusted-input-is-hostile`, `honest-assurance`, `rebuild-dont-add`
 
-KG query: kg:e00def26d000
+KG query: kg:0121048df27f

@@ -6013,6 +6013,14 @@
     [
      4,
      0
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -11728,9 +11736,9 @@
   {
    "id": "scripts/eval_judge.py",
    "type": "file",
-   "loc": 402,
+   "loc": 422,
    "in_kg": true,
-   "symbols": 10
+   "symbols": 11
   },
   {
    "id": "scripts/evals_port.py",
@@ -11889,7 +11897,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2628,
+   "loc": 2641,
    "in_kg": true,
    "symbols": 2
   },
@@ -12568,16 +12576,16 @@
   {
    "id": "scripts/test/test_groundedness_judge.py",
    "type": "test",
-   "loc": 420,
+   "loc": 423,
    "in_kg": true,
    "symbols": 35
   },
   {
    "id": "scripts/test/test_hallucination_evals.py",
    "type": "test",
-   "loc": 638,
+   "loc": 711,
    "in_kg": true,
-   "symbols": 33
+   "symbols": 39
   },
   {
    "id": "scripts/test/test_hook_chain.py",
@@ -16044,6 +16052,12 @@
   {
    "from": "scripts/test/test_hallucination_evals.py",
    "to": "scripts/_shared.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_hallucination_evals.py",
+   "to": "scripts/cost_router.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -24737,6 +24751,12 @@
   },
   {
    "from": "scripts/test/test_hallucination_evals.py",
+   "to": "scripts/cost_router.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_hallucination_evals.py",
    "to": "scripts/eval_judge.py",
    "type": "imports",
    "kind": "derived"
@@ -26593,6 +26613,12 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_hallucination_evals.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_hook_chain.py",
    "type": "runs",
    "kind": "derived"
@@ -27513,10 +27539,10 @@
    "review": 186
   },
   "edges": {
-   "imports:derived": 1473,
-   "runs:derived": 297,
+   "imports:derived": 1474,
+   "runs:derived": 298,
    "evidence:declared": 49,
-   "exercises:derived": 555,
+   "exercises:derived": 556,
    "marks_output:derived": 2
   },
   "requirements": {

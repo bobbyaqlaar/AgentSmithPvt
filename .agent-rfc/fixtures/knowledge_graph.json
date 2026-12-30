@@ -5824,6 +5824,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_hallucination_evals.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_hook_chain.py"
     },
     {
@@ -7660,6 +7665,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_hallucination_evals.py",
       "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_hallucination_evals.py",
+      "target": "scripts/cost_router.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -16512,6 +16522,7 @@
         "_as_context",
         "criteria_digest",
         "judge_case",
+        "_require_hallucination",
         "_finish"
       ]
     },
@@ -19430,6 +19441,12 @@
         "test_judge_case_row_contract_identity_survives_a_failed_verdict",
         "test_judge_case_row_contract_full_row",
         "test_a_missing_verdict_field_defaults_rather_than_raising",
+        "_reply",
+        "_suite",
+        "test_a_judge_that_leaves_hallucination_unanswered_cannot_pass",
+        "test_an_answered_hallucination_field_is_still_a_verdict",
+        "test_a_judge_that_was_not_asked_for_hallucination_owes_none",
+        "test_the_judges_own_failure_is_reported_not_the_missing_field",
         "test_a_starved_run_annotates_the_github_run_page",
         "test_no_annotation_outside_github_actions",
         "test_a_failing_gate_prints_the_reason_it_failed",

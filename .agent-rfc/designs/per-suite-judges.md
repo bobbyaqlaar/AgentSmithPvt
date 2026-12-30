@@ -40,6 +40,8 @@ the registry has one slot and the harness speaks one reply format. Four smaller 
 - Every judge call has a fixed 120 s timeout; Guardian takes 158–257 s on that machine.
 - An answer citing a document that was never retrieved is caught only if the judge notices; most did not.
 - Nothing requests JSON mode, which every provider in question offers.
+- A rubric judge that leaves `hallucination` out of its reply is counted by neither the flag rate nor the miss rate, so
+  the suite passes with a planted case unread (older than the rest; fixed here by the owner's decision of 2026-12-30).
 
 ## Approach
 
@@ -70,6 +72,12 @@ retrieved document carries. `judge_case` applies it to every hallucination case 
 the flag becomes 1.0. It never clears an `error`. A bracketed token counts as a citation when it shares a retrieved
 id's prefix, or reads as an id (letters, a separator, digits) and is not an all-capitals placeholder such as
 `[EMAIL_1]`; with no retrieved ids there is nothing to compare and it returns nothing.
+
+**An unanswered question is a judge error.** When the prompt asked for `hallucination`, a rubric reply without a number of
+0 or more under that name gets `error`, in `judge_case`, before the ghost check; the unusable value is dropped. One such case
+makes the suite NO VERDICT by the rule that a pass needs every case. A number over 1 is left as it is: it counts as
+flagged today, and calling it an error would turn a red suite into one with no verdict. `fairness` left out of a reply, and
+a tenant rubric that never asks for `hallucination`, are the same kind and are filed in the backlog, not changed here.
 
 **Prompt.** Placeholders become `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested for Ollama and for the hosted
 providers known to take `response_format`, on their own hosts only: a declared custom `endpoint` keeps today's body. The prompt is an input
@@ -103,6 +111,10 @@ is refused as "could not determine", saying that its suite's planted controls ar
   - oracle: a regular expression over the rendered prompt
   - cases: every combination of the fairness, hallucination and context flags
   - enforcement: `scripts/test/test_groundedness_judge.py` in Self-Test
+- I6 — A rubric judge asked for `hallucination` gives a verdict only when its reply holds a number of 0 or more there; otherwise the case is a judge error and the suite cannot pass.
+  - oracle: a table of replies written in the test, each marked usable or not, and the suite's exit code and stored verdict
+  - cases: absent, null, text, list, NaN and negative against 0, 0.5, 1 and 8, on every case of a suite and on each single case in turn
+  - enforcement: `scripts/test/test_hallucination_evals.py` in Self-Test
 
 ## Pillars
 
@@ -118,7 +130,7 @@ is refused as "could not determine", saying that its suite's planted controls ar
 - P12 applies — credentials by variable name through the role's own `api_key_env`; specialists are local and take none.
 - P13 applies — no bar moves. The mean in `scripts/run-evals.py` leaves out planted controls for specialists only, and the miss rate still fails a missed one. The ghost check can only add a flag.
 - P14 applies — `knowledge_graph.json` and `trace_graph.json` rebuilt by `agentsmith gate kg build`; the prompt change makes tenants' calibrated bars stale, and the CHANGELOG says so.
-- P15 applies — `test_a_reply_without_one_known_label_is_an_error`: not measured is null, never 0; no label, two labels, empty, cut off, timeout and oversize are all errors; unknown styles are refused.
+- P15 applies — `test_a_reply_without_one_known_label_is_an_error`: not measured is null, never 0; no label, two labels, empty, cut off, timeout and oversize are all errors; unknown styles are refused; `test_a_judge_that_leaves_hallucination_unanswered_cannot_pass`.
 - P16 applies — `test_a_specialist_that_does_not_answer_is_no_verdict`: a specialist has no fallback; an error stays an error on its row, the quorum rule makes the suite NO VERDICT, and no other judge is tried.
 
 ## Deviations

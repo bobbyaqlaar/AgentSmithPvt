@@ -101,6 +101,9 @@ version table being consulted.
 - **Recalibrate every judge: the judge prompt changed (`per-suite-judges`).** Its reply template showed `"score": 0.0..1.0`, which small models copied literally, giving invalid JSON; it now shows `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested from Ollama, OpenAI, Groq, Google AI and OpenRouter on their own hosts; a declared custom `endpoint` gets the body it got before. A `fail_below` measured on the old prompt is stale.
 - **Span attributes (`per-suite-judges`):** the evals provider's `evals_run` span gains `agent.evals.judge_role`, `agent.evals.judge_model` and `agent.evals.judge_style`. Nothing is renamed or removed.
 
+### Fixed
+- **A judge that does not answer the hallucination question no longer passes the suite (`per-suite-judges`, I6):** a rubric judge that was asked for `hallucination` and left it out, or gave null, text, NaN or a negative number, was counted by neither the flag rate nor the miss rate, so the suite printed `NOT MEASURED` or a clean 0.000 and passed, even with a planted case unread. The case is now a judge error naming the judge, and the suite is NO VERDICT. **What a tenant will notice:** a hallucination suite that was green this way now reports no verdict: `run-evals.py` still exits 0 with a warning, and a tenant on the evals contract gets what its `evals` port declares for `no_verdict`. A number over 1 still counts as flagged (tests: `scripts/test/test_hallucination_evals.py::test_a_judge_that_leaves_hallucination_unanswered_cannot_pass`).
+
 ## [4.1.3] — 2026-12-28
 
 ### Added

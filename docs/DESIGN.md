@@ -873,6 +873,7 @@ come from that one role; none is inherited from `judge`, because a bar belongs t
 rule is `agentsmith.gateway_registry.bound_role`, mirrored in `scripts/_shared.py` for installs without the package, and
 a test holds the two equal. `judge_style` picks the prompt and the parser: `rubric_json`, or a groundedness specialist
 (`granite_guardian`, `halluguard`), which judges the hallucination suite only and leaves correctness and tool accuracy null.
+A `rubric_json` judge that was asked for `hallucination` and gives no number of 0 or more is a judge error, never a verdict.
 
 ### LLM Judge Criteria (Content-Addressed, Not Hand-Versioned)
 

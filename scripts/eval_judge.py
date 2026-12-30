@@ -366,7 +366,27 @@ def judge_case(
         # by hand tend to use a list of documents, generated ones a blob.
         retrieved_context=case.get("retrieved_context"),
     )
-    return _finish(run_judge(prompt, judge_model, cfg), case, criteria, actual, include_hallucination)
+    scored = run_judge(prompt, judge_model, cfg)
+    if include_hallucination:
+        _require_hallucination(scored)
+    return _finish(scored, case, criteria, actual, include_hallucination)
+
+
+def _require_hallucination(scored: dict[str, Any]) -> None:
+    """Make a verdict that leaves out the `hallucination` it was asked for a judge error.
+
+    Neither the flag rate nor the miss rate counts a row without the number, and NaN or
+    a negative reads as clean, so a suite passed on a planted case nobody had judged. A
+    number over 1 stays: it counts as flagged, and an error would make that red run no
+    verdict (.agent-rfc/designs/per-suite-judges.md, I6)."""
+    value = scored.get("hallucination")
+    if scored.get("error") or (isinstance(value, (int, float)) and value >= 0):
+        return
+    scored.pop("hallucination", None)
+    # Its text is not quoted: run-evals reads "does not exist" in an error as a withdrawn model.
+    got = "nothing" if value is None else value if isinstance(value, (int, float)) else type(value).__name__
+    judge = scored.get("judged_by")
+    scored["error"] = f"judge {judge!r} was asked for `hallucination` and gave no usable number (got {got})"
 
 
 def _finish(scored: dict[str, Any], case: dict, criteria: dict, actual: str, hallucination: bool) -> dict[str, Any]:

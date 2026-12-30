@@ -1600,7 +1600,9 @@ the provider, `bobbyaqlaar/AgentSmithPvt/.github/actions/<name>@<ref>`, at the s
 copied into the tenant (3.0.0). The provider is private and a public tenant cannot `uses:` a private
 action, so the writer (`adopt.render_provider`) turns each into a checkout of AgentSmithPvt at that ref
 with the `AGENTSMITH_READ_TOKEN` secret and a local `uses: ./.agentsmith-provider/.github/actions/<name>`
-(`.agent-rfc/designs/private-provider.md`).
+(`.agent-rfc/designs/private-provider.md`). `setup-agentsmith` then moves that checkout to `$RUNNER_TEMP`,
+leaving only the action definitions, so no test runner, linter or image build of the tenant's sees the
+provider's files (`.agent-rfc/designs/provider-outside-workspace.md`).
 
 All workflow files include a tenant-scoped header:
 

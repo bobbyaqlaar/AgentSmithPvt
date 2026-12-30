@@ -138,3 +138,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 7 — findings: 0
 
 `sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: `agentsmith/sync.py`, `agentsmith/cli.py`, `workflow-templates/agentsmith-sync.yml`, two test files and the mutation catalogue. Checked against `docs/review-levers.md`: the provider checkout, its token and the pinned refs are untouched, and `scripts/test/test_private_provider.py` passes; the workflow's commit step alone changes, in how it names the design. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.
+
+## Pass 8 — findings: 0
+
+`provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the setup action, `agentsmith/adopt.py` (a docstring), `scripts/test/test_private_provider.py` and the mutation catalogue. Checked against `docs/review-levers.md`: the checkout step, its token and the pinned refs are untouched, and every `uses:` a job names still resolves, now tested after setup too. One statement of this design is superseded: the `.git/info/exclude` entry does not keep every tenant tool off the provider, only those that read it, so setup now moves the checkout out of the workspace. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.

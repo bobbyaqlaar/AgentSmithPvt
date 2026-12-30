@@ -13,7 +13,10 @@ shares nothing with the renderer's line scan.
 from __future__ import annotations
 
 import json
+import os
 import random
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -247,3 +250,144 @@ def test_init_writes_workflows_that_resolve(tmp_path, monkeypatch, stack):
     repo.mkdir()
     init_tenant("acme", repo, stack=stack, framework_ref="v9.9.9")
     _every_workflow_resolves(repo, "v9.9.9")
+
+
+# ── The provider leaves the workspace (.agent-rfc/designs/provider-outside-workspace.md) ──
+#
+# The action's own script, run over a checkout of the provider's own files. The oracle is
+# the test's walk of the files before and after: a scratch tenant's `vitest run` collected 32
+# of AgentSmith's test files because they were there to be found.
+
+ACTIONS = REPO / ".github" / "actions"
+DEFINITIONS = f"{CHECKOUT_PATH}/.github/actions/"
+TENANT = {
+    "package.json": "{}\n",
+    ".env.example": "A=1\n",
+    "src/App.test.ts": "tenant test\n",
+    # Names the provider has too: the tenant's own are not the provider's.
+    "portal/test/own.test.ts": "tenant portal\n",
+    ".github/actions/mine/action.yml": "name: mine\n",
+}
+
+
+def _files(root: Path) -> dict[str, bytes]:
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+
+
+@pytest.fixture(scope="module")
+def provider_source(tmp_path_factory) -> Path:
+    """The provider as a checkout has it, with a `.git/config`: the parts a setup runs, and
+    parts a tenant's tools would collect. Not all of it, which each case would copy."""
+    listed = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard",
+                             "--", ".github", "agentsmith/*.py", "portal/test", "templates/in-app-widget",
+                             "pyproject.toml"], capture_output=True, text=True, check=True).stdout
+    root = tmp_path_factory.mktemp("provider") / "src"
+    for rel in filter(None, listed.split("\0")):
+        if (REPO / rel).is_file():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO / rel, root / rel)
+    assert list(root.glob("portal/test/*.test.ts")), "what a tenant's vitest collected"
+    (root / ".git").mkdir()
+    (root / ".git" / "config").write_text("[core]\n")
+    return root
+
+
+class _Job:
+    """One job on a runner: a workspace holding a tenant, and the setup action run in it."""
+
+    def __init__(self, base: Path, workspace: Path) -> None:
+        self.workspace, self.temp, self.env_file = workspace, base / "_temp", base / "_env"
+        for directory in (workspace, self.temp, base / "bin"):
+            directory.mkdir(parents=True, exist_ok=True)
+        for rel, text in TENANT.items():
+            (workspace / rel).parent.mkdir(parents=True, exist_ok=True)
+            (workspace / rel).write_text(text)
+        # Everything but the install from the package index is the real thing.
+        python = base / "bin" / "python"
+        python.write_text(f'#!/bin/sh\nif [ "$1 $2" = "-m pip" ]; then exit 0; fi\nexec "{sys.executable}" "$@"\n')
+        python.chmod(0o755)
+        self.env = {k: v for k, v in os.environ.items() if k not in ("AGENTSMITH_DIR", "PYTHONPATH")}
+        self.env.update(PATH=f"{base / 'bin'}{os.pathsep}{os.environ['PATH']}", RUNNER_TEMP=str(self.temp),
+                        GITHUB_ENV=str(self.env_file), GITHUB_PATH=str(base / "_path"),
+                        PYTHONDONTWRITEBYTECODE="1")
+
+    def setup(self, action: Path, workspace: Path | None = None) -> dict[str, str]:
+        steps = yaml.safe_load((action / "action.yml").read_text(encoding="utf-8"))["runs"]["steps"]
+        [script] = [s["run"] for s in steps if "run" in s]
+        done = subprocess.run(["bash", "-c", script.replace("${{ github.action_path }}", str(action))],
+                              cwd=self.workspace, capture_output=True, text=True, check=False,
+                              env={**self.env, "GITHUB_WORKSPACE": str(workspace or self.workspace)})
+        assert done.returncode == 0, done.stdout + done.stderr
+        return dict(line.split("=", 1) for line in self.env_file.read_text().splitlines())
+
+    def answers_from(self) -> str:
+        """The directory the installed `agentsmith` runs from; it must answer in the tenant."""
+        shim = self.temp / "agentsmith-provider" / "bin" / "agentsmith"
+        done = subprocess.run([str(shim), "version"], cwd=self.workspace, capture_output=True, text=True,
+                              check=False, env=self.env)
+        assert done.returncode == 0, done.stderr
+        return shim.read_text(encoding="utf-8").split('PYTHONPATH="', 1)[1].split("$", 1)[0]
+
+
+@needs_git
+@pytest.mark.parametrize(("workspace", "runs"), [("ws", 1), ("a work space", 2), ("linked", 1)])
+def test_after_setup_the_workspace_holds_the_tenant_and_the_action_definitions(
+        tmp_path, provider_source, workspace, runs):
+    path = tmp_path / workspace
+    if workspace == "linked":
+        (tmp_path / "real").mkdir()
+        path.symlink_to(tmp_path / "real")
+    job = _Job(tmp_path, path)
+    shutil.copytree(provider_source, path / CHECKOUT_PATH)
+    published = _files(provider_source)
+
+    for _ in range(runs):
+        env = job.setup(path / CHECKOUT_PATH / ".github" / "actions" / "setup-agentsmith")
+
+    after = _files(path)
+    definitions = {f"{CHECKOUT_PATH}/{rel}": data for rel, data in published.items()
+                   if rel.startswith(".github/actions/")}
+    assert definitions, "the provider under test has actions"
+    assert after == {**{rel: text.encode() for rel, text in TENANT.items()}, **definitions}
+    moved = Path(env["AGENTSMITH_DIR"])
+    assert path.resolve() not in moved.resolve().parents
+    assert _files(moved) == published, "the provider moved whole"
+    assert job.answers_from() == str(moved)
+
+
+@needs_git
+@pytest.mark.parametrize("where", ["fetched by GitHub", "AgentSmith's own repository", "another name"])
+def test_a_provider_that_is_not_the_jobs_checkout_is_left_where_it_is(tmp_path, provider_source, where):
+    job = _Job(tmp_path, tmp_path / "ws")
+    root = {"fetched by GitHub": tmp_path / "_actions" / "AgentSmithPvt" / "v1",
+            "AgentSmith's own repository": tmp_path / "own",
+            "another name": job.workspace / "agentsmith-src"}[where]
+    shutil.copytree(provider_source, root)
+
+    env = job.setup(root / ".github" / "actions" / "setup-agentsmith",
+                    workspace=root if where == "AgentSmith's own repository" else None)
+
+    assert _files(root) == _files(provider_source)
+    assert Path(env["AGENTSMITH_DIR"]).resolve() == root.resolve()
+    assert {rel for rel in _files(job.workspace) if not rel.startswith("agentsmith-src/")} == set(TENANT)
+
+
+@needs_git
+def test_every_action_a_job_names_still_resolves_after_setup(tmp_path, provider_source):
+    from agentsmith.adopt import render_provider
+
+    job = _Job(tmp_path, tmp_path / "ws")
+    shutil.copytree(provider_source, job.workspace / CHECKOUT_PATH)
+    job.setup(job.workspace / CHECKOUT_PATH / ".github" / "actions" / "setup-agentsmith")
+    named = set()
+    for template in sorted(TEMPLATES.glob("*.yml")):
+        text = render_provider(template.read_text(encoding="utf-8"),
+                               "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v1.0.0")
+        for spec in (yaml.safe_load(text).get("jobs") or {}).values():
+            uses = [s.get("uses", "") for s in spec.get("steps") or []]
+            named |= {u[2:] for u in uses if u.startswith(f"./{DEFINITIONS}")}
+    assert len(named) > 1, "more than the setup action itself"
+    assert [n for n in sorted(named) if not (job.workspace / n / "action.yml").is_file()] == []
+    # A definition is all that stays, so no other action may read a file beside its own.
+    readers = [p.parent.name for p in ACTIONS.glob("*/action.yml") if "action_path" in p.read_text(encoding="utf-8")]
+    assert readers == ["setup-agentsmith"]

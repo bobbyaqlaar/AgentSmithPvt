@@ -14422,6 +14422,13 @@
       "title": "Production signal: redacted LLM span payloads, span & Ops environment, and Phoenix export fixes (Phase A, A3)"
     },
     {
+      "id": "rfc:designs/provider-outside-workspace.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/provider-outside-workspace.md",
+      "title": "The provider leaves the tenant's workspace once it is set up"
+    },
+    {
       "id": "rfc:designs/provider-resolution.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -15743,6 +15750,13 @@
       "pillar": null,
       "source_file": ".agent-rfc/reviews/production-signal.md",
       "title": "Review: production-signal"
+    },
+    {
+      "id": "rfc:reviews/provider-outside-workspace.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/provider-outside-workspace.md",
+      "title": "Review: provider-outside-workspace"
     },
     {
       "id": "rfc:reviews/provider-resolution.md",
@@ -20147,7 +20161,16 @@
         "_every_workflow_resolves",
         "test_adopt_writes_workflows_that_resolve",
         "test_sync_moves_a_tenant_pinned_to_the_public_name_onto_the_private_provider",
-        "test_init_writes_workflows_that_resolve"
+        "test_init_writes_workflows_that_resolve",
+        "_files",
+        "provider_source",
+        "_Job",
+        "test_after_setup_the_workspace_holds_the_tenant_and_the_action_definitions",
+        "test_a_provider_that_is_not_the_jobs_checkout_is_left_where_it_is",
+        "test_every_action_a_job_names_still_resolves_after_setup",
+        "__init__",
+        "setup",
+        "answers_from"
       ]
     },
     {

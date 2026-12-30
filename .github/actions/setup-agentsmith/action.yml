@@ -10,7 +10,9 @@
 #   uses: ./.agentsmith-provider/.github/actions/setup-agentsmith
 # (.agent-rfc/designs/private-provider.md). Everything comes from that checkout,
 # found from this action's own path: the gate, its requirements and the CLI. The
-# tenant holds none of it (.agent-rfc/designs/gate-contract-ci.md).
+# tenant holds none of it (.agent-rfc/designs/gate-contract-ci.md), and once this
+# has run its workspace does not either: the checkout moves to RUNNER_TEMP
+# (.agent-rfc/designs/provider-outside-workspace.md).
 name: "Set up AgentSmith (gate provider)"
 description: "Puts the `agentsmith` provider of this release on PATH — gate, rules, evals and security — with the environment they run in."
 runs:
@@ -23,7 +25,24 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        root="$(cd "${{ github.action_path }}/../../.." && pwd)"
+        root="$(cd "${{ github.action_path }}/../../.." && pwd -P)"
+        # Out of the tenant's workspace, where actions/checkout had to put it: a
+        # tool that does not read .git/info/exclude (Vitest, Jest, ESLint, a
+        # Docker build of `.`) takes its files for the tenant's. The action
+        # definitions stay: later steps `uses:` them by path, and the runner
+        # reads this one again for its post step. Only that checkout is moved,
+        # never an action GitHub fetched or AgentSmith's own repository.
+        if [ "$root" = "$(cd "$GITHUB_WORKSPACE" && pwd -P)/.agentsmith-provider" ]; then
+          src="${RUNNER_TEMP}/agentsmith-provider/src"
+          if [ -d "$root/agentsmith" ]; then  # else an earlier step of this job moved it
+            rm -rf "$src"
+            mkdir -p "${src%/*}"
+            mv "$root" "$src"
+            mkdir -p "$root/.github"
+            cp -R "$src/.github/actions" "$root/.github/actions"
+          fi
+          root="$src"
+        fi
         python -m pip install --quiet --disable-pip-version-check -r "$root/scripts/requirements-gate.txt"
         bin="${RUNNER_TEMP}/agentsmith-provider/bin"
         mkdir -p "$bin"

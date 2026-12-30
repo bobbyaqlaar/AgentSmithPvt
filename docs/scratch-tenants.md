@@ -134,6 +134,7 @@ Open the job summary's link to the tenant run, then:
 | **Wait for CI**: no run appeared | the tenant's CI YAML is invalid (GitHub rejected it) or a `ci-*.yml` `name:` changed |
 | **Wait for CI**: tenant step **Install project dependencies**, `needs to be updated, but --locked` | `apps/python-uv/uv.lock` no longer matches its `pyproject.toml` — run `uv lock` there and commit both |
 | **Wait for CI**: tenant step **Detect package manager** fails | the TS app has no lockfile, or one the template does not support (yarn, bun) |
+| **Wait for CI**: a tenant step names files under `.agentsmith-provider/` | `setup-agentsmith` left the provider in the tenant's workspace, so the tenant's own tool ran over AgentSmith's files (`provider-outside-workspace`) |
 | **Wait for CI**: a tenant job failed | a template, provider or app regression — reproduce locally, below |
 
 Reproduce locally against your own install — no clone needed:

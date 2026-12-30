@@ -130,3 +130,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 7 — findings: 0
 
 `sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: `agentsmith/cli.py`, `scripts/gate_change.py`, the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no check, trigger, shard or CI step is added or moved; eleven mutants join the `framework_sync` suite. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.
+
+## Pass 8 — findings: 0
+
+`provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no check, trigger, shard or CI step is added or moved; four mutants join the `framework_sync` suite, and both graphs are rebuilt by their command. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.

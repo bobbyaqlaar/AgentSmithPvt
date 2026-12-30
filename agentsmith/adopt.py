@@ -466,8 +466,10 @@ def is_agentsmith_setup(setup: str) -> bool:
 def _provider_checkout(indent: str, ref: str) -> list[str]:
     """The steps that put AgentSmith at `ref` where a job's local `uses:` finds
     it: the checkout, named for the secret it needs so a failed run says what
-    to set, and the provider kept out of the tenant's own `git status`, `git
-    add -A` and linters."""
+    to set, and the provider kept out of the tenant's own `git status` and `git
+    add -A`. That hides it only from what reads git's ignore rules; the setup
+    action moves it out of the workspace for everything else
+    (.agent-rfc/designs/provider-outside-workspace.md)."""
     lines = [
         f'- name: "AgentSmith {ref}, the provider (needs the AGENTSMITH_READ_TOKEN secret: Contents read on '
         f'{PROVIDER_REPO})"',

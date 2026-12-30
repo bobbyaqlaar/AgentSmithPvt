@@ -13,6 +13,8 @@
 
 ## Current state (2026-12-30)
 
+**2026-12-30, scratch tenants:** `ts-react` and `ts-react-pnpm` failed on 4.1.4 because their Vitest collected the provider's own tests from `.agentsmith-provider/`; fixed by `provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`), not yet merged or released. `python-dubai-gov` stays red until the owner settles billing: GitHub refuses its private repository's jobs.
+
 **2026-12-30, release 4.1.4:** #180 (`per-suite-judges`) is merged by rebase and **4.1.4 is cut** on `release/4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): a patch number by the owner's choice, as for 4.1.3. `v4.1.3` stays the latest tag until the release PR merges by rebase and `v4.1.4` is tagged with `release.yml` green. Next for a tenant that wants the new judges: sync to `v4.1.4` first, then bind the roles and recalibrate; the groundedness judges have not been timed on a CPU-only runner.
 
 **2026-12-28, release 4.1.3 (`s70`):** #176 (build-loop design), #177 (C0, the portable playbook) and #178 (every tenant runs AgentSmith from `AgentSmithPvt`) are merged by rebase; `main` is `8014450`. **4.1.3 is cut** on `release/4.1.3` (`.agent-rfc/designs/release-4-1-3.md`): a patch number by the owner's choice, since 4.2.0 is promised as the release where code-health budgets fail. `v4.1.2` stays the latest tag until the release PR merges by rebase and `v4.1.3` is tagged with `release.yml` green. Next: `s71`, the three local tenants (Tenant B included) synced to `v4.1.3`, one session each, each with the `AGENTSMITH_READ_TOKEN` secret; then C1–C7 and A2.
@@ -644,6 +646,16 @@ Trigger: the owner's decisions D1–D7 in that design.
 - **The public face.** `NOTICE`, the portal's AGPL source offer (`portal/lib/legal.ts`), the widget's licence header,
   `pyproject.toml`'s `Homepage` and `.github/ISSUE_TEMPLATE/config.yml`'s security link still name the public
   repository, which will hold no code. The owner's (and counsel's) call.
+
+### `PVT-2` Where the provider can still be in a tenant's workspace (2026-12-30)
+
+`provider-outside-workspace` moves the provider's checkout out of the workspace in `setup-agentsmith`. Open:
+
+- **A job with another provider's setup and AgentSmith's other actions** (the CD templates of a tenant whose declared
+  gate provider is not AgentSmith): the move does not run, so the checkout stays in the image build's context. Trigger:
+  the first tenant declaring another gate provider.
+- **The TS scratch apps exceed the code-health budget** (`src/App.tsx`, one 110-line function; the limit is 60). It
+  warns today and turns both TS scratch tenants red when 4.2.0 makes the check fail. Trigger: that change (B7).
 
 ### `LOOP-1` The mutation job installs packages outside the lock (2026-12-28)
 

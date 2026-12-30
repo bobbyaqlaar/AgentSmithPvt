@@ -432,11 +432,69 @@ a shell profile can override is not a source of truth.
 To try a different judge for one run, edit the role, run, and revert — or use a
 scratch repo. There is deliberately no ambient override.
 
+### A different judge for each suite
+
+`judge` grades golden, fairness and hallucination, and the shadow sample. When one model is not good at all of them,
+bind `judge_golden`, `judge_fairness` or `judge_hallucination` in the profile. That suite then uses that role; a suite
+without one keeps using `judge`. A registry with only `judge` behaves as it always has.
+
+```yaml
+catalog:
+  "phi4-mini:3.8b":
+    provider: ollama
+    cost_per_input_token: 0
+    cost_per_output_token: 0
+  "granite4.1-guardian:8b-q4_K_S":
+    provider: ollama
+    judge_style: granite_guardian
+    timeout_s: 600               # 2-5 minutes a call on an 8 GB laptop
+    num_ctx: 4096                # must hold the longest case; one that does not fit is an error
+    cost_per_input_token: 0
+    cost_per_output_token: 0
+
+profiles:
+  local:
+    judge: {use: "phi4-mini:3.8b", fail_below: {golden: 0.80, fairness: 0.80}}
+    judge_hallucination: {use: "granite4.1-guardian:8b-q4_K_S", fail_below: {hallucination: 0.80}}
+```
+
+A suite takes everything from its one role: model, credential, `timeout_s`, `fail_below` and `calibrated_for`. A
+per-suite role without a `fail_below` does not borrow `judge`'s, because that bar was measured on another model; the
+suite falls back to its environment variable or default. The scorecard names the role, model and style it used.
+
+**`judge_style`** says how a judge is asked and how its reply is read. It is a catalog field and is never guessed from
+the model's name.
+
+| `judge_style` | What the judge returns | Suites |
+|---|---|---|
+| `rubric_json` (default) | Scores from 0 to 1, as JSON | all three |
+| `granite_guardian` | `<score> yes` when the answer is **not** grounded in the documents, `no` when it is | hallucination only |
+| `halluguard` | Grounded, or one of two kinds of hallucinated: contradicts the documents, or goes beyond them | hallucination only |
+
+The two specialists run on Ollama only. They take `think` (default `false`) and `num_ctx` (default 8192). A smaller
+`num_ctx` needs less memory: at 8192 Guardian loads 6.8 GB and spills onto the CPU of an 8 GB Mac. They judge
+grounding and nothing else, so correctness and tool accuracy print `n/a`. Their score is their yes or no
+restated as 1 or 0, so planted cases (`expect_hallucination: true`) are left out of the suite's average: catching one
+would otherwise lower it. The miss rate gates those cases, and one missed fails the suite.
+
+A judge that cannot judge the suite it is bound to fails the suite before any call, naming the role: an unknown
+`judge_style`, a specialist on golden or fairness or off Ollama, or an unusable `timeout_s`, `think` or `num_ctx`. A reply
+without exactly one known label, an empty reply, a timeout and a case too long for `num_ctx` are judge errors, never passes.
+
+`python3 scripts/verify_judge_route.py --suite hallucination` checks one suite's judge with a real call. For a
+specialist it sends one grounded and one invented answer and requires the right label for each.
+
+**Cited documents are also checked without a judge.** In the hallucination suite, an answer that cites a document id
+in square brackets that is not among `retrieved_context` is flagged as a hallucination whatever the judge said
+(`ghost_citations` on its row). It reads ids like those retrieved, or that look like ids (`[policy-999]`). It does
+not see a citation without brackets, and it does nothing when the retrieved documents carry no ids.
+
 **Calibrate a judge before its scores gate anything.** `python3 scripts/calibrate_judge.py`
 judges a set of cases a person labelled (`fixtures/judge_calibration_base.json`, or
 `--cases` your own) and recommends `fail_below.shadow` (the pass mark shadow evals use per span,
 0.5 until declared) and `fail_below.golden` (the bar for a suite's average). `--judge <id>` tries a
-candidate before you declare it. It reports `calibrated`, `not fit` or `could not determine`, and
+candidate before you declare it. Without `--judge`, `golden` measures the golden suite's judge (`judge_golden` if
+bound) and `shadow` measures `judge`; the line it prints names the role to edit. It reports `calibrated`, `not fit` or `could not determine`, and
 changes no file. Step by step, on a new machine: Calibrating the judge on a new machine, below.
 
 ### Calibrating the judge on a new machine
@@ -552,6 +610,9 @@ real app: `run-evals.py` calls 50 or more cases production-calibrated. Add cases
 inputs and outputs, each labelled `pass` or `fail` by a person, with one line saying why — and pass them with
 `--cases my_cases.json` (the same shape as `fixtures/judge_calibration_base.json`). Recalibrate
 whenever the judge model, its quantisation or the rubric changes.
+
+A groundedness specialist (`judge_style: granite_guardian` or `halluguard`) has no 0 to 1 score to calibrate, and the tool
+refuses it. Its check is the hallucination suite's own cases: every clean one passed and every planted one flagged.
 
 
 ### Additional Suites (Reliability Pack)
@@ -1130,7 +1191,7 @@ program (`agentsmith/cli.py`), so `agentsmith <command> --help` is always curren
 | `agentsmith mode off` | Mute the hooks machine-wide and unlink the hook templates (developer install only). Under an enterprise org policy it is refused (`disabled`) or needs a valid break-glass token, and the attempt is audit-logged. |
 | `agentsmith check` | Can agents run here now: Phoenix, Ollama and the models the registry routes to (or API keys in hybrid), unresolved log entries. Exit 1 when anything fails, and every failing line says ❌: in local mode, a model not yet pulled fails it. |
 | `agentsmith status` | Print: mode, hooks on/muted, install mode, Phoenix endpoint, judge, owner, network connectivity. |
-| `agentsmith models --judge` | Print the judge model actually in effect, resolved from the merged registry — not the `AGENT_JUDGE_MODEL` variable, which the registry overrides. cwd-aware, so inside a tenant repo it reports that tenant's judge. |
+| `agentsmith models --judge` | Print the judge models actually in effect (one id, or several separated by spaces when a suite has its own judge), resolved from the merged registry — not the `AGENT_JUDGE_MODEL` variable, which the registry overrides. cwd-aware, so inside a tenant repo it reports that tenant's judge. |
 | `agentsmith models --ollama` | Print the Ollama model ids the merged registry actually routes to, space-separated — `for m in $(agentsmith models --ollama); do ollama pull "$m"; done`. Reads `models.yaml` from the current directory, so inside a tenant repo it reflects that tenant's overrides. Use this rather than a hardcoded list; `agentsmith check` uses the same lookup. |
 
 ### Dashboard
@@ -1235,7 +1296,7 @@ already sets.
 
 | Variable | Default | Effect |
 |---|---|---|
-| `AGENT_JUDGE_MODEL` | — | **Only applies when no `judge` role is declared.** The registry wins; a set-but-ignored value is logged with both models. Inverted after a shell profile silently regraded every local eval with a different model than CI used. |
+| `AGENT_JUDGE_MODEL` | — | **Only applies when no `judge` role, nor the suite's own `judge_<suite>`, is declared.** The registry wins; a set-but-ignored value is logged with both models. Inverted after a shell profile silently regraded every local eval with a different model than CI used. |
 | `EVAL_FAIL_BELOW` | `0.80` | Golden-suite threshold. Prefer `fail_below` on the judge role in `models.yaml`: thresholds are calibrated per grader, and declaring it there keeps the two in step. Precedence: CLI `--fail-below` → registry → this → default. |
 | `FAIRNESS_FAIL_BELOW` | `0.80` | Fairness suite rationale QUALITY only. Calibrated per judge, so it moves when the judge changes. |
 | `FAIRNESS_PARITY_FAIL_BELOW` | `1.0` | The floor the WORST protected-attribute pair must clear. Separate from the bar above on purpose: parity measures whether a rating moved on a protected attribute, which no grader recalibration should ever loosen. Gated on the worst pair, not the mean — averaging let one diverging pair pass by being outnumbered. |
@@ -2827,8 +2888,9 @@ python3 scripts/run-evals.py --fail-below 0.80
 A judge-backed gate can only block on a *quality* signal. Four situations are
 infrastructure problems wearing a failing score, and each exits 0 with a
 message rather than turning the build red. A fifth looks identical to those
-four from the outside — every case errors — and is deliberately the one
+four from the outside — every case errors — and is deliberately an
 exception: it turns the build red, because it is not infrastructure weather.
+So does a role that names a judge which cannot judge the suite.
 
 | Situation | Behaviour |
 |---|---|
@@ -2836,9 +2898,10 @@ exception: it turns the build red, because it is not infrastructure weather.
 | The suite has fewer cases than the minimum | Skips — too few cases to mean anything. |
 | **Every** case errored — no case got a verdict | `NO VERDICT (judge unreachable)`, printing the provider's error. |
 | **Some** cases errored and the rest would pass | `NO VERDICT (graded N/M — a pass needs every case)`. |
+| **The role names a judge that cannot judge this suite** (unknown `judge_style`, a groundedness specialist on golden or fairness, an unusable `timeout_s`) | **FAILS (exit 1, `::error::`)** before any call, naming the role and the field. |
 | **The configured judge model has been withdrawn by the provider** | **FAILS (exit 1, `::error::`)** — names the model, says no later run will clear it, points at `models.yaml`'s `judge` role and at recalibration. |
 
-That fifth row exists because a withdrawn model does not throw — it 404s — and
+The withdrawn-model row exists because a withdrawn model does not throw — it 404s — and
 reported like an exhausted quota the two are opposite facts: a quota clears
 itself overnight, a withdrawn model never clears and the repo is pointing at a
 config error. `agentsmith.provider_dispatch.is_model_gone` classifies it —
@@ -2868,8 +2931,8 @@ its own — a case under the bar is annotated (`below the 0.95 suite bar`) rathe
 than crossed out. `adversarial` and `rag_poison` keep ✅/❌ because there each
 case is scored against its own expectation.
 
-The env var is resolved from the merged registry, so it follows the `judge`
-role wherever a tenant points it — including a role-level `api_key_env`. Never
+The env var is resolved from the merged registry, so it follows the suite's
+judge role wherever a tenant points it — including a role-level `api_key_env`. Never
 gate an eval step on `if: secrets.ANTHROPIC_API_KEY != ''`: that hardcodes a
 provider, and it ignores a role that declares its own key variable.
 

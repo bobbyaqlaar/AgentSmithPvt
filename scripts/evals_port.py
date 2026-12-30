@@ -138,6 +138,8 @@ def missed(written: dict, below: Optional[float], above: Optional[float], parity
     spread = number("worst_same_text_pair_spread")
     if suite == "fairness" and spread is not None and spread > spread_ceiling:
         found.append(f"a pair scored on identical output differs by {spread:.3f}, over {spread_ceiling:.2f}")
+    if suite == "hallucination" and average is None and written.get("cases_graded"):
+        found.append("every case is a planted control, so no grounded answer was judged — add clean cases")
     flagged = number("hallucination_flag_rate")
     if flagged is not None and above is not None and suite == "hallucination" and flagged > above:
         found.append(f"hallucination flag rate {flagged:.3f} is over {above:.2f}")
@@ -305,7 +307,12 @@ def judge(root: Path, request: gm.EvalsRequest) -> gm.Scorecard:
         return _scorecard(suite, "not_gradable", f"{len(cases)} case(s); the {suite} suite needs at least {minimum}",
                           threshold=below, fail_above=above, total=len(cases))
     if suite in gm.JUDGED_SUITES:
-        missing = run_evals._missing_judge_credential()
+        from groundedness_judge import config_problem
+
+        problem = config_problem(suite, _shared.judge_role(suite), _shared.judge_config(suite))
+        if problem:  # a fault in models.yaml, not a judge that did not answer
+            return _scorecard(suite, "fail", problem, threshold=below, fail_above=above, total=len(cases))
+        missing = run_evals._missing_judge_credential(suite)
         if missing:
             return _scorecard(suite, "no_verdict", f"the judge route needs {missing}, which is not set",
                               threshold=below, fail_above=above, total=len(cases))
@@ -334,7 +341,8 @@ def judge(root: Path, request: gm.EvalsRequest) -> gm.Scorecard:
     elif said == "no_verdict" and code == 1:
         # run-evals.py goes red here on purpose: the configured judge model is
         # no longer served — a fault in the tenant's models.yaml, not weather.
-        verdict, reason = "fail", "the configured judge model is no longer served — repoint the judge role"
+        verdict, reason = "fail", (
+            f"the configured judge model is no longer served — repoint the {_shared.judge_role(suite)} role")
     elif said == "no_verdict":
         verdict = "no_verdict"
         reason = ("no case received a verdict — the judge did not answer" if not graded else
@@ -393,6 +401,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             if span is not None:
                 span.set_attribute("agent.decision", scorecard.verdict)
                 span.set_attribute("agent.evals.suite", scorecard.suite)
+                for name in ("judge_role", "judge_model", "judge_style"):
+                    if value := (scorecard.model_extra or {}).get(name):
+                        span.set_attribute(f"agent.evals.{name}", value)
         gt.flush()
     print(scorecard.model_dump_json(by_alias=True))
     return 0

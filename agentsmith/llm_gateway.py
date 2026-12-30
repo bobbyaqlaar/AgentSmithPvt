@@ -57,8 +57,10 @@ from agentsmith.gateway_registry import (  # noqa: F401,E402
     _active_profile_name,
     _load_yaml,
     _roles_from_doc,
+    bound_role,
     degrade_chain,
     load_model_registry,
+    timeout_s,
 )
 from agentsmith.gateway_telemetry import (  # noqa: F401,E402
     SpanCallInfo,
@@ -426,7 +428,7 @@ class LLMGateway:
         self, model_hint: str
     ) -> tuple[BudgetStatus, str, Optional[str], dict]:
         budget = self.get_budget_status()
-        role, degrade_tier = self._resolve_role(model_hint, budget)
+        role, degrade_tier = self._resolve_role(bound_role(self.models, model_hint), budget)
         cfg = self.models.get(role)
         if not cfg:
             raise ValueError(
@@ -601,7 +603,7 @@ class LLMGateway:
 
         ttft_ms: Optional[float] = None
         chunks: list[str] = []
-        async with httpx.AsyncClient(timeout=120.0) as client:
+        async with httpx.AsyncClient(timeout=timeout_s(cfg)) as client:
             async with client.stream("POST", url, json=body, headers=headers) as resp:
                 if not resp.is_success:
                     await resp.aread()

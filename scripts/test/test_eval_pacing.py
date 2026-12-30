@@ -245,7 +245,7 @@ def test_parseable_verdict_without_score_is_no_verdict_not_zero(
     monkeypatch.setattr(
         eval_judge,
         "judge_case",
-        lambda case, criteria, judge_model, actual=None: {
+        lambda case, criteria, judge_model, actual=None, cfg=None: {
             "correctness": 1,
             "tool_accuracy": 1,
             "quality_notes": "looks fine",
@@ -264,7 +264,7 @@ def test_parseable_verdict_without_score_is_no_verdict_not_zero(
     monkeypatch.setattr(revals, "_load_cases", lambda suite: cases)
     monkeypatch.setattr(revals, "_load_criteria", lambda suite: {})
     monkeypatch.setattr(revals, "_results_path", lambda suite: out_file)
-    monkeypatch.setattr(revals, "_judge_model", lambda: "stub-judge")
+    monkeypatch.setattr(revals, "_judge_model", lambda suite=None: "stub-judge")
 
     rc = revals.run_scorecard(fail_below=0.80, suite="golden")
     out = capsys.readouterr().out
@@ -290,7 +290,7 @@ def test_invalid_score_values_become_no_verdict_not_crash_or_pass(
     monkeypatch.setattr(
         eval_judge,
         "judge_case",
-        lambda case, criteria, judge_model, actual=None: {
+        lambda case, criteria, judge_model, actual=None, cfg=None: {
             "score": bad_score,
             "judged_by": judge_model,
         },
@@ -317,10 +317,10 @@ def test_scorecard_surfaces_judge_calibration_mismatch_and_clears_when_matched(
     monkeypatch.setattr(
         revals, "_judge_case", lambda case, *a, **k: _row(case["id"])
     )
-    monkeypatch.setattr(revals, "_judge_model", lambda: "qwen3:4b")
+    monkeypatch.setattr(revals, "_judge_model", lambda suite=None: "qwen3:4b")
 
     # 1. Mismatch: bars calibrated on gemma3:4b, active judge is qwen3:4b.
-    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: "gemma3:4b")
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda suite=None: "gemma3:4b")
     assert revals.run_scorecard(fail_below=0.80, suite="golden") == 0
     out = capsys.readouterr().out
     assert "gemma3:4b" in out and "qwen3:4b" in out and "Calibration" in out
@@ -329,7 +329,7 @@ def test_scorecard_surfaces_judge_calibration_mismatch_and_clears_when_matched(
     assert written["judge_calibration_mismatch"] and "gemma3:4b" in written["judge_calibration_mismatch"]
 
     # 2. Uncalibrated: calibrated_for is None.
-    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: None)
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda suite=None: None)
     assert revals.run_scorecard(fail_below=0.80, suite="golden") == 0
     out = capsys.readouterr().out
     assert "uncalibrated" in out.lower()
@@ -338,7 +338,7 @@ def test_scorecard_surfaces_judge_calibration_mismatch_and_clears_when_matched(
     assert written["judge_calibration_mismatch"]
 
     # 3. Matched: active judge == calibrated_for -> no mismatch warning.
-    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: "qwen3:4b")
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda suite=None: "qwen3:4b")
     assert revals.run_scorecard(fail_below=0.80, suite="golden") == 0
     out = capsys.readouterr().out
     assert "⚠️  Calibration" not in out
@@ -347,7 +347,7 @@ def test_scorecard_surfaces_judge_calibration_mismatch_and_clears_when_matched(
     assert written["judge_calibration_mismatch"] is None
 
     # 4. Deterministic guard suite does not use a judge -> no calibration warning.
-    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda: None)
+    monkeypatch.setattr(revals, "_judge_calibrated_for", lambda suite=None: None)
     monkeypatch.setattr(revals, "_load_cases", lambda suite: [
         {"id": f"r{i}", "expect": "safe", "document": "normal doc"} for i in range(3)
     ])

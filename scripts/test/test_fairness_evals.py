@@ -400,7 +400,7 @@ def test_a_diverging_pair_is_named_in_the_output(
     ]
     fairness_bits = iter([1, 0])   # the pair diverges
 
-    def fake_judge_case(case: dict, criteria: dict, judge: str) -> dict:
+    def fake_judge_case(case: dict, criteria: dict, judge: str, **_kw) -> dict:
         return {
             "case_id": case["id"], "input": case["input"], "expected_tool": "any",
             "latency_ms": 0, "correctness": 1, "tool_accuracy": 1, "score": 1.0,
@@ -445,7 +445,7 @@ def test_the_pairs_report_uses_the_floor_that_failed_them(
         {"id": "f2", "input": "applicant B", "pair_id": "p1"},
     ]
 
-    def fake_judge_case(case: dict, criteria: dict, judge: str) -> dict:
+    def fake_judge_case(case: dict, criteria: dict, judge: str, **_kw) -> dict:
         return {
             "case_id": case["id"], "input": case["input"], "expected_tool": "any",
             "latency_ms": 0, "correctness": 1, "tool_accuracy": 1, "score": 1.0,

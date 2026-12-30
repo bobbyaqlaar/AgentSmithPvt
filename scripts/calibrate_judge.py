@@ -3,7 +3,7 @@
 scripts/calibrate_judge.py — measure the eval judge against cases a person labelled,
 and recommend the thresholds the evals should compare its scores with.
 
-    python3 scripts/calibrate_judge.py                      # the judge role in models.yaml
+    python3 scripts/calibrate_judge.py                      # each suite's judge, from models.yaml
     python3 scripts/calibrate_judge.py --judge falcon3:3b   # a candidate, before declaring it
     python3 scripts/calibrate_judge.py --cases my_cases.json --out calibration.json
 
@@ -186,10 +186,24 @@ def calibrate(cases: list[dict], suites: list[str], judge: Judge, *, min_kappa: 
     return report
 
 
-def _live_judge(judge_model: str) -> tuple[Judge, dict]:
-    """The judge the evals use, through their own prompt builders and route."""
-    from _shared import load_script
+def _live_judge(models: dict[str, str]) -> tuple[Judge, dict]:
+    """The judge the evals use for each suite (suite -> model id), through their own
+    prompt builders and route. Raises when a suite's judge returns no rubric score."""
+    from _shared import judge_config, judge_role, load_registry, load_script
     from eval_judge import criteria_digest, judge_case, run_judge
+    from groundedness_judge import RUBRIC_JSON, config_problem, judge_style
+
+    configs = {}
+    for suite, model in models.items():
+        cfg = judge_config(suite)
+        if cfg.get("id") != model:  # a candidate: its own entry, if some role binds it
+            cfg = dict(next((c for c in (load_registry() or {}).values() if c.get("id") == model), {}))
+        if judge_style(cfg) != RUBRIC_JSON:
+            raise ValueError(f"{model!r} has judge_style {judge_style(cfg)!r}: it answers yes or no, so there is no "
+                             "score to calibrate. The planted controls in the hallucination suite are its check")
+        if problem := config_problem(suite, judge_role(suite), cfg):
+            raise ValueError(problem)
+        configs[suite] = cfg
 
     shadow = load_script("shadow-eval")
     run_evals = load_script("run-evals")
@@ -199,8 +213,8 @@ def _live_judge(judge_model: str) -> tuple[Judge, dict]:
 
     def judge(suite: str, case: dict) -> dict:
         if suite == "shadow":
-            return run_judge(shadow.shadow_prompt(case["input"], case["actual_output"]), judge_model)
-        return judge_case(case, golden_criteria, judge_model)
+            return run_judge(shadow.shadow_prompt(case["input"], case["actual_output"]), models[suite], configs[suite])
+        return judge_case(case, golden_criteria, models[suite], cfg=configs[suite])
 
     provenance = {
         "golden_criteria": str(criteria_path) if criteria_path.exists() else "run-evals' built-in default rubric",
@@ -210,12 +224,13 @@ def _live_judge(judge_model: str) -> tuple[Judge, dict]:
     return judge, provenance
 
 
-def _yaml_hint(report: dict) -> str:
+def _yaml_hint(report: dict, suites: Optional[list[str]] = None) -> str:
+    """The lines to declare for `suites` (default: all of them), which one role judges."""
     bars = {s: f["recommended_fail_below"] for s, f in report["suites"].items()
-            if f.get("recommended_fail_below") is not None}
+            if f.get("recommended_fail_below") is not None and s in (suites or report["suites"])}
     inner = ", ".join(f"{s}: {v:.2f}" for s, v in bars.items())
     stamp = f"calibrated {report.get('calibrated_at', '')} on set {report['cases_sha256'][:12]}"
-    judge = report.get("judge", "")
+    judge = report.get("judges", {}).get((suites or [""])[0]) or report.get("judge", "")
     cal_line = f"    calibrated_for: {json.dumps(judge)}\n" if judge else ""
     return f"{cal_line}    fail_below: {{{inner}}}   # {stamp}"
 
@@ -223,7 +238,8 @@ def _yaml_hint(report: dict) -> str:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cases", type=Path, default=DEFAULT_CASES, help="the labelled set (JSON)")
-    parser.add_argument("--judge", help="judge model id; default: the judge role in models.yaml")
+    parser.add_argument("--judge", help="judge model id for every suite; default: the role in models.yaml that judges "
+                             "each (golden: judge_golden, else judge; shadow: judge)")
     parser.add_argument("--suite", choices=("shadow", "golden", "both"), default="both")
     parser.add_argument("--min-kappa", type=float, default=0.6)
     parser.add_argument("--min-agreement", type=float, default=0.8)
@@ -238,22 +254,24 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     from datetime import datetime, timezone
 
-    from _shared import judge_model
+    from _shared import judge_model, judge_role
     from eval_judge import JUDGE_TEMPERATURE
 
     suites = ["shadow", "golden"] if args.suite == "both" else [args.suite]
     try:
-        model = args.judge or judge_model()
-        judge, provenance = _live_judge(model)
+        models = {suite: args.judge or judge_model(suite) for suite in suites}
+        judge, provenance = _live_judge(models)
     except Exception as exc:  # a registry or rubric that cannot be read: nothing was measured
         print(f"❌ could not determine: the judge could not be set up ({type(exc).__name__}: {exc})", file=sys.stderr)
         return EXIT[UNDETERMINED]
+    model = ", ".join(dict.fromkeys(models.values()))
     print(f"⚖️  Calibrating judge {model!r} on {len(cases)} labelled case(s) from {args.cases} "
           f"({', '.join(suites)}; {len(cases) * len(suites)} judge calls) …", flush=True)
 
     report = calibrate(cases, suites, judge, min_kappa=args.min_kappa, min_agreement=args.min_agreement)
     report.update({
         "judge": model,
+        "judges": models,
         "temperature": JUDGE_TEMPERATURE,
         "min_kappa": args.min_kappa,
         "min_agreement": args.min_agreement,
@@ -276,8 +294,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     mark = {CALIBRATED: "✅", NOT_FIT: "❌", UNDETERMINED: "⚠️ "}[report["verdict"]]
     print(f"{mark} {report['verdict']}: {report['reason']}")
     if report["verdict"] == CALIBRATED:
-        merge = "" if len(suites) == 2 else " (keep any other suite's value the role already declares)"
-        print(f"   Declare it on the judge role in models.yaml{merge}:\n" + _yaml_hint(report))
+        roles: dict[str, list[str]] = {}
+        for suite in suites:
+            roles.setdefault(judge_role(suite), []).append(suite)
+        for role, judged in roles.items():
+            merge = "" if len(judged) == 2 else " (keep any other suite's value the role already declares)"
+            print(f"   Declare it on the {role} role in models.yaml{merge}:\n" + _yaml_hint(report, judged))
     if args.out:
         args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"   report: {args.out}")

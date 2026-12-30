@@ -66,7 +66,11 @@ from _shared import _repo_root  # noqa: E402,F401 — re-export for callers/test
 from _shared import _load_sync_state, _save_sync_state  # noqa: E402
 from _shared import _phoenix_get as _shared_phoenix_get  # noqa: E402
 from _shared import _phoenix_post as _shared_phoenix_post  # noqa: E402
-from _shared import judge_calibrated_for as _judge_calibrated_for, judge_model as _resolve_judge_model  # noqa: E402
+from _shared import (  # noqa: E402
+    judge_calibrated_for as _judge_calibrated_for,
+    judge_config as _judge_config,
+    judge_model as _resolve_judge_model,
+)
 
 
 def _phoenix_get(path: str, params: Optional[dict] = None) -> Any:
@@ -130,14 +134,14 @@ def shadow_threshold() -> tuple[float, str]:
     models.yaml, as `scripts/calibrate_judge.py` recommends it for this judge; else
     DEFAULT_SHADOW_PASS. Read through run-evals' own resolver, so the suites and the
     shadow sampler cannot disagree on where a judge's threshold lives."""
-    from _shared import load_registry, load_script
+    from _shared import load_script
 
     # A bare `fail_below: 0.80` is the documented short form for the golden suite's
     # MEAN (run-evals' `_registry_fail_below` returns it for every suite). A per-span
     # pass mark is a different number, so a bare one is not read as it
     # (.agent-rfc/designs/pr123-review-fixes.md, R2).
     try:
-        raw = ((load_registry() or {}).get("judge") or {}).get("fail_below")
+        raw = _judge_config().get("fail_below")
     except Exception:  # fail-open: no agentsmith/, unreadable registry — as run-evals does
         raw = None
     if raw is not None and not isinstance(raw, dict):
@@ -204,7 +208,7 @@ def run_shadow_eval(sample_rate: float = 0.05, since_hours: float = 24.0, enviro
     if environment not in ENVIRONMENTS:
         raise ValueError(f"environment {environment!r} is not one of {', '.join(ENVIRONMENTS)}")
 
-    judge_model = _resolve_judge_model()
+    judge_model, cfg = _resolve_judge_model(), _judge_config()
     calibration_mismatch = judge_calibration_warning(judge_model, _judge_calibrated_for())
     pass_mark, pass_source = shadow_threshold()
     stats = {"sampled": 0, "judged": 0, "failed": 0, "skipped": 0, "errors": 0}
@@ -244,7 +248,7 @@ def run_shadow_eval(sample_rate: float = 0.05, since_hours: float = 24.0, enviro
             stats["skipped"] += 1
             continue
 
-        scored = run_judge(shadow_prompt(input_value, output_value), judge_model)
+        scored = run_judge(shadow_prompt(input_value, output_value), judge_model, cfg)
         missing = no_verdict(scored)
         if missing:
             # The judge did not answer: not a verdict on the span. Not annotated, not

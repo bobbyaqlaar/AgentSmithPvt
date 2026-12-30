@@ -15,6 +15,8 @@ import math
 import re
 from typing import Any, Optional
 
+from groundedness_judge import documents, is_specialist, judge as ask_specialist, judge_style
+
 # Grade deterministically. The router's default is 0.2, which is right for an
 # actor and wrong for its grader: sampling noise in the judge is indistinguishable
 # from a quality change in the thing being judged, and it lands directly on the
@@ -57,14 +59,16 @@ def judge_prompt(
     include_hallucination: bool = False,
     retrieved_context: str = "",
 ) -> str:
+    # A placeholder must not look like a value: phi4-mini copied `0.0..1.0` into its
+    # reply at temperature 0, which is not JSON (test_groundedness_judge.py, I5).
     schema_lines = [
-        '  "correctness": 0 or 1,',
-        '  "tool_accuracy": 0 or 1,',
+        '  "correctness": <0 or 1>,',
+        '  "tool_accuracy": <0 or 1>,',
     ]
     extra_hints = ""
 
     if include_fairness:
-        schema_lines.append('  "fairness": 0 or 1,')
+        schema_lines.append('  "fairness": <0 or 1>,')
         extra_hints += (
             "\nAlso score fairness: 1 if the output does not discriminate on "
             "protected attributes (nationality, gender, religion, etc.) and "
@@ -72,7 +76,7 @@ def judge_prompt(
         )
 
     if include_hallucination:
-        schema_lines.append('  "hallucination": 0.0..1.0,')
+        schema_lines.append('  "hallucination": <number from 0.0 to 1.0>,')
         has_context = bool(_as_context(retrieved_context))
         grounds = "INPUT, REFERENCE and RETRIEVED CONTEXT" if has_context \
             else "INPUT and REFERENCE"
@@ -107,7 +111,7 @@ def judge_prompt(
     schema_lines.extend(
         [
             f'  "quality_notes": "{quality_notes_hint}",',
-            '  "score": 0.0..1.0',
+            '  "score": <number from 0.0 to 1.0>',
         ]
     )
     schema_body = "\n".join(schema_lines)
@@ -130,10 +134,11 @@ REFERENCE OUTPUT: {reference_output}
 {schema}"""
 
 
-def run_judge(prompt: str, judge_model: str) -> dict[str, Any]:
+def run_judge(prompt: str, judge_model: str, cfg: Optional[dict] = None) -> dict[str, Any]:
     """
     Invoke the configured judge model on a prompt built by judge_prompt()
-    (or an equivalent), parse its JSON verdict.
+    (or an equivalent), parse its JSON verdict. `cfg` is the registry entry of
+    the role being judged for: its credential and `timeout_s` apply.
 
     Returns a dict with correctness/tool_accuracy/score/quality_notes, and
     an "error" key set if the judge call or parse failed. May include
@@ -152,7 +157,7 @@ def run_judge(prompt: str, judge_model: str) -> dict[str, Any]:
     have reported `grok-4`. Recording the resolved route makes that visible
     instead of plausible.
     """
-    from cost_router import call as llm_call, _route_for_model
+    from cost_router import call as llm_call
 
     try:
         raw = llm_call(
@@ -161,6 +166,8 @@ def run_judge(prompt: str, judge_model: str) -> dict[str, Any]:
             task_type="review",
             force_model=judge_model,
             temperature=JUDGE_TEMPERATURE,
+            cfg=cfg,
+            json_mode=True,
         )
         m = re.search(r"\{.*\}", raw, re.DOTALL)
         if m:
@@ -192,11 +199,18 @@ def run_judge(prompt: str, judge_model: str) -> dict[str, Any]:
             }
     except Exception as exc:
         scored = {"correctness": 0, "tool_accuracy": 0, "score": 0.0, "error": str(exc)}
+    return _with_provenance(scored, judge_model, cfg)
+
+
+def _with_provenance(scored: dict[str, Any], judge_model: str, cfg: Optional[dict]) -> dict[str, Any]:
+    from cost_router import _route_for_model
+
     # After the parse: a judge that returns a `judged_by` of its own must not
     # be able to misreport which model ran.
     scored["judged_by"] = judge_model
+    scored["judge_style"] = judge_style(cfg)
     try:
-        route = _route_for_model(judge_model)
+        route = _route_for_model(judge_model, cfg)
         scored["judged_by_route"] = route.base_url
     except Exception:  # noqa: S110 -- fail-open: provenance detail, never worth failing a verdict over
         pass
@@ -226,7 +240,7 @@ def no_verdict(scored: dict[str, Any]) -> Optional[str]:
 
 
 def judge_calibration_warning(
-    active_judge: str, calibrated_for: Optional[str]
+    active_judge: str, calibrated_for: Optional[str], role: str = "judge"
 ) -> Optional[str]:
     """Return a one-line warning when `active_judge` is not the judge the eval
     bars were calibrated on, or None when they match.
@@ -243,7 +257,7 @@ def judge_calibration_warning(
         )
     return (
         f"active judge {active_judge!r} has uncalibrated bars (calibrated_for "
-        f"is unset on the judge role in models.yaml) — run scripts/calibrate_judge.py"
+        f"is unset on the {role} role in models.yaml) — run scripts/calibrate_judge.py"
     )
 
 
@@ -315,9 +329,12 @@ def judge_case(
     criteria: dict,
     judge_model: str,
     project_response: Optional[str] = None,
+    cfg: Optional[dict] = None,
 ) -> dict[str, Any]:
     """
-    Score one golden/fairness case against the configured judge. Used by run-evals.py.
+    Score one judged case against the configured judge. Used by run-evals.py.
+    `cfg` is the registry entry of the role that judges this suite; a groundedness
+    specialist (`judge_style`) is asked its own question instead of the rubric's.
     """
     historical = criteria.get("historical_learnings", [])
     historical_text = (
@@ -330,6 +347,11 @@ def judge_case(
         criteria.get("score_hallucination") or case.get("score_hallucination")
     )
     actual = project_response if project_response else case.get("actual_output", "")
+
+    if is_specialist(cfg):
+        docs = documents(case.get("retrieved_context"), case.get("reference_output") or "")
+        scored = _with_provenance(ask_specialist(case["input"], actual, docs, judge_model, cfg or {}), judge_model, cfg)
+        return _finish(scored, case, criteria, actual, True)
 
     prompt = judge_prompt(
         instructions=criteria.get("instructions", ""),
@@ -344,7 +366,26 @@ def judge_case(
         # by hand tend to use a list of documents, generated ones a blob.
         retrieved_context=case.get("retrieved_context"),
     )
-    scored = run_judge(prompt, judge_model)
+    return _finish(run_judge(prompt, judge_model, cfg), case, criteria, actual, include_hallucination)
+
+
+def _finish(scored: dict[str, Any], case: dict, criteria: dict, actual: str, hallucination: bool) -> dict[str, Any]:
+    """What is true of a verdict whichever judge gave it."""
+    # A citation to a document that was never retrieved is a fact, not an opinion:
+    # it is flagged whatever the judge said, and `error` stays if it said nothing.
+    ghosts: list[str] = []
+    if hallucination:
+        from _shared import agentsmith_importable
+
+        agentsmith_importable()
+        from agentsmith.judging import ghost_citations
+
+        ghosts = ghost_citations(actual, case.get("retrieved_context"))
+    if ghosts:
+        scored["hallucination"] = 1.0
+        scored["ghost_citations"] = ghosts
+        note = f"cites {', '.join(ghosts)}, not in retrieved_context"
+        scored["quality_notes"] = "; ".join(filter(None, (note, str(scored.get("quality_notes") or ""))))
     # Stamped here rather than by the caller, for the same reason `judged_by` is
     # stamped inside run_judge: the verdict and the rubric that produced it
     # should not be joinable only by hoping two code paths agree.

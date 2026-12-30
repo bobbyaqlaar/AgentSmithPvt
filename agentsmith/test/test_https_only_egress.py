@@ -511,7 +511,7 @@ def test_cost_router_call_refuses_plain_http_remote(monkeypatch):
         api_key="k",
         tier="forced",
     )
-    monkeypatch.setattr(cost_router, "_route_for_model", lambda m: route)
+    monkeypatch.setattr(cost_router, "_route_for_model", lambda m, cfg=None: route)
     with pytest.raises(ValueError, match="must be https") as exc_info:
         cost_router.call("hi", force_model="m")
     assert PW not in str(exc_info.value)

@@ -376,7 +376,7 @@ def _fake_scoring(monkeypatch, tmp_path, *, code: int, written: dict | None):
 
     fake = types.SimpleNamespace(
         _registry_fail_below=lambda _suite: None, _evals_path=lambda _suite: data,
-        _results_path=lambda _suite: results, _missing_judge_credential=lambda: None,
+        _results_path=lambda _suite: results, _missing_judge_credential=lambda _suite: None,
         _load_cases=lambda _suite: [], run_scorecard=run_scorecard,
         _resolve_parity_fail_below=lambda: 1.0, _resolve_score_spread_fail_above=lambda: 0.25)
     monkeypatch.setattr(_shared, "load_script", lambda _name: fake)

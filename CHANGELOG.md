@@ -91,6 +91,16 @@ version table being consulted.
 
 ## [Unreleased]
 
+### Added
+- **A judge per suite (`per-suite-judges`):** a profile may bind `judge_golden`, `judge_fairness` and `judge_hallucination`; each absent one is `judge`, so a registry with only `judge` behaves as before. The suite's model, credential, timeout, `fail_below` and `calibrated_for` all come from that one role, and nothing is inherited from `judge`. The registry still wins over `AGENT_JUDGE_MODEL`. `calibrate_judge.py` measures each suite's own judge and names the role to edit; `verify_judge_route.py --suite <suite>` checks one suite's judge; the scorecard carries `judge_role` and `judge_style`. **`agentsmith models --judge` prints several ids, separated by spaces, when suites have different judges** (tests: `scripts/test/test_per_suite_judges.py`).
+- **Groundedness specialists as judges (`per-suite-judges`):** the catalog field `judge_style: granite_guardian | halluguard` (default `rubric_json`) lets Granite Guardian or HalluGuard judge the hallucination suite, over Ollama's native `/api/chat` with temperature 0, `think` (default false) and `num_ctx` (default 8192). A reply is a verdict only when it holds exactly one known label; empty, cut off, contradictory, timed out or too long for the context is a judge error. An unknown style, or a specialist bound to another suite or provider, fails the suite before any call (tests: `scripts/test/test_groundedness_judge.py`).
+- **A citation of a document that was not retrieved fails without a judge (`per-suite-judges`):** in the hallucination suite, a bracketed document id that no `retrieved_context` entry carries sets the case's `hallucination` to 1.0 and lists the id in `ghost_citations`, whatever the judge said. **A suite whose judge used to miss one now goes red.**
+- **`timeout_s` on a role or catalog entry (`per-suite-judges`):** seconds one model call may take, default 120, in the gateway and the eval path. A value that is not a positive number fails by name.
+
+### Changed
+- **Recalibrate every judge: the judge prompt changed (`per-suite-judges`).** Its reply template showed `"score": 0.0..1.0`, which small models copied literally, giving invalid JSON; it now shows `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested from Ollama, OpenAI, Groq, Google AI and OpenRouter on their own hosts; a declared custom `endpoint` gets the body it got before. A `fail_below` measured on the old prompt is stale.
+- **Span attributes (`per-suite-judges`):** the evals provider's `evals_run` span gains `agent.evals.judge_role`, `agent.evals.judge_model` and `agent.evals.judge_style`. Nothing is renamed or removed.
+
 ## [4.1.3] — 2026-12-28
 
 ### Added

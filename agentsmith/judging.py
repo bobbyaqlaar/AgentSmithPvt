@@ -22,6 +22,7 @@ model-graded evaluation.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Optional, Sequence
 
@@ -62,6 +63,54 @@ def citations_grounded(
     if missing:
         return CitationCheck(False, [], "no citations provided for a claim requiring grounding")
     return CitationCheck(True, [], "")
+
+
+_BRACKETED = re.compile(r"\[([^\[\]]{1,300})\]")
+_READS_AS_AN_ID = re.compile(r"[^\W\d_][\w.:/-]*[-_.:/]\w*\d[\w.:/-]*")
+
+
+def _id_prefix(identifier: str) -> str:
+    return re.split(r"[-_.:/\d]", identifier, maxsplit=1)[0].casefold()
+
+
+def retrieved_ids(documents: Any) -> list[str]:
+    """The ids a case's `retrieved_context` carries: each document's `id` (or `title`,
+    the label the judge is shown without one), or the bracketed ids that open the
+    lines of a context given as text."""
+    if isinstance(documents, str):
+        return re.findall(r"^\s*\[([^\[\]\s]{1,120})\]", documents, re.MULTILINE)
+    if not isinstance(documents, (list, tuple)):
+        return []
+    ids: list[str] = []
+    for item in documents:
+        if isinstance(item, str):
+            ids += retrieved_ids(item)
+        elif isinstance(item, dict) and (label := item.get("id") or item.get("title")):
+            ids.append(str(label))
+    return ids
+
+
+def ghost_citations(text: str, documents: Any) -> list[str]:
+    """Ids cited in `text` as `[id]` or `[id, id]` that no document in `documents` carries.
+
+    Set membership, so no judge is asked. A bracketed token is a citation when it
+    shares a retrieved id's prefix (`policy-` in `[policy-999]`), or reads as an id:
+    letters, a separator, a digit. An all-capitals token of that shape is a redaction
+    placeholder (`[EMAIL_1]`) unless a retrieved id shares its prefix; a bare number is
+    a citation only when retrieved ids are numbers. With no retrieved id there is
+    nothing to compare, so nothing is reported."""
+    known = {i.casefold() for i in retrieved_ids(documents)}
+    if not known:
+        return []
+    prefixes = {_id_prefix(i) for i in known}
+    tokens = (t.strip() for group in _BRACKETED.findall(text or "") for t in re.split(r"[,;]", group))
+    cited = [
+        token for token in dict.fromkeys(tokens)
+        if not re.search(r"\s", token)
+        and ((_id_prefix(token) in prefixes and any(c.isdigit() or c in "-_.:/" for c in token))
+             or (_READS_AS_AN_ID.fullmatch(token) and token != token.upper()))
+    ]
+    return [c for c in cited if c.casefold() not in known]
 
 
 # ── Pair parity (fairness) ───────────────────────────────────────────────────

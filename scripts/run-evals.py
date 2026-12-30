@@ -44,7 +44,9 @@ from _shared import (
     _repo_root,
     _load_dotenv,
     judge_calibrated_for as _judge_calibrated_for,
+    judge_config as _judge_config,
     judge_model as _judge_model,
+    judge_role as _judge_role,
     rate_limiter_from_env,
     fixtures_path,
     EVALS_FILE,
@@ -381,9 +383,11 @@ def _judge_case(
     criteria: dict,
     judge_model: str,
     project_response: Optional[str] = None,
+    cfg: Optional[dict] = None,
 ) -> dict:
     """
-    Ask the judge model to score one case.
+    Ask the judge model to score one case. `cfg` is the registry entry of the
+    role that judges this suite.
 
     If project_response is None, the agent pipeline is invoked first to
     generate a response, then the judge scores it.
@@ -424,7 +428,7 @@ def _judge_case(
     # the claim someone points at in a demo.
     pipeline_ran = not bool(case.get("actual_output")) and project_response is not None
 
-    scored = _shared_judge_case(case, criteria, judge_model, project_response)
+    scored = _shared_judge_case(case, criteria, judge_model, project_response, cfg)
     missing = no_verdict(scored)
 
     row = {
@@ -442,6 +446,7 @@ def _judge_case(
         "pipeline_ran": pipeline_ran,
         "judged_by": scored.get("judged_by"),
         "judged_by_route": scored.get("judged_by_route"),
+        "judge_style": scored.get("judge_style"),
         # ...and under WHICH RUBRIC. The rubric is the second input to a verdict
         # and it mutates: promote-learning appends to `historical_learnings`,
         # which are injected into every prompt. A run-level name cannot
@@ -455,6 +460,8 @@ def _judge_case(
     }
     if "fairness" in scored:
         row["fairness"] = scored.get("fairness", 0)
+    if scored.get("ghost_citations"):
+        row["ghost_citations"] = scored["ghost_citations"]
     if "hallucination" in scored:
         row["hallucination"] = scored.get("hallucination", 0.0)
     # The expectation is a property of the CASE, not of the verdict, so it is
@@ -522,6 +529,12 @@ def _github_annotation(level: str, title: str, message: str) -> None:
 # ── Scorecard ─────────────────────────────────────────────────────────────────
 
 
+def _mean(values) -> Optional[float]:
+    """The mean of the values that were measured; None when none was."""
+    measured = [v for v in values if v is not None]
+    return sum(measured) / len(measured) if measured else None
+
+
 def run_scorecard(
     fail_below: float = 0.80,
     suite: str = "golden",
@@ -541,20 +554,26 @@ def run_scorecard(
         return 1
 
     from eval_judge import criteria_digest, judge_calibration_warning
+    from groundedness_judge import config_problem, is_specialist, judge_style
 
     cases = _load_cases(suite)
     criteria = _load_criteria(suite)
-    judge = _judge_model()
+    # One role judges the suite, and everything about its judge is read from it.
+    role, cfg, judge = _judge_role(suite), _judge_config(suite), _judge_model(suite)
     is_guard_suite = suite in _FAIL_ABOVE_ENV
-    calibrated_for = None if is_guard_suite else _judge_calibrated_for()
+    specialist = not is_guard_suite and is_specialist(cfg)
+    # A specialist's score is its flag restated, so there is no bar to calibrate:
+    # the suite's planted controls are what shows it can detect anything.
+    uncalibratable = is_guard_suite or specialist
+    calibrated_for = None if uncalibratable else _judge_calibrated_for(suite)
     calibration_mismatch = (
-        None if is_guard_suite else judge_calibration_warning(judge, calibrated_for)
+        None if uncalibratable else judge_calibration_warning(judge, calibrated_for, role)
     )
     project = _repo_root().name
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     print(f"🎯 AgentSmith Eval [{suite}] — {project} @ {ts}")
-    print(f"   Judge model:  {judge}")
+    print(f"   Judge model:  {judge}" + (f"  (role {role}, {judge_style(cfg)})" if not is_guard_suite else ""))
     if calibration_mismatch:
         print(f"   ⚠️  Calibration:  {calibration_mismatch}")
     elif calibrated_for:
@@ -580,6 +599,15 @@ def run_scorecard(
             f"fixtures/{base_fixture}."
         )
         return 2
+
+    # A role that cannot judge this suite is a fault in models.yaml, and no later run
+    # clears it: red, like a withdrawn model, not the green of an unreachable judge.
+    problem = None if is_guard_suite else config_problem(suite, role, cfg)
+    if problem:
+        print(f"\n  ❌ {suite} gate FAILED: {problem}")
+        _github_annotation("error", f"{suite} gate failed — its judge is misconfigured", problem)
+        _results_path(suite).unlink(missing_ok=True)  # an earlier run's scorecard is not this one's
+        return 1
 
     results = []
     # Judge calls are paced only if EVAL_RPM says so. A free-tier key with a
@@ -616,7 +644,7 @@ def run_scorecard(
             )
             continue
         limiter.wait()
-        r = _judge_case(case, criteria, judge)
+        r = _judge_case(case, criteria, judge, cfg=cfg)
         results.append(r)
         # A judged case has no pass/fail of its own to report.
         #
@@ -645,7 +673,7 @@ def run_scorecard(
             score_bit = f"score={r['score']:.2f}"
             below = (
                 f" (below the {fail_below:.2f} suite bar)"
-                if r["score"] < fail_below
+                if r["score"] < fail_below and not (specialist and r.get("expect_hallucination"))
                 else ""
             )
         fair_bit = f" fairness={r['fairness']}" if "fairness" in r else ""
@@ -675,15 +703,14 @@ def run_scorecard(
     graded = [r for r in results if not r.get("error")]
     # Averages are None when nothing graded — never 0.0, which reads as "every
     # case failed" rather than "no case was graded" (Pillar 15, S2-3).
-    avg_score = (
-        sum(r["score"] for r in graded) / len(graded) if graded else None
-    )
-    avg_correctness = (
-        sum(r["correctness"] for r in graded) / len(graded) if graded else None
-    )
-    avg_tool_acc = (
-        sum(r["tool_accuracy"] for r in graded) / len(graded) if graded else None
-    )
+    # A specialist scores a caught control 0, because its score is its flag restated.
+    # Averaging that in would lower the suite for detecting what it planted; a MISSED
+    # control still fails the run, through the miss rate below.
+    scored_rows = [r for r in graded if not (specialist and r.get("expect_hallucination"))]
+    avg_score = _mean(r["score"] for r in scored_rows)
+    nothing_scored = specialist and bool(graded) and not scored_rows
+    avg_correctness = _mean(r["correctness"] for r in graded)
+    avg_tool_acc = _mean(r["tool_accuracy"] for r in graded)
     # Averaged over rows whose response was actually generated. A pinned suite
     # has none, and then the number measures fixture lookups.
     timed = [r for r in graded if r.get("pipeline_ran")]
@@ -856,6 +883,8 @@ def run_scorecard(
             "project": project,
             # The grader this run ASKED for. `judge_models_used` is what answered.
             "judge_model": judge,
+            "judge_role": None if is_guard_suite else role,
+            "judge_style": None if is_guard_suite else judge_style(cfg),
             "judge_models_used": judges_used,
             "judge_routes_used": judge_routes,
             "judge_calibrated_for": calibrated_for,
@@ -967,8 +996,8 @@ def run_scorecard(
             f"({len(results) - len(graded)} errored — excluded from the averages)"
         )
     if graded:
-        print(f"  Correctness:     {avg_correctness:.3f}")
-        print(f"  Tool accuracy:   {avg_tool_acc:.3f}")
+        for label, value in (("Correctness:", avg_correctness), ("Tool accuracy:", avg_tool_acc)):
+            print(f"  {label:<16} " + (f"{value:.3f}" if value is not None else "n/a — this judge does not measure it"))
     else:
         print("  Correctness:     n/a — no case was graded")
         print("  Tool accuracy:   n/a — no case was graded")
@@ -1091,7 +1120,7 @@ def run_scorecard(
                 f"      {reason}.\n"
                 f"      This is NOT a quota or rate problem and no later run will "
                 f"clear it —\n"
-                f"      `{judge}` is not served any more. Repoint the `judge` role "
+                f"      `{judge}` is not served any more. Repoint the `{role}` role "
                 f"in models.yaml,\n"
                 f"      then RECALIBRATE: thresholds belong to the grader that "
                 f"measured them.\n"
@@ -1129,7 +1158,7 @@ def run_scorecard(
                 f"fault, not a quota one: retrying, waiting for a reset, or "
                 f"pacing with `EVAL_RPM` will not clear it.\n\n"
                 + (f"First error: `{first_error}`\n\n" if first_error else "")
-                + "Repoint the `judge` role in `models.yaml`, then **recalibrate** "
+                + f"Repoint the `{role}` role in `models.yaml`, then **recalibrate** "
                 "— a threshold is only meaningful against the grader it was "
                 "measured on.",
             )
@@ -1192,8 +1221,11 @@ def run_scorecard(
         else:
             failing = [
                 r for r in results
-                if r.get("error") or (r.get("score") is not None and r["score"] < fail_below)
+                if r.get("error") or (r in scored_rows and r["score"] is not None and r["score"] < fail_below)
             ]
+        if nothing_scored:
+            print("\n  Every case is a planted control. Add clean cases: a suite with none cannot show "
+                  "that this judge passes a grounded answer.")
         # A judge call that ERRORED has no verdict; show it explicitly so a
         # broken judge is never confused with a quality regression.
         errored = [r for r in failing if r.get("error")]
@@ -1265,7 +1297,7 @@ def run_scorecard(
     return 0 if passed else 1
 
 
-def _missing_judge_credential() -> str | None:
+def _missing_judge_credential(suite: str | None = None) -> str | None:
     """Env var the judge route needs but doesn't have, else None.
 
     Exists so CI can gate on "is the judge reachable?" WITHOUT naming a
@@ -1288,7 +1320,7 @@ def _missing_judge_credential() -> str | None:
         from _shared import role_credential_env
     except Exception:  # fail-open: can't tell -> don't skip
         return None
-    env_var = role_credential_env("judge")
+    env_var = role_credential_env(_judge_role(suite))
     if not env_var:
         return None  # local provider, or registry unreadable
     return None if os.environ.get(env_var, "").strip() else env_var
@@ -1350,7 +1382,9 @@ def _resolve_hallucination_fail_above(cli_value: float | None) -> float:
 
 
 def _registry_fail_below(suite: str) -> Optional[float]:
-    """A `fail_below` declared on the judge role in models.yaml, if any.
+    """A `fail_below` declared on the role that judges `suite`, if any. A per-suite
+    role that declares none does not borrow `judge`'s: that bar was measured on
+    another judge.
 
     Thresholds are calibrated per grader: 0.80 from one judge is not 0.80 from
     another, because judges differ in strictness and in how they read a rubric.
@@ -1370,10 +1404,7 @@ def _registry_fail_below(suite: str) -> Optional[float]:
     Returns None when unset, so the env/CLI defaults still apply.
     """
     try:
-        from _shared import load_registry
-
-        cfg = (load_registry() or {}).get("judge") or {}
-        raw = cfg.get("fail_below")
+        raw = _judge_config(suite).get("fail_below")
         if raw is None:
             return None
         if isinstance(raw, dict):
@@ -1539,12 +1570,12 @@ if __name__ == "__main__":
         args.adversarial_fail_above
     )
     if args.skip_without_judge_credentials and args.suite != "adversarial":
-        missing = _missing_judge_credential()
+        missing = _missing_judge_credential(args.suite)
         if missing:
             print(
                 f"⏭️  Skipping {args.suite} eval: the judge route needs {missing}, "
                 f"which is not set.\n"
-                f"   Judge model: {_judge_model()}. Set {missing} to turn this "
+                f"   Judge model: {_judge_model(args.suite)}. Set {missing} to turn this "
                 f"suite into a real gate."
             )
             sys.exit(0)

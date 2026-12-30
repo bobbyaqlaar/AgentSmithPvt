@@ -1,0 +1,140 @@
+# Review: per-suite-judges
+
+Design: `.agent-rfc/designs/per-suite-judges.md`. A suite may have a judge role of its own; two groundedness
+specialists can judge the hallucination suite; a cited document that was never retrieved is flagged without a judge;
+the judge prompt no longer shows a value a model can copy; a role sets its own timeout.
+
+Built to Group 12, "The build loop": narrow runs while building (the 13 judge-related test files, then the two new
+ones), the mutation gate only for the suites that mutate a file this change edits, on disposable copies, and the
+full suite through `scripts/ci_tree.py` after the last edit.
+
+Existing tests changed: nine files, 22 lines each way, all of them stub signatures widened to take the new `cfg` and
+`suite` arguments. Before the change to them, 35 tests failed and each failure was a `TypeError` from a stub, none an
+assertion; no expected value moved.
+
+## Pass 1 — findings: 6
+
+By re-reading the whole diff against `docs/review-levers.md`, with a probe for each suspicion.
+
+1. **A `judge_style` that is not a string crashed instead of being refused** (`untrusted-input-is-hostile`, P15).
+   `judge_style: [halluguard]` reached a dictionary lookup and raised `TypeError: unhashable`. It is now compared as
+   text and refused by name; the case is in `BAD` of `test_groundedness_judge.py`.
+2. **A hallucination suite of planted cases alone failed without saying why** (`one-verdict`, `honest-assurance`). A
+   specialist's planted cases are left out of the average, so with nothing else there was no average; the scorecard
+   said "missed a bar" and named none. Failing is right, since such a suite never shows a grounded answer passing.
+   `run-evals.py` and the evals port now say to add clean cases
+   (`test_a_suite_of_controls_alone_fails_and_says_why`).
+3. **A caught planted case was listed under "Failing cases", and marked below the bar** (`one-verdict`). When a
+   specialist's suite failed for another reason, the cases it had got right were in the list of culprits. Both
+   places now use the rows the average uses.
+4. **The calibration hint dropped its warning when two roles got one bar each** (`grep-for-siblings`). "Keep any
+   other suite's value" was printed by how many suites were measured, not by how many went to that role. Asserted in
+   `test_calibration_measures_each_suites_judge_and_names_its_role`.
+5. **Guardian at the default `num_ctx` does not fit the machine it was chosen for** (found by the live run). 8192
+   loads 6.8 GB and puts a third of the model on the CPU of an 8 GB Mac. The default stays, because a longer window
+   refuses fewer cases; the manual's example sets 4096 and says what it trades.
+6. **14 `ruff` findings**, line length and two seeded generators in tests. Fixed; the HalluGuard instruction list
+   has the same digest before and after its long lines were split.
+
+Checked and not a finding:
+
+- *JSON mode breaks a hosted judge.* OpenRouter's and Groq's documents describe `response_format` with `json_object`;
+  Google's OpenAI-compatibility page says a parameter it does not list is ignored. OpenAI's needs the word JSON in
+  the prompt, and both judge prompts carry it. A declared `endpoint` keeps the old body.
+- *The citation pattern is slow on hostile input.* 16 ms for the worst 300-character token tried.
+- *`[v1.2]` or `[Dec-2025]` in an answer is read as a citation.* Yes: it has the shape of an id. The check reports
+  the token by name, so a wrong flag is visible; the manual says what it reads as an id.
+- *The runner exports credentials to a specialist.* It is local and takes none; the native route passes the same
+  boundary check as `/v1` (`_admit`).
+- *Two judges in one repository make a mixed scorecard.* One role is resolved per run and a scorecard is per suite.
+
+Older than this change, filed in the backlog: a rubric judge that leaves `hallucination` out is not counted, so the
+suite passes as `NOT MEASURED` even with a planted case.
+
+## Pass 2 — findings: 3
+
+After the first full run of the suite (4248 passed, 3 failed) and the mutation run.
+
+1. **`agentsmith.gateway_registry.judge_role` had no caller but a test** (`identity-not-label`). The orphan sweep goes
+   by name and `scripts/_shared.py` has a function of the same name, so it did not see it. Deleted; `bound_role`, which
+   the gateway calls, is the rule the test holds the scripts to, and the design's Approach and `docs/DESIGN.md` name it.
+   That is the only change of substance to the design since the code was written; at the commit, seven pillar answers
+   were given the path or test the gate asks them to name.
+2. **The manual printed HalluGuard's labels in code marks, and the documentation sweep read two of them as environment
+   variables** (`test_every_documented_env_var_is_read_somewhere`). The table now says what they mean.
+3. **The first mutation run said nothing about `evals_contract`** (`outage-is-not-a-finding`). Its baseline failed twice:
+   once from tests timing out while a 6.8 GB model shared the machine, once because the copy it ran in tracked no
+   files and `test_the_widget_names_no_host_that_does_not_exist` asks git. In a copy with the files staged and no model
+   loaded the baseline passes, and that is the run counted below.
+
+The third failure of the full run, `test_the_committed_graph_is_what_the_tree_builds`, is the graph not yet rebuilt.
+`test_every_public_function_has_a_caller` passed once `scripts/groundedness_judge.py` was tracked.
+
+Mutation results, `scripts/mutation_check.py --allow-dirty`: `per_suite_judges` 17 of 17 caught, `circuit_breaker` 5 of
+5, `env_file_credentials` 6 of 6, `evals_contract` 14 of 14. These are the suites that mutate a file this change edits;
+the other 38 `select_suites` picks (because `_shared.py` is imported nearly everywhere) are CI's.
+
+What the live run showed (a tenant's fixtures on a scratch copy, 8 GB M3, Ollama 0.40.22, one judge at a time):
+
+| Judge | Suite | Result | Seconds a call |
+|---|---|---|---|
+| phi4-mini:3.8b (`judge`) | golden, 12 cases, 3 runs | 0.958 each time, no malformed reply (0.917 with the old prompt) | 6-8 |
+| phi4-mini:3.8b (`judge`) | fairness, 4 cases, 2 runs | 1.000 | 8-9 |
+| phi4-mini:3.8b | calibration, 52 calls | calibrated: shadow kappa 0.85, golden 1.00, 0 malformed (1 with the old prompt) | 6.4 |
+| HalluGuard-4B, `think: false` | hallucination, 7 cases | passed, 7 of 7: it called the ghost citation grounded, and the citation check overruled it | 26 |
+
+A first Guardian run was stopped: it shared the machine with a mutation run, and one case came back "no verdict", not
+as a pass. It is measured again alone, and the figures go in the hand-over note and the judge baseline.
+
+Also filed, older than this change: `calibrate_judge.py` recommends a golden bar of 1.00 for a judge with no variance.
+
+## Pass 3 — findings: 1
+
+The diff once more, asking of each new behaviour which test fails without it.
+
+1. **`verify_judge_route.py --suite` and the three new span attributes had no test** (`guards-must-be-able-to-fail`).
+   Added `test_the_route_check_wants_both_labels_from_a_specialist`, which must refuse a judge whose polarity is
+   reversed, and `test_the_evals_span_names_the_role_that_judged`. The route check was also run live against
+   HalluGuard: both labels read correctly, exit 0.
+
+`agentsmith models --judge` in the scratch tenant said the judge could not be resolved: `ops._shared` takes the machine
+install's copy of `scripts/_shared.py` first, and that one is 4.1.3. With no older install it prints both ids. Known
+(backlog, "`agentsmith/machine/ops.py::_shared` imports …"); the hand-over says to update the install with the release.
+
+## Pass 4 — findings: 0
+
+The two new tests and the edits of Passes 2 and 3 re-read; `ruff check .` and `mypy` clean; the change's own 17 mutants
+caught again on the code as it stands. Nothing new.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — one `timeout_s`, one `bound_role`, one `STYLES` table; the role list exists twice because `scripts/` runs without the package, and a test holds the two equal; `ollama_chat` shares admission, retry and metering with `call`.
+Group 2 · Quality / safety — [x] checked — no label, two labels, empty, cut off, timed out, refused and too long are all judge errors; a judge that cannot judge the suite is refused before any call.
+Group 3 · Architecture / hygiene — [x] checked — one new module; no dependency; the framework's profiles bind no per-suite role.
+Group 4 · Process — [x] checked — design first; CHANGELOG, manual, design document and backlog updated; no owner step taken.
+Group 5 · Intuitive UI — [x] checked — each refusal names the role and the field; `n/a` where a judge does not measure; the scorecard names role, model and style.
+Group 6 · Signal integrity — [x] checked — not measured is null; a missed planted case still fails; the citation check only adds a flag and never clears an error.
+Group 7 · Auth & session integrity — [x] checked — two roles on one model keep their own credential; the specialist route sends none.
+Group 8 · Security engineering — [x] checked — the native route passes the URL rule and the compliance boundary; replies are matched against closed labels, with thinking removed first.
+Group 9 · Regulation & compliance — [x] checked — a local judge keeps answers and documents on the machine; both specialists are Apache-2.0.
+Group 10 · Code optimisation — [x] checked — no extra judge call; the citation check is set membership.
+Group 11 · Invariants, not instances — [x] checked — `independent-oracle` (the YAML the test wrote, labels from the model cards, ids drawn before the prose), `generated-not-reported` (every subset of roles, every flag combination, generated id schemes and replies), `each-entry-mutated` (every style's polarity and every per-suite role), `guards-must-be-able-to-fail` (17 mutants).
+Oracle: `scripts/test/test_per_suite_judges.py::test_every_property_of_a_suites_judge_comes_from_its_one_role`, `scripts/test/test_groundedness_judge.py::test_each_label_reads_as_its_card_says`, `scripts/test/test_groundedness_judge.py::test_a_reply_without_one_known_label_is_an_error`, `scripts/test/test_groundedness_judge.py::test_ghosts_are_the_cited_ids_less_the_retrieved_ones`, `scripts/test/test_groundedness_judge.py::test_no_placeholder_can_be_copied_as_a_number`
+Ran on: ci-tree c7ce5957913a full all exit 0
+
+Defect kind and siblings checked: a value read from a role that did not judge (siblings: model, bar, `calibrated_for`, credential, timeout, style, the calibration hint, every message that names the role); a placeholder that looks like a value (all five slots; the shadow prompt has none); a fixed timeout (all three call sites). Not covered: a citation without brackets, and a retrieved set without ids.
+Tests added: `scripts/test/test_per_suite_judges.py` and `scripts/test/test_groundedness_judge.py`; stub signatures widened in nine existing files.
+Reproduced before fixing: yes — the copied placeholder, the missed ghost citation and the 120 s timeout were measured on 4.1.3 before the design.
+Mutation-checked: yes — 42 mutants in the four suites that mutate a file this change edits, all caught (Pass 2)
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json`, rebuilt from nothing by `agentsmith gate kg build`.
+Performance measured: seconds a judge call per model, Pass 2.
+Security gates: `ruff check .` and `mypy` 1.14.1 on Python 3.11 with `requirements.lock`.
+Compliance evidence: n/a.
+Manual-only levers: none.
+Gates run: the full suite through `scripts/ci_tree.py`; `ruff check .`; `mypy`; the mutation suites above; the commit hook.
+
+Build loop (Group 12): `narrow-locally-broad-in-ci` — this change's mutation suites only, on copies; `one-command-before-push` — the full suite after the last edit, and once before it, which found Pass 2's findings; `rebuild-dont-add` — both graphs rebuilt by their command; `dont-redo-finished-work` — suites already caught were not run again.
+
+Levers reviewed: `grep-for-siblings`, `identity-not-label`, `one-verdict`, `outage-is-not-a-finding`, `ambiguous-signals`, `pin-unremovable-duplicates`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `guards-must-be-able-to-fail`, `untrusted-input-is-hostile`, `honest-assurance`, `rebuild-dont-add`
+
+KG query: kg:e00def26d000

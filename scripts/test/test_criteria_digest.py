@@ -83,7 +83,7 @@ def test_judge_case_stamps_the_digest_on_the_verdict(monkeypatch) -> None:
     agree."""
     import eval_judge
 
-    monkeypatch.setattr(eval_judge, "run_judge", lambda prompt, model: {"score": 1.0})
+    monkeypatch.setattr(eval_judge, "run_judge", lambda prompt, model, cfg=None: {"score": 1.0})
     scored = eval_judge.judge_case(
         {"id": "c", "input": "in", "actual_output": "out"}, BASE, "some-judge"
     )

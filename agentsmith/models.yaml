@@ -42,6 +42,22 @@
 #   api_key_env    env var holding the key. Defaults per provider.
 #   cost_per_*     used by budget reservation and the spend cap. A wrong zero
 #                  makes a frontier model read as free.
+#   timeout_s      seconds one call may take. Default 120. A large local model
+#                  on a small machine needs more. Anything but a positive
+#                  number fails the call, or the judged suite, by name.
+#
+# Judge fields (read by the eval scripts, from the entry or the binding):
+#   judge_style    how the judge is asked and how its reply is read. Never
+#                  inferred from the model's name.
+#                    rubric_json       the 0-1 rubric, answered in JSON (default)
+#                    granite_guardian  IBM Granite Guardian: "is this ungrounded?"
+#                    halluguard        HalluGuard: grounded or hallucinated
+#                  The last two answer only whether an answer is grounded in its
+#                  documents, so they can judge the hallucination suite and no
+#                  other, and they need `provider: ollama`.
+#   think          let one of those two reason first (true|false, default false).
+#   num_ctx        their context window in tokens (default 8192). A case that
+#                  does not fit is an error, never a verdict on part of it.
 #
 # Cloud-native providers (vertex_ai, azure_openai, bedrock, huawei_modelarts)
 # need their own auth and envelope, handled by a CloudProviderAdapter in
@@ -204,7 +220,20 @@ catalog:
 # ── PROFILES — role bindings ─────────────────────────────────────────────────
 #
 # A role may bind with a bare alias, or a mapping carrying per-role extras
-# (`degrade_to`, `fail_below`, `calibrated_for`, `api_key_env`).
+# (`degrade_to`, `fail_below`, `calibrated_for`, `api_key_env`, `timeout_s`).
+#
+# ONE JUDGE PER SUITE. `judge` grades golden, fairness, hallucination and the
+# shadow sample. A profile may also bind `judge_golden`, `judge_fairness` or
+# `judge_hallucination`, and that suite uses that role instead, with everything
+# the role declares: model, credential, timeout, `fail_below`, `calibrated_for`.
+# Nothing is borrowed from `judge`, because a bar belongs to the judge it was
+# measured on. No profile below binds one: a tenant that names only its own
+# `judge` would find the framework's role outranking it.
+#
+#   judge:               {use: "phi4-mini:3.8b"}
+#   judge_hallucination: {use: "granite4.1-guardian:8b-q4_K_S"}
+#
+# docs/UserManual.md › "A different judge for each suite" has a whole example.
 profiles:
 
   # DEFAULT. Every role local: no prompt leaves the machine, no call can be

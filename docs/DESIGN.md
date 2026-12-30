@@ -520,7 +520,8 @@ Note: `.claudecode.json` is deprecated. All Claude Code configuration uses `CLAU
 | `network_watchdog.py` | Socket ping to `1.1.1.1:53`. Auto-switches active LLM endpoint. Background keepalive thread. |
 | `notifier.py` | Cross-platform desktop notifications via `plyer` + `osascript` (macOS). Background webhook thread (Slack / Teams / custom). |
 | `run-evals.py` | Loads tenant-local fixtures. Suites: `golden` (default), `fairness`, `hallucination`, `adversarial` (P12), `rag_poison`. `adversarial` and `rag_poison` are deterministic guard suites — scored locally by `agentsmith.prompt_guard`, no judge, so they gate on every commit without a credential; both fail above a miss CEILING (`ADVERSARIAL_FAIL_ABOVE` / `RAG_POISON_FAIL_ABOVE`) rather than below a score floor. `--fail-below` / `HALLUCINATION_FAIL_ABOVE`. Skips gracefully when <3 golden cases. |
-| `eval_judge.py` | Shared LLM-judge invocation (prompting + JSON parsing), factored out so `run-evals.py` and `shadow-eval.py` judge identically. |
+| `eval_judge.py` | Shared LLM-judge invocation (prompting + JSON parsing), factored out so `run-evals.py` and `shadow-eval.py` judge identically. Dispatches on the catalog's `judge_style`, and flags a cited id that was never retrieved whatever the judge said. |
+| `groundedness_judge.py` | The judges that answer only "is it grounded": Granite Guardian and HalluGuard, on Ollama's native `/api/chat`. Their prompts, their label parsers (exactly one known label, or a judge error), and which suite each may judge. |
 | `shadow-eval.py` | Async shadow-eval sampler: judges a 5% sample of already-served production traces from Phoenix post-hoc (the Evaluation Framework section). Never re-executes, never auto-promotes. |
 | `run-security-checks.py` | `SEC-*` security harness (P12): `--mode smoke\|ci\|full`, `--strict`, `--framework`, `--evidence-pack` (OWASP / NIST / ATLAS / ISO rollups). Driven by `fixtures/security/control_registry.json`. |
 | `security/` | Harness internals: `registry.py` (control registry loader), `report.py` (evidence-pack rendering), `runners/` (one module per control check — prompt guard, tool allowlist, PII pre/post-call, moderation hook, adversarial eval, structured output, SSO revocation, risk register, noop). |
@@ -530,7 +531,7 @@ Note: `.claudecode.json` is deprecated. All Claude Code configuration uses `CLAU
 | `collection_check.py` | Before `ci_tree.py` runs a command: every `test*` function under `testpaths` (by `ast`) must be one pytest collects, and every TypeScript test file one vitest or jest lists. |
 | `check_bare_except.py` | AST detector for empty exception handlers (the commit gate's guardrails); `# fail-open: <reason>` opts a handler out. |
 | `vouched_files.py` | Which staged files `.agenticframework/scaffold.json` vouches for and that still hash to what it recorded — the files AgentSmith wrote into a tenant. The commit gate's guardrails skip exactly those, asked of the files the commit judges. Every failure (no manifest, unreadable, no git) vouches for nothing, so everything is checked. |
-| `_shared.py` | Consolidated helpers (`_repo_root`, Phoenix REST get/post, `judge_model()` — reads the `judge` role from `models.yaml` via a lazy, optional `agentsmith/` import). Helpers are otherwise deliberately not shared with `agentsmith/` (vendoring boundary — see module docstring). |
+| `_shared.py` | Consolidated helpers (`_repo_root`, Phoenix REST get/post, `judge_model(suite)` — reads the suite's judge role, `judge_<suite>` or else `judge`, from `models.yaml` via a lazy, optional `agentsmith/` import). Helpers are otherwise deliberately not shared with `agentsmith/` (vendoring boundary — see module docstring). |
 | `test/` | Framework self-tests for the above (run by `self-test.yml`). |
 | `promote-learning.py` | Appends to `golden_evals.json`; archives resolution as judge learning (versioned, not FIFO-evicted); marks log entry `hitl_resolved: true` with `hitl_resolved_by` + `hitl_resolved_at`. |
 | `sync-ui-feedback.py` | Pulls Phoenix annotations; promotes unsynced negative feedback to golden dataset. |
@@ -559,7 +560,7 @@ See Section 25 for full specification (the Trace Redaction section redaction, th
 | `agentsmith/trace_redactor.py` | Environment-aware OTLP span scrubbing before export (the Trace Redaction section), encrypted HITL blobs. |
 | `agentsmith/luhn.py` | Single shared Luhn validator used by both `input_guardrail.py` and `trace_redactor.py` (pre/post-call card detection can never diverge). |
 | `agentsmith/testing.py` | Shipped test doubles — `FakeGateway` (scripted responses, recorded calls, budget simulation, prompt assertions) and `RecordingGateway` (wraps a live gateway). Deliberately no more capable than the real gateway: it refuses to stream what the real one cannot. Override `_resolve_text(call)` for domain scripting. |
-| `agentsmith/judging.py` | Shared judge primitives (G7): `citations_grounded` (hallucination — every citation must resolve to a retrieved id), `pair_parity` / `parity_violation` (fairness), `judge_independence_warning` (E3 — a judge model must not be the model it grades). `run-evals.py` imports these, so the CI eval gate and a tenant's per-request check run the SAME logic. |
+| `agentsmith/judging.py` | Shared judge primitives (G7): `citations_grounded` (hallucination — every citation must resolve to a retrieved id), `ghost_citations` (the ids an answer cites in brackets that no retrieved document carries), `pair_parity` / `parity_violation` (fairness), `judge_independence_warning` (E3 — a judge model must not be the model it grades). `run-evals.py` imports these, so the CI eval gate and a tenant's per-request check run the SAME logic. |
 | `agentsmith/tracing.py` | Span helpers for non-LLM steps (G8): `agent_span()` context manager for tenant pipeline steps, and `record_tool_call` (child span per tool call, emitted by `ToolRegistry.invoke`). No-ops without OpenTelemetry. |
 | `agentsmith/prompt_guard.py` | Pre-call prompt-injection heuristics (SEC-PROMPT-001). `PROMPT_GUARD=off\|warn\|default\|strict`, blocking by default; `warn` is the observe-first rollout tier (findings on `CompletionResult.prompt_guard_reasons`). `is_enforcing()` is the single definition of "blocking", shared with the harness runner. `scan_documents(docs)` applies the same heuristics to RETRIEVED context and quarantines poisoned documents **individually** (SEC-RAG-001) — rejecting a whole retrieval because one chunk is poisoned lets an attacker plant a document matching every query and silence the assistant. Detection delegates to `scan_prompt`, so a rule added for direct injection covers retrieval automatically. |
 | `agentsmith/moderation.py` | Pluggable output moderation hook (SEC-MOD-001), `MODERATION_HOOK=off\|optional\|required`. |
@@ -865,6 +866,13 @@ LLM Judge (QAEvaluator + custom_judge_criteria.json)
     ▼
 Phoenix /experiments + eval_results.json
 ```
+
+**Which judge.** A judged suite uses the role `judge_<suite>` (`judge_golden`, `judge_fairness`, `judge_hallucination`) if the
+profile binds one, and `judge` otherwise. Model, credential, timeout, `fail_below`, `calibrated_for` and `judge_style` all
+come from that one role; none is inherited from `judge`, because a bar belongs to the judge it was measured on. The
+rule is `agentsmith.gateway_registry.bound_role`, mirrored in `scripts/_shared.py` for installs without the package, and
+a test holds the two equal. `judge_style` picks the prompt and the parser: `rubric_json`, or a groundedness specialist
+(`granite_guardian`, `halluguard`), which judges the hallucination suite only and leaves correctness and tool accuracy null.
 
 ### LLM Judge Criteria (Content-Addressed, Not Hand-Versioned)
 
@@ -1324,6 +1332,7 @@ AgentSmith/
 │   ├── mutation_catalogue.py    # Declarative `Mutation`, `Suite`, and `CATALOGUE` data (split from `mutation_check.py`)
 │   ├── security/                # Harness internals: registry.py, report.py, runners/, schemas/
 │   ├── eval_judge.py            # Shared LLM-judge path (run-evals + shadow-eval)
+│   ├── groundedness_judge.py    # Groundedness specialists (Granite Guardian, HalluGuard) for the hallucination suite
 │   ├── calibrate_judge.py       # Measures the judge against labelled cases; recommends its fail_below
 │   ├── shadow-eval.py           # 5% post-hoc production-trace sampler (the Evaluation Framework section)
 │   ├── send_dev_record.py       # The gate's record (`process_gate.py ci --json`) → the portal's Dev workspace
@@ -1760,7 +1769,7 @@ non-interactively is on the backlog. `.agenticframework/tenant.yaml` was never a
 | 5 | Notifications | Cross-platform via `plyer`; macOS additionally uses `osascript` |
 | 6 | Log levels & rotation | INFO/MINOR/MAJOR/CRITICAL; MAJOR+CRITICAL protected until HITL resolved; INFO+MINOR capped at 10,000 (FIFO) |
 | 7 | IDE config in public repos | The repository's to `.gitignore` since 3.0.0 retired the hook that prompted; offering it from `tenant init` is on the backlog |
-| 8 | Judge model | The `judge` role in `models.yaml` (framework default `falcon3:3b` — deliberately not `architect`'s model, so the grader is never the author), resolved by `scripts/_shared.py:judge_model()` for run-evals/shadow-eval/verify_system alike — so a tenant declaring its own `judge` route gets its CI evals and its runtime judge on one model. The registry takes precedence over `AGENT_JUDGE_MODEL`, which applies only where no role is declared — an ambient variable must not be able to regrade a repo |
+| 8 | Judge model | The `judge` role in `models.yaml` (framework default `falcon3:3b` — deliberately not `architect`'s model, so the grader is never the author), resolved by `scripts/_shared.py:judge_model()` for run-evals/shadow-eval/verify_system alike, with `judge_golden` / `judge_fairness` / `judge_hallucination` taking its place for that suite where bound — so a tenant declaring its own `judge` route gets its CI evals and its runtime judge on one model. The registry takes precedence over `AGENT_JUDGE_MODEL`, which applies only where no role is declared — an ambient variable must not be able to regrade a repo |
 | 9 | Team Phoenix | Docker Compose included; auth required for team/production deployments |
 | 10 | Monorepo scope | Monorepo and multi-repo fully in scope; nested `.agent-rfc/` for sub-packages |
 | 11 | Agent identity | Full orchestrator + sub-agent hierarchy linked to `AGENT_OWNER_ID` |

@@ -1,0 +1,140 @@
+---
+status: active
+scope:
+  - agentsmith/gateway_registry.py
+  - agentsmith/gateway_provider.py
+  - agentsmith/llm_gateway.py
+  - agentsmith/judging.py
+  - agentsmith/models.yaml
+  - agentsmith/machine/ops.py
+  - agentsmith/cli_parser.py
+  - agentsmith/test/**
+  - scripts/_shared.py
+  - scripts/cost_router.py
+  - scripts/eval_judge.py
+  - scripts/groundedness_judge.py
+  - scripts/run-evals.py
+  - scripts/evals_port.py
+  - scripts/calibrate_judge.py
+  - scripts/verify_judge_route.py
+  - scripts/shadow-eval.py
+  - scripts/mutation_catalogue.py
+  - scripts/mutation_check.py
+  - scripts/test/**
+  - docs/UserManual.md
+  - docs/DESIGN.md
+  - docs/PRODUCT_BACKLOG.md
+  - CHANGELOG.md
+---
+# Per-suite judges, and judges that answer only "is it grounded"
+
+## Problem
+
+One `judge` role in `models.yaml` grades golden, fairness and hallucination. Nine local judges were measured on a
+tenant's fixtures (2026-12-29/30, 8 GB M3): no JSON-rubric judge passes the hallucination suite (best 0.571), the two
+groundedness specialists that do pass it (Granite Guardian 4.1, HalluGuard-4B) do not return the rubric's JSON, and
+the judge that is best at golden (phi4-mini) is not one of them. So a tenant that wants local judges cannot have them:
+the registry has one slot and the harness speaks one reply format. Four smaller faults came out of the same runs:
+
+- `judge_prompt` shows `"score": 0.0..1.0`; phi4-mini copies it literally at temperature 0, which is not JSON.
+- Every judge call has a fixed 120 s timeout; Guardian takes 158–257 s on that machine.
+- An answer citing a document that was never retrieved is caught only if the judge notices; most did not.
+- Nothing requests JSON mode, which every provider in question offers.
+
+## Approach
+
+**Roles.** `judge_golden`, `judge_fairness`, `judge_hallucination` in a profile; each absent one is `judge`.
+`agentsmith.gateway_registry.bound_role(models, role)` is the rule and `SUITE_JUDGE_ROLES` the closed list. The
+gateway applies it to a `model_hint`; `scripts/_shared.py` mirrors it, because scripts must run when `agentsmith` cannot
+be imported, and a test holds the two equal. Everything the judge decides is read from **one** role's entry: id,
+credential, `fail_below`, `calibrated_for`, `judge_style`, `think`, `timeout_s`, `num_ctx`. A per-suite role that declares no
+`fail_below` does not borrow `judge`'s: a bar belongs to the judge that earned it, so the environment/default applies
+and the scorecard says uncalibrated. The framework's own `models.yaml` binds no per-suite role: a binding there would
+silently outrank a tenant's `judge`. Shadow sampling keeps `judge`.
+
+**Style.** Catalog field `judge_style`: `rubric_json` (default), `granite_guardian`, `halluguard`. Never inferred from the
+model's name. `scripts/groundedness_judge.py` holds the two specialists: messages, parser, and one `STYLES` table.
+They go to Ollama's native `/api/chat` with `temperature: 0`, an explicit `think` (default false), `num_ctx` (default
+8192) and `truncate: false`, so a case too long for the context is an error and not a verdict on half a document.
+The verdict is `hallucination` 1.0/0.0 and `score` 1 − that; `correctness` and `tool_accuracy` are null (not measured),
+and averages skip nulls.
+A specialist's score is its flag restated, so a planted control it catches scores 0; those rows are left out of the
+suite's mean, or catching the control would fail the suite in proportion to how many controls it has. The miss rate
+still gates them at zero.
+
+**Misconfiguration is red.** An unknown style, an unusable `timeout_s`/`num_ctx`, a specialist off Ollama, or a specialist
+on golden/fairness fails the suite before any call, with the role named. A judge that does not answer stays NO VERDICT.
+
+**Ghost citations.** `agentsmith.judging.ghost_citations(text, documents)` returns the ids cited in square brackets that no
+retrieved document carries. `judge_case` applies it to every hallucination case after the judge has answered or failed:
+the flag becomes 1.0. It never clears an `error`. A bracketed token counts as a citation when it shares a retrieved
+id's prefix, or reads as an id (letters, a separator, digits) and is not an all-capitals placeholder such as
+`[EMAIL_1]`; with no retrieved ids there is nothing to compare and it returns nothing.
+
+**Prompt.** Placeholders become `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested for Ollama and for the hosted
+providers known to take `response_format`, on their own hosts only: a declared custom `endpoint` keeps today's body. The prompt is an input
+to every calibrated bar, so the CHANGELOG tells tenants to recalibrate.
+
+**Timeout.** `timeout_s` on the role or catalog entry, default 120, in the eval path and the gateway's two call sites.
+
+**Calibration.** `calibrate_judge.py --suite golden` measures `judge_golden`'s model and `shadow` measures `judge`'s; the YAML it
+prints names the role. `--judge X` still measures one candidate for both. A specialist has no 0–1 score to calibrate and
+is refused as "could not determine", saying that its suite's planted controls are the check.
+
+## Invariants
+
+- I1 — A registry that binds only `judge` resolves every suite to `judge`: model, bar, `calibrated_for`, credential, style and timeout.
+  - oracle: the YAML the test wrote, read with a dictionary lookup in the test
+  - cases: every subset of the three per-suite roles, for every suite and `shadow`
+  - enforcement: `scripts/test/test_per_suite_judges.py` in Self-Test
+- I2 — Every property of a suite's judge comes from the one role that suite resolves to; none is borrowed from another.
+  - oracle: distinct values written per role, compared by the test
+  - cases: the same subsets, with each property present and absent
+  - enforcement: `scripts/test/test_per_suite_judges.py` in Self-Test
+- I3 — A specialist's reply is a verdict only when it carries exactly one known label; anything else is an error and never a pass.
+  - oracle: a table of labels written from the two model cards, not from the parser
+  - cases: generated replies: each label, in either case, wrapped in noise, think blocks holding the opposite label, two labels, none, empty, cut off, HTTP error, timeout
+  - enforcement: `scripts/test/test_groundedness_judge.py` in Self-Test
+- I4 — A cited id that was not retrieved is flagged whatever the judge said, and the check never turns an error into a verdict.
+  - oracle: set difference over ids the test generated before it rendered them into prose
+  - cases: generated id schemes and context shapes, crossed with a judge that says grounded, hallucinated or nothing
+  - enforcement: `scripts/test/test_groundedness_judge.py` in Self-Test
+- I5 — No value slot in the judge prompt's schema starts with a digit, so a copied placeholder is never close to a number.
+  - oracle: a regular expression over the rendered prompt
+  - cases: every combination of the fairness, hallucination and context flags
+  - enforcement: `scripts/test/test_groundedness_judge.py` in Self-Test
+
+## Pillars
+
+- P1 applies — this design, scoped, before the code; `scripts/groundedness_judge.py` names it.
+- P2 applies — reuses `role_credential_env`, `citations_grounded`, `no_verdict`, the retry and metering in `cost_router`; one new module; no dependency.
+- P3 applies — judge calls run inside `evals_port`'s `evals_run` span, which gains the judge role, model and style; every row and scorecard carries them too.
+- P4 applies — `scripts/test/test_per_suite_judges.py` and `scripts/test/test_groundedness_judge.py` fail without the change; oracles are the YAML, the model cards and generated sets; every style and every per-suite role gets a mutant.
+- P7 applies — standard-library functions over plain registry dictionaries, as `agentsmith/gateway_registry.py` is today; no new model or async handler; the gateway's calls stay async.
+- P8 applies — no new endpoint; the span attributes go through the existing `scripts/gate_tracing.py` and its OTLP variables.
+- P9 n/a — no orchestration.
+- P10 applies — the model, host and timeout come from `models.yaml`; the eval path keeps `cost_router`, which never substitutes a judge, and checks the compliance boundary for the native route as for `/v1`.
+- P11 applies — answers and documents go to a judge as data inside JSON or a `document` message; a reply is matched against closed labels and never executed; think blocks are removed before matching.
+- P12 applies — credentials by variable name through the role's own `api_key_env`; specialists are local and take none.
+- P13 applies — no bar moves. The mean in `scripts/run-evals.py` leaves out planted controls for specialists only, and the miss rate still fails a missed one. The ghost check can only add a flag.
+- P14 applies — `knowledge_graph.json` and `trace_graph.json` rebuilt by `agentsmith gate kg build`; the prompt change makes tenants' calibrated bars stale, and the CHANGELOG says so.
+- P15 applies — `test_a_reply_without_one_known_label_is_an_error`: not measured is null, never 0; no label, two labels, empty, cut off, timeout and oversize are all errors; unknown styles are refused.
+- P16 applies — `test_a_specialist_that_does_not_answer_is_no_verdict`: a specialist has no fallback; an error stays an error on its row, the quorum rule makes the suite NO VERDICT, and no other judge is tried.
+
+## Deviations
+
+none
+
+## Dependencies
+
+none
+
+## Levers
+
+- `identity-not-label` — bars and `calibrated_for` stay with the role whose judge earned them; no inheritance.
+- `one-verdict` — the suite's role is resolved once per run and passed down.
+- `pin-unremovable-duplicates` — the role list exists in the package and in `scripts/`; a test pins them.
+- `outage-is-not-a-finding` — a specialist that does not answer is an error, not a hallucination and not a pass.
+- `guards-must-be-able-to-fail` — a mutant for each style's polarity, each role, the ghost check and the misconfiguration refusal.
+- `grep-for-siblings` — the fixed timeout is replaced at all three call sites, the near-value placeholder in all five slots.
+- `ambiguous-signals` — `correctness` from a judge that never measured it is null and prints as not measured.

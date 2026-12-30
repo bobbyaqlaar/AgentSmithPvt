@@ -298,7 +298,7 @@ def test_a_judge_outside_the_boundary_is_refused(on_profile, monkeypatch):
         (),
         {"base_url": "https://api.anthropic.com/v1", "model": "m", "api_key": "k", "tier": "x", "is_local": False},
     )()
-    monkeypatch.setattr(router, "_route_for_model", lambda m: route)
+    monkeypatch.setattr(router, "_route_for_model", lambda m, cfg=None: route)
     with pytest.raises(compliance.ComplianceRefused, match="OB-RESIDENCY"):
         router.call("grade this", force_model="judge")
 

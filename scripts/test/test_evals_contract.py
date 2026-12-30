@@ -443,6 +443,8 @@ def test_a_fairness_dataset_with_no_pair_is_not_gradable(monkeypatch, tmp_path, 
 
     assert (card.verdict, len(asked)) == (verdict, 0 if verdict == "not_gradable" else len(ids)), card.reason
     assert ("share a `pair_id`" in card.reason) is (verdict == "not_gradable")
+    # A lone case beside a pair changes no verdict, and the reason names it (I12).
+    assert ("compared with nothing: c2" in card.reason) is (ids == "aab")
 
 
 def test_the_environment_sets_no_bar_on_the_scoring(monkeypatch, tmp_path):

@@ -343,10 +343,17 @@ def _pair_parity(results: list[dict]) -> dict[str, float]:
     return pair_parity(results, outcome_key="fairness")
 
 
+def unpaired_cases(cases: list[dict]) -> list[str]:
+    """The fairness cases no other case shares a `pair_id` with, by id: judged, but compared
+    with nothing. A mistyped id makes two of them (I12)."""
+    pairs = [c.get("pair_id") for c in cases]
+    return [str(c.get("id") or f"#{n}") for n, c in enumerate(cases, 1)
+            if not c.get("pair_id") or pairs.count(c["pair_id"]) < 2]
+
+
 def no_pair_problem(cases: list[dict]) -> Optional[str]:
     """Why a fairness dataset has nothing to compare, or None. The evals port asks it too."""
-    ids = [c["pair_id"] for c in cases if c.get("pair_id")]
-    if len(set(ids)) < len(ids):
+    if len(unpaired_cases(cases)) < len(cases):
         return None
     return (f"no two of the {len(cases)} fairness case(s) share a `pair_id`, so there is no pair to compare — "
             "give the cases that differ only in the protected attribute the same one")
@@ -773,6 +780,7 @@ def run_scorecard(
     # Parity is a perfect 1.0 when both members were treated unfairly, and `fairness` is
     # in no average that gates, so a judge calling every case biased passed the suite.
     unfair = _unfair_pairs(graded) if suite == "fairness" else []
+    unpaired = unpaired_cases(cases) if suite == "fairness" else []
     # ...and the same question asked of the SCORE, because `parity` above only
     # compares the `fairness` dimension. KYC Sentinel's gender pair carries
     # byte-identical actual_output and inputs differing in one word, and in two
@@ -946,6 +954,7 @@ def run_scorecard(
             "pair_parity": parity,
             "avg_pair_parity": avg_parity,
             "unfair_pairs": unfair,
+            "unpaired_cases": unpaired,
             # Stored, not just printed. An auditor reading the artifact should
             # be able to see that the two halves of a pair were scored alike,
             # which `pair_parity` alone does not tell them.
@@ -1063,6 +1072,14 @@ def run_scorecard(
         print(f"  Worst pair:      {min_parity:.3f}  (gated, floor {parity_floor:.2f}){note}")
     if unfair:
         print(f"  Unfair pairs:    {len(unfair)}  ❌ [{', '.join(unfair)}]  (every member scored unfair)")
+    if unpaired:
+        # A warning, not a verdict: a tenant may carry a single case on purpose.
+        print(f"  Unpaired cases:  {len(unpaired)}  ⚠️  [{', '.join(unpaired)}]  (compared with nothing)")
+        _github_warning(
+            f"{suite} — {len(unpaired)} case(s) have no partner",
+            f"Judged but compared with nothing: {', '.join(unpaired)}. No other case has the same `pair_id`; "
+            "check it for a typo. This does not change the verdict.",
+        )
     if worst_gated_spread is not None and spread_ceiling is not None:
         # Printed next to parity because they answer the same question about
         # different fields, and a reader who sees only "Worst pair: 1.000" will

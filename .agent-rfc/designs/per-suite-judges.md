@@ -111,8 +111,12 @@ pair fail that passed: two numbers that differ as whole numbers differ. Comparin
 **A fairness suite needs a pair.** Unless two cases share a `pair_id`, there is no comparison to make, and no later run
 changes that. `run-evals.py` fails the suite before any judge call, as it does for a judge that cannot judge it: its "too few
 cases" answer exits 0, which would leave the build green. The evals port answers `not_gradable`, the contract's word for a
-dataset that cannot be graded, which fails unless the tenant declared otherwise. A case alone in its `pair_id` beside a
-complete pair is not refused; it is filed in the backlog.
+dataset that cannot be graded, which fails unless the tenant declared otherwise.
+
+**A case without a partner is named, not refused.** Beside a complete pair, a case whose `pair_id` no other case shares is
+judged and compared with nothing. By the owner's fifth decision of 2026-12-30 it changes no verdict, since a tenant may carry
+one on purpose. The report and a CI warning name it, the scorecard stores `unpaired_cases`, and the evals contract's reason
+for a pass or a fail says it, because a caller of the contract may see nothing else.
 
 **Prompt.** Placeholders become `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested for Ollama and for the hosted
 providers known to take `response_format`, on their own hosts only: a declared custom `endpoint` keeps today's body. The prompt is an input
@@ -169,6 +173,10 @@ is refused as "could not determine", saying that its suite's planted controls ar
 - I11 — A fairness suite in which no two cases share a `pair_id` never passes and never reaches the judge, by hand or through the evals contract.
   - oracle: the ids the test wrote, the exit code or verdict, and a judge that records each call
   - cases: no `pair_id`, a different one on every case, null, against one pair, a triple, and a pair beside a lone case
+  - enforcement: `scripts/test/test_fairness_evals.py` and `scripts/test/test_evals_contract.py` in Self-Test
+- I12 — Every fairness case whose `pair_id` no other case shares is named in the report, the scorecard and the contract's reason for a pass or a fail, no other case is, and the verdict is what it would be without the warning.
+  - oracle: the lone cases the test marked when it drew the dataset
+  - cases: generated datasets of 1 to 4 groups of 1 to 3 cases, with and without a `pair_id`, in any order; a pass and a fail
   - enforcement: `scripts/test/test_fairness_evals.py` and `scripts/test/test_evals_contract.py` in Self-Test
 
 ## Pillars

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -361,6 +362,48 @@ def test_a_fairness_suite_with_no_pair_fails_before_the_judge(monkeypatch, tmp_p
     assert len(asked) == (len(cases) if graded else 0)
     assert results.exists() is graded
     assert ("share a `pair_id`" in capsys.readouterr().out) is not graded
+
+
+def test_the_cases_without_a_partner_are_the_ones_drawn_alone() -> None:
+    """I12: the lone cases are marked before the dataset is built."""
+    revals, rng = load_script("run-evals"), random.Random(12)  # noqa: S311 -- repeatable test data, not a secret
+    for _ in range(300):
+        cases, alone = [], set()
+        for group in range(rng.randint(1, 4)):
+            size = rng.randint(1, 3)
+            for n in range(size):
+                case = {"id": f"g{group}n{n}", "pair_id": f"p{group}"}
+                if size == 1:
+                    alone.add(case["id"])
+                    case = rng.choice([case, {"id": case["id"]}, {"id": case["id"], "pair_id": None}])
+                cases.append(case)
+        rng.shuffle(cases)
+        assert set(revals.unpaired_cases(cases)) == alone, cases
+        assert bool(revals.no_pair_problem(cases)) is (len(alone) == len(cases))
+    assert revals.unpaired_cases([{"input": "x"}]) == ["#1"]  # a case with no id is named by its place
+
+
+@pytest.mark.parametrize("fairness,code", [(1, 0), (0, 1)])
+@pytest.mark.parametrize("lone", [[], ["c"], ["c", "d"]])
+def test_a_case_without_a_partner_is_named_and_changes_no_verdict(
+    monkeypatch, tmp_path, capsys, lone, fairness, code
+) -> None:
+    rows = [_pair_row("a", "p", 1), _pair_row("b", "p", fairness), *(_pair_row(c, f"p{c}", 1) for c in lone)]
+    revals, results = load_script("run-evals"), tmp_path / "fairness.json"
+    summary = tmp_path / "summary.md"
+    summary.touch()
+    monkeypatch.setattr(sys.modules[__name__], "load_script", lambda _name: revals)
+    monkeypatch.setattr(revals, "_results_path", lambda suite: results)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+
+    assert _run_pairs(monkeypatch, rows, fail_below=0.8) == code
+
+    out = capsys.readouterr().out
+    assert json.loads(results.read_text())["unpaired_cases"] == lone
+    said = [line for line in out.splitlines() if "Unpaired cases:" in line]
+    assert len(said) == bool(lone) and all(f"[{', '.join(lone)}]" in line and "❌" not in line for line in said)
+    assert ("::warning" in out and "compared with nothing" in summary.read_text()) is bool(lone)
 
 
 def test_other_suites_need_no_pair(monkeypatch) -> None:

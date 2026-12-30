@@ -1308,6 +1308,12 @@ CATALOGUE: tuple[Suite, ...] = (
                 "None",
             ),
             Mutation(
+                "the contract's answer hides a case compared with nothing",
+                "scripts/evals_port.py",
+                'if written.get("unpaired_cases"):',
+                "if False:",
+            ),
+            Mutation(
                 "whoever runs a suite can add to its denylist",
                 "scripts/evals_port.py",
                 'AMBIENT_ENV = (*THRESHOLD_ENV, "PROMPT_DENYLIST_PATH")',
@@ -2666,6 +2672,18 @@ CATALOGUE: tuple[Suite, ...] = (
                 "scripts/run-evals.py",
                 'no_pair_problem(cases) if suite == "fairness" else None',
                 "None",
+            ),
+            Mutation(
+                "a mistyped `pair_id` goes unsaid",
+                "scripts/run-evals.py",
+                'pairs.count(c["pair_id"]) < 2]',
+                'pairs.count(c["pair_id"]) < 1]',
+            ),
+            Mutation(
+                "a fairness case with no partner is not named",
+                "scripts/run-evals.py",
+                'unpaired = unpaired_cases(cases) if suite == "fairness" else []',
+                "unpaired = []",
             ),
             Mutation(
                 "one unfair member makes a pair unfair on both sides",

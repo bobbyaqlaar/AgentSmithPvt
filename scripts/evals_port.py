@@ -358,6 +358,8 @@ def judge(root: Path, request: gm.EvalsRequest) -> gm.Scorecard:
                       run_evals._resolve_score_spread_fail_above())
         reason = "every case graded and the suite cleared its bars" if said == "pass" else \
             "; ".join(bars) or "the suite missed a bar — the report on stderr names which"
+        if written.get("unpaired_cases"):  # said, not gated: the caller may see only this line
+            reason += f" (compared with nothing: {', '.join(written['unpaired_cases'])})"
     else:
         verdict = "fail"
         reason = "verdicts came from more than one judge or rubric, so no threshold applies to them"

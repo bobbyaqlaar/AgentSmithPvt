@@ -1267,3 +1267,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 72 — findings: 0
 
 `sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: `scripts/gate_change.py`, `scripts/gate_records.py`, the mutation catalogue, tests and both graph fixtures. Checked against `docs/review-levers.md`: the `Invariants`, `Oracle:` and `Ran on:` rules are untouched; the gate reads another design only for a sync commit that names `adoption.md`, and checks that design by the same rules; both graphs are rebuilt by their command. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.
+
+## Pass 73 — findings: 0
+
+`provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no gate rule changes, `Oracle:` and `Ran on:` among them; the change states its own invariant (what the workspace holds after setup) and tests it from the test's own file map. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.

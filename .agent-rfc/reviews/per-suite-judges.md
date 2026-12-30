@@ -269,3 +269,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 16 — findings: 0
 
 `sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: the mutation catalogue and two files under `scripts/test/`. Checked against `docs/review-levers.md`: no judge, evals or gateway code changes; no mutant of its suites is touched. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.
+
+## Pass 17 — findings: 0
+
+`provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue, `scripts/test/test_private_provider.py`, `docs/DESIGN.md`, `docs/UserManual.md`, the backlog and the changelog. Checked against `docs/review-levers.md`: no judge, evals or gateway code changes; no mutant of its suites is touched. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.

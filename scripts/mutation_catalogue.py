@@ -1869,6 +1869,30 @@ CATALOGUE: tuple[Suite, ...] = (
         ),
         mutations=(
             Mutation(
+                "the provider stays in the tenant's workspace, where its test runner collects it",
+                ".github/actions/setup-agentsmith/action.yml",
+                'if [ -d "$root/agentsmith" ]; then  # else',
+                'if false; then  # else',
+            ),
+            Mutation(
+                "the setup action moves whatever repository it was run from",
+                ".github/actions/setup-agentsmith/action.yml",
+                'if [ "$root" = "$(cd "$GITHUB_WORKSPACE" && pwd -P)/.agentsmith-provider" ]; then',
+                "if true; then",
+            ),
+            Mutation(
+                "the action definitions leave with the provider, so later steps cannot resolve",
+                ".github/actions/setup-agentsmith/action.yml",
+                'cp -R "$src/.github/actions" "$root/.github/actions"',
+                ":",
+            ),
+            Mutation(
+                "a workspace reached through a symlink is not recognised",
+                ".github/actions/setup-agentsmith/action.yml",
+                '"$(cd "$GITHUB_WORKSPACE" && pwd -P)/.agentsmith-provider"',
+                '"$GITHUB_WORKSPACE/.agentsmith-provider"',
+            ),
+            Mutation(
                 "a tenant must hold a secret to check out a PUBLIC provider",
                 "workflow-templates/agentsmith-sync.yml",
                 "          token: ${{ secrets.AGENTSMITH_READ_TOKEN || github.token }}",

@@ -80,3 +80,7 @@ Build loop (Group 12): `narrow-locally-broad-in-ci` — only this change's mutan
 Levers reviewed: `identity-not-label`, `ambiguous-signals`, `single-source-of-truth`, `gate-integrity`, `grep-for-siblings`, `docs-match-behaviour`, `test-the-contract`, `honest-assurance`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `rebuild-dont-add`
 
 KG query: kg:94f35e546d56
+
+## Pass 4 — findings: 0
+
+`provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no sync, record or gate code changes; four mutants join the `framework_sync` suite beside this design's eleven, none of which is edited. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.

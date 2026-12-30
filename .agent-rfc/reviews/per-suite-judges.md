@@ -261,3 +261,7 @@ Build loop (Group 12): `narrow-locally-broad-in-ci` — this change's mutation s
 Levers reviewed: `grep-for-siblings`, `identity-not-label`, `one-verdict`, `outage-is-not-a-finding`, `ambiguous-signals`, `pin-unremovable-duplicates`, `independent-oracle`, `generated-not-reported`, `each-entry-mutated`, `guards-must-be-able-to-fail`, `untrusted-input-is-hostile`, `honest-assurance`, `rebuild-dont-add`
 
 KG query: kg:eaadd1968266
+
+## Pass 15 — findings: 0
+
+Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, release notes and rebuilt graph fixtures only (overlapping this design's scope). Checked against `docs/review-levers.md`; the full suite through `scripts/ci_tree.py` passes on the staged tree; no change to this design's code, tests or invariants. Nothing new.

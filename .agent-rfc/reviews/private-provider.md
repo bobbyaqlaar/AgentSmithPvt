@@ -130,3 +130,7 @@ Release `4.1.3` (`release-4-1-3`, `.agent-rfc/designs/release-4-1-3.md`): bumped
 ## Pass 5 — findings: 0
 
 A repair, released with 4.1.3 (`release-4-1-3`): the main checkout's gate code (`cdf04e1`) and the machine install both predate B2 and count `IMPORTS` edges only, so their sweep computes for `8014450` the scope `kg:d4eaa99cc4c0`, where the sign-off carries `kg:b6ae1e2b8ffe`, the scope the commit's own code computes with `RUNS` edges. `8014450` passes under the rules it ships (this checkout's `check_commits` over `v4.1.2..origin/main`: 29 commits, 0 failing). #178 was rebuilt on `main` as one commit without the repair it had needed before, so nothing on `main` names it. This commit carries `Repairs: 8014450a33`, touches only review records and the trace graph that holds them (no gated file, so the release's stamp still matches), and changes no code, test or verdict.
+
+## Pass 6 — findings: 0
+
+Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, release notes and rebuilt graph fixtures only (overlapping this design's scope). Checked against `docs/review-levers.md`; the full suite through `scripts/ci_tree.py` passes on the staged tree; no change to this design's code, tests or invariants. Nothing new.

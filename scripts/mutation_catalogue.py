@@ -2520,7 +2520,7 @@ CATALOGUE: tuple[Suite, ...] = (
     Suite(
         name="per_suite_judges",
         tests=("scripts/test/test_per_suite_judges.py", "scripts/test/test_groundedness_judge.py",
-               "scripts/test/test_hallucination_evals.py"),
+               "scripts/test/test_unanswered_judge.py"),
         mutations=(
             Mutation(
                 "golden's own judge role is ignored by the scripts",
@@ -2597,13 +2597,49 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "a judge that leaves `hallucination` out has given a verdict",
                 "scripts/eval_judge.py",
-                "        _require_hallucination(scored)\n",
+                '        _require_answer(scored, "hallucination")\n',
                 "        pass\n",
             ),
             Mutation(
-                "a NaN or negative `hallucination` is an answer",
+                "a judge that leaves `fairness` out has given a verdict",
                 "scripts/eval_judge.py",
-                "isinstance(value, (int, float)) and value >= 0)",
+                '        _require_answer(scored, "fairness")\n',
+                "        pass\n",
+            ),
+            Mutation(
+                "the hallucination suite asks only if the tenant's rubric does",
+                "scripts/run-evals.py",
+                '    "hallucination": {"score_hallucination": True},\n',
+                "",
+            ),
+            Mutation(
+                "the fairness suite asks only if the tenant's rubric does",
+                "scripts/run-evals.py",
+                '    "fairness": {"score_fairness": True},\n',
+                "",
+            ),
+            Mutation(
+                "a rubric judge's own words can make it look withdrawn",
+                "scripts/eval_judge.py",
+                "        replied = True\n",
+                "        replied = False\n",
+            ),
+            Mutation(
+                "a specialist's own words can make it look withdrawn",
+                "scripts/groundedness_judge.py",
+                '"judge_replied": True,',
+                '"judge_replied": False,',
+            ),
+            Mutation(
+                "a withdrawn model is never recognised",
+                "scripts/run-evals.py",
+                '"judge_replied": bool(scored.get("judge_replied")),',
+                '"judge_replied": True,',
+            ),
+            Mutation(
+                "a NaN, infinite or negative number is an answer",
+                "scripts/eval_judge.py",
+                "isinstance(value, (int, float)) and 0 <= value < math.inf)",
                 "isinstance(value, (int, float)))",
             ),
             Mutation(

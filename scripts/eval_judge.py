@@ -159,6 +159,7 @@ def run_judge(prompt: str, judge_model: str, cfg: Optional[dict] = None) -> dict
     """
     from cost_router import call as llm_call
 
+    replied = False
     try:
         raw = llm_call(
             prompt,
@@ -169,6 +170,7 @@ def run_judge(prompt: str, judge_model: str, cfg: Optional[dict] = None) -> dict
             cfg=cfg,
             json_mode=True,
         )
+        replied = True
         m = re.search(r"\{.*\}", raw, re.DOTALL)
         if m:
             scored = json.loads(m.group(0))
@@ -199,6 +201,9 @@ def run_judge(prompt: str, judge_model: str, cfg: Optional[dict] = None) -> dict
             }
     except Exception as exc:
         scored = {"correctness": 0, "tool_accuracy": 0, "score": 0.0, "error": str(exc)}
+    # After the parse, like `judged_by`. False means the provider spoke, not the judge: only
+    # then may run-evals read the error as a withdrawn model (I8).
+    scored["judge_replied"] = replied
     return _with_provenance(scored, judge_model, cfg)
 
 
@@ -367,26 +372,27 @@ def judge_case(
         retrieved_context=case.get("retrieved_context"),
     )
     scored = run_judge(prompt, judge_model, cfg)
+    # Owed where a gate reads it: every suite gates on `hallucination`, but only a rubric that
+    # scores `fairness` does, and a tagged golden case is asked without one.
     if include_hallucination:
-        _require_hallucination(scored)
+        _require_answer(scored, "hallucination")
+    if criteria.get("score_fairness"):
+        _require_answer(scored, "fairness")
     return _finish(scored, case, criteria, actual, include_hallucination)
 
 
-def _require_hallucination(scored: dict[str, Any]) -> None:
-    """Make a verdict that leaves out the `hallucination` it was asked for a judge error.
+def _require_answer(scored: dict[str, Any], field: str) -> None:
+    """Make a verdict that leaves out the `field` its suite gates on a judge error.
 
-    Neither the flag rate nor the miss rate counts a row without the number, and NaN or
-    a negative reads as clean, so a suite passed on a planted case nobody had judged. A
-    number over 1 stays: it counts as flagged, and an error would make that red run no
-    verdict (.agent-rfc/designs/per-suite-judges.md, I6)."""
-    value = scored.get("hallucination")
-    if scored.get("error") or (isinstance(value, (int, float)) and value >= 0):
+    No rate or pair counts a row without the number, so a suite passed on something nobody
+    had judged. A number off the scale stays: it can make a run red today, and an error
+    would make that run no verdict (.agent-rfc/designs/per-suite-judges.md, I6)."""
+    value = scored.get(field)
+    if scored.get("error") or (isinstance(value, (int, float)) and 0 <= value < math.inf):
         return
-    scored.pop("hallucination", None)
-    # Its text is not quoted: run-evals reads "does not exist" in an error as a withdrawn model.
+    scored.pop(field, None)
     got = "nothing" if value is None else value if isinstance(value, (int, float)) else type(value).__name__
-    judge = scored.get("judged_by")
-    scored["error"] = f"judge {judge!r} was asked for `hallucination` and gave no usable number (got {got})"
+    scored["error"] = f"judge {scored.get('judged_by')!r} was asked for `{field}` and gave no usable number (got {got})"
 
 
 def _finish(scored: dict[str, Any], case: dict, criteria: dict, actual: str, hallucination: bool) -> dict[str, Any]:

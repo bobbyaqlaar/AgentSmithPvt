@@ -192,8 +192,9 @@ def judge(question: str, answer: str, docs: list[Document], model: str, cfg: dic
         return {**verdict, "error": str(exc) or type(exc).__name__}
     if hallucinated is None:
         cut = " (cut off at its token limit)" if data.get("done_reason") == "length" else ""
-        return {**verdict, "error": f"judge {model!r} returned no single {style} label{cut}: "
-                                    f"{reply.strip()[:200] or '(empty response)'}"}
+        return {**verdict, "judge_replied": True,
+                "error": f"judge {model!r} returned no single {style} label{cut}: "
+                         f"{reply.strip()[:200] or '(empty response)'}"}
     why = re.search(r"<justification>(.*?)</justification>", reply, re.DOTALL)
     return {**verdict, "hallucination": float(hallucinated), "score": float(not hallucinated),
             "quality_notes": why.group(1).strip() if why else f"{style}: {'un' if hallucinated else ''}grounded"}

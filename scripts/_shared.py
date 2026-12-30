@@ -81,6 +81,14 @@ DEFAULT_JUDGE_MODEL = "falcon3:3b"
 
 JUDGE_ROLE = "judge"
 
+# Mirrors agentsmith.gateway_registry.SUITE_JUDGE_ROLES: scripts/ also runs where
+# agentsmith cannot be imported. scripts/test/test_per_suite_judges.py holds the two equal.
+SUITE_JUDGE_ROLES = {
+    "golden": "judge_golden",
+    "fairness": "judge_fairness",
+    "hallucination": "judge_hallucination",
+}
+
 
 _REGISTRY_CACHE: dict[str, Optional[dict]] = {}
 
@@ -171,6 +179,14 @@ def provider_models(provider: str) -> list[str]:
     )
 
 
+def agentsmith_importable() -> None:
+    """Put the install root on sys.path, so `import agentsmith` works from a script
+    run as `python3 scripts/x.py` (load_registry says why it otherwise does not)."""
+    install_root = str(Path(__file__).resolve().parent.parent)
+    if install_root not in sys.path:
+        sys.path.insert(0, install_root)
+
+
 def load_registry() -> Optional[dict]:
     """The merged model registry, or None when agentsmith/ isn't available.
 
@@ -195,9 +211,7 @@ def load_registry() -> Optional[dict]:
     if cwd in _REGISTRY_CACHE:
         return _REGISTRY_CACHE[cwd]
 
-    install_root = Path(__file__).resolve().parent.parent
-    if str(install_root) not in sys.path:
-        sys.path.insert(0, str(install_root))
+    agentsmith_importable()
     registry: Optional[dict]
     try:
         from agentsmith.llm_gateway import load_model_registry
@@ -209,17 +223,29 @@ def load_registry() -> Optional[dict]:
     return registry
 
 
-def _registry_judge_model() -> Optional[str]:
-    """The `judge` role's model id from the merged registry, or None."""
-    registry = load_registry()
-    if not registry:
-        return None
-    return (registry.get(JUDGE_ROLE) or {}).get("id") or None
+def judge_role(suite: Optional[str] = None) -> str:
+    """The models.yaml role that judges `suite`: `judge_<suite>` when the registry
+    binds one, else `judge` (also for `None` and for a suite with no role of its own,
+    such as `shadow`). Everything about a suite's judge — model, bar, credential,
+    style, timeout — is read from this one role
+    (.agent-rfc/designs/per-suite-judges.md)."""
+    role = SUITE_JUDGE_ROLES.get(suite or "", JUDGE_ROLE)
+    return role if ((load_registry() or {}).get(role) or {}).get("id") else JUDGE_ROLE
 
 
-def judge_model() -> str:
-    """Resolve the eval-judge model: the `judge` role in models.yaml wins;
-    AGENT_JUDGE_MODEL applies only when no role declares one.
+def judge_config(suite: Optional[str] = None) -> dict:
+    """The registry entry of the role that judges `suite`; {} when none is readable."""
+    return dict((load_registry() or {}).get(judge_role(suite)) or {})
+
+
+def _registry_judge_model(suite: Optional[str] = None) -> Optional[str]:
+    """The model id of the role that judges `suite`, from the merged registry, or None."""
+    return judge_config(suite).get("id") or None
+
+
+def judge_model(suite: Optional[str] = None) -> str:
+    """Resolve the eval-judge model for `suite`: its role in models.yaml wins
+    (`judge_role`); AGENT_JUDGE_MODEL applies only when no role declares one.
 
     The registry is deliberately FIRST. AGENT_JUDGE_MODEL used to win, on the
     theory that an env var is a convenient one-off override — but an env var is
@@ -237,36 +263,37 @@ def judge_model() -> str:
     dropped silently, so a deliberate override is not merely puzzling.
     """
     env = os.environ.get("AGENT_JUDGE_MODEL", "").strip()
-    declared = _registry_judge_model()
+    declared = _registry_judge_model(suite)
     if declared:
         if env and env != declared:
             import logging
 
             logging.getLogger(__name__).warning(
-                "AGENT_JUDGE_MODEL=%r ignored — the `judge` role in models.yaml "
+                "AGENT_JUDGE_MODEL=%r ignored — the `%s` role in models.yaml "
                 "declares %r, and the registry wins so a shell profile cannot "
-                "silently regrade a repo. Edit the judge role to change it.",
+                "silently regrade a repo. Edit that role to change it.",
                 env,
+                judge_role(suite),
                 declared,
             )
         return declared
     return env or DEFAULT_JUDGE_MODEL
 
 
-def judge_calibrated_for() -> Optional[str]:
-    """The judge model id the `judge` role's thresholds were calibrated on, or None.
+def judge_calibrated_for(suite: Optional[str] = None) -> Optional[str]:
+    """The judge model id that the bars of `suite`'s role were calibrated on, or None.
 
-    Declared as `calibrated_for: <model-id>` on the `judge` role in models.yaml
+    Declared as `calibrated_for: <model-id>` on the role in models.yaml
     (printed by `scripts/calibrate_judge.py`). Returns None when unset, blank,
     or when the registry cannot be read — callers treat None as uncalibrated,
     never as matching."""
-    registry = load_registry()
-    if not registry:
-        return None
-    raw = (registry.get(JUDGE_ROLE) or {}).get("calibrated_for")
-    if isinstance(raw, str) and raw.strip():
-        return raw.strip()
-    return None
+    raw = judge_config(suite).get("calibrated_for")
+    return raw.strip() or None if isinstance(raw, str) else None
+
+
+def judge_models() -> list[str]:
+    """Every distinct judge id in effect: `judge` first, then the per-suite roles."""
+    return list(dict.fromkeys(judge_model(suite) for suite in (None, *SUITE_JUDGE_ROLES)))
 
 
 def _repo_root(start: Optional[Path] = None) -> Path:

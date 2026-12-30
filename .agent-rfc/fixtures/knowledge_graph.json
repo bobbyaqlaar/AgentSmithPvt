@@ -424,6 +424,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/gateway_provider.py",
+      "target": "agentsmith/gateway_registry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/gateway_provider.py",
       "target": "agentsmith/metrics.py"
     },
     {
@@ -4773,6 +4778,11 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/calibrate_judge.py",
+      "target": "scripts/groundedness_judge.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/ci_tree.py",
       "target": "scripts/collection_check.py"
     },
@@ -4879,6 +4889,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/cost_router.py",
+      "target": "agentsmith/gateway_registry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/cost_router.py",
       "target": "agentsmith/provider_dispatch.py"
     },
     {
@@ -4914,7 +4929,22 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/eval_judge.py",
+      "target": "agentsmith/judging.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/eval_judge.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/eval_judge.py",
       "target": "scripts/cost_router.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/eval_judge.py",
+      "target": "scripts/groundedness_judge.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -4930,6 +4960,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/evals_port.py",
       "target": "scripts/gate_tracing.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/evals_port.py",
+      "target": "scripts/groundedness_judge.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -5198,6 +5233,16 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/groundedness_judge.py",
+      "target": "agentsmith/gateway_registry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/groundedness_judge.py",
+      "target": "scripts/cost_router.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/local_agent_stack.py",
       "target": "agentsmith/otlp.py"
     },
@@ -5355,6 +5400,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "agentsmith/gateway_budget.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "agentsmith/gateway_registry.py"
     },
     {
       "edge_type": "RUNS",
@@ -5559,6 +5609,16 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/cost_router.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/eval_judge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/evals_port.py"
     },
     {
@@ -5619,6 +5679,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/groundedness_judge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/local_knowledge_graph.py"
     },
     {
@@ -5640,6 +5705,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "scripts/rules_port.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/run-evals.py"
     },
     {
       "edge_type": "RUNS",
@@ -5749,6 +5819,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_groundedness_judge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_hook_chain.py"
     },
     {
@@ -5785,6 +5860,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_ops_contract.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_per_suite_judges.py"
     },
     {
       "edge_type": "RUNS",
@@ -6065,6 +6145,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/run-evals.py",
       "target": "scripts/eval_judge.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/run-evals.py",
+      "target": "scripts/groundedness_judge.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -7528,6 +7613,51 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "agentsmith/judging.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/cost_router.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/eval_judge.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/evals_port.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/gate_models.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/gate_tracing.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/groundedness_judge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/test/test_groundedness_judge.py",
+      "target": "scripts/verify_judge_route.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/test/test_hallucination_evals.py",
       "target": "scripts/_shared.py"
     },
@@ -7820,6 +7950,31 @@
       "edge_type": "RUNS",
       "source": "scripts/test/test_package_name.py",
       "target": "agentsmith/tracing.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_per_suite_judges.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_per_suite_judges.py",
+      "target": "agentsmith/gateway_registry.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_per_suite_judges.py",
+      "target": "agentsmith/llm_gateway.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_per_suite_judges.py",
+      "target": "scripts/_shared.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_per_suite_judges.py",
+      "target": "scripts/cost_router.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -8623,6 +8778,11 @@
     },
     {
       "edge_type": "IMPORTS",
+      "source": "scripts/verify_judge_route.py",
+      "target": "scripts/groundedness_judge.py"
+    },
+    {
+      "edge_type": "IMPORTS",
       "source": "scripts/verify_sovereign_endpoint.py",
       "target": "scripts/_shared.py"
     },
@@ -9206,6 +9366,8 @@
         "_active_profile_name",
         "_roles_from_doc",
         "degrade_chain",
+        "bound_role",
+        "timeout_s",
         "load_model_registry"
       ]
     },
@@ -9286,6 +9448,9 @@
       "symbols": [
         "CitationCheck",
         "citations_grounded",
+        "_id_prefix",
+        "retrieved_ids",
+        "ghost_citations",
         "outcomes_match",
         "pair_parity",
         "judge_independence_warning",
@@ -14079,6 +14244,13 @@
       "title": "Pass4 majors"
     },
     {
+      "id": "rfc:designs/per-suite-judges.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/per-suite-judges.md",
+      "title": "Per-suite judges, and judges that answer only \"is it grounded\""
+    },
+    {
       "id": "rfc:designs/piped-install-source.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -15353,6 +15525,13 @@
       "title": "Review: pass4-majors"
     },
     {
+      "id": "rfc:reviews/per-suite-judges.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/per-suite-judges.md",
+      "title": "Review: per-suite-judges"
+    },
+    {
       "id": "rfc:reviews/piped-install-source.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -15998,10 +16177,14 @@
         "role_credential_env",
         "_fallback_credential_env",
         "provider_models",
+        "agentsmith_importable",
         "load_registry",
+        "judge_role",
+        "judge_config",
         "_registry_judge_model",
         "judge_model",
         "judge_calibrated_for",
+        "judge_models",
         "_repo_root",
         "_iso_now",
         "_tenant_id",
@@ -16264,11 +16447,17 @@
         "_build_cloud_route",
         "_ollama_base_url",
         "_local_route",
+        "_registry_entry",
         "_credential_for",
         "_registry_route",
         "_route_for_model",
         "_compliance",
+        "_admit",
+        "_wait_s",
+        "_post",
+        "_meter",
         "call",
+        "ollama_chat",
         "__init__",
         "__repr__"
       ]
@@ -16317,11 +16506,13 @@
         "_context_block",
         "judge_prompt",
         "run_judge",
+        "_with_provenance",
         "no_verdict",
         "judge_calibration_warning",
         "_as_context",
         "criteria_digest",
-        "judge_case"
+        "judge_case",
+        "_finish"
       ]
     },
     {
@@ -16815,6 +17006,24 @@
       ]
     },
     {
+      "id": "scripts/groundedness_judge.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "Document",
+        "Style",
+        "_guardian_messages",
+        "_halluguard_messages",
+        "judge_style",
+        "is_specialist",
+        "config_problem",
+        "documents",
+        "parse",
+        "judge",
+        "__str__"
+      ]
+    },
+    {
       "id": "scripts/local_agent_stack.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -17067,6 +17276,7 @@
         "_judge_case",
         "_github_warning",
         "_github_annotation",
+        "_mean",
         "run_scorecard",
         "_missing_judge_credential",
         "hallucination_flag_rate",
@@ -19148,6 +19358,48 @@
       ]
     },
     {
+      "id": "scripts/test/test_groundedness_judge.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_cfg",
+        "ollama",
+        "_judge",
+        "test_every_style_has_a_card",
+        "test_the_guardian_prompt",
+        "test_the_halluguard_prompt",
+        "test_think_is_the_roles_to_set",
+        "test_documents_fall_back_to_the_reference_and_then_to_an_error",
+        "test_each_label_reads_as_its_card_says",
+        "test_a_reply_without_one_known_label_is_an_error",
+        "test_a_call_that_fails_is_an_error",
+        "_contexts",
+        "test_ghosts_are_the_cited_ids_less_the_retrieved_ones",
+        "test_what_is_not_a_citation_is_not_a_ghost",
+        "test_with_no_retrieved_id_nothing_is_claimed",
+        "test_a_ghost_is_flagged_whatever_a_specialist_says",
+        "test_a_ghost_is_flagged_for_a_rubric_judge_and_clears_no_error",
+        "test_no_placeholder_can_be_copied_as_a_number",
+        "test_the_rubric_judge_asks_for_json_where_the_route_takes_it",
+        "suite",
+        "_cases",
+        "test_catching_every_control_passes_however_many_there_are",
+        "test_a_missed_control_still_fails",
+        "test_a_flagged_clean_case_fails",
+        "test_a_specialist_that_does_not_answer_is_no_verdict",
+        "test_a_suite_of_controls_alone_fails_and_says_why",
+        "test_a_judge_that_cannot_judge_the_suite_is_red_before_any_call",
+        "test_the_route_check_wants_both_labels_from_a_specialist",
+        "test_the_evals_span_names_the_role_that_judged",
+        "Server",
+        "Reply",
+        "run",
+        "__init__",
+        "post",
+        "json"
+      ]
+    },
+    {
       "id": "scripts/test/test_hallucination_evals.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -19697,6 +19949,31 @@
         "test_the_package_declares_the_new_name",
         "test_the_wire_scope_keeps_its_value",
         "test_detection_still_finds_what_a_pre_3_tenant_holds"
+      ]
+    },
+    {
+      "id": "scripts/test/test_per_suite_judges.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_entry",
+        "tenant",
+        "test_the_scripts_role_list_is_the_packages",
+        "test_every_property_of_a_suites_judge_comes_from_its_one_role",
+        "test_a_per_suite_role_borrows_no_bar_from_judge",
+        "test_two_roles_on_one_model_keep_their_own_credential_and_timeout",
+        "test_the_registry_wins_over_the_environment_for_every_role",
+        "test_the_framework_registry_binds_no_per_suite_role",
+        "test_the_gateway_falls_back_to_judge",
+        "test_a_routing_override_drops_what_described_the_old_model",
+        "test_an_unusable_timeout_is_refused_and_named",
+        "_calibrate",
+        "test_calibration_measures_each_suites_judge_and_names_its_role",
+        "test_a_candidate_is_measured_for_every_suite",
+        "test_a_specialist_is_not_calibrated",
+        "write",
+        "Reply",
+        "json"
       ]
     },
     {
@@ -20766,6 +21043,7 @@
       "language": "python",
       "node_type": "CodebaseFile",
       "symbols": [
+        "_verify_specialist",
         "main"
       ]
     },

@@ -111,9 +111,10 @@ def required_ollama_models() -> Optional[list[str]]:
 
 
 def judge_model() -> Optional[str]:
+    """The judge ids in effect, space separated: one, or more with per-suite judges."""
     shared = _shared()
     try:
-        return shared.judge_model() if shared else None
+        return " ".join(shared.judge_models()) if shared else None
     except Exception:
         return None
 

@@ -85,7 +85,7 @@ def _run_with(monkeypatch, verdict: dict, declared_shadow_bar, environment: str 
 
     monkeypatch.setattr(se, "_annotate_shadow_result", annotate)
     import eval_judge
-    monkeypatch.setattr(eval_judge, "run_judge", lambda prompt, model: dict(verdict))
+    monkeypatch.setattr(eval_judge, "run_judge", lambda prompt, model, cfg=None: dict(verdict))
     import _shared
     from _shared import load_script
     # The registry is the stub's, not whatever models.yaml this checkout holds.

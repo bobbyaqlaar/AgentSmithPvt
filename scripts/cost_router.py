@@ -239,6 +239,8 @@ class ModelRoute:
         api_key:    API key (may be empty for Ollama).
         tier:       "architect" | "complex" | "standard" | "fast" | "local"
         is_local:   True if routing to a local Ollama model.
+        json_mode:  True where the host is known to take
+                    `response_format: {"type": "json_object"}`.
     """
 
     def __init__(
@@ -248,12 +250,14 @@ class ModelRoute:
         api_key: str,
         tier: str,
         is_local: bool = False,
+        json_mode: bool = False,
     ) -> None:
         self.model = model
         self.base_url = base_url
         self.api_key = api_key
         self.tier = tier
         self.is_local = is_local
+        self.json_mode = json_mode
 
     def __repr__(self) -> str:
         return f"<ModelRoute model={self.model!r} tier={self.tier!r} local={self.is_local}>"
@@ -366,10 +370,19 @@ def _local_route(model: Optional[str] = None) -> ModelRoute:
         api_key="ollama",
         tier="local",
         is_local=True,
+        json_mode=True,
     )
 
 
-def _credential_for(model: str, default_env: str) -> str:
+def _registry_entry(model: str) -> dict:
+    """The first registry entry naming this model id, or {}. A caller that knows its
+    role passes that role's own entry instead: two roles may share an id."""
+    from _shared import load_registry
+
+    return next((cfg for cfg in (load_registry() or {}).values() if cfg.get("id") == model), {})
+
+
+def _credential_for(model: str, default_env: str, cfg: Optional[dict] = None) -> str:
     """API key for an exact model id, honouring a registry role's `api_key_env`.
 
     Mirrors `LLMGateway._lookup_api_key`: a role's own variable wins when it is
@@ -386,24 +399,21 @@ def _credential_for(model: str, default_env: str) -> str:
     to ~/.agent-framework and may run with no agentsmith/ on the path.
     """
     try:
-        from _shared import load_registry
         from agentsmith.provider_dispatch import credential_env_for_model
 
-        for cfg in (load_registry() or {}).values():
-            if cfg.get("id") != model:
-                continue
-            env = credential_env_for_model(cfg)
-            if env and os.environ.get(env, "").strip():
-                return os.environ[env]
-            break
+        cfg = cfg or _registry_entry(model)
+        env = credential_env_for_model(cfg) if cfg else None
+        if env and os.environ.get(env, "").strip():
+            return os.environ[env]
     except Exception:  # noqa: S110 -- fail-open: fall through to the provider default
         pass
     return os.environ.get(default_env, "")
 
 
-def _registry_route(model: str) -> Optional[ModelRoute]:
-    """Route built from the model's own models.yaml entry, or None if it has no
-    entry (or the registry can't be read).
+def _registry_route(model: str, cfg: Optional[dict] = None) -> Optional[ModelRoute]:
+    """Route built from the model's own models.yaml entry (`cfg`, when the caller
+    knows which role it is calling for), or None if it has no entry (or the
+    registry can't be read).
 
     This is the authoritative path. The substring heuristics below are a
     fallback for ids the registry doesn't declare, and they cannot express a
@@ -419,42 +429,41 @@ def _registry_route(model: str) -> Optional[ModelRoute]:
     swapped by an unset environment variable.
     """
     try:
-        from _shared import load_registry
         from agentsmith.provider_dispatch import credential_env_for_model
 
-        for cfg in (load_registry() or {}).values():
-            if cfg.get("id") != model:
-                continue
-            provider = cfg.get("provider")
-            base_url = cfg.get("endpoint") or _PROVIDER_BASE_URL.get(provider)
-            if not base_url:
-                return None  # unknown provider with no endpoint — let the heuristics try
-            base_url = os.path.expandvars(base_url)
-            if provider == "ollama":
-                return _local_route(model=model)
-            # Via _credential_for, NOT a bare os.environ lookup on the declared
-            # variable: a role's `api_key_env` is an opt-in override, and when
-            # it is unset the provider default still applies. KYC Sentinel's
-            # judge declares ANTHROPIC_API_KEY_JUDGE and documents exactly that
-            # ("opt-in, not a hard requirement"). Reading only the declared
-            # name sends an EMPTY auth header and 401s every call — the same
-            # failure _credential_for was written to fix, reintroduced here.
-            from agentsmith.provider_dispatch import default_api_key_env
+        cfg = cfg or _registry_entry(model)
+        if not cfg:
+            return None
+        provider = cfg.get("provider")
+        base_url = cfg.get("endpoint") or _PROVIDER_BASE_URL.get(provider)
+        if not base_url:
+            return None  # unknown provider with no endpoint — let the heuristics try
+        base_url = os.path.expandvars(base_url)
+        if provider == "ollama":
+            return _local_route(model=model)
+        # Via _credential_for, NOT a bare os.environ lookup on the declared
+        # variable: a role's `api_key_env` is an opt-in override, and when
+        # it is unset the provider default still applies. KYC Sentinel's
+        # judge declares ANTHROPIC_API_KEY_JUDGE and documents exactly that
+        # ("opt-in, not a hard requirement"). Reading only the declared
+        # name sends an EMPTY auth header and 401s every call — the same
+        # failure _credential_for was written to fix, reintroduced here.
+        from agentsmith.provider_dispatch import default_api_key_env
 
-            env = credential_env_for_model(cfg)
-            # The fallback is the PROVIDER default, not the declared name —
-            # passing the declared name makes it fall back to itself, which is
-            # still empty and still 401s.
-            fallback = default_api_key_env(provider) or ""
-            return ModelRoute(
-                model=model,
-                base_url=base_url,
-                api_key=_credential_for(model, fallback) if env else "",
-                tier="forced",
-            )
+        env = credential_env_for_model(cfg)
+        # The fallback is the PROVIDER default, not the declared name —
+        # passing the declared name makes it fall back to itself, which is
+        # still empty and still 401s.
+        fallback = default_api_key_env(provider) or ""
+        return ModelRoute(
+            model=model,
+            base_url=base_url,
+            api_key=_credential_for(model, fallback, cfg) if env else "",
+            tier="forced",
+            json_mode=provider in _JSON_MODE_PROVIDERS and not cfg.get("endpoint"),
+        )
     except Exception:  # fail-open: no agentsmith/ on the path, unreadable registry
         return None
-    return None
 
 
 # Default hosts for registry providers that speak an OpenAI-compatible API (or
@@ -472,7 +481,13 @@ _PROVIDER_BASE_URL = {
 }
 
 
-def _route_for_model(model: str) -> ModelRoute:
+# Hosted providers whose own endpoint takes `response_format: {"type": "json_object"}`.
+# A declared `endpoint` may be anything OpenAI-shaped, and a server that refuses the
+# field would turn a working judge into a 400, so those keep the plain body.
+_JSON_MODE_PROVIDERS = frozenset({"openai", "groq", "google_ai", "openrouter"})
+
+
+def _route_for_model(model: str, cfg: Optional[dict] = None) -> ModelRoute:
     """Build a route for an EXACT model id, bypassing route()'s complexity
     heuristics entirely — for callers (e.g. eval_judge.py's judge model)
     that need a specific, caller-chosen model rather than "whichever tier
@@ -481,7 +496,7 @@ def _route_for_model(model: str) -> ModelRoute:
     Registry first (`_registry_route`); the id-substring heuristics below only
     run for models models.yaml does not declare.
     """
-    declared = _registry_route(model)
+    declared = _registry_route(model, cfg)
     if declared is not None:
         return declared
 
@@ -539,29 +554,9 @@ def _compliance():
     return compliance
 
 
-def call(
-    prompt: str,
-    system: str = "",
-    task_type: Optional[str] = None,
-    temperature: float = 0.2,
-    max_tokens: int = 4096,
-    force_model: Optional[str] = None,
-) -> str:
-    """
-    Route and invoke the model. Returns the response text.
-    Records token usage for circuit breaker.
-
-    force_model: bypass route()'s complexity-tier heuristics and use this
-    exact model id (e.g. a configured eval judge model that must not be
-    silently swapped for whatever tier the prompt's length/keywords land
-    on — see eval_judge.py's run_judge()).
-    """
-    route_result = (
-        _route_for_model(force_model)
-        if force_model
-        else route(prompt, task_type=task_type)
-    )
-    # This path does not go through the gateway, and the judge model is named here.
+def _admit(route_result: ModelRoute) -> None:
+    """Refuse an endpoint that is not a web URL or is outside the compliance boundary.
+    This path does not go through the gateway, and the judge model is named here."""
     from _shared import display_url, is_web_url, web_url_refusal
 
     if not is_web_url(route_result.base_url):
@@ -571,6 +566,176 @@ def call(
         )
     _compliance().require_inside_boundary(route_result.base_url)
 
+
+def _wait_s(model: str, cfg: Optional[dict]) -> float:
+    """The role's `timeout_s`, else the default. The import follows `_admit`, which
+    puts agentsmith on the path."""
+    from agentsmith.gateway_registry import timeout_s
+
+    return timeout_s(cfg or _registry_entry(model))
+
+
+def _post(url: str, body: dict, headers: dict, model: str, wait_s: float) -> dict:
+    """POST with the transient-failure retry; the decoded reply, or a raised cause."""
+    import httpx
+
+    # Transient-failure retry with FULL JITTER (P11a lesson — do not remove
+    # the jitter): a bare `2**n * 5` gives every concurrent CI job identical
+    # waits, so they retry in lockstep and re-saturate the provider's
+    # rate window together (observed live against Groq's 30 RPM free
+    # tier). random.uniform(0, 3) de-synchronizes them.
+    # Waits: ~10–13s, ~20–23s, ~40–43s across the 3 retries (4 attempts).
+    # Which statuses qualify, and why 500 does not: _RETRYABLE_STATUSES.
+    import random
+    import time as _time
+
+    max_attempts = 4
+    for attempt in range(1, max_attempts + 1):
+        resp = httpx.post(url, json=body, headers=headers, timeout=wait_s)
+        if resp.status_code in _RETRYABLE_STATUSES and attempt < max_attempts:
+            wait = (2**attempt) * 5 + random.uniform(0, 3)  # noqa: S311 -- backoff jitter, not a secret; a predictable value harms nothing
+            _time.sleep(wait)
+            continue
+        # `status_code >= 400` rather than httpx's `resp.is_error`: the
+        # test doubles in scripts/test/ implement the minimal response
+        # surface (status_code / json / text), and depending on an httpx
+        # convenience property here would couple this path to the real
+        # client for no benefit.
+        if resp.status_code >= 400:
+            # raise_for_status() reports only the status line, so a 400
+            # arrived as "Client error '400 Bad Request'" with no hint at
+            # WHICH field was wrong — undebuggable without re-running by
+            # hand with the key. Providers put the actionable part in the
+            # body ({"error": {"message": "..."}}), so surface it. Bodies
+            # are error text, not request echoes: no key material in them
+            # (the key travels in a header), and truncation bounds a
+            # provider that returns an HTML error page.
+            detail = getattr(resp, "text", "") or "(no response body)"
+            err = RuntimeError(f"HTTP {resp.status_code} from {url}: {detail[:600]}")
+            # Classify, but do NOT degrade. agentsmith/llm_gateway.py walks the
+            # models.yaml degrade_to chain on exhaustion; this path
+            # deliberately does not, because its caller is the eval judge
+            # and a substituted grader is not a grader — a weaker model
+            # emits confident verdicts into the same `score` field, against
+            # the same threshold, gating the same merges, and nothing
+            # downstream can tell. Failing loudly is the safer default; the
+            # scorecard skips with a cause instead of scoring with a
+            # stand-in. (See docs/UserManual.md "When a gate blocks, and when it
+            # steps aside".)
+            if _exhausted(err):
+                raise RuntimeError(
+                    f"Provider exhausted for model {model!r} — "
+                    f"billing, quota or throttling, which retrying the same "
+                    f"route will not clear. This path does not fall back to "
+                    f"another model. {err}"
+                ) from err
+            raise err
+        break
+    return resp.json()
+
+
+def _meter(provider: str, model: str, in_tok: Optional[int], out_tok: Optional[int]) -> None:
+    # Record token usage for circuit breaker.
+    #
+    # `parse_response` returns Optional[int] — a provider that omits its
+    # `usage` block reports None rather than a fabricated 0. Handing that
+    # to the breaker raised TypeError straight into the blanket
+    # `except Exception: pass` below, so the call was silently unmetered on
+    # BOTH tiers: no tokens toward the 5-minute burst window, no dollars
+    # toward the monthly cap. agentsmith/llm_gateway.py's sibling path already
+    # warns and bills the reserved estimate for exactly this case; this
+    # call site never got the same treatment because it lives in another
+    # package (review-levers: grep-for-siblings).
+    #
+    # There is no reservation to fall back on here — cost_router has no
+    # budget ledger — so the honest outcome is to say the call went
+    # unmetered rather than to invent a number for it.
+    # Guarded, and its own statement. This import stood bare in the middle
+    # of a request path, so any failure to load the breaker — a malformed
+    # env var read at its module level, a missing dependency — propagated
+    # out of a call whose provider request had already completed and had
+    # already been paid for. An unloadable breaker is a bookkeeping fault
+    # like any other here: say it, and let the call return.
+    try:
+        from circuit_breaker import (
+            CircuitBreakerTripped,
+            audit_token_velocity_circuit,
+        )
+    except Exception as exc:
+        breaker = None
+        print(
+            f"[cost_router] WARNING: circuit breaker unavailable "
+            f"({type(exc).__name__}: {exc}) — this call is NOT counted "
+            f"against the burst window or the monthly cap.",
+            file=sys.stderr,
+        )
+    else:
+        breaker = audit_token_velocity_circuit
+
+    if breaker is None:
+        pass  # already reported above
+    elif in_tok is None or out_tok is None:
+        print(
+            f"[cost_router] WARNING: provider {provider!r} returned no usage "
+            f"block for model {model!r} — this call is NOT counted "
+            f"against the burst window or the monthly cap. Both tiers "
+            f"under-report by however many such calls are made.",
+            file=sys.stderr,
+        )
+    else:
+        try:
+            breaker(in_tok, out_tok)
+        except CircuitBreakerTripped as tripped:
+            # Deliberate, and narrow. The provider call above already
+            # completed and was already paid for, so there is nothing left
+            # to break; the breaker's job at this call site is to record
+            # and to alert (it notifies before raising). Catching only this
+            # is the point — the blanket `except Exception: pass` that used
+            # to stand here is what hid the TypeError above for as long as
+            # it stood.
+            print(f"[cost_router] {tripped}", file=sys.stderr)
+        except Exception as exc:
+            # Still fail-open — a bookkeeping fault must not fail a call
+            # the provider already answered — but SAID, not swallowed. The
+            # silent version is what let a TypeError stand.
+            print(
+                f"[cost_router] WARNING: circuit breaker bookkeeping failed "
+                f"({type(exc).__name__}: {exc}) — this call is unmetered.",
+                file=sys.stderr,
+            )
+
+
+def call(
+    prompt: str,
+    system: str = "",
+    task_type: Optional[str] = None,
+    temperature: float = 0.2,
+    max_tokens: int = 4096,
+    force_model: Optional[str] = None,
+    cfg: Optional[dict] = None,
+    json_mode: bool = False,
+) -> str:
+    """
+    Route and invoke the model. Returns the response text.
+    Records token usage for circuit breaker.
+
+    force_model: bypass route()'s complexity-tier heuristics and use this
+    exact model id (e.g. a configured eval judge model that must not be
+    silently swapped for whatever tier the prompt's length/keywords land
+    on — see eval_judge.py's run_judge()).
+
+    cfg: that model's registry entry, from the role the caller is calling for —
+    its credential and `timeout_s` apply. Absent, the first entry naming the id.
+
+    json_mode: ask for a JSON object where the route is known to support it.
+    """
+    route_result = (
+        _route_for_model(force_model, cfg)
+        if force_model
+        else route(prompt, task_type=task_type)
+    )
+    _admit(route_result)
+
     # Build messages
     messages = []
     if system:
@@ -578,8 +743,6 @@ def call(
     messages.append({"role": "user", "content": prompt})
 
     try:
-        import httpx
-
         try:
             from agentsmith.provider_dispatch import (
                 build_request,
@@ -614,6 +777,8 @@ def call(
             max_tokens,
             temperature,
         )
+        if json_mode and route_result.json_mode:
+            body["response_format"] = {"type": "json_object"}
         # cost_router's Anthropic base_url has no /v1 segment (unlike
         # llm_gateway.py's), so its messages endpoint is base_url + "/messages",
         # not base_url + "/v1/messages" — preserve that pre-existing URL shape
@@ -622,131 +787,11 @@ def call(
             "/messages" if provider == "anthropic" else path_suffix
         )
 
-        # Transient-failure retry with FULL JITTER (P11a lesson — do not remove
-        # the jitter): a bare `2**n * 5` gives every concurrent CI job identical
-        # waits, so they retry in lockstep and re-saturate the provider's
-        # rate window together (observed live against Groq's 30 RPM free
-        # tier). random.uniform(0, 3) de-synchronizes them.
-        # Waits: ~10–13s, ~20–23s, ~40–43s across the 3 retries (4 attempts).
-        # Which statuses qualify, and why 500 does not: _RETRYABLE_STATUSES.
-        import random
-        import time as _time
-
-        max_attempts = 4
-        for attempt in range(1, max_attempts + 1):
-            resp = httpx.post(url, json=body, headers=headers, timeout=120.0)
-            if resp.status_code in _RETRYABLE_STATUSES and attempt < max_attempts:
-                wait = (2**attempt) * 5 + random.uniform(0, 3)  # noqa: S311 -- backoff jitter, not a secret; a predictable value harms nothing
-                _time.sleep(wait)
-                continue
-            # `status_code >= 400` rather than httpx's `resp.is_error`: the
-            # test doubles in scripts/test/ implement the minimal response
-            # surface (status_code / json / text), and depending on an httpx
-            # convenience property here would couple this path to the real
-            # client for no benefit.
-            if resp.status_code >= 400:
-                # raise_for_status() reports only the status line, so a 400
-                # arrived as "Client error '400 Bad Request'" with no hint at
-                # WHICH field was wrong — undebuggable without re-running by
-                # hand with the key. Providers put the actionable part in the
-                # body ({"error": {"message": "..."}}), so surface it. Bodies
-                # are error text, not request echoes: no key material in them
-                # (the key travels in a header), and truncation bounds a
-                # provider that returns an HTML error page.
-                detail = getattr(resp, "text", "") or "(no response body)"
-                err = RuntimeError(f"HTTP {resp.status_code} from {url}: {detail[:600]}")
-                # Classify, but do NOT degrade. agentsmith/llm_gateway.py walks the
-                # models.yaml degrade_to chain on exhaustion; this path
-                # deliberately does not, because its caller is the eval judge
-                # and a substituted grader is not a grader — a weaker model
-                # emits confident verdicts into the same `score` field, against
-                # the same threshold, gating the same merges, and nothing
-                # downstream can tell. Failing loudly is the safer default; the
-                # scorecard skips with a cause instead of scoring with a
-                # stand-in. (See docs/UserManual.md "When a gate blocks, and when it
-                # steps aside".)
-                if _exhausted(err):
-                    raise RuntimeError(
-                        f"Provider exhausted for model {route_result.model!r} — "
-                        f"billing, quota or throttling, which retrying the same "
-                        f"route will not clear. This path does not fall back to "
-                        f"another model. {err}"
-                    ) from err
-                raise err
-            break
-        data = resp.json()
+        data = _post(url, body, headers, route_result.model, _wait_s(route_result.model, cfg))
 
         text, in_tok, out_tok = parse_response(provider, data)
 
-        # Record token usage for circuit breaker.
-        #
-        # `parse_response` returns Optional[int] — a provider that omits its
-        # `usage` block reports None rather than a fabricated 0. Handing that
-        # to the breaker raised TypeError straight into the blanket
-        # `except Exception: pass` below, so the call was silently unmetered on
-        # BOTH tiers: no tokens toward the 5-minute burst window, no dollars
-        # toward the monthly cap. agentsmith/llm_gateway.py's sibling path already
-        # warns and bills the reserved estimate for exactly this case; this
-        # call site never got the same treatment because it lives in another
-        # package (review-levers: grep-for-siblings).
-        #
-        # There is no reservation to fall back on here — cost_router has no
-        # budget ledger — so the honest outcome is to say the call went
-        # unmetered rather than to invent a number for it.
-        # Guarded, and its own statement. This import stood bare in the middle
-        # of a request path, so any failure to load the breaker — a malformed
-        # env var read at its module level, a missing dependency — propagated
-        # out of a call whose provider request had already completed and had
-        # already been paid for. An unloadable breaker is a bookkeeping fault
-        # like any other here: say it, and let the call return.
-        try:
-            from circuit_breaker import (
-                CircuitBreakerTripped,
-                audit_token_velocity_circuit,
-            )
-        except Exception as exc:
-            breaker = None
-            print(
-                f"[cost_router] WARNING: circuit breaker unavailable "
-                f"({type(exc).__name__}: {exc}) — this call is NOT counted "
-                f"against the burst window or the monthly cap.",
-                file=sys.stderr,
-            )
-        else:
-            breaker = audit_token_velocity_circuit
-
-        if breaker is None:
-            pass  # already reported above
-        elif in_tok is None or out_tok is None:
-            print(
-                f"[cost_router] WARNING: provider {provider!r} returned no usage "
-                f"block for model {route_result.model!r} — this call is NOT counted "
-                f"against the burst window or the monthly cap. Both tiers "
-                f"under-report by however many such calls are made.",
-                file=sys.stderr,
-            )
-        else:
-            try:
-                breaker(in_tok, out_tok)
-            except CircuitBreakerTripped as tripped:
-                # Deliberate, and narrow. The provider call above already
-                # completed and was already paid for, so there is nothing left
-                # to break; the breaker's job at this call site is to record
-                # and to alert (it notifies before raising). Catching only this
-                # is the point — the blanket `except Exception: pass` that used
-                # to stand here is what hid the TypeError above for as long as
-                # it stood.
-                print(f"[cost_router] {tripped}", file=sys.stderr)
-            except Exception as exc:
-                # Still fail-open — a bookkeeping fault must not fail a call
-                # the provider already answered — but SAID, not swallowed. The
-                # silent version is what let a TypeError stand.
-                print(
-                    f"[cost_router] WARNING: circuit breaker bookkeeping failed "
-                    f"({type(exc).__name__}: {exc}) — this call is unmetered.",
-                    file=sys.stderr,
-                )
-
+        _meter(provider, route_result.model, in_tok, out_tok)
         record_success(route_result.model)
         return text
 
@@ -755,6 +800,30 @@ def call(
         raise RuntimeError(
             f"LLM call failed [{route_result.tier} / {route_result.model}]: {exc}"
         ) from exc
+
+
+def ollama_chat(model: str, messages: list[dict], cfg: dict, *, think: bool, options: dict) -> dict:
+    """One call to Ollama's native `/api/chat`, for a judge whose prompt the
+    OpenAI-shaped route cannot carry (`document` messages, an explicit `think`).
+    Same admission, retry and metering as `call`. `truncate: false`: a prompt larger
+    than `num_ctx` is refused, not cut."""
+    route_result = _local_route(model=model)
+    _admit(route_result)
+    try:
+        data = _post(
+            route_result.base_url.removesuffix("/v1") + "/api/chat",
+            {"model": model, "messages": messages, "stream": False, "think": think,
+             "truncate": False, "options": options},
+            {"Content-Type": "application/json"},
+            model,
+            _wait_s(model, cfg),
+        )
+        _meter("ollama", model, data.get("prompt_eval_count"), data.get("eval_count"))
+        record_success(model)
+        return data
+    except Exception as exc:
+        record_failure(model)
+        raise RuntimeError(f"LLM call failed [native / {model}]: {exc}") from exc
 
 
 # ── CLI ───────────────────────────────────────────────────────────────────────

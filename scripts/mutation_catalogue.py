@@ -2517,5 +2517,112 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
         ),
     ),
+    Suite(
+        name="per_suite_judges",
+        tests=("scripts/test/test_per_suite_judges.py", "scripts/test/test_groundedness_judge.py"),
+        mutations=(
+            Mutation(
+                "golden's own judge role is ignored by the scripts",
+                "scripts/_shared.py",
+                '    "golden": "judge_golden",',
+                '    "golden": "judge",',
+            ),
+            Mutation(
+                "fairness's own judge role is ignored by the scripts",
+                "scripts/_shared.py",
+                '    "fairness": "judge_fairness",',
+                '    "fairness": "judge",',
+            ),
+            Mutation(
+                "hallucination's own judge role is ignored by the scripts",
+                "scripts/_shared.py",
+                '    "hallucination": "judge_hallucination",',
+                '    "hallucination": "judge",',
+            ),
+            Mutation(
+                "a per-suite role that is not bound does not fall back to `judge` in the gateway",
+                "agentsmith/gateway_registry.py",
+                "        return JUDGE_ROLE\n    return role\n",
+                "        return role\n    return role\n",
+            ),
+            Mutation(
+                "a suite's bar is read from `judge`, not from its own role",
+                "scripts/run-evals.py",
+                'raw = _judge_config(suite).get("fail_below")',
+                'raw = _judge_config().get("fail_below")',
+            ),
+            Mutation(
+                "Guardian's yes is read as grounded",
+                "scripts/groundedness_judge.py",
+                '{"yes": True, "no": False}',
+                '{"yes": False, "no": True}',
+            ),
+            Mutation(
+                "HalluGuard's extrinsic hallucination is read as grounded",
+                "scripts/groundedness_judge.py",
+                '"hallucinated_extrinsic": True}',
+                '"hallucinated_extrinsic": False}',
+            ),
+            Mutation(
+                "HalluGuard's intrinsic hallucination is read as grounded",
+                "scripts/groundedness_judge.py",
+                '"hallucinated_intrinsic": True,',
+                '"hallucinated_intrinsic": False,',
+            ),
+            Mutation(
+                "a label inside the thinking counts",
+                "scripts/groundedness_judge.py",
+                'spoken = re.sub(r"<think>.*?(</think>|\\Z)", "", reply, flags=re.DOTALL | re.IGNORECASE)',
+                "spoken = reply",
+            ),
+            Mutation(
+                "a reply with no label, or two, is a grounded verdict",
+                "scripts/groundedness_judge.py",
+                "    if hallucinated is None:",
+                "    if False:",
+            ),
+            Mutation(
+                "a specialist bound to a suite it cannot judge is asked anyway",
+                "scripts/groundedness_judge.py",
+                '    if suite != "hallucination":',
+                "    if False:",
+            ),
+            Mutation(
+                "a ghost citation is left to the judge",
+                "scripts/eval_judge.py",
+                "    if ghosts:\n",
+                "    if False:\n",
+            ),
+            Mutation(
+                "a missed or caught control is averaged into a specialist's score",
+                "scripts/run-evals.py",
+                'scored_rows = [r for r in graded if not (specialist and r.get("expect_hallucination"))]',
+                "scored_rows = graded",
+            ),
+            Mutation(
+                "a judge that cannot judge the suite is not refused",
+                "scripts/run-evals.py",
+                "problem = None if is_guard_suite else config_problem(suite, role, cfg)",
+                "problem = None",
+            ),
+            Mutation(
+                "the prompt shows a score a model can copy",
+                "scripts/eval_judge.py",
+                """'  "score": <number from 0.0 to 1.0>',""",
+                """'  "score": 0.0..1.0',""",
+            ),
+            Mutation(
+                "a role's timeout is ignored",
+                "agentsmith/gateway_registry.py",
+                "    return float(raw)\n",
+                "    return DEFAULT_TIMEOUT_S\n",
+            ),
+            Mutation(
+                "a case too long for the context is cut to fit",
+                "scripts/cost_router.py",
+                '"truncate": False,',
+                '"truncate": True,',
+            ),
+        ),
+    ),
 )
-

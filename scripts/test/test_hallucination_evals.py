@@ -134,7 +134,7 @@ def test_run_scorecard_fails_when_hallucination_rate_exceeds_gate(
     ]
     verdicts = iter([0.0, 0.6, 1.0])
 
-    def fake_judge_case(case: dict, criteria: dict, judge: str) -> dict:
+    def fake_judge_case(case: dict, criteria: dict, judge: str, **_kw) -> dict:
         return {
             "case_id": case["id"],
             "input": case["input"],
@@ -240,7 +240,7 @@ def test_a_case_carries_its_context_through_judge_case(monkeypatch) -> None:
     # `criteria_digest` onto it, the double failed with "'str' object does not
     # support item assignment". A test double that violates the contract of the
     # thing it replaces will pass until the real caller does something ordinary.
-    def _fake_run_judge(prompt, model):
+    def _fake_run_judge(prompt, model, cfg=None):
         seen["prompt"] = prompt
         return {}
 
@@ -547,7 +547,7 @@ def test_a_starved_run_annotates_the_github_run_page(tmp_path, monkeypatch, caps
         {"id": f"h{n}", "input": "a", "actual_output": "a"} for n in range(1, 4)
     ]
 
-    def erroring_judge(case: dict, criteria: dict, judge: str) -> dict:
+    def erroring_judge(case: dict, criteria: dict, judge: str, **_kw) -> dict:
         return {
             "case_id": case["id"], "input": case["input"], "expected_tool": "any",
             "latency_ms": 0, "correctness": 0, "tool_accuracy": 0, "score": 0.0,
@@ -612,7 +612,7 @@ def test_a_failing_gate_prints_the_reason_it_failed(
     ]
     verdicts = iter([0.0, 0.6, 1.0])
 
-    def fake_judge_case(case: dict, criteria: dict, judge: str) -> dict:
+    def fake_judge_case(case: dict, criteria: dict, judge: str, **_kw) -> dict:
         return {
             "case_id": case["id"], "input": case["input"], "expected_tool": "any",
             "latency_ms": 0, "correctness": 1, "tool_accuracy": 1, "score": 1.0,

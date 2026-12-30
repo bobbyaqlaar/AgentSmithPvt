@@ -7,6 +7,7 @@ Extracted from agentsmith/llm_gateway.py (Phase B, Slice 3c).
 from __future__ import annotations
 
 import logging
+import math
 import os
 from pathlib import Path
 
@@ -15,6 +16,21 @@ from agentsmith.config import repo_root
 logger = logging.getLogger("agentsmith.llm_gateway")
 
 _FRAMEWORK_MODELS_YAML = Path(__file__).resolve().parent / "models.yaml"
+
+# The suites a tenant may give a judge of their own, and the role each is bound by
+# (.agent-rfc/designs/per-suite-judges.md). scripts/_shared.py mirrors this.
+JUDGE_ROLE = "judge"
+SUITE_JUDGE_ROLES = {
+    "golden": "judge_golden",
+    "fairness": "judge_fairness",
+    "hallucination": "judge_hallucination",
+}
+
+DEFAULT_TIMEOUT_S = 120.0
+
+# What a models.yaml entry says about the MODEL it names, so it must not outlive a
+# routing override that puts another model in the role.
+_MODEL_FIELDS = ("judge_style", "think", "num_ctx")
 
 
 def _load_yaml(path: Path) -> dict:
@@ -130,6 +146,23 @@ def degrade_chain(models: dict, model_hint: str) -> list[str]:
     return chain
 
 
+def bound_role(models: dict, role: str) -> str:
+    """`role`, or `judge` for a per-suite judge role this registry does not bind."""
+    if role in SUITE_JUDGE_ROLES.values() and not (models.get(role) or {}).get("id"):
+        return JUDGE_ROLE
+    return role
+
+
+def timeout_s(cfg: dict) -> float:
+    """Seconds to wait for this role's model: `timeout_s` on the role or its catalog entry."""
+    raw = cfg.get("timeout_s")
+    if raw is None:
+        return DEFAULT_TIMEOUT_S
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw) or raw <= 0:
+        raise ValueError(f"timeout_s is {raw!r} for model {cfg.get('id')!r}; it must be a positive number of seconds")
+    return float(raw)
+
+
 def load_model_registry() -> dict:
     """
     Load the model registry: framework defaults from agentsmith/models.yaml,
@@ -163,7 +196,10 @@ def load_model_registry() -> dict:
         tenant_cfg = _load_yaml(tenant_yaml_path)
         overrides = (tenant_cfg.get("gateway") or {}).get("routing_overrides") or {}
         for role, model_id in overrides.items():
-            registry.setdefault(role, {})
-            registry[role]["id"] = model_id
+            entry = registry.setdefault(role, {})
+            if entry.get("id") != model_id:
+                for name in _MODEL_FIELDS:
+                    entry.pop(name, None)
+            entry["id"] = model_id
 
     return registry

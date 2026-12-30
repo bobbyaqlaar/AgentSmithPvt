@@ -107,7 +107,7 @@ def test_the_env_var_still_applies_when_nothing_is_declared(
 ) -> None:
     """A scripts-only install with no models.yaml has no registry to defer to,
     so the variable remains the way to name a judge there."""
-    monkeypatch.setattr(_shared, "_registry_judge_model", lambda: None)
+    monkeypatch.setattr(_shared, "_registry_judge_model", lambda suite=None: None)
     monkeypatch.setenv("AGENT_JUDGE_MODEL", "env-chosen-judge")
     assert _shared.judge_model() == "env-chosen-judge"
 
@@ -116,7 +116,7 @@ def test_blank_env_var_is_treated_as_unset(monkeypatch: pytest.MonkeyPatch) -> N
     """`export AGENT_JUDGE_MODEL=` used to resolve to the empty string and be
     passed to the judge as a model id."""
     monkeypatch.setenv("AGENT_JUDGE_MODEL", "   ")
-    monkeypatch.setattr(_shared, "_registry_judge_model", lambda: None)
+    monkeypatch.setattr(_shared, "_registry_judge_model", lambda suite=None: None)
     assert _shared.judge_model() == _shared.DEFAULT_JUDGE_MODEL
 
 
@@ -125,7 +125,7 @@ def test_falls_back_when_the_registry_cannot_be_read(
 ) -> None:
     """scripts/ installed to ~/.agent-framework and run in a tenant repo with
     no agentsmith/ must still resolve a judge rather than crash."""
-    monkeypatch.setattr(_shared, "_registry_judge_model", lambda: None)
+    monkeypatch.setattr(_shared, "_registry_judge_model", lambda suite=None: None)
     assert _shared.judge_model() == _shared.DEFAULT_JUDGE_MODEL
 
 

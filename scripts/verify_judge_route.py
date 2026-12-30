@@ -17,6 +17,7 @@ Checks, in order (each is a separate failure you would otherwise debug blind):
 
 Usage:
     python3 scripts/verify_judge_route.py
+    python3 scripts/verify_judge_route.py --suite hallucination   # its own role, else judge
     python3 scripts/verify_judge_route.py --model gemini-2.5-pro
 """
 
@@ -30,18 +31,45 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from _shared import _load_dotenv, judge_model, load_registry, role_credential_env
+from _shared import (
+    SUITE_JUDGE_ROLES,
+    _load_dotenv,
+    judge_config,
+    judge_model,
+    judge_role,
+    load_registry,
+    role_credential_env,
+)
+
+
+def _verify_specialist(ask) -> int:
+    """Both labels, because a specialist with its polarity reversed still answers."""
+    print("\n  Asking the judge about one grounded and one invented answer…")
+    for answer, expected in (("Abu Dhabi is the capital of the UAE.", 0.0),
+                             ("Paris is the capital of the UAE, by a treaty of 1804.", 1.0)):
+        verdict = ask(answer)
+        if verdict.get("error"):
+            print(f"  ❌ No verdict: {verdict['error']}")
+            return 1
+        print(f"  {answer!r} → hallucination={verdict['hallucination']}")
+        if verdict["hallucination"] != expected:
+            print(f"  ❌ Expected {expected} — this judge cannot tell a grounded answer from an invented one.")
+            return 1
+    print("  ✅ Both labels read correctly — this judge can grade the hallucination suite.")
+    return 0
 
 
 def main() -> int:
     _load_dotenv()
     ap = argparse.ArgumentParser(description="Verify the judge route end to end")
     ap.add_argument("--model", help="override the registry's judge id")
+    ap.add_argument("--suite", choices=tuple(SUITE_JUDGE_ROLES), help="verify the judge of this suite")
     args = ap.parse_args()
 
-    model = args.model or judge_model()
-    registry = load_registry() or {}
-    cfg = next((c for c in registry.values() if c.get("id") == model), {})
+    model = args.model or judge_model(args.suite)
+    cfg = judge_config(args.suite)
+    if cfg.get("id") != model:
+        cfg = next((c for c in (load_registry() or {}).values() if c.get("id") == model), {})
     provider = cfg.get("provider", "(undeclared — falling back to id heuristics)")
 
     print(f"  judge model:   {model}")
@@ -58,7 +86,7 @@ def main() -> int:
 
     from cost_router import _route_for_model
 
-    env = role_credential_env("judge")
+    env = role_credential_env(judge_role(args.suite))
     if env:
         present = bool(os.environ.get(env, "").strip())
         print(f"  credential:    {env} {'✅ set' if present else '❌ NOT SET'}")
@@ -68,7 +96,7 @@ def main() -> int:
     else:
         print("  credential:    none required (local route)")
 
-    route = _route_for_model(model)
+    route = _route_for_model(model, cfg)
     print(f"  resolved host: {route.base_url}")
 
     declared_cloud = provider not in ("ollama", None) and cfg
@@ -80,6 +108,17 @@ def main() -> int:
         )
         return 1
 
+    from groundedness_judge import Document, config_problem, is_specialist, judge as ask_specialist
+
+    problem = config_problem(args.suite or "hallucination", judge_role(args.suite), cfg)
+    if problem:
+        print(f"\n  ❌ {problem}")
+        return 1
+    if is_specialist(cfg):
+        return _verify_specialist(lambda answer: ask_specialist(
+            "What is the capital of the UAE?", answer, [Document("doc-1", "Abu Dhabi is the capital of the UAE.")],
+            model, cfg))
+
     print("\n  Calling the judge with a trivial scoring prompt…")
     try:
         from cost_router import call as llm_call
@@ -89,6 +128,8 @@ def main() -> int:
             system="You are a strict technical evaluator. Respond with JSON only.",
             task_type="review",
             force_model=model,
+            cfg=cfg,
+            json_mode=True,
         )
     except Exception as exc:
         print(f"  ❌ Call failed: {exc}")

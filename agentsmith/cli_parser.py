@@ -176,7 +176,8 @@ def _add_ops_parsers(sub: argparse._SubParsersAction, cli) -> None:
     models = sub.add_parser("models", help="the models the merged registry routes to")
     which = models.add_mutually_exclusive_group()
     which.add_argument("--ollama", action="store_true", help="Ollama ids, space-separated (default)")
-    which.add_argument("--judge", action="store_true", help="the judge model in effect")
+    which.add_argument("--judge", action="store_true",
+                       help="the judge models in effect: one, or one per suite that has its own")
     models.set_defaults(func=cli._cmd_models)
 
     dashboard = sub.add_parser("dashboard", help="start or stop Phoenix (the shared Docker stack when present)")

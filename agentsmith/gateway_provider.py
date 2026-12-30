@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from typing import Any, Callable, Optional
 
+from agentsmith.gateway_registry import timeout_s
+
 _PROVIDER_DEFAULT_URLS: dict[str, str] = {
     "anthropic": "https://api.anthropic.com",
     "groq": "https://api.groq.com/openai/v1",
@@ -191,6 +193,7 @@ async def invoke_provider(
 
     provider = cfg.get("provider", "openai")
     model_id = cfg["id"]
+    wait_s = timeout_s(cfg)
 
     if is_cloud_provider(provider):
         url, headers, body = build_cloud_request(
@@ -211,7 +214,7 @@ async def invoke_provider(
         before_sleep=on_retry(tenant_id, model_id),
     )
     async def _post_with_retry() -> dict:
-        async with httpx.AsyncClient(timeout=120.0) as client:
+        async with httpx.AsyncClient(timeout=wait_s) as client:
             resp = await client.post(url, json=body, headers=headers)
             if not resp.is_success:
                 err_msg = extract_error_message(resp)

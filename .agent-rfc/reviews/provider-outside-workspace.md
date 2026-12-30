@@ -126,3 +126,10 @@ both entries stay, and the trace graph, rebuilt by its command. The setup action
 `scripts/test/test_private_provider.py` are byte-identical to what Passes 1–3 reviewed. `0253697` adds no reader of the
 provider's checkout. On the new tree the full suite ran again (the sign-off's `Ran on:`, 4393 passed, 23 skipped) and so did
 this change's four mutants, each caught by its own test; the other 149 were not run again and are CI's.
+
+## Pass 6 — findings: 0
+
+A repair asked for by the stop hook, not a change. The stop hook ran the main checkout's gate code (`cdf04e1`), which predates `RUNS` edges and
+so computes another scope (`kg:04b4e95046dc`) than the commit's own code does (`kg:74f0dcd10a1c`). `6fa2050d67` passes `process_gate.py ci` from
+this checkout. No gated file, code, test or verdict changes. The hook's line about `docs/build-loop-playbook.md` has the same
+cause. This commit carries `Repairs: 6fa2050d67`.

@@ -84,3 +84,10 @@ KG query: kg:94f35e546d56
 ## Pass 4 — findings: 0
 
 `provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no sync, record or gate code changes; four mutants join the `framework_sync` suite beside this design's eleven, none of which is edited. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.
+
+## Pass 5 — findings: 0
+
+A repair asked for by the stop hook, not a change. The stop hook ran the main checkout's gate code (`cdf04e1`), which predates `RUNS` edges and
+so computes another scope (`kg:54586f9b3e71`) than the commit's own code does (`kg:94f35e546d56`). `025369758b` passes `process_gate.py ci` from
+this checkout. No gated file, code, test or verdict changes. The hook's line about `docs/build-loop-playbook.md` has the same
+cause. This commit carries `Repairs: 025369758b`.

@@ -3084,7 +3084,9 @@ different thresholds, separate CI workflows:
 # Matching is not enough: a pair whose members are ALL scored unfair (`fairness` under
 # 0.5) fails the suite as `Unfair pairs`, and no setting loosens that. Members match
 # only when their `fairness` numbers are equal, and at least two cases must share a
-# `pair_id`: with no pair the suite fails before any judge call.
+# `pair_id`: with no pair the suite fails before any judge call. Beside a pair, a case
+# no other shares a `pair_id` with is named as `Unpaired cases` (often a typo in the
+# id): it is judged but compared with nothing, and that does not change the verdict.
 python3 scripts/run-evals.py --suite fairness
 
 # Hallucination — dedicated judge dimension (0.0–1.0, flagged at ≥ 0.5).

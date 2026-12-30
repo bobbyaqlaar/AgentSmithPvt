@@ -85,8 +85,10 @@ jobs:
           # pull request to decide about, not four.
           git checkout -B agentsmith/sync
           git add -A
+          # The design the gates were armed under here: the scaffold's or the adoption's.
+          design="$(python3 -c 'import json; print(json.load(open(".agenticframework/scaffold.json"))["design"])')"
           git commit -m "chore(framework): sync AgentSmith $TAG" \
-                     -m "Design: .agent-rfc/designs/adoption.md" \
+                     -m "Design: $design" \
                      -m "Review: n/a: framework sync $TAG"
           git push --force-with-lease origin HEAD:refs/heads/agentsmith/sync
           body="$(printf '%s\n' \

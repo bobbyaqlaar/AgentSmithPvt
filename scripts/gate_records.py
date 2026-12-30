@@ -222,6 +222,27 @@ def trailer(message: str, name: str) -> Optional[str]:
     return found[-1] if found else None
 
 
+# What `agentsmith-sync.yml` up to 4.1.4 wrote into every sync commit, whatever the tenant is.
+_ADOPTION_DESIGN = f"{gc.DESIGNS_DIR}/adoption.md"
+
+
+def design_trailer(message: str, read: gc.Reader) -> Optional[str]:
+    """The commit's `Design:` trailer — for a sync commit that names `adoption.md`,
+    the design its own manifest names. A tenant's copy of the sync workflow runs a
+    newer `sync` once before it is refreshed, and a tenant `tenant init` made has
+    no `adoption.md` (.agent-rfc/designs/sync-keeps-tenant-record.md). This chooses
+    which design is checked, never whether one is: the caller resolves and checks
+    what comes back like any trailer."""
+    value = trailer(message, "Design")
+    if value != _ADOPTION_DESIGN or not _SYNC_REVIEW.match(trailer(message, "Review") or ""):
+        return value
+    try:
+        named = json.loads(read(SCAFFOLD_MANIFEST) or "{}").get("design")
+    except (ValueError, AttributeError):
+        return value
+    return named if named and isinstance(named, str) else value
+
+
 def resolve_record(
     value: str, directory: str, single: bool = False, artifact: str = ""
 ) -> Tuple[Optional[str], Optional[str]]:
@@ -540,7 +561,7 @@ def describe_records(
     single = config.records_mode == "single"
     described: List[Optional[Dict[str, object]]] = []
     for kind in ("Design", "Review"):
-        value = trailer(message, kind)
+        value = design_trailer(message, read) if kind == "Design" else trailer(message, kind)
         if value is None:
             described.append(None)
             continue

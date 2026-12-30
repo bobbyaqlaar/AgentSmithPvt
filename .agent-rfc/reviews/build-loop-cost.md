@@ -126,3 +126,7 @@ A repair, released with 4.1.3 (`release-4-1-3`): the main checkout's gate code (
 ## Pass 6 — findings: 0
 
 Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, release notes and rebuilt graph fixtures only (overlapping this design's scope). Checked against `docs/review-levers.md`; the full suite through `scripts/ci_tree.py` passes on the staged tree; no change to this design's code, tests or invariants. Nothing new.
+
+## Pass 7 — findings: 0
+
+`sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: `agentsmith/cli.py`, `scripts/gate_change.py`, the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no check, trigger, shard or CI step is added or moved; eleven mutants join the `framework_sync` suite. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.

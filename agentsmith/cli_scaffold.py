@@ -19,6 +19,9 @@ from pathlib import Path
 from typing import Callable, Iterator, Optional
 
 SCAFFOLD_DESIGN = ".agent-rfc/designs/scaffold.md"
+# The design of a sync's commit where nothing says how the repository came under
+# the gates (.agent-rfc/designs/sync-keeps-tenant-record.md).
+SYNC_DESIGN = ".agent-rfc/designs/framework-sync.md"
 # Depth 1, not under designs/: hooks/pre-commit Guardrail 4 requires at least
 # one *.md directly under .agent-rfc/ where an org policy exists, and the
 # scaffold design is one level too deep to answer it
@@ -54,15 +57,16 @@ def _extended_pillars(root: Path) -> list[dict]:
     return json.loads(config.read_text(encoding="utf-8")).get("extends", {}).get("pillars", [])
 
 
-def write_scaffold_records(root: Path, tenant_id: str, stack: str, style: Optional[str], agentic: bool,
+def write_scaffold_records(root: Path, tenant_id: str, stack: str, style: Optional[str], agentic: Optional[bool],
                            written: list[str], force: bool, design: str = SCAFFOLD_DESIGN,
                            adopted: bool = False, generated_by: Optional[str] = None,
                            rfc: Optional[dict] = None) -> list[str]:
     """The design for the commit that arms the gates, and the manifest that
     lets its review be `n/a: generated scaffold` (scripts/process_gate.py
-    scaffold_problems) — for `tenant init`, or `tenant adopt` when `adopted`.
+    scaffold_problems) — for `tenant init`, `tenant adopt` when `adopted`, or a
+    sync (`generated_by`), whose `design` is the one it found here.
 
-    The manifest lists only files this run wrote: a file the tenant already had
+    The manifest lists only files AgentSmith wrote: a file the tenant already had
     is theirs, and the gate asks for a real review of it. A file adopt merged
     into is listed as merged — its whole new content is what the hash vouches for."""
     import hashlib
@@ -90,9 +94,10 @@ def write_scaffold_records(root: Path, tenant_id: str, stack: str, style: Option
         written = [*written, SCAFFOLD_RFC]
 
     files = _scaffold_files(root, written)
-    # A re-run skips what exists and is not its to replace; an earlier manifest
-    # vouched for those, and still does while each is byte-for-byte what it
-    # recorded.
+    # What an earlier run wrote stays recorded, by the hash it had then: a file the
+    # tenant has edited since vouches for nothing, and is still known as edited
+    # rather than never ours. Only a file that is gone leaves the record
+    # (.agent-rfc/designs/sync-keeps-tenant-record.md).
     manifest_path = root / SCAFFOLD_MANIFEST
     earlier: dict = {}
     if manifest_path.is_file():
@@ -100,9 +105,11 @@ def write_scaffold_records(root: Path, tenant_id: str, stack: str, style: Option
             earlier = json.loads(manifest_path.read_text(encoding="utf-8")).get("files") or {}
         except (ValueError, AttributeError):
             earlier = {}
-    files = sorted(set(files) | {
-        f for f, digest in earlier.items()
-        if (root / f).is_file() and hashlib.sha256((root / f).read_bytes()).hexdigest() == digest})
+    kept = {f: digest for f, digest in earlier.items() if (root / f).is_file()}
+    for f in sorted(set(earlier) - set(kept)):
+        print(f"  = {f} is gone — no longer recorded as AgentSmith's")
+    recorded = {**kept, **{f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in files}}
+    files = sorted(recorded)
     records: list[str] = []
     # Returned as well as recorded: callers stage what this returns, and an RFC
     # that only reached the manifest was left untracked by `tenant adopt`
@@ -140,11 +147,13 @@ def write_scaffold_records(root: Path, tenant_id: str, stack: str, style: Option
 
         design_path.parent.mkdir(parents=True, exist_ok=True)
         registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        pillars = [*registry.get("pillars", []), *_extended_pillars(root)]
         # The manifest is in the commit this design covers, and a tenant may gate it.
-        design_path.write_text(architectures.render_scaffold_design(
-            tenant_id, stack, style, agentic, [*files, SCAFFOLD_MANIFEST],
-            [*registry.get("pillars", []), *_extended_pillars(root)],
-            adopted=adopted), encoding="utf-8")
+        covered = [*files, SCAFFOLD_MANIFEST]
+        design_path.write_text(
+            architectures.render_sync_design(tenant_id, covered, pillars) if design == SYNC_DESIGN else
+            architectures.render_scaffold_design(tenant_id, stack, style, bool(agentic), covered, pillars,
+                                                 adopted=adopted), encoding="utf-8")
         records.append(design)
     command = generated_by or ("agentsmith tenant adopt" if adopted else "agentsmith tenant init")
     manifest = {
@@ -157,7 +166,10 @@ def write_scaffold_records(root: Path, tenant_id: str, stack: str, style: Option
         "stack": stack,
         "architecture": style,
         "agentic": agentic,
-        "files": {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in files},
+        # The design a sync's commit is covered by: read by `sync`, by the sync
+        # workflow and by the gate (scripts/gate_records.py design_trailer).
+        "design": design,
+        "files": {f: recorded[f] for f in files},
     }
     (root / SCAFFOLD_MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     records.append(SCAFFOLD_MANIFEST)

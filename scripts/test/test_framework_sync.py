@@ -39,7 +39,7 @@ def tenant(tmp_path, monkeypatch):
     return _adopted(tmp_path, monkeypatch)
 
 
-def _adopted(tmp_path, monkeypatch):
+def _adopted(tmp_path, monkeypatch, architecture="layered", agentic=False):
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
     monkeypatch.setenv("AGENTSMITH_PYTHON", sys.executable)
@@ -58,7 +58,7 @@ def _adopted(tmp_path, monkeypatch):
 
     from agentsmith.adopt import adopt, plan_adoption
 
-    written = adopt(plan_adoption("t", root, architecture="layered"))
+    written = adopt(plan_adoption("t", root, architecture=architecture, agentic=agentic))
     _git(root, "add", "--", *written)
     assert _git(root, "commit", "-m", "chore: adopt AgentSmith gates",
                 "-m", "Design: .agent-rfc/designs/adoption.md",
@@ -751,3 +751,294 @@ def test_a_sync_redraws_the_graph_when_it_wrote_anything(tenant):
     written = sync(plan_sync(tenant, framework=REPO))
     assert _GRAPH in written
     assert any("adoption" in node for node in _graph_nodes(tenant))
+
+
+# ── A tenant `tenant init` made (.agent-rfc/designs/sync-keeps-tenant-record.md) ──
+
+RECORD = ".agenticframework/scaffold.json"
+ADOPTION = ".agent-rfc/designs/adoption.md"
+SCAFFOLD = ".agent-rfc/designs/scaffold.md"
+NO_ORIGIN = ".agent-rfc/designs/framework-sync.md"
+INIT_WORKFLOWS = [f".github/workflows/{name}.yml" for name in (
+    "ci-python-fastapi", "cd-staging", "cd-production", "eval-scorecard", "eval-fairness", "eval-hallucination",
+    "eval-security")]
+
+
+def _made_by_init(tmp_path, monkeypatch, architecture="layered", agentic=True):
+    """A repository `tenant init` made, one commit old."""
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
+    monkeypatch.setenv("AGENTSMITH_PYTHON", sys.executable)
+    root = tmp_path / "tenant"
+    root.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "main", "--template=", str(root)], check=True)
+
+    from agentsmith.cli import init_tenant
+
+    init_tenant("t", root, architecture=architecture, agentic=agentic)
+    _git(root, "add", "-A")
+    first = _git(root, "commit", "-m", "chore: scaffold", "-m", f"Design: {SCAFFOLD}",
+                 "-m", "Review: n/a: generated scaffold")
+    assert first.returncode == 0, first.stdout + first.stderr
+    return root
+
+
+@pytest.fixture()
+def scaffolded(tmp_path, monkeypatch):
+    return _made_by_init(tmp_path, monkeypatch)
+
+
+def _record(root: Path) -> dict:
+    return json.loads((root / RECORD).read_text())
+
+
+def _rewrite_record(root: Path, **changes) -> None:
+    """The record as something else left it; a value of None drops the key."""
+    record = {key: value for key, value in {**_record(root), **changes}.items() if key not in changes
+              or changes[key] is not None}
+    (root / RECORD).write_text(json.dumps(record, indent=2) + "\n")
+
+
+def _commit_small(root: Path) -> None:
+    """The tenant's own commit, through its own gate, as a change of a few lines."""
+    _git(root, "add", "-A")
+    done = _git(root, "commit", "-m", "chore: our own", "-m", "Design: n/a: a few lines", "-m",
+                "Review: n/a: a few lines")
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def _commit_as_printed(root: Path, written: list[str], design: str) -> subprocess.CompletedProcess:
+    from agentsmith.sync import commit_command
+
+    command = commit_command(written, "9.9.9", design)
+    return subprocess.run(["bash", "-c", f"git config user.name t; git config user.email t@x; {command}"],
+                          cwd=root, capture_output=True, text=True, check=False)
+
+
+@pytest.mark.parametrize("agentic", [True, False])
+@pytest.mark.parametrize("architecture", ["hexagonal", None])
+@pytest.mark.parametrize("make", [_made_by_init, _adopted])
+def test_a_sync_keeps_the_facts_the_record_holds(tmp_path, monkeypatch, moved_on, make, architecture, agentic):
+    root = make(tmp_path, monkeypatch, architecture=architecture, agentic=agentic)
+
+    assert ".githooks/chain" in _sync(root, framework=moved_on)
+
+    record = _record(root)
+    assert record["generated_by"] == "agentsmith sync", "the sync did rewrite the record"
+    assert {key: record[key] for key in ("tenant", "stack", "architecture", "agentic")} == {
+        "tenant": "t", "stack": "python-fastapi", "architecture": architecture, "agentic": agentic}
+
+
+def test_a_record_that_never_said_agentic_is_not_made_to_say_no(scaffolded, moved_on):
+    _rewrite_record(scaffolded, agentic=None)
+
+    _sync(scaffolded, framework=moved_on)
+
+    assert _record(scaffolded)["agentic"] is None, "not recorded is not the same answer as not agentic"
+
+
+def test_an_edited_file_keeps_the_hash_the_framework_wrote(scaffolded, moved_on):
+    """The tenant moved the pins in its own workflows, and touched everything else
+    it was given. The record still lists each file, by what the framework wrote."""
+    import hashlib
+
+    def digest(rel: str) -> str:
+        return hashlib.sha256((scaffolded / rel).read_bytes()).hexdigest()
+
+    before = _record(scaffolded)["files"]
+    edited = [rel for rel in before if not rel.startswith(".githooks/")]
+    assert set(INIT_WORKFLOWS) <= set(edited)
+    for rel in edited:
+        (scaffolded / rel).write_text((scaffolded / rel).read_text() + "\n")
+    _commit_small(scaffolded)
+
+    written = _sync(scaffolded, framework=moved_on)
+
+    after = _record(scaffolded)["files"]
+    assert set(before) <= set(after), f"dropped: {sorted(set(before) - set(after))}"
+    changed = {rel for rel in before if after[rel] != before[rel]}
+    assert ".githooks/chain" in changed
+    assert changed <= set(written), "only what this sync wrote gets a new hash"
+    assert all(after[rel] != digest(rel) for rel in INIT_WORKFLOWS), "the tenant's bytes are not vouched for"
+
+
+def test_a_file_that_is_gone_leaves_the_record_and_the_run_says_so(scaffolded, moved_on, capsys):
+    gone = ".github/workflows/eval-fairness.yml"
+    (scaffolded / gone).unlink()
+
+    _sync(scaffolded, framework=moved_on)
+
+    assert gone not in _record(scaffolded)["files"]
+    assert f"{gone} is gone" in capsys.readouterr().out
+
+
+def test_an_edited_file_is_named_by_every_sync_and_refreshed_once_reverted(tenant, moved_on):
+    """One sync said "Revert it and re-run", and forgot the file as it said it."""
+    from agentsmith.sync import plan_sync
+
+    rel = ".cursor/hooks.json"
+    ours = (tenant / rel).read_text()
+    (tenant / rel).write_text(ours + "\n")
+    _commit_small(tenant)
+    _git(tenant, "add", "--", *_sync(tenant, framework=moved_on))
+    assert _git(tenant, "commit", *SYNC_COMMIT).returncode == 0
+
+    assert any(note.startswith(f"{rel} was edited here") for note in plan_sync(tenant).notes)
+
+    # Reverted to what an older framework wrote: ours again, and stale.
+    older = ours.replace("process-gate", "older-gate")
+    (tenant / rel).write_text(older)
+    import hashlib
+
+    _rewrite_record(tenant, files={**_record(tenant)["files"], rel: hashlib.sha256(older.encode()).hexdigest()})
+    assert rel in plan_sync(tenant).stale
+
+
+def test_a_file_already_holding_the_frameworks_version_is_not_called_edited(tenant):
+    from agentsmith.sync import plan_sync
+
+    rel = ".cursor/hooks.json"
+    _rewrite_record(tenant, files={**_record(tenant)["files"], rel: "0" * 64})
+
+    plan = plan_sync(tenant)
+
+    assert rel not in plan.stale
+    assert not any(rel in note for note in plan.notes), plan.notes
+
+
+def _as_made(root: Path) -> None:
+    pass
+
+
+def _mis_synced(root: Path) -> None:
+    """What 4.1.4's sync left in a repository `tenant init` made, committed."""
+    _rewrite_record(root, design=None, generated_by="agentsmith sync", agentic=False)
+    (root / ADOPTION).write_text("---\nstatus: done\nscope:\n  - .githooks/chain\n---\n# Adopt t\n\n"
+                                 "Generated by `agentsmith tenant adopt`.\n")
+    _commit_small(root)
+
+
+def _before_design_was_recorded(root: Path) -> None:
+    _rewrite_record(root, design=None)
+    _commit_small(root)
+
+
+def _armed_by_hand(root: Path) -> None:
+    for rel in (RECORD, ADOPTION):
+        (root / rel).unlink()
+    _commit_small(root)
+
+
+@pytest.mark.parametrize("make, scene, design", [
+    (_made_by_init, _as_made, SCAFFOLD),
+    (_made_by_init, _before_design_was_recorded, SCAFFOLD),
+    (_made_by_init, _mis_synced, SCAFFOLD),
+    (_adopted, _as_made, ADOPTION),
+    (_adopted, _before_design_was_recorded, ADOPTION),
+    (_adopted, _armed_by_hand, NO_ORIGIN),
+])
+@pytest.mark.parametrize("older_workflow", [False, True])
+def test_only_an_adopted_tenant_gets_an_adoption_record(tmp_path, monkeypatch, moved_on, make, scene, design,
+                                                        older_workflow):
+    """And the tenant's own gate accepts the commit: the one sync prints, and the
+    one an `agentsmith-sync.yml` from before this makes, which names `adoption.md`
+    whatever the tenant is."""
+    from agentsmith.sync import plan_sync, sync
+
+    root = make(tmp_path, monkeypatch)
+    scene(root)
+    had = (root / ADOPTION).read_text() if (root / ADOPTION).exists() else None
+
+    plan = plan_sync(root, framework=moved_on)
+    written = sync(plan)
+
+    assert plan.design == design == _record(root)["design"]
+    assert (root / design).is_file()
+    if design != ADOPTION:
+        assert ((root / ADOPTION).read_text() if (root / ADOPTION).exists() else None) == had, \
+            "no adoption record is written, or added to, where nobody adopted"
+    if older_workflow:
+        _git(root, "add", "-A")
+        result = _git(root, "commit", *SYNC_COMMIT)
+    else:
+        result = _commit_as_printed(root, written, plan.design)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert _git(root, "status", "--porcelain").stdout == "", "nothing the sync wrote is left behind"
+    assert _sync(root, framework=moved_on) == []
+
+
+@pytest.mark.parametrize("record", [None, "not json", "[]", '"text"'])
+def test_the_record_for_a_repository_of_unknown_origin_claims_none(tenant, moved_on, record):
+    _armed_by_hand(tenant)
+    if record is not None:
+        (tenant / RECORD).write_text(record)
+
+    _sync(tenant, framework=moved_on)
+
+    text = (tenant / NO_ORIGIN).read_text()
+    assert "agentsmith sync" in text
+    for claim in ("tenant adopt", "tenant init", "not an agentic application"):
+        assert claim not in text
+
+
+def test_a_design_the_record_names_is_one_sync_knows(scaffolded, moved_on):
+    """The record is repository content: it chooses between known paths, and never
+    points a write anywhere else."""
+    from agentsmith.sync import plan_sync
+
+    for named in ("../outside.md", "README.md", ".agent-rfc/designs/mine.md", 7, ["x"]):
+        _rewrite_record(scaffolded, design=named)
+        assert plan_sync(scaffolded, framework=moved_on).design == SCAFFOLD
+
+
+def test_a_scaffold_design_of_the_tenants_own_does_not_make_it_init_made(tenant, moved_on):
+    (tenant / SCAFFOLD).write_text("# Our scaffolding\n")
+    _rewrite_record(tenant, design=None, generated_by="agentsmith sync")
+
+    from agentsmith.sync import plan_sync
+
+    assert plan_sync(tenant, framework=moved_on).design == ADOPTION
+
+
+# What the gate does with an older workflow's trailer.
+
+
+def test_the_design_the_record_names_is_checked_like_any_other(scaffolded, moved_on):
+    _sync(scaffolded, framework=moved_on)
+    design = scaffolded / SCAFFOLD
+    design.write_text(design.read_text().replace("  - .githooks/chain\n", ""))
+    _git(scaffolded, "add", "-A")
+
+    result = _git(scaffolded, "commit", *SYNC_COMMIT)
+
+    assert result.returncode != 0
+    assert f"Design: {SCAFFOLD} scope does not cover .githooks/chain" in result.stderr, result.stderr
+
+
+def test_only_a_sync_commit_may_name_a_design_that_is_not_there(scaffolded, moved_on):
+    _sync(scaffolded, framework=moved_on)
+    _git(scaffolded, "add", "-A")
+
+    result = _git(scaffolded, "commit", "-m", "chore: not a sync", "-m", f"Design: {ADOPTION}",
+                  "-m", "Review: n/a: small")
+
+    assert result.returncode != 0
+    assert f"{ADOPTION} does not exist in this commit" in result.stderr, result.stderr
+
+
+def test_the_gates_verdict_and_its_record_read_the_same_design():
+    sys.path.insert(0, str(REPO / "scripts"))
+    import gate_config as gc
+    import gate_records as gr
+
+    files = {RECORD: json.dumps({"design": SCAFFOLD}), SCAFFOLD: "---\nstatus: done\n---\n# Scaffold t\n"}
+    sync = f"chore: sync\n\nDesign: {ADOPTION}\n\nReview: n/a: framework sync v9.9.9\n"
+
+    assert gr.design_trailer(sync, files.get) == SCAFFOLD
+    design, _review = gr.describe_records(sync, files.get, gc.Config({"gated": ["x"], "registry": "provider"}))
+    assert design is not None and design["path"] == SCAFFOLD and design["title"] == "Scaffold t"
+
+    elsewhere = sync.replace(ADOPTION, ".agent-rfc/designs/mine.md")
+    assert gr.design_trailer(elsewhere, files.get) == ".agent-rfc/designs/mine.md"
+    for record in (None, "not json", "[]", "{}", '{"design": 7}'):
+        assert gr.design_trailer(sync, {RECORD: record}.get) == ADOPTION, record

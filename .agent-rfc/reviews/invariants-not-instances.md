@@ -1263,3 +1263,7 @@ A repair, released with 4.1.3 (`release-4-1-3`): the main checkout's gate code (
 ## Pass 71 — findings: 0
 
 Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, release notes and rebuilt graph fixtures only (overlapping this design's scope). Checked against `docs/review-levers.md`; the full suite through `scripts/ci_tree.py` passes on the staged tree; no change to this design's code, tests or invariants. Nothing new.
+
+## Pass 72 — findings: 0
+
+`sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: `scripts/gate_change.py`, `scripts/gate_records.py`, the mutation catalogue, tests and both graph fixtures. Checked against `docs/review-levers.md`: the `Invariants`, `Oracle:` and `Ran on:` rules are untouched; the gate reads another design only for a sync commit that names `adoption.md`, and checks that design by the same rules; both graphs are rebuilt by their command. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.

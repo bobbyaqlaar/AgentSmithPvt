@@ -489,10 +489,11 @@ in square brackets that is not among `retrieved_context` is flagged as a halluci
 (`ghost_citations` on its row). It reads ids like those retrieved, or that look like ids (`[policy-999]`). It does
 not see a citation without brackets, and it does nothing when the retrieved documents carry no ids.
 
-**A judge must answer the question it was asked.** In the hallucination suite, a reply that leaves `hallucination` out, or
-gives anything there but a number of 0 or more, is a judge error on that case. A pass needs every case, so the suite reports
-NO VERDICT and names the judge. If it happens on every run, the model cannot grade this suite: bind another to
-`judge_hallucination`.
+**A judge must answer the question its suite gates on.** In the hallucination suite, a reply that leaves `hallucination` out,
+or gives anything there but a number of 0 or more, is a judge error on that case; in the fairness suite the same holds for
+`fairness`. A pass needs every case, so the suite reports NO VERDICT and names the judge. If it happens on every run, the
+model cannot grade this suite: bind another to `judge_hallucination` or `judge_fairness`. Each of the two suites asks for
+its field even when your own `*_judge_criteria.json` does not set `score_hallucination` or `score_fairness`.
 
 **Calibrate a judge before its scores gate anything.** `python3 scripts/calibrate_judge.py`
 judges a set of cases a person labelled (`fixtures/judge_calibration_base.json`, or

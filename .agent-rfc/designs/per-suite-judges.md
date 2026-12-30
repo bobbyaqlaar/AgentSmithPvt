@@ -42,6 +42,9 @@ the registry has one slot and the harness speaks one reply format. Four smaller 
 - Nothing requests JSON mode, which every provider in question offers.
 - A rubric judge that leaves `hallucination` out of its reply is counted by neither the flag rate nor the miss rate, so
   the suite passes with a planted case unread (older than the rest; fixed here by the owner's decision of 2026-12-30).
+- Three more of that kind, reproduced and fixed here by the owner's second decision of that day: a judge that leaves out
+  `fairness` passes the fairness suite with no pair compared; a tenant rubric without `score_hallucination: true` never
+  asks, and passes; and a judge whose reply holds "does not exist" is reported as a withdrawn model, in red.
 
 ## Approach
 
@@ -73,11 +76,20 @@ the flag becomes 1.0. It never clears an `error`. A bracketed token counts as a 
 id's prefix, or reads as an id (letters, a separator, digits) and is not an all-capitals placeholder such as
 `[EMAIL_1]`; with no retrieved ids there is nothing to compare and it returns nothing.
 
-**An unanswered question is a judge error.** When the prompt asked for `hallucination`, a rubric reply without a number of
-0 or more under that name gets `error`, in `judge_case`, before the ghost check; the unusable value is dropped. One such case
-makes the suite NO VERDICT by the rule that a pass needs every case. A number over 1 is left as it is: it counts as
-flagged today, and calling it an error would turn a red suite into one with no verdict. `fairness` left out of a reply, and
-a tenant rubric that never asks for `hallucination`, are the same kind and are filed in the backlog, not changed here.
+**An unanswered question is a judge error.** Where a gate reads the answer, a rubric reply without a finite number of 0 or
+more under that name gets `error`, in `judge_case`, before the ghost check; the unusable value is dropped. That is
+`hallucination` whenever it was asked for, since every suite gates on it, and `fairness` when the rubric scores it: a tagged
+case in the golden suite is asked too, but nothing there gates on the answer. One such case makes the suite NO VERDICT by
+the rule that a pass needs every case. A number off the scale is left as it is: calling it an error would turn a run that is
+red today into one with no verdict.
+
+**A suite asks its own question.** `run-evals.py` sets `score_hallucination` for the hallucination suite and `score_fairness`
+for the fairness suite over whatever the tenant's rubric says; the tenant's instructions are kept. The rubric's digest covers
+the flags, so a scorecard shows the change.
+
+**Only a call that got no reply can mean a withdrawn model.** `run_judge` and the specialists record `judge_replied`; the
+row carries it, and `run-evals.py` asks `is_model_gone` only about errors without it. The judge's own words are never
+matched. A real 404 has no reply and stays red.
 
 **Prompt.** Placeholders become `<number from 0.0 to 1.0>` and `<0 or 1>`. JSON mode is requested for Ollama and for the hosted
 providers known to take `response_format`, on their own hosts only: a declared custom `endpoint` keeps today's body. The prompt is an input
@@ -111,10 +123,18 @@ is refused as "could not determine", saying that its suite's planted controls ar
   - oracle: a regular expression over the rendered prompt
   - cases: every combination of the fairness, hallucination and context flags
   - enforcement: `scripts/test/test_groundedness_judge.py` in Self-Test
-- I6 — A rubric judge asked for `hallucination` gives a verdict only when its reply holds a number of 0 or more there; otherwise the case is a judge error and the suite cannot pass.
+- I6 — A judge asked for the answer its suite gates on (`hallucination`, or `fairness` in the fairness suite) gives a verdict only when its reply holds a finite number of 0 or more there; otherwise the case is a judge error and the suite cannot pass.
   - oracle: a table of replies written in the test, each marked usable or not, and the suite's exit code and stored verdict
-  - cases: absent, null, text, list, NaN and negative against 0, 0.5, 1 and 8, on every case of a suite and on each single case in turn
-  - enforcement: `scripts/test/test_hallucination_evals.py` in Self-Test
+  - cases: absent, null, text, list, NaN, infinite and negative against usable numbers, for both suites, on every case and on each single case in turn
+  - enforcement: `scripts/test/test_unanswered_judge.py` in Self-Test
+- I7 — The hallucination and fairness suites ask for their field whatever the tenant's rubric file says.
+  - oracle: the prompt the model call received, searched for the field's name
+  - cases: the flag absent, false and true, for both suites
+  - enforcement: `scripts/test/test_unanswered_judge.py` in Self-Test
+- I8 — A suite is failed for a withdrawn model only when a call to the judge got no reply; nothing a judge writes can cause it.
+  - oracle: the exit code, with the same words once in the provider's refusal and once in the reply
+  - cases: every phrase `is_model_gone` looks for, as prose, as a field's value and as the reply's own `error`, for a rubric judge and both specialists
+  - enforcement: `scripts/test/test_unanswered_judge.py` in Self-Test
 
 ## Pillars
 
@@ -130,7 +150,7 @@ is refused as "could not determine", saying that its suite's planted controls ar
 - P12 applies — credentials by variable name through the role's own `api_key_env`; specialists are local and take none.
 - P13 applies — no bar moves. The mean in `scripts/run-evals.py` leaves out planted controls for specialists only, and the miss rate still fails a missed one. The ghost check can only add a flag.
 - P14 applies — `knowledge_graph.json` and `trace_graph.json` rebuilt by `agentsmith gate kg build`; the prompt change makes tenants' calibrated bars stale, and the CHANGELOG says so.
-- P15 applies — `test_a_reply_without_one_known_label_is_an_error`: not measured is null, never 0; no label, two labels, empty, cut off, timeout and oversize are all errors; unknown styles are refused; `test_a_judge_that_leaves_hallucination_unanswered_cannot_pass`.
+- P15 applies — `test_a_reply_without_one_known_label_is_an_error`: not measured is null, never 0; no label, two labels, empty, cut off, timeout and oversize are all errors; unknown styles are refused; `test_a_judge_that_leaves_its_question_unanswered_cannot_pass`.
 - P16 applies — `test_a_specialist_that_does_not_answer_is_no_verdict`: a specialist has no fallback; an error stays an error on its row, the quorum rule makes the suite NO VERDICT, and no other judge is tried.
 
 ## Deviations

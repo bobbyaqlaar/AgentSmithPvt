@@ -873,7 +873,9 @@ come from that one role; none is inherited from `judge`, because a bar belongs t
 rule is `agentsmith.gateway_registry.bound_role`, mirrored in `scripts/_shared.py` for installs without the package, and
 a test holds the two equal. `judge_style` picks the prompt and the parser: `rubric_json`, or a groundedness specialist
 (`granite_guardian`, `halluguard`), which judges the hallucination suite only and leaves correctness and tool accuracy null.
-A `rubric_json` judge that was asked for `hallucination` and gives no number of 0 or more is a judge error, never a verdict.
+A `rubric_json` judge that gives no finite number of 0 or more for the field its suite gates on (`hallucination`, or `fairness`
+in the fairness suite) is a judge error, never a verdict; `run-evals.py` asks for that field whatever the tenant's rubric says.
+Each row carries `judge_replied`: only an error without a reply can be read as a withdrawn model, which fails the suite.
 
 ### LLM Judge Criteria (Content-Addressed, Not Hand-Versioned)
 

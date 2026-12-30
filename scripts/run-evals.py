@@ -130,6 +130,13 @@ def _load_adversarial_cases() -> list[dict]:
     return list(by_id.values())
 
 
+# The flag that makes the judge prompt ask for the field the suite gates on.
+_SUITE_QUESTION = {
+    "fairness": {"score_fairness": True},
+    "hallucination": {"score_hallucination": True},
+}
+
+
 def _load_criteria(suite: str = "golden") -> dict:
     path = _criteria_path_for(suite)
     if not path.exists():
@@ -457,6 +464,8 @@ def _judge_case(
         # quality difference from differential treatment.
         "output_digest": scored.get("output_digest"),
         "error": missing,
+        # Whose words `error` may hold: the judge's own (True) or the provider's.
+        "judge_replied": bool(scored.get("judge_replied")),
     }
     if "fairness" in scored:
         row["fairness"] = scored.get("fairness", 0)
@@ -557,7 +566,9 @@ def run_scorecard(
     from groundedness_judge import config_problem, is_specialist, judge_style
 
     cases = _load_cases(suite)
-    criteria = _load_criteria(suite)
+    # A suite asks its own question even where the tenant's rubric file forgot to: unasked,
+    # it was unanswered on every case, and the suite passed as NOT MEASURED (I7).
+    criteria = {**_load_criteria(suite), **_SUITE_QUESTION.get(suite, {})}
     # One role judges the suite, and everything about its judge is read from it.
     role, cfg, judge = _judge_role(suite), _judge_config(suite), _judge_model(suite)
     is_guard_suite = suite in _FAIL_ABOVE_ENV
@@ -1105,7 +1116,9 @@ def run_scorecard(
             def is_model_gone(_exc):  # type: ignore[misc]
                 return False
 
-        model_gone = any(is_model_gone(r["error"]) for r in results if r.get("error"))
+        model_gone = any(
+            is_model_gone(r["error"]) for r in results if r.get("error") and not r.get("judge_replied")
+        )
 
         if graded:
             reason = (

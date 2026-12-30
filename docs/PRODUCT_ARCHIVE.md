@@ -7,6 +7,10 @@ has been identified. Active work lives in `docs/PRODUCT_BACKLOG.md`.
 
 ---
 
+## Release 4.1.4 (2026-12-30)
+
+Release cut from `main` after #180 (`.agent-rfc/designs/release-4-1-4.md`), a patch number by the owner's choice (4.2.0 stays the release where code-health budgets fail). Since 4.1.3, merged by rebase: `per-suite-judges` (#180), a judge role per eval suite, the Granite Guardian and HalluGuard adapters, the ghost-citation check, the judge-prompt fix, `timeout_s`, and the eval suites that passed without a measurement closed (its invariants I6 to I12).
+
 ## Release 4.1.3 (2026-12-28)
 
 Release cut from `main` at `8014450` (`.agent-rfc/designs/release-4-1-3.md`, burn-down `s70`), a patch number by the owner's choice (4.2.0 stays the release where code-health budgets fail). Since 4.1.2, merged by rebase: the Phase B preparation slices (shared Python helpers, the splits of `process_gate.py`, `mutation_check.py`, `llm_gateway.py` and `cli.py`, the portal code-health cleanup, `stale-cli-comments`), invariants B1 (#170), B2 (#172, `## Invariants` and sign-off Groups 8–11), A6 (#173, the graph built from nothing), A7 (#174, `RUNS` edges), A1 (#175, `scripts/ci_tree.py` and `verified_tree`), the build-loop design and lever Group 12 (#176), the portable build-loop playbook C0 (#177) and the private provider (#178, every tenant checks AgentSmith out of `bobbyaqlaar/AgentSmithPvt` with `AGENTSMITH_READ_TOKEN`).

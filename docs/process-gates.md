@@ -189,7 +189,11 @@ told that the bypass sweep now runs on every commit and push. The other files a 
 its own records, each only where it is missing: the provider declaration, the manifest, the arming
 design, and an RFC template in a repository that has no RFC. **The
 manifest decides whose file each one is:** written by the framework and untouched, it is refreshed;
-edited here since, it is left alone and named; never ours, it is left alone. The exceptions are the
+edited here since, it is left alone and named, by every sync until it is reverted; never ours, it is
+left alone. An edited file stays in the manifest with the hash the framework wrote, so it is still
+known as edited and still vouches for nothing; a file that is gone leaves the manifest, and the run
+says so. What the manifest says the tenant *is* — its stack, its architecture, whether it is agentic —
+a sync copies and never decides. The exceptions are the
 regions the framework owns inside a tenant's own file — the `agentsmith:rules` block and the `hooks`
 key in `.claude/settings.json` — which are refreshed whatever else changed around them.
 
@@ -198,8 +202,12 @@ while every gated file in the commit matches `.agenticframework/scaffold.json` �
 the generated scaffold uses, and a visible note, not silence. The manifest itself is the one gated file
 it does not ask about: it is the check's input, and no file can carry its own hash. The arming design
 covers the commit too — a sync adds to its `scope:` what it commits that the design does not list,
-and leaves its prose alone. A file the tenant edited is not in
-that manifest, or no longer matches it, and gets the normal rule with its name. The limit is the
+and leaves its prose alone. The manifest's `design` names it: `scaffold.md` where `tenant init` made the
+repository, `adoption.md` where `tenant adopt` did, and `framework-sync.md`, which claims no origin,
+where nothing says. A sync workflow from 4.1.4 or before writes `Design: .agent-rfc/designs/adoption.md`
+into every commit; for a sync commit the gate reads that as the design the manifest names, checks it in
+full, and says so. A file the tenant edited no longer matches the manifest, and one of its own is not in
+it: either gets the normal rule with its name. The limit is the
 scaffold's: the manifest is not signed, so rewriting a file *and* its hash defeats it, deliberately
 and in plain sight.
 

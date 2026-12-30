@@ -505,7 +505,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     for path in written:
         print(f"  ~ {path}")
     print(f"\nSynced with AgentSmith {plan.version}. Commit it as written:\n"
-          f"  {commit_command(written, plan.version)}\n"
+          f"  {commit_command(written, plan.version, plan.design)}\n"
           "The gate accepts that review while every file in the commit is one the framework wrote.")
     return 0
 

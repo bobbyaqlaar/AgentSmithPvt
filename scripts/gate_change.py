@@ -93,13 +93,15 @@ def _check_design_trailer(
 ) -> str:
     single = config.records_mode == "single"
     design_wanted = f"{gc.DESIGN_ARTIFACT}#<slug>" if single else f"{gc.DESIGNS_DIR}/<slug>.md"
-    design_value = gr.trailer(message, "Design")
+    design_value = gr.design_trailer(message, read)
     if design_value is None:
         errors.append(
             f"missing 'Design: {design_wanted}' trailer (gated paths: {', '.join(gated[:5])}"
             f"{' …' if len(gated) > 5 else ''})"
         )
         return ""
+    if design_value != gr.trailer(message, "Design"):
+        notes.append(f"Design: read as {design_value}, the design {gc.SCAFFOLD_MANIFEST} names for a sync here")
     if _match_na("Design", design_value, gated_lines, errors, notes):
         return ""
     path, _file, text, problem = gr.record_text("Design", design_value, read, single)

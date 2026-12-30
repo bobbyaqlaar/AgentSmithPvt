@@ -265,3 +265,7 @@ KG query: kg:eaadd1968266
 ## Pass 15 — findings: 0
 
 Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, release notes and rebuilt graph fixtures only (overlapping this design's scope). Checked against `docs/review-levers.md`; the full suite through `scripts/ci_tree.py` passes on the staged tree; no change to this design's code, tests or invariants. Nothing new.
+
+## Pass 16 — findings: 0
+
+`sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: the mutation catalogue and two files under `scripts/test/`. Checked against `docs/review-levers.md`: no judge, evals or gateway code changes; no mutant of its suites is touched. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.

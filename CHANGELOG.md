@@ -91,6 +91,15 @@ version table being consulted.
 
 ## [Unreleased]
 
+### Fixed
+- **`agentsmith sync` no longer rewrites what a tenant is (`sync-keeps-tenant-record`):** it set `"agentic": false` and `"architecture": null` in `.agenticframework/scaffold.json` on every sync that wrote something. It now copies both from the record. **An earlier sync's wrong value stays:** if your tenant is agentic or has a style and the record says otherwise, correct those two fields once by hand (test: `scripts/test/test_framework_sync.py::test_a_sync_keeps_the_facts_the_record_holds`).
+- **Only an adopted repository gets `.agent-rfc/designs/adoption.md` (`sync-keeps-tenant-record`):** a sync wrote it into tenants `tenant init` made, saying they were adopted and not agentic. A sync's commit is now covered by the design that armed the gates (`scaffold.md` or `adoption.md`), or by a new `framework-sync.md` where nothing says which. An `adoption.md` an earlier sync wrote into a `tenant init` repository is no longer used, and can be deleted (test: `scripts/test/test_framework_sync.py::test_only_an_adopted_tenant_gets_an_adoption_record`).
+- **A file you edited stays in the record (`sync-keeps-tenant-record`):** a sync dropped it from `files`, so your own CI, CD and eval workflows left the record as soon as you moved a pin, and an edited `.cursor/hooks.json` was named once, then never again and never refreshed, even after a revert. The entry now stays, with the hash AgentSmith wrote, so it still vouches for nothing you changed. A deleted file leaves the record, and the run says so (tests: `scripts/test/test_framework_sync.py::test_an_edited_file_keeps_the_hash_the_framework_wrote`, `scripts/test/test_framework_sync.py::test_an_edited_file_is_named_by_every_sync_and_refreshed_once_reverted`).
+- **A `scaffold.json` that is not a JSON object no longer stops `agentsmith sync` with a traceback (`sync-keeps-tenant-record`):** it is read as no record (test: `scripts/test/test_framework_sync.py::test_the_record_for_a_repository_of_unknown_origin_claims_none`).
+
+### Changed
+- **`scaffold.json` gains `design` (`sync-keeps-tenant-record`):** the design that covers a sync's commit. `agentsmith-sync.yml` reads it instead of naming `adoption.md`. A tenant's present copy of that workflow still names `adoption.md` for one more run; for a commit whose review is `n/a: framework sync`, the gate reads that as the design the record names, checks it in full, and says so (tests: `scripts/test/test_framework_sync.py::test_the_design_the_record_names_is_checked_like_any_other`, `scripts/test/test_sync_workflow.py::test_the_commit_carries_the_trailers_the_gate_accepts`).
+
 ## [4.1.4] — 2026-12-30
 
 ### Added

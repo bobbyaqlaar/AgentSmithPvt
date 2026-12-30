@@ -69,7 +69,7 @@ upgrade() { # <name> <init|adopt>
 
   step "$name: scaffolded by $previous"
   if [ "$how" = init ]; then
-    with_old python3 -P -m agentsmith.cli tenant init my-app --stack python-fastapi </dev/null > "$work/$name.init" 2>&1
+    with_old python3 -P -m agentsmith.cli tenant init my-app --stack python-fastapi --agentic </dev/null > "$work/$name.init" 2>&1
   else
     with_old python3 -P -m agentsmith.cli tenant adopt my-app --yes </dev/null > "$work/$name.init" 2>&1
   fi || { cat "$work/$name.init" >&2; fail "$name: $previous could not scaffold it"; }
@@ -77,6 +77,10 @@ upgrade() { # <name> <init|adopt>
   [ -n "$first" ] || { cat "$work/$name.init" >&2; fail "$name: nothing printed to commit"; }
   with_old bash -c "$first" > "$work/$name.first" 2>&1 \
     || { cat "$work/$name.first" >&2; fail "$name: its first commit was refused"; }
+
+  # The workflow that makes this sync's commit is the one the tenant has now, not the one the
+  # sync is about to write: up to 4.1.4 it names a design outright, after that it asks the record.
+  local design; design="$(sed -n 's/.*-m "Design: \([^"$]*\)".*/\1/p' .github/workflows/agentsmith-sync.yml)"
 
   step "$name: synced to this commit"
   with_new python3 -P -m agentsmith.cli sync --yes </dev/null > "$work/$name.sync" 2>&1 \
@@ -91,6 +95,11 @@ assert providers["evals"].get("not_gradable"), "the warnings for a suite with no
 assert providers["evals"].get("no_verdict"), "the warnings for a suite with no judge"
 assert providers["security"].get("emitter") == "none", "the telemetry emitter"
 PY
+    [ ! -e .agent-rfc/designs/adoption.md ] || fail "$name: sync wrote an adoption record where nobody adopted"
+    python3 - <<'PY' || fail "$name: sync changed what the record says this tenant is"
+import json
+assert json.load(open(".agenticframework/scaffold.json"))["agentic"] is True
+PY
   fi
 
   git add -A
@@ -104,8 +113,11 @@ PY
     step "$name: nothing to sync, as the workflow says: $previous is already current with this commit"
   else
     step "$name: the sync commit goes through its gates, as the workflow makes it"
+    [ -n "$design" ] \
+      || design="$(python3 -c 'import json; print(json.load(open(".agenticframework/scaffold.json"))["design"])')" \
+      || fail "$name: the record names no design for the sync's commit"
     with_new git commit -q -m "chore(framework): sync AgentSmith candidate" \
-      -m "Design: .agent-rfc/designs/adoption.md" -m "Review: n/a: framework sync candidate" > "$work/$name.commit" 2>&1 \
+      -m "Design: $design" -m "Review: n/a: framework sync candidate" > "$work/$name.commit" 2>&1 \
       || { cat "$work/$name.commit" >&2; fail "$name: the sync commit was refused"; }
     with_new bash .githooks/process-gate ci --base HEAD~1 --head HEAD </dev/null > "$work/$name.ci" 2>&1 \
       || { cat "$work/$name.ci" >&2; fail "$name: the gate refused it in CI"; }

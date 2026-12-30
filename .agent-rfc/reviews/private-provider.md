@@ -134,3 +134,7 @@ A repair, released with 4.1.3 (`release-4-1-3`): the main checkout's gate code (
 ## Pass 6 — findings: 0
 
 Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, release notes and rebuilt graph fixtures only (overlapping this design's scope). Checked against `docs/review-levers.md`; the full suite through `scripts/ci_tree.py` passes on the staged tree; no change to this design's code, tests or invariants. Nothing new.
+
+## Pass 7 — findings: 0
+
+`sync-keeps-tenant-record` (`.agent-rfc/designs/sync-keeps-tenant-record.md`) changes files this design's scope overlaps: `agentsmith/sync.py`, `agentsmith/cli.py`, `workflow-templates/agentsmith-sync.yml`, two test files and the mutation catalogue. Checked against `docs/review-levers.md`: the provider checkout, its token and the pinned refs are untouched, and `scripts/test/test_private_provider.py` passes; the workflow's commit step alone changes, in how it names the design. Its own review is `.agent-rfc/reviews/sync-keeps-tenant-record.md`. Nothing new.

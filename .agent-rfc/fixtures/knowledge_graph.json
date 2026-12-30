@@ -849,6 +849,11 @@
     {
       "edge_type": "IMPORTS",
       "source": "agentsmith/sync.py",
+      "target": "agentsmith/cli_scaffold.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "agentsmith/sync.py",
       "target": "agentsmith/config.py"
     },
     {
@@ -7307,6 +7312,16 @@
       "target": "agentsmith/sync.py"
     },
     {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_framework_sync.py",
+      "target": "scripts/gate_config.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_framework_sync.py",
+      "target": "scripts/gate_records.py"
+    },
+    {
       "edge_type": "RUNS",
       "source": "scripts/test/test_framework_sync.py",
       "target": "scripts/process_gate.py"
@@ -8985,6 +9000,7 @@
         "render_scaffold_rfc",
         "extend_design_scope",
         "render_scaffold_design",
+        "render_sync_design",
         "session_start_line"
       ]
     },
@@ -9936,6 +9952,7 @@
         "Plan",
         "_manifest",
         "_digest",
+        "_design_of",
         "ownership",
         "plan_sync",
         "_release",
@@ -14790,6 +14807,13 @@
       "title": "`sync` gives a tenant the gate hooks it is missing, in a commit its gate accepts"
     },
     {
+      "id": "rfc:designs/sync-keeps-tenant-record.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/sync-keeps-tenant-record.md",
+      "title": "A sync keeps what the tenant's record says"
+    },
+    {
       "id": "rfc:designs/sync-merged-files.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -16106,6 +16130,13 @@
       "title": "Review \u2014 sync-adds-missing-hooks"
     },
     {
+      "id": "rfc:reviews/sync-keeps-tenant-record.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/sync-keeps-tenant-record.md",
+      "title": "Review \u2014 a sync keeps what the tenant's record says"
+    },
+    {
       "id": "rfc:reviews/sync-merged-files.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -16929,6 +16960,7 @@
         "kg_query",
         "load_approvals",
         "trailer",
+        "design_trailer",
         "resolve_record",
         "kg_problems",
         "_manifest_author",
@@ -18887,8 +18919,32 @@
         "test_an_adopted_graph_already_holds_the_records_adopt_wrote",
         "test_adopt_leaves_the_manifest_holding_the_graphs_final_hash",
         "test_a_sync_redraws_the_graph_when_it_wrote_anything",
+        "_made_by_init",
+        "scaffolded",
+        "_record",
+        "_rewrite_record",
+        "_commit_small",
+        "_commit_as_printed",
+        "test_a_sync_keeps_the_facts_the_record_holds",
+        "test_a_record_that_never_said_agentic_is_not_made_to_say_no",
+        "test_an_edited_file_keeps_the_hash_the_framework_wrote",
+        "test_a_file_that_is_gone_leaves_the_record_and_the_run_says_so",
+        "test_an_edited_file_is_named_by_every_sync_and_refreshed_once_reverted",
+        "test_a_file_already_holding_the_frameworks_version_is_not_called_edited",
+        "_as_made",
+        "_mis_synced",
+        "_before_design_was_recorded",
+        "_armed_by_hand",
+        "test_only_an_adopted_tenant_gets_an_adoption_record",
+        "test_the_record_for_a_repository_of_unknown_origin_claims_none",
+        "test_a_design_the_record_names_is_one_sync_knows",
+        "test_a_scaffold_design_of_the_tenants_own_does_not_make_it_init_made",
+        "test_the_design_the_record_names_is_checked_like_any_other",
+        "test_only_a_sync_commit_may_name_a_design_that_is_not_there",
+        "test_the_gates_verdict_and_its_record_read_the_same_design",
         "legacy",
-        "change"
+        "change",
+        "digest"
       ]
     },
     {

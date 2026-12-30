@@ -10,6 +10,8 @@ open proposal.
 
 from __future__ import annotations
 
+import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -48,10 +50,21 @@ def test_it_proposes_and_never_pushes_to_the_default_branch(steps):
     assert "origin main" not in script, "a sync is a proposal, not a push to the default branch"
 
 
-def test_the_commit_carries_the_trailers_the_gate_accepts(steps):
+def test_the_commit_carries_the_trailers_the_gate_accepts(steps, tmp_path):
+    """The design is the one the tenant's record names: `adoption.md` was written
+    in here, and a tenant `tenant init` made has none
+    (.agent-rfc/designs/sync-keeps-tenant-record.md)."""
     script = _script(steps)
-    assert "Design: .agent-rfc/designs/adoption.md" in script
+    assert '-m "Design: $design"' in script
+    assert "adoption.md" not in script
     assert "Review: n/a: framework sync" in script
+
+    [reads] = [line.strip() for line in script.splitlines() if line.strip().startswith("design=")]
+    (tmp_path / ".agenticframework").mkdir()
+    (tmp_path / ".agenticframework" / "scaffold.json").write_text(json.dumps({"design": "a b.md"}))
+    done = subprocess.run(["bash", "-euc", f'{reads}\nprintf %s "$design"'], cwd=tmp_path, capture_output=True,
+                          text=True, check=False)
+    assert (done.returncode, done.stdout) == (0, "a b.md"), done.stderr
 
 
 def test_nothing_to_sync_ends_the_run_rather_than_failing(steps):

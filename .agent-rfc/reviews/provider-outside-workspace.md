@@ -141,3 +141,7 @@ cause. This commit carries `Repairs: 6fa2050d67`.
 ## Pass 8 — findings: 0
 
 `scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: both graph fixtures. Checked against `docs/review-levers.md`: the setup action and its tests are unchanged. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.
+
+## Pass 9 — findings: 0
+
+`build-loop-cost` C5 (`.agent-rfc/designs/build-loop-cost.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: one suite is added; no composite action or template changes. Its own review is `.agent-rfc/reviews/build-loop-cost.md`, Pass 11 on. Nothing new.

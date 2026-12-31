@@ -2823,4 +2823,90 @@ CATALOGUE: tuple[Suite, ...] = (
             ),
         ),
     ),
+    # A merge skips the full Self-Test only on proof its tree passed
+    # (.agent-rfc/designs/build-loop-cost.md, C5 and I3): one mutation per way to be wrong.
+    Suite(
+        name="post_merge",
+        tests=("scripts/test/test_post_merge.py", "scripts/test/test_required_check_name.py"),
+        mutations=(
+            Mutation(
+                "a run that failed or is still going counts as proof",
+                "scripts/post_merge.py",
+                'if run["status"] != "completed" or run["conclusion"] != "success":',
+                "if False:",
+            ),
+            Mutation(
+                "a run being repeated counts by its last conclusion",
+                "scripts/post_merge.py",
+                'if run["status"] != "completed" or run["conclusion"]',
+                'if run["conclusion"]',
+            ),
+            Mutation(
+                "another workflow's run counts as proof",
+                "scripts/post_merge.py",
+                'if run["path"] != WORKFLOW:',
+                "if False:",
+            ),
+            Mutation(
+                "a run no pull request started counts as proof",
+                "scripts/post_merge.py",
+                'if run["event"] != "pull_request":',
+                "if False:",
+            ),
+            Mutation(
+                "a fork's word for what it tested counts as proof",
+                "scripts/post_merge.py",
+                'if (run["head_repository"] or {}).get("full_name") != repository:',
+                "if False:",
+            ),
+            Mutation(
+                "an expired record counts as proof",
+                "scripts/post_merge.py",
+                ' and a["expired"] is False}',
+                "}",
+            ),
+            Mutation(
+                "any artifact the API lists counts as a record of this tree",
+                "scripts/post_merge.py",
+                'if a["name"] == name and ',
+                "if ",
+            ),
+            Mutation(
+                "a tree that is not 40 hex characters is asked about",
+                "scripts/post_merge.py",
+                "if not _TREE.fullmatch(tree):",
+                "if not _TREE.match(tree):",
+            ),
+            Mutation(
+                "a failed lookup skips the full run",
+                "scripts/post_merge.py",
+                'tested, why = False, f"the lookup failed',
+                'tested, why = True, f"the lookup failed',
+            ),
+            Mutation(
+                "a lookup job that died skips the full run",
+                ".github/workflows/post-merge.yml",
+                "!cancelled() && needs.tested-tree.outputs.tested != 'true'",
+                "needs.tested-tree.outputs.tested == 'false'",
+            ),
+            Mutation(
+                "a refused commit leaves the merged tree untested",
+                ".github/workflows/post-merge.yml",
+                "    timeout-minutes: 10\n",
+                "    timeout-minutes: 10\n    needs: process-gates\n",
+            ),
+            Mutation(
+                "every merge runs Self-Test again",
+                ".github/workflows/self-test.yml",
+                "on:\n  pull_request:\n",
+                "on:\n  push:\n    branches: [main]\n  pull_request:\n",
+            ),
+            Mutation(
+                "the tree is recorded under a name nobody looks for",
+                ".github/workflows/self-test.yml",
+                "name: tested-tree-${{ steps.tree.outputs.tree }}",
+                "name: tree-${{ steps.tree.outputs.tree }}",
+            ),
+        ),
+    ),
 )

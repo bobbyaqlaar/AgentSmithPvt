@@ -238,6 +238,9 @@
     "scripts/test/test_process_gate.py",
     ".github/workflows/self-test.yml",
     ".github/workflows/post-merge.yml",
+    "scripts/post_merge.py",
+    "scripts/run-security-checks.py",
+    "fixtures/security/control_registry.json",
     "scripts/test/test_required_check_name.py",
     "scripts/test/test_post_merge.py",
     "workflow-templates/ci-python-fastapi.yml",
@@ -259,9 +262,7 @@
     "scripts/code_health.py",
     "scripts/test/test_code_health*.py",
     "scripts/mutation_seconds.json",
-    "scripts/test/test_mutation_shard.py",
-    ".github/workflows/post-merge.yml",
-    "scripts/test/test_post_merge.py"
+    "scripts/test/test_mutation_shard.py"
    ]
   },
   {
@@ -3496,6 +3497,14 @@
     [
      10,
      0
+    ],
+    [
+     11,
+     5
+    ],
+    [
+     12,
+     0
     ]
    ],
    "signoff": true
@@ -5452,6 +5461,10 @@
     [
      75,
      0
+    ],
+    [
+     76,
+     0
     ]
    ],
    "signoff": true
@@ -6188,6 +6201,10 @@
     [
      19,
      0
+    ],
+    [
+     20,
+     0
     ]
    ],
    "signoff": true
@@ -6536,6 +6553,10 @@
     [
      10,
      0
+    ],
+    [
+     11,
+     0
     ]
    ],
    "signoff": true
@@ -6695,6 +6716,10 @@
     ],
     [
      8,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -7709,6 +7734,10 @@
     [
      1,
      0
+    ],
+    [
+     2,
+     0
     ]
    ],
    "signoff": true
@@ -8095,6 +8124,10 @@
     [
      7,
      0
+    ],
+    [
+     8,
+     0
     ]
    ],
    "signoff": true
@@ -8313,6 +8346,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -12227,7 +12264,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2826,
+   "loc": 2912,
    "in_kg": true,
    "symbols": 2
   },
@@ -12251,6 +12288,13 @@
    "loc": 259,
    "in_kg": true,
    "symbols": 8
+  },
+  {
+   "id": "scripts/post_merge.py",
+   "type": "file",
+   "loc": 95,
+   "in_kg": true,
+   "symbols": 5
   },
   {
    "id": "scripts/process_gate.py",
@@ -13018,7 +13062,7 @@
   {
    "id": "scripts/test/test_mutation_check_scope.py",
    "type": "test",
-   "loc": 456,
+   "loc": 452,
    "in_kg": true,
    "symbols": 45
   },
@@ -13086,6 +13130,13 @@
    "symbols": 4
   },
   {
+   "id": "scripts/test/test_post_merge.py",
+   "type": "test",
+   "loc": 300,
+   "in_kg": true,
+   "symbols": 19
+  },
+  {
    "id": "scripts/test/test_private_names.py",
    "type": "test",
    "loc": 75,
@@ -13144,9 +13195,9 @@
   {
    "id": "scripts/test/test_required_check_name.py",
    "type": "test",
-   "loc": 87,
+   "loc": 108,
    "in_kg": true,
-   "symbols": 5
+   "symbols": 7
   },
   {
    "id": "scripts/test/test_requirement_ranges.py",
@@ -16671,6 +16722,12 @@
   {
    "from": "scripts/test/test_per_suite_judges.py",
    "to": "scripts/cost_router.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_post_merge.py",
+   "to": "scripts/post_merge.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -25423,6 +25480,12 @@
    "kind": "derived"
   },
   {
+   "from": "scripts/test/test_post_merge.py",
+   "to": "scripts/post_merge.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
    "from": "scripts/test/test_private_provider.py",
    "to": "agentsmith/adopt.py",
    "type": "imports",
@@ -26890,6 +26953,12 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/post_merge.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "scripts/process_gate.py",
    "type": "runs",
    "kind": "derived"
@@ -27100,6 +27169,12 @@
   },
   {
    "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_post_merge.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_private_provider.py",
    "type": "runs",
    "kind": "derived"
@@ -27131,6 +27206,12 @@
   {
    "from": "scripts/mutation_catalogue.py",
    "to": "scripts/test/test_release_install.py",
+   "type": "runs",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/mutation_catalogue.py",
+   "to": "scripts/test/test_required_check_name.py",
    "type": "runs",
    "kind": "derived"
   },
@@ -27965,17 +28046,17 @@
  ],
  "summary": {
   "counts": {
-   "file": 326,
-   "test": 254,
+   "file": 327,
+   "test": 255,
    "requirement": 65,
    "design": 181,
    "review": 191
   },
   "edges": {
-   "imports:derived": 1481,
-   "runs:derived": 301,
+   "imports:derived": 1482,
+   "runs:derived": 304,
    "evidence:declared": 49,
-   "exercises:derived": 562,
+   "exercises:derived": 563,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -28503,9 +28584,7 @@
     "scripts/code_health.py",
     "scripts/test/test_code_health*.py",
     "scripts/mutation_seconds.json",
-    "scripts/test/test_mutation_shard.py",
-    ".github/workflows/post-merge.yml",
-    "scripts/test/test_post_merge.py"
+    "scripts/test/test_mutation_shard.py"
    ],
    ".agent-rfc/designs/chosen-ide-is-recorded.md": [
     "runtime/cli.py",

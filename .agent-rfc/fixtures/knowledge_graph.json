@@ -5714,6 +5714,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/post_merge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/process_gate.py"
     },
     {
@@ -5889,6 +5894,11 @@
     {
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_post_merge.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_private_provider.py"
     },
     {
@@ -5915,6 +5925,11 @@
       "edge_type": "RUNS",
       "source": "scripts/mutation_catalogue.py",
       "target": "scripts/test/test_release_install.py"
+    },
+    {
+      "edge_type": "RUNS",
+      "source": "scripts/mutation_catalogue.py",
+      "target": "scripts/test/test_required_check_name.py"
     },
     {
       "edge_type": "RUNS",
@@ -8015,6 +8030,11 @@
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_per_suite_judges.py",
       "target": "scripts/cost_router.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_post_merge.py",
+      "target": "scripts/post_merge.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -17323,6 +17343,18 @@
       ]
     },
     {
+      "id": "scripts/post_merge.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_output",
+        "_gh",
+        "_refusal",
+        "find_proof",
+        "main"
+      ]
+    },
+    {
       "id": "scripts/process_gate.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -20185,6 +20217,32 @@
       ]
     },
     {
+      "id": "scripts/test/test_post_merge.py",
+      "language": "python",
+      "node_type": "CodebaseFile",
+      "symbols": [
+        "_answer",
+        "_git",
+        "_commit",
+        "world",
+        "_row",
+        "_proved",
+        "_steps",
+        "test_self_test_records_the_tree_it_checked_out",
+        "test_only_the_word_true_skips_the_full_run",
+        "test_every_push_to_main_is_gated_whatever_the_lookup_says",
+        "test_the_two_process_gate_jobs_are_the_same_steps",
+        "test_the_workflow_reads_and_never_writes",
+        "test_no_expression_is_written_into_a_shell_script",
+        "test_only_a_successful_pull_request_run_of_self_test_is_proof",
+        "test_an_api_error_runs_everything_even_beside_a_pass",
+        "test_a_lookup_that_cannot_start_runs_everything",
+        "test_a_tree_that_is_not_forty_hex_characters_asks_nobody",
+        "test_a_merge_is_skipped_only_when_its_own_tree_passed",
+        "ask"
+      ]
+    },
+    {
       "id": "scripts/test/test_private_names.py",
       "language": "python",
       "node_type": "CodebaseFile",
@@ -20455,6 +20513,8 @@
         "test_the_docs_name_the_same_required_check",
         "test_the_job_name_is_not_generated_from_something_else",
         "test_each_shard_reports_under_a_required_name",
+        "test_no_required_job_can_be_skipped_or_forgiven",
+        "test_a_push_to_main_does_not_start_self_test",
         "test_the_docs_name_every_required_shard"
       ]
     },

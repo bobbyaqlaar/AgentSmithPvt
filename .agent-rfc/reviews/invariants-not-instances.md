@@ -1279,3 +1279,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 75 — findings: 0
 
 `scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: `.github/workflows/self-test.yml`, a sample app under `.github/scratch-tenants/`, `CHANGELOG.md` and both graph fixtures. Checked against `docs/review-levers.md`: no gate rule or closed list changes; the ruff step keeps its tag and only gets stricter. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.
+
+## Pass 76 — findings: 0
+
+`build-loop-cost` C5 (`.agent-rfc/designs/build-loop-cost.md`) changes files this design's scope overlaps: `.github/workflows/self-test.yml`, the mutation catalogue, two workflow tests and both graph fixtures. Checked against `docs/review-levers.md`: no gate rule, required job, check name or closed list changes; the process gate still runs over every push to `main`, now from `post-merge.yml`; the "no `if:`, no `needs:`" assertion moved between test files with its text unchanged. Its own review is `.agent-rfc/reviews/build-loop-cost.md`, Pass 11 on. Nothing new.

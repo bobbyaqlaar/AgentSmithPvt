@@ -150,3 +150,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 10 — findings: 0
 
 `scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: both graph fixtures. Checked against `docs/review-levers.md`: no provider code, workflow template or checkout step changes. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.
+
+## Pass 11 — findings: 0
+
+`build-loop-cost` C5 (`.agent-rfc/designs/build-loop-cost.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: one suite is added; no workflow template, setup step or token use changes. Its own review is `.agent-rfc/reviews/build-loop-cost.md`, Pass 11 on. Nothing new.

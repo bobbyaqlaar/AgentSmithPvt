@@ -207,10 +207,11 @@ def test_the_shards_ci_runs_are_the_ones_the_runner_deals():
 
 
 def test_only_a_pull_request_is_narrowed():
-    """`main`, the weekly run and a manual run test every suite."""
+    """The full run after a merge (post-merge.yml calls this workflow), the weekly run and a
+    manual run test every suite."""
     workflow = _self_test()
     on = workflow[True] if True in workflow else workflow["on"]  # YAML 1.1 reads `on:` as true
-    assert {"push", "pull_request", "schedule", "workflow_dispatch"} <= set(on)
+    assert set(on) == {"workflow_call", "pull_request", "schedule", "workflow_dispatch"}
     [step] = [s for s in workflow["jobs"]["mutations"]["steps"] if "mutation_check.py" in s.get("run", "")]
     assert step["env"]["BASE"] == "${{ github.event.pull_request.base.sha }}"
     assert 'if [ -n "$BASE" ]; then args+=(--changed-since "$BASE"); fi' in step["run"]
@@ -219,15 +220,10 @@ def test_only_a_pull_request_is_narrowed():
 def test_each_shard_is_its_own_required_check_and_cannot_be_skipped():
     """`main` requires each "Curated mutations (shard N/4)" by name, beside "Python
     scripts/runtime/examples", which no longer waits for them (owner, 2026-11-27;
-    .agent-rfc/designs/mutation-shards-required.md). GitHub counts a skipped job as a
-    passing required check, so no job behind a required context carries a condition, waits on
-    another job, or has its failure forgiven; every job in this workflow is behind one. The
-    shard's step must also end in `mutation_check.py`'s own exit status (PR125-R2, R3)."""
+    .agent-rfc/designs/mutation-shards-required.md). That no job here can be skipped or
+    forgiven is `test_required_check_name.py`'s; the shard's step must also end in
+    `mutation_check.py`'s own exit status (PR125-R2, R3)."""
     jobs = _self_test()["jobs"]
-    for name, job in jobs.items():
-        assert "if" not in job, f"job {name!r}: a skipped job reads as a passed required check"
-        assert "needs" not in job, f"job {name!r}: a job that waits on a failed job is skipped, which reads as a pass"
-        assert "continue-on-error" not in job, f"job {name!r}: a job whose failure is forgiven reports green"
     shards = jobs["mutations"]
     [step] = [s for s in shards["steps"] if "mutation_check.py" in s.get("run", "")]
     assert "if" not in step and "continue-on-error" not in step and "shell" not in step, \

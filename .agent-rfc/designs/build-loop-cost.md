@@ -29,6 +29,9 @@ scope:
   - scripts/test/test_process_gate.py
   - .github/workflows/self-test.yml
   - .github/workflows/post-merge.yml
+  - scripts/post_merge.py
+  - scripts/run-security-checks.py
+  - fixtures/security/control_registry.json
   - scripts/test/test_required_check_name.py
   - scripts/test/test_post_merge.py
   - workflow-templates/ci-python-fastapi.yml
@@ -153,6 +156,18 @@ warning "fails from 4.2.0".
   skipped required check), because the skip lives in another workflow that no PR requires. With `strict` off, a PR
   that passed on an older `main` rebases to a new tree, and that tree is untested, so it gets the full run.
   The weekly schedule and `workflow_dispatch` still run the full catalogue.
+  *As built (C5, 2027-01-01):* the lookup is `scripts/post_merge.py`, which asks the API through the runner's `gh`.
+  It counts a run only if this repository's own branch started it: a fork's pull request runs the workflow file the
+  fork wrote, so it could record any tree it likes. The record is best effort: if it cannot be written, the pull
+  request still passes and the merge gets the full run. Checked before building: for the six pull requests merged from
+  2026-12-30 to 2027-01-01 (#180 to #185 and release 4.1.4), the tree each run checked out equals `main`'s tree after the
+  rebase. A pull request runs only the mutation suites its files can affect, so a skipped merge leaves the others to
+  the weekly run (OD2). The same residue covers two rarer cases: a pull request opened against another branch and later
+  merged to `main` had its mutation suites chosen against that branch, and an old pass was earned with the runner image
+  and actions of its day (a record lasts 90 days). Every other job is the same whatever the base. Caches written by a pull request are not shared with others, so after a lock change they
+  download again until a run on `main` fills the cache: slower, never a different result.
+  Two statements that a control is checked "on every push" now say "on every pull request"
+  (`scripts/run-security-checks.py`, `fixtures/security/control_registry.json`).
 - **(b) Shards balanced by measured seconds.** `MINUTES` becomes `scripts/mutation_seconds.json`, written by
   `mutation_check.py --record-seconds PATH` (each suite's wall seconds, baseline included) and refreshed from the
   weekly full run's artifact. A suite with no measurement weighs its mutation count × the median seconds per
@@ -239,7 +254,7 @@ One slice per session; C1–C3 first after the release, since every later slice 
   - enforcement: `scripts/test/test_trace_graph.py` in the required Python job, and the push stamp's `graphs_current`
 - I3 — `post-merge.yml` skips the full run only when a successful `pull_request` run of Self-Test recorded the same tree as the pushed `main` commit; every other answer, including an error, runs it
   - oracle: `git rev-parse <sha>^{tree}` in the test's own repository, against a table of recorded runs the test writes; the decision is compared with that table, not with the script's lookup
-  - cases: generated histories — rebase onto an unchanged base (same tree), onto a moved base (different tree), a run that failed, was cancelled or is still running, two runs for one tree, an API error, a missing artifact, a `pull_request` run of another workflow
+  - cases: generated histories — rebase onto an unchanged base (same tree), onto a moved base (different tree), a run that failed, was cancelled or is still running, two runs for one tree, an API error, a missing or expired artifact, a `pull_request` run of another workflow, a run a fork started
   - enforcement: `scripts/test/test_post_merge.py` in the required Python job; `test_required_check_name.py` asserts the required jobs carry no `if:` or `needs:` and Self-Test has no `push` trigger
 - I4 — no shard's planned load exceeds 4/3 of the optimal makespan for the measured seconds, and every catalogue suite has a weight derived from a measurement
   - oracle: brute-force optimal partition of the same weights (exhaustive for ≤ 12 suites, written in the test)
@@ -265,14 +280,14 @@ One slice per session; C1–C3 first after the release, since every later slice 
 ## Pillars
 
 - P1 applies — the owner's 2026-12-28 brief and the measurements in `## Problem` (runs 52152908414, 52028410747) are the requirement; this note precedes any code, and OD1–OD4 are confirmed by the owner first.
-- P2 applies — reuses `ci_tree.export`, `agentsmith gate kg build/impact`, `generate-ide-config.py` and `mutation_check.select_suites`; adds `scripts/gate_sync.py`, `scripts/dry_check.py`, `scripts/code_health.py` and `.github/workflows/post-merge.yml`, standard library only; Ruff is already pinned in `requirements-lint.txt`.
+- P2 applies — reuses `ci_tree.export`, `agentsmith gate kg build/impact`, `generate-ide-config.py` and `mutation_check.select_suites`; adds `scripts/gate_sync.py`, `scripts/dry_check.py`, `scripts/code_health.py`, `scripts/post_merge.py` and `.github/workflows/post-merge.yml`, standard library only; Ruff is already pinned in `requirements-lint.txt`.
 - P3 applies — `gates sync`, `gates ready`, the `derived` and `dry` rules run inside the existing `agent.gate` spans of `scripts/process_gate.py`; the two new CLI verbs emit one `agent.gate.sync` / `agent.gate.ready` span each with the repository and the files rebuilt.
 - P4 applies — I1–I7 each have a generated-case test against an independent oracle (`scripts/test/test_gate_sync.py`, `test_trace_graph.py`, `test_post_merge.py`, `test_mutation_shard.py`, `test_mutation_check_scope.py`, `test_dry_check.py`, `test_code_health.py`); the closed tables (derived files, `SHARED_TRIGGERS`, D5 rules) get one curated mutant per entry.
 - P7 applies — Python 3.11 (`.python-version`) standard library (`ast`, `hashlib`, `tokenize`, `json`); new config keys validated in `scripts/gate_config.py` and `scripts/gate_models.py` (Pydantic V2) as `verified_tree` is; the workflow is YAML with pinned actions.
 - P8 n/a — no telemetry wire change; the new spans use the existing gate span attributes.
 - P9 n/a — no orchestration.
 - P10 n/a — no model call; "tokens" here are the coding agent's, saved by fewer runs and smaller outputs.
-- P11 applies — `post-merge.yml` reads artifact names and run conclusions from the GitHub API: the tree hash is matched as 40 hex characters exactly, never interpolated into a shell command, and anything else is "not tested".
+- P11 applies — `post-merge.yml` reads artifact names and run conclusions from the GitHub API: the tree hash is matched as 40 hex characters exactly, never interpolated into a shell command, and anything else is "not tested"; a run a fork started is not proof, since the fork wrote the workflow that recorded the tree.
 - P12 applies — `post-merge.yml` uses `GITHUB_TOKEN` with `actions: read` and `contents: read` only; no new secret; the full run is a `workflow_call`, so no `actions: write` is needed.
 - P13 applies — no check gets weaker: the post-merge full run is skipped only on proof the same tree passed every required check, the weekly full catalogue stays, lock triggers move to the full suite plus the weekly run (OD3, stated as a residue), the `dry.allow` list only shrinks, and new commit rules (`derived`, `dry`, code health) are added in `enforce` and judged on the whole before-and-after state.
 - P14 applies — the trace graph loses `passes`, `signoff` and `loc` and is rebuilt from nothing; `mutation_seconds.json` replaces `MINUTES` and pins seconds only (a stale value costs balance, never a result); `THIRD_PARTY_LICENSES.md` is rebuilt only in the lock's environment.

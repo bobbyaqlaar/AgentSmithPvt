@@ -45,3 +45,7 @@ Gates run: the full suite through `scripts/ci_tree.py` (4413 passed, 23 skipped)
 Levers reviewed: `gate-integrity`, `grep-for-siblings`, `honest-assurance`, `test-that-cannot-fail`, `docs-match-behaviour`
 
 KG query: kg:4f9a8dff49c4
+
+## Pass 2 — findings: 0
+
+`build-loop-cost` C5 (`.agent-rfc/designs/build-loop-cost.md`) changes files this design's scope overlaps: `.github/workflows/self-test.yml` and both graph fixtures. Checked against `docs/review-levers.md`: the ruff step and its format check of the sample apps are unchanged; a push to `main` now runs them only for a tree no pull request passed. Its own review is `.agent-rfc/reviews/build-loop-cost.md`, Pass 11 on. Nothing new.

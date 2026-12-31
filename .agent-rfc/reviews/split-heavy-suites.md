@@ -110,3 +110,7 @@ A repair asked for by the stop hook, not a change. Merging #184 by rebase gave P
 does not name. The cause is the same: the main checkout's gate code (`cdf04e1`) predates `RUNS` edges and computes `kg:235c6cdfad68`
 where the commit's own code computes `kg:0c72122bc9d3`. `ad666939ea` passes `process_gate.py ci` from this checkout. No gated
 file, code, test or verdict changes. This commit carries `Repairs: ad666939ea`.
+
+## Pass 8 — findings: 0
+
+`build-loop-cost` C5 (`.agent-rfc/designs/build-loop-cost.md`) changes files this design's scope overlaps: the mutation catalogue, `scripts/test/test_mutation_check_scope.py` and both graph fixtures. Checked against `docs/review-levers.md`: `plan()` and the weights are untouched; the new suite is unmeasured and weighs one minute, until C4 measures it; the four shards and their names are the same. Its own review is `.agent-rfc/reviews/build-loop-cost.md`, Pass 11 on. Nothing new.

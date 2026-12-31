@@ -2554,6 +2554,18 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/scratch-app-format.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    ".github/scratch-tenants/apps/python-dubai-gov/app/workflows.py",
+    ".github/workflows/self-test.yml",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/scratch-dates-and-worktree-tokens.md",
    "type": "design",
    "status": "done",
@@ -3479,6 +3491,10 @@
     ],
     [
      9,
+     0
+    ],
+    [
+     10,
      0
     ]
    ],
@@ -5432,6 +5448,10 @@
     [
      74,
      0
+    ],
+    [
+     75,
+     0
     ]
    ],
    "signoff": true
@@ -6164,6 +6184,10 @@
     [
      18,
      0
+    ],
+    [
+     19,
+     0
     ]
    ],
    "signoff": true
@@ -6508,6 +6532,10 @@
     [
      9,
      0
+    ],
+    [
+     10,
+     0
     ]
    ],
    "signoff": true
@@ -6663,6 +6691,10 @@
     ],
     [
      7,
+     0
+    ],
+    [
+     8,
      0
     ]
    ],
@@ -7671,6 +7703,17 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/scratch-app-format.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/scratch-dates-and-worktree-tokens.md",
    "type": "review",
    "passes": [
@@ -8044,6 +8087,10 @@
     [
      5,
      0
+    ],
+    [
+     6,
+     0
     ]
    ],
    "signoff": true
@@ -8258,6 +8305,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -8777,7 +8828,7 @@
   {
    "id": ".github/scratch-tenants/apps/python-dubai-gov/app/workflows.py",
    "type": "file",
-   "loc": 22,
+   "loc": 26,
    "in_kg": false,
    "symbols": 0
   },
@@ -13785,7 +13836,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 376
+   "resolves": 378
   },
   {
    "from": "REQ-B7",
@@ -27913,8 +27964,8 @@
    "file": 326,
    "test": 254,
    "requirement": 65,
-   "design": 180,
-   "review": 190
+   "design": 181,
+   "review": 191
   },
   "edges": {
    "imports:derived": 1481,
@@ -27961,7 +28012,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 376,
+    "evidence_files": 378,
     "designs": null,
     "code_files": 0,
     "tests": 0

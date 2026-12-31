@@ -277,3 +277,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 18 — findings: 0
 
 `split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: `scripts/mutation_check.py` and the mutation catalogue. Checked against `docs/review-levers.md`: the `per_suite_judges` suite, its tests and its mutations are unchanged; it may be dealt to another shard. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.
+
+## Pass 19 — findings: 0
+
+`scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: `CHANGELOG.md`. Checked against `docs/review-levers.md`: no judge, evals or gateway code changes. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.

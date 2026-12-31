@@ -138,3 +138,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 9 — findings: 0
 
 `split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: `scripts/mutation_check.py`, the mutation catalogue, `scripts/test/test_mutation_check_scope.py` and both graph fixtures. Checked against `docs/review-levers.md`: C4 (measured seconds) is not built by it; the weights stay in `MINUTES`, and C4's I4 will weigh the pieces `plan()` deals, as that design says. No trigger, check name or CI step changes. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.
+
+## Pass 10 — findings: 0
+
+`scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: `.github/workflows/self-test.yml` and both graph fixtures. Checked against `docs/review-levers.md`: one command joins the existing ruff step; no trigger, job, shard or check name changes. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.

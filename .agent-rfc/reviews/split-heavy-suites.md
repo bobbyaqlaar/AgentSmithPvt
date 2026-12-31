@@ -99,3 +99,7 @@ A repair asked for by the stop hook, not a change. The stop hook ran the main ch
 so computes another scope (`kg:235c6cdfad68`) than the commit's own code does (`kg:0c72122bc9d3`). `89959b969d` passes `process_gate.py ci` from
 this checkout. No gated file, code, test or verdict changes. The hook's line about `docs/build-loop-playbook.md` has the same
 cause. This commit carries `Repairs: 89959b969d`.
+
+## Pass 6 — findings: 0
+
+`scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: both graph fixtures. Checked against `docs/review-levers.md`: the mutation runner, its catalogue and its tests are unchanged. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.

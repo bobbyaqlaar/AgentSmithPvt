@@ -126,6 +126,9 @@ jobs:
         run: |
           pip install -r requirements-lint.txt
           ruff check .
+          # The sample apps as their own tenant's CI formats them: ruff's defaults, not
+          # this repository's 120 columns (.agent-rfc/designs/scratch-app-format.md).
+          ruff format --check --isolated .github/scratch-tenants/apps
       - name: "mypy (shipped runtime only — see pyproject.toml for the scope)"
         # agentsmith:gate
         run: |

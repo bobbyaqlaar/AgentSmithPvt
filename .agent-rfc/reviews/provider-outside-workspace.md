@@ -137,3 +137,7 @@ cause. This commit carries `Repairs: 6fa2050d67`.
 ## Pass 7 — findings: 0
 
 `split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: the setup action, `agentsmith/adopt.py` and `scripts/test/test_private_provider.py` are unchanged. This design's four mutants stay in the `framework_sync` suite, unedited; the suite now runs in four processes with `test_private_provider.py` before the slow files, and all four are still caught. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.
+
+## Pass 8 — findings: 0
+
+`scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: both graph fixtures. Checked against `docs/review-levers.md`: the setup action and its tests are unchanged. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.

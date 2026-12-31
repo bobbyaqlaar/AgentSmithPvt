@@ -1275,3 +1275,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 74 — findings: 0
 
 `split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: `scripts/mutation_check.py`, the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no rule, gate or closed list changes, and every mutation still runs exactly once over the shards (its own I1). Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.
+
+## Pass 75 — findings: 0
+
+`scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: `.github/workflows/self-test.yml`, a sample app under `.github/scratch-tenants/`, `CHANGELOG.md` and both graph fixtures. Checked against `docs/review-levers.md`: no gate rule or closed list changes; the ruff step keeps its tag and only gets stricter. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.

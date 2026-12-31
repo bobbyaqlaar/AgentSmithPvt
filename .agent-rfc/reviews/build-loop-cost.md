@@ -134,3 +134,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 8 — findings: 0
 
 `provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no check, trigger, shard or CI step is added or moved; four mutants join the `framework_sync` suite, and both graphs are rebuilt by their command. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.
+
+## Pass 9 — findings: 0
+
+`split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: `scripts/mutation_check.py`, the mutation catalogue, `scripts/test/test_mutation_check_scope.py` and both graph fixtures. Checked against `docs/review-levers.md`: C4 (measured seconds) is not built by it; the weights stay in `MINUTES`, and C4's I4 will weigh the pieces `plan()` deals, as that design says. No trigger, check name or CI step changes. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.

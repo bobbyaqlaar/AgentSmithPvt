@@ -2733,6 +2733,20 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/split-heavy-suites.md",
+   "type": "design",
+   "status": "active",
+   "scope": [
+    "scripts/mutation_check.py",
+    "scripts/mutation_catalogue.py",
+    "scripts/test/test_mutation_check_scope.py",
+    "scripts/test/test_framework_sync.py",
+    ".agent-rfc/fixtures/knowledge_graph.json",
+    ".agent-rfc/fixtures/trace_graph.json"
+   ],
+   "scope_unmatched": []
+  },
+  {
    "id": ".agent-rfc/designs/split-llm-gateway.md",
    "type": "design",
    "status": "done",
@@ -3461,6 +3475,10 @@
     ],
     [
      8,
+     0
+    ],
+    [
+     9,
      0
     ]
    ],
@@ -5410,6 +5428,10 @@
     [
      73,
      0
+    ],
+    [
+     74,
+     0
     ]
    ],
    "signoff": true
@@ -6138,6 +6160,10 @@
     [
      17,
      0
+    ],
+    [
+     18,
+     0
     ]
    ],
    "signoff": true
@@ -6478,6 +6504,10 @@
     [
      8,
      0
+    ],
+    [
+     9,
+     0
     ]
    ],
    "signoff": true
@@ -6629,6 +6659,10 @@
     ],
     [
      6,
+     0
+    ],
+    [
+     7,
      0
     ]
    ],
@@ -7988,6 +8022,29 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/split-heavy-suites.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/split-llm-gateway.md",
    "type": "review",
    "passes": [
@@ -8193,6 +8250,10 @@
     ],
     [
      5,
+     0
+    ],
+    [
+     6,
      0
     ]
    ],
@@ -12107,16 +12168,16 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2818,
+   "loc": 2826,
    "in_kg": true,
    "symbols": 2
   },
   {
    "id": "scripts/mutation_check.py",
    "type": "file",
-   "loc": 638,
+   "loc": 677,
    "in_kg": true,
-   "symbols": 29
+   "symbols": 31
   },
   {
    "id": "scripts/network_watchdog.py",
@@ -12646,9 +12707,9 @@
   {
    "id": "scripts/test/test_framework_sync.py",
    "type": "test",
-   "loc": 1044,
+   "loc": 1118,
    "in_kg": true,
-   "symbols": 78
+   "symbols": 85
   },
   {
    "id": "scripts/test/test_fresh_install.py",
@@ -12898,9 +12959,9 @@
   {
    "id": "scripts/test/test_mutation_check_scope.py",
    "type": "test",
-   "loc": 307,
+   "loc": 456,
    "in_kg": true,
-   "symbols": 30
+   "symbols": 45
   },
   {
    "id": "scripts/test/test_no_hardcoded_model_ids.py",
@@ -13720,7 +13781,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 374
+   "resolves": 376
   },
   {
    "from": "REQ-B7",
@@ -27848,8 +27909,8 @@
    "file": 326,
    "test": 254,
    "requirement": 65,
-   "design": 179,
-   "review": 189
+   "design": 180,
+   "review": 190
   },
   "edges": {
    "imports:derived": 1481,
@@ -27896,7 +27957,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 374,
+    "evidence_files": 376,
     "designs": null,
     "code_files": 0,
     "tests": 0

@@ -503,6 +503,7 @@ pytest's output.
 `scripts/mutation_seconds.json`, refreshed from the weekly full run; an unmeasured suite weighs its mutation count ×
 the median seconds per mutation. Measured on #175: 10 of 41 suites missing, `hook_payload` 348–434 s at a 60 s
 weight, shard 3 at 1410 s against 921–1077.
+Since 2026-12-30 a suite above a shard's share is dealt in pieces (`split-heavy-suites`); C4 weighs those pieces.
 
 Raised 2026-11-01, same slice. `scripts/mutation_check.py::MINUTES` holds per-suite
 CI durations measured once, on Self-Test run 38470842052 (2026-10-14), and a suite

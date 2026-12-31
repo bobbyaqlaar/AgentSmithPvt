@@ -33,12 +33,17 @@ class Suite:
     its mutations edit, its tests, what those tests import, `SHARED_TRIGGERS`,
     and `watch` — globs a suite adds for what that misses
     (.agent-rfc/designs/mutation-ci-fast.md).
+
+    `workers` runs the suite's tests in that many processes. Only for a suite
+    whose one run takes minutes: starting them costs a small suite more than it
+    saves (.agent-rfc/designs/split-heavy-suites.md).
     """
 
     name: str
     tests: tuple[str, ...]
     mutations: tuple[Mutation, ...]
     watch: tuple[str, ...] = ()
+    workers: int = 0
 
 
 CATALOGUE: tuple[Suite, ...] = (
@@ -1860,13 +1865,16 @@ CATALOGUE: tuple[Suite, ...] = (
     ),
     Suite(
         name="framework_sync",
+        # A run stops at its first failure, so: the three files that take seconds,
+        # then the one that catches most, then the slow one that few need.
         tests=(
-            "scripts/test/test_framework_sync.py",
             "scripts/test/test_sync_workflow.py",
-            "scripts/test/test_tenant_adopt.py",
             "scripts/test/test_workflow_template_wiring.py",
             "scripts/test/test_private_provider.py",
+            "scripts/test/test_framework_sync.py",
+            "scripts/test/test_tenant_adopt.py",
         ),
+        workers=4,  # what a GitHub runner has
         mutations=(
             Mutation(
                 "the provider stays in the tenant's workspace, where its test runner collects it",

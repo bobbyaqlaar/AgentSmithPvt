@@ -1271,3 +1271,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 73 — findings: 0
 
 `provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no gate rule changes, `Oracle:` and `Ran on:` among them; the change states its own invariant (what the workspace holds after setup) and tests it from the test's own file map. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.
+
+## Pass 74 — findings: 0
+
+`split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: `scripts/mutation_check.py`, the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: no rule, gate or closed list changes, and every mutation still runs exactly once over the shards (its own I1). Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.

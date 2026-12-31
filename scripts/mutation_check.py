@@ -34,12 +34,15 @@ import argparse
 import ast
 import fnmatch
 import hashlib
+import importlib
 import json
+import math
 import os
 import signal
 import subprocess
 import sys
 import tempfile
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -245,7 +248,7 @@ def _install_restore_handlers(target: Path, original: str) -> None:
             pass  # pragma: no cover - non-main thread
 
 
-def _pytest(tests: tuple[str, ...], *, first_failure: bool = False) -> subprocess.CompletedProcess:
+def _pytest(tests: tuple[str, ...], *, first_failure: bool = False, workers: int = 0) -> subprocess.CompletedProcess:
     """Run a suite's tests. `first_failure` stops at the first failing test:
     right for a mutation run, where one failure already means "caught" and the
     rest of the run decides nothing — a survivor fails nothing, so it still runs
@@ -254,7 +257,12 @@ def _pytest(tests: tuple[str, ...], *, first_failure: bool = False) -> subproces
     args = [sys.executable, "-m", "pytest", *tests, "-q", "-p", "no:cacheprovider"]
     if first_failure:
         args.append("-x")
-    if _has_timeout_plugin():
+    if workers and _has_plugin("xdist"):
+        # One test at a time to each worker: a worker finishes what it was handed
+        # even after `-x` stops the run, and by default that is a block of dozens
+        # (.agent-rfc/designs/split-heavy-suites.md).
+        args += ["-n", str(workers), "--maxschedchunk=1"]
+    if _has_plugin("pytest_timeout"):
         # A mutation can turn a loop into an infinite one. Without a per-test
         # timeout that hangs the whole run rather than reporting a survivor.
         args.append("--timeout=120")
@@ -271,9 +279,9 @@ def _pytest(tests: tuple[str, ...], *, first_failure: bool = False) -> subproces
         return subprocess.run(args, cwd=REPO, capture_output=True, text=True, check=False, env=env)  # noqa: S603 -- the suite's own pytest command, built in this module; no shell
 
 
-def _has_timeout_plugin() -> bool:
+def _has_plugin(module: str) -> bool:
     try:
-        import pytest_timeout  # noqa: F401
+        importlib.import_module(module)
     except Exception:
         return False
     return True
@@ -289,7 +297,7 @@ def run_suite(suite: Suite) -> list[str]:
     problems: list[str] = []
 
     # A dirty baseline makes every result below meaningless — this has happened.
-    baseline = _pytest(suite.tests)
+    baseline = _pytest(suite.tests, workers=suite.workers)
     if baseline.returncode != 0:
         return [
             f"{suite.name}: BASELINE ALREADY FAILING — {_last_line(baseline)}. "
@@ -323,7 +331,7 @@ def run_suite(suite: Suite) -> list[str]:
             if target.read_text(encoding="utf-8") == original:
                 problems.append(f"{suite.name}: MUTATION DID NOT APPLY — {mutation.name}")
                 continue
-            result = _pytest(suite.tests, first_failure=True)
+            result = _pytest(suite.tests, first_failure=True, workers=suite.workers)
         finally:
             target.write_text(original, encoding="utf-8")
             _clear_journal()
@@ -449,7 +457,9 @@ def select_suites(suites: "tuple[Suite, ...]", changed: "set[str] | None"
 
 # Minutes each suite took in CI, measured on Self-Test run 38470842052
 # (2026-10-14). Only the shard plan reads them, and a stale value costs balance,
-# never a result. A suite missing here weighs one minute.
+# never a result. A suite missing here weighs one minute. `framework_sync` is an
+# estimate: 63 minutes on run 52783095851 (2026-12-30), before it ran in several
+# processes on copied tenants (.agent-rfc/designs/split-heavy-suites.md).
 MINUTES: dict[str, float] = {
     "pii": 0.5, "tenant_scaffold": 0.6, "testing_double": 0.1, "idempotency_key": 0.2,
     "replay_webhook": 0.2, "prompt_guard": 0.2, "structured_output": 0.4, "circuit_breaker": 0.3,
@@ -458,7 +468,7 @@ MINUTES: dict[str, float] = {
     "installed_machine": 0.3, "gate_contract": 1.4, "gate_contract_v2": 1.3, "telemetry_contract": 0.9,
     "rules_contract": 1.4, "launcher_declaration": 1.2, "env_file_credentials": 0.3, "evals_contract": 2.8,
     "security_contract": 4.7, "ops_contract": 0.7, "vendoring_retired": 0.7, "commit_guardrails": 0.3,
-    "record_contract": 0.8, "gate_contract_v3": 1.7, "framework_sync": 10.0,
+    "record_contract": 0.8, "gate_contract_v3": 1.7, "framework_sync": 13.0,
 }
 
 
@@ -466,18 +476,45 @@ def weight(suite: "Suite") -> float:
     return MINUTES.get(suite.name, 1.0)
 
 
-def shard(suites: "list[Suite] | tuple[Suite, ...]", index: int, count: int) -> "list[Suite]":
-    """The suites shard `index` of `count` (1-based) runs: dealt heaviest first
-    to the lightest bin, ties to the lower bin and by name, so every shard
-    computes the same plan from the same selection. Catalogue order within."""
-    bins: list[list[Suite]] = [[] for _ in range(count)]
-    load = [0] * count
-    for suite in sorted(suites, key=lambda s: (-weight(s), s.name)):
+# (suite, which of its mutations, minutes): a whole suite, or a piece of one.
+Piece = tuple[Suite, range, float]
+
+
+def _pieces(suite: "Suite", share: float, count: int) -> list[Piece]:
+    """`suite` whole, or cut into one piece per `share` minutes it fills when it is
+    heavier than that. Every piece runs the baseline too, so it weighs one more
+    run than it has mutations. Every k-th mutation: neighbours cost alike."""
+    whole, minutes = len(suite.mutations), weight(suite)
+    cuts = min(count, whole, math.ceil(minutes / share)) if minutes > share > 0 else 1
+    taken = [range(k, whole, cuts) for k in range(cuts)]
+    return [(suite, some, minutes * (len(some) + 1) / (whole + 1)) for some in taken]
+
+
+def plan(suites: "list[Suite] | tuple[Suite, ...]", count: int) -> list[list[Piece]]:
+    """What each of `count` shards runs: dealt heaviest first to the lightest
+    bin, ties to the lower bin and by name, so every shard computes the same plan
+    from the same selection. A suite heavier than a shard's fair share is dealt in
+    pieces, or it alone would set the time (.agent-rfc/designs/split-heavy-suites.md)."""
+    share = sum(map(weight, suites)) / count
+    pieces = [piece for suite in suites for piece in _pieces(suite, share, count)]
+    bins: list[list[Piece]] = [[] for _ in range(count)]
+    load = [0.0] * count
+    for piece in sorted(pieces, key=lambda p: (-p[2], p[0].name, p[1].start)):
         target = min(range(count), key=lambda b: (load[b], b))
-        bins[target].append(suite)
-        load[target] += weight(suite)
-    mine = {s.name for s in bins[index - 1]}
-    return [s for s in suites if s.name in mine]
+        bins[target].append(piece)
+        load[target] += piece[2]
+    return bins
+
+
+def shard(suites: "list[Suite] | tuple[Suite, ...]", index: int, count: int) -> "list[Suite]":
+    """The suites shard `index` of `count` (1-based) runs, each holding only the
+    mutations it was dealt. Catalogue order within; two pieces of one suite are
+    joined, so its baseline runs once here."""
+    mine: dict[str, set[int]] = {}
+    for suite, some, _ in plan(suites, count)[index - 1]:
+        mine.setdefault(suite.name, set()).update(some)
+    return [replace(s, mutations=tuple(m for i, m in enumerate(s.mutations) if i in mine[s.name]))
+            for s in suites if s.name in mine]
 
 
 def _shard_spec(text: str) -> "tuple[int, int]":
@@ -540,8 +577,10 @@ def _select_requested_suites(args: argparse.Namespace) -> "tuple[tuple[Suite, ..
 
     if args.shard is not None:
         index, count = args.shard
+        whole = {s.name: len(s.mutations) for s in selected}
         selected = tuple(shard(selected, index, count))
-        names = ", ".join(s.name for s in selected) or "none"
+        names = ", ".join(s.name if len(s.mutations) == whole[s.name] else
+                          f"{s.name} ({len(s.mutations)} of {whole[s.name]} mutations)" for s in selected) or "none"
         print(f"🧩  shard {index}/{count}: {names}")
     return selected, skipped
 

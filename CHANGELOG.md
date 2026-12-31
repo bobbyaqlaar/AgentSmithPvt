@@ -100,6 +100,7 @@ version table being consulted.
 
 ### Changed
 - **`scaffold.json` gains `design` (`sync-keeps-tenant-record`):** the design that covers a sync's commit. `agentsmith-sync.yml` reads it instead of naming `adoption.md`. A tenant's present copy of that workflow still names `adoption.md` for one more run; for a commit whose review is `n/a: framework sync`, the gate reads that as the design the record names, checks it in full, and says so (tests: `scripts/test/test_framework_sync.py::test_the_design_the_record_names_is_checked_like_any_other`, `scripts/test/test_sync_workflow.py::test_the_commit_carries_the_trailers_the_gate_accepts`).
+- **A heavy curated-mutation suite is dealt across the CI shards (`split-heavy-suites`):** a suite heavier than one shard's fair share runs in pieces, each with its own baseline, and a shard prints how many of the suite's mutations it was dealt. `framework_sync` also runs its tests in four processes (`Suite.workers`), and its tests copy a tenant they built once instead of building it 67 times. It took 63 minutes on one shard while the other three took 7 to 14. The mutations, the tests they run and the four required checks are the same (tests: `scripts/test/test_mutation_check_scope.py`).
 
 ## [4.1.4] — 2026-12-30
 

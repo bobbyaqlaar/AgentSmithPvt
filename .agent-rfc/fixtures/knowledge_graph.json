@@ -14667,6 +14667,13 @@
       "title": "An adopted scratch tenant: the governance contracts proved in CI, at every commit"
     },
     {
+      "id": "rfc:designs/scratch-app-format.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/scratch-app-format.md",
+      "title": "The sample Python apps pass their own tenant's format check"
+    },
+    {
       "id": "rfc:designs/scratch-dates-and-worktree-tokens.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -16002,6 +16009,13 @@
       "pillar": null,
       "source_file": ".agent-rfc/reviews/scratch-adopted.md",
       "title": "Review \u2014 scratch-adopted"
+    },
+    {
+      "id": "rfc:reviews/scratch-app-format.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/scratch-app-format.md",
+      "title": "Review \u2014 the sample Python apps pass their own tenant's format check"
     },
     {
       "id": "rfc:reviews/scratch-dates-and-worktree-tokens.md",

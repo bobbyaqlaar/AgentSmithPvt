@@ -146,3 +146,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 9 — findings: 0
 
 `split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: the mutation catalogue, `scripts/test/test_framework_sync.py` and both graph fixtures. Checked against `docs/review-levers.md`: no provider code or workflow changes, and the mutations of the provider's checkout are still caught, by the same tests. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.
+
+## Pass 10 — findings: 0
+
+`scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: both graph fixtures. Checked against `docs/review-levers.md`: no provider code, workflow template or checkout step changes. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.

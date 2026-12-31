@@ -18,5 +18,9 @@ async def summarise(gateway, text: str) -> tuple[str, dict[str, str]]:
     from agentsmith.compliance import marking_headers
 
     result = await gateway.complete(text, data_class="confidential")
-    headers = marking_headers(result.provenance) if isinstance(result.provenance, dict) else {}
+    headers = (
+        marking_headers(result.provenance)
+        if isinstance(result.provenance, dict)
+        else {}
+    )
     return result.text, headers

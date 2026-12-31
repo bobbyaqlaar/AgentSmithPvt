@@ -222,3 +222,11 @@ Gates run: the push stamp, `python3 scripts/ci_tree.py -- python3 -m pytest -q -
 Levers reviewed: `gate-integrity`, `guards-must-be-able-to-fail`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `dont-redo-finished-work`, `untrusted-input-is-hostile`, `pin-unremovable-duplicates`, `test-that-cannot-fail`, `docs-match-behaviour`, `honest-assurance`
 
 KG query: kg:a65bf653342a
+
+## Pass 13 — findings: 0
+
+A repair asked for by the stop hook, not a change. The main checkout's gate code (`cdf04e1`) refuses C5's commit `15832181db` for two
+reasons, both its age: it reads the `KG query:` of this record's first sign-off (C0's, `kg:5b4ef0e51a9a`) where today's gate reads the last
+(`kg:a65bf653342a`), and it predates `RUNS` edges, so it computes `kg:60b2086660dd`. `15832181db` passes `process_gate.py ci` from this
+checkout. The same old code calls `docs/build-loop-playbook.md` a stray, as Pass 3 says. No gated file, code, test or verdict changes, so the
+push stamp still matches. This commit carries `Repairs: 15832181db`.

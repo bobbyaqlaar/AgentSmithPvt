@@ -92,3 +92,10 @@ because the other weights date from October and suites added since weigh one min
 
 The change's scope is now `kg:0c72122bc9d3` (the sign-off's): the rebuild adds `provider-outside-workspace`'s record and
 `test_private_provider.py`, both read in this pass.
+
+## Pass 5 — findings: 0
+
+A repair asked for by the stop hook, not a change. The stop hook ran the main checkout's gate code (`cdf04e1`), which predates `RUNS` edges and
+so computes another scope (`kg:235c6cdfad68`) than the commit's own code does (`kg:0c72122bc9d3`). `89959b969d` passes `process_gate.py ci` from
+this checkout. No gated file, code, test or verdict changes. The hook's line about `docs/build-loop-playbook.md` has the same
+cause. This commit carries `Repairs: 89959b969d`.

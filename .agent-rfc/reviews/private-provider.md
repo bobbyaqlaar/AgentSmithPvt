@@ -142,3 +142,7 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 8 — findings: 0
 
 `provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`) changes files this design's scope overlaps: the setup action, `agentsmith/adopt.py` (a docstring), `scripts/test/test_private_provider.py` and the mutation catalogue. Checked against `docs/review-levers.md`: the checkout step, its token and the pinned refs are untouched, and every `uses:` a job names still resolves, now tested after setup too. One statement of this design is superseded: the `.git/info/exclude` entry does not keep every tenant tool off the provider, only those that read it, so setup now moves the checkout out of the workspace. Its own review is `.agent-rfc/reviews/provider-outside-workspace.md`. Nothing new.
+
+## Pass 9 — findings: 0
+
+`split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: the mutation catalogue, `scripts/test/test_framework_sync.py` and both graph fixtures. Checked against `docs/review-levers.md`: no provider code or workflow changes, and the mutations of the provider's checkout are still caught, by the same tests. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.

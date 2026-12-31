@@ -133,3 +133,7 @@ A repair asked for by the stop hook, not a change. The stop hook ran the main ch
 so computes another scope (`kg:04b4e95046dc`) than the commit's own code does (`kg:74f0dcd10a1c`). `6fa2050d67` passes `process_gate.py ci` from
 this checkout. No gated file, code, test or verdict changes. The hook's line about `docs/build-loop-playbook.md` has the same
 cause. This commit carries `Repairs: 6fa2050d67`.
+
+## Pass 7 — findings: 0
+
+`split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: the mutation catalogue and both graph fixtures. Checked against `docs/review-levers.md`: the setup action, `agentsmith/adopt.py` and `scripts/test/test_private_provider.py` are unchanged. This design's four mutants stay in the `framework_sync` suite, unedited; the suite now runs in four processes with `test_private_provider.py` before the slow files, and all four are still caught. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.

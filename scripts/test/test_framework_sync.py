@@ -12,8 +12,11 @@ it matches the manifest — hash-verified, as the generated scaffold already is.
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -33,16 +36,51 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
                           capture_output=True, text=True, check=False)
 
 
-@pytest.fixture()
-def tenant(tmp_path, monkeypatch):
-    """An adopted repository, one commit old, as `tenant adopt` leaves it."""
-    return _adopted(tmp_path, monkeypatch)
+# One of each kind of tenant per test process: building one is most of what these
+# tests cost (.agent-rfc/designs/split-heavy-suites.md).
+_BUILT: dict[tuple, Path] = {}
 
 
-def _adopted(tmp_path, monkeypatch, architecture="layered", agentic=False):
+@pytest.fixture(scope="session", autouse=True)
+def _store(tmp_path_factory):
+    """Where the originals are kept: pytest's own directory, which it cleans up."""
+    global _ORIGINALS
+    _ORIGINALS = tmp_path_factory.mktemp("originals")
+
+
+def _copied(build, tmp_path, monkeypatch, **kw) -> Path:
+    """A test's own copy of the tenant `build` makes, and of its home.
+
+    For a tenant as AgentSmith makes it. A test that patches the scaffolder calls
+    the builder itself, or the next test would be handed its patched tenant."""
+    key = (build.__name__, tuple(sorted(kw.items())))
+    if key not in _BUILT:
+        # A fresh name each time: a build that failed must fail the next test the same way.
+        original = Path(tempfile.mkdtemp(dir=_ORIGINALS))
+        build(original, monkeypatch, **kw)
+        _BUILT[key] = original
+    shutil.copytree(_BUILT[key], tmp_path, dirs_exist_ok=True, symlinks=True)
+    _set_env(tmp_path, monkeypatch)
+    # The copies are new files to git: without this, plumbing that trusts the
+    # index's file times calls every one of them changed.
+    _git(tmp_path / "tenant", "update-index", "-q", "--refresh")
+    return tmp_path / "tenant"
+
+
+def _set_env(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
     monkeypatch.setenv("AGENTSMITH_PYTHON", sys.executable)
+
+
+@pytest.fixture()
+def tenant(tmp_path, monkeypatch):
+    """An adopted repository, one commit old, as `tenant adopt` leaves it."""
+    return _copied(_adopted, tmp_path, monkeypatch)
+
+
+def _adopted(tmp_path, monkeypatch, architecture="layered", agentic=False):
+    _set_env(tmp_path, monkeypatch)
     root = tmp_path / "tenant"
     (root / "mypkg").mkdir(parents=True)
     (root / "mypkg" / "core.py").write_text("VALUE = 1\n")
@@ -83,6 +121,42 @@ def moved_on(tmp_path):
     (fw / ".githooks" / "chain").write_text((REPO / ".githooks" / "chain").read_text() + added)
     (fw / ".githooks" / "pre-push").write_text((REPO / ".githooks" / "pre-push").read_text() + added)
     return fw
+
+
+@pytest.mark.parametrize("make", ["_adopted", "_made_by_init"])
+def test_a_copied_tenant_stands_alone(tmp_path, monkeypatch, make):
+    """Each test's tenant is a copy of one built once
+    (.agent-rfc/designs/split-heavy-suites.md): nothing in it leads back to the
+    original, git finds it clean, and what a test does to it no other test sees."""
+    build = globals()[make]
+    first = _copied(build, tmp_path / "one", monkeypatch)
+    [original] = [made for key, made in _BUILT.items() if key == (make, ())]
+
+    files = [f for f in first.parent.rglob("*") if f.is_file() and not f.is_symlink()]
+    assert files and not [str(f) for f in files if str(original).encode() in f.read_bytes()]
+    assert not [str(f) for f in first.parent.rglob("*") if f.is_symlink()]
+    assert os.environ["HOME"] == str(tmp_path / "one" / "home")
+    # `diff-index` first: `status` would repair a stale index before it is looked at.
+    assert _git(first, "diff-index", "--quiet", "HEAD").returncode == 0, "the index was left stale by the copy"
+    assert _git(first, "status", "--porcelain").stdout == ""
+
+    (first / ".agenticframework" / "scaffold.json").write_text("changed")
+    (first / ".githooks" / "chain").unlink()
+    _git(first, "commit", "-qam", "chore: ours")
+    second = _copied(build, tmp_path / "two", monkeypatch)
+
+    assert _record(second)["tenant"] == "t" and (second / ".githooks" / "chain").is_file()
+    assert _git(second, "rev-parse", "HEAD").stdout == _git(original / "tenant", "rev-parse", "HEAD").stdout
+
+
+def test_a_build_that_fails_says_so_to_every_test_that_needs_it(tmp_path, monkeypatch):
+    def broken(root, monkeypatch):
+        raise RuntimeError("the scaffolder broke")
+
+    for _ in range(2):
+        with pytest.raises(RuntimeError, match="the scaffolder broke"):
+            _copied(broken, tmp_path, monkeypatch)
+    assert ("broken", ()) not in _BUILT
 
 
 def _sync(root: Path, **kw):
@@ -465,12 +539,14 @@ _BEFORE_G3 = (".githooks/pre-commit", ".githooks/pre-push", ".githooks/chain")
 
 @pytest.fixture()
 def armed_before_g3(tmp_path, monkeypatch):
+    return _copied(_armed_before_g3, tmp_path, monkeypatch)
+
+
+def _armed_before_g3(tmp_path, monkeypatch):
     """Shaped like KYC Sentinel and Tenant B on 2026-10-02: the gates armed with two of
     the five hooks — `pre-commit`, `pre-push` and `chain` did not exist yet — and
     `.agenticframework/**` gated, so the manifest is a gated file."""
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
-    monkeypatch.setenv("AGENTSMITH_PYTHON", sys.executable)
+    _set_env(tmp_path, monkeypatch)
     root = tmp_path / "tenant"
     (root / "mypkg").mkdir(parents=True)
     (root / "mypkg" / "core.py").write_text("VALUE = 1\n")
@@ -766,9 +842,7 @@ INIT_WORKFLOWS = [f".github/workflows/{name}.yml" for name in (
 
 def _made_by_init(tmp_path, monkeypatch, architecture="layered", agentic=True):
     """A repository `tenant init` made, one commit old."""
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
-    monkeypatch.setenv("AGENTSMITH_PYTHON", sys.executable)
+    _set_env(tmp_path, monkeypatch)
     root = tmp_path / "tenant"
     root.mkdir()
     subprocess.run(["git", "init", "-q", "-b", "main", "--template=", str(root)], check=True)
@@ -785,7 +859,7 @@ def _made_by_init(tmp_path, monkeypatch, architecture="layered", agentic=True):
 
 @pytest.fixture()
 def scaffolded(tmp_path, monkeypatch):
-    return _made_by_init(tmp_path, monkeypatch)
+    return _copied(_made_by_init, tmp_path, monkeypatch)
 
 
 def _record(root: Path) -> dict:
@@ -819,7 +893,7 @@ def _commit_as_printed(root: Path, written: list[str], design: str) -> subproces
 @pytest.mark.parametrize("architecture", ["hexagonal", None])
 @pytest.mark.parametrize("make", [_made_by_init, _adopted])
 def test_a_sync_keeps_the_facts_the_record_holds(tmp_path, monkeypatch, moved_on, make, architecture, agentic):
-    root = make(tmp_path, monkeypatch, architecture=architecture, agentic=agentic)
+    root = _copied(make, tmp_path, monkeypatch, architecture=architecture, agentic=agentic)
 
     assert ".githooks/chain" in _sync(root, framework=moved_on)
 
@@ -945,7 +1019,7 @@ def test_only_an_adopted_tenant_gets_an_adoption_record(tmp_path, monkeypatch, m
     whatever the tenant is."""
     from agentsmith.sync import plan_sync, sync
 
-    root = make(tmp_path, monkeypatch)
+    root = _copied(make, tmp_path, monkeypatch)
     scene(root)
     had = (root / ADOPTION).read_text() if (root / ADOPTION).exists() else None
 

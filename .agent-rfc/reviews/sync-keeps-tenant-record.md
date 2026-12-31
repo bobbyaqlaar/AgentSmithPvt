@@ -91,3 +91,7 @@ A repair asked for by the stop hook, not a change. The stop hook ran the main ch
 so computes another scope (`kg:54586f9b3e71`) than the commit's own code does (`kg:94f35e546d56`). `025369758b` passes `process_gate.py ci` from
 this checkout. No gated file, code, test or verdict changes. The hook's line about `docs/build-loop-playbook.md` has the same
 cause. This commit carries `Repairs: 025369758b`.
+
+## Pass 6 — findings: 0
+
+`split-heavy-suites` (`.agent-rfc/designs/split-heavy-suites.md`) changes files this design's scope overlaps: the mutation catalogue, `scripts/test/test_framework_sync.py` and both graph fixtures. Checked against `docs/review-levers.md`: no `sync` code changes; its tests now get a copy of a tenant built once, and all 35 mutations the suite had before `provider-outside-workspace`, this design's eleven among them, are still caught. Its own review is `.agent-rfc/reviews/split-heavy-suites.md`. Nothing new.

@@ -14758,6 +14758,13 @@
       "title": "Split `agentsmith/cli.py` into Cohesive Sibling Modules (Phase B, Slice 3d \u2014 4.2.0)"
     },
     {
+      "id": "rfc:designs/split-heavy-suites.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/split-heavy-suites.md",
+      "title": "A heavy mutation suite no longer sets how long CI takes"
+    },
+    {
       "id": "rfc:designs/split-llm-gateway.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -16088,6 +16095,13 @@
       "title": "Review \u2014 Split `agentsmith/cli.py` into Cohesive Sibling Modules (Phase B, Slice 3d)"
     },
     {
+      "id": "rfc:reviews/split-heavy-suites.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/split-heavy-suites.md",
+      "title": "Review \u2014 a heavy mutation suite no longer sets how long CI takes"
+    },
+    {
       "id": "rfc:reviews/split-llm-gateway.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -17245,7 +17259,7 @@
         "_dirty_catalogue_files",
         "_install_restore_handlers",
         "_pytest",
-        "_has_timeout_plugin",
+        "_has_plugin",
         "_last_line",
         "run_suite",
         "changed_files",
@@ -17254,6 +17268,8 @@
         "triggers",
         "select_suites",
         "weight",
+        "_pieces",
+        "plan",
         "shard",
         "_shard_spec",
         "_build_parser",
@@ -18882,9 +18898,14 @@
       "node_type": "CodebaseFile",
       "symbols": [
         "_git",
+        "_store",
+        "_copied",
+        "_set_env",
         "tenant",
         "_adopted",
         "moved_on",
+        "test_a_copied_tenant_stands_alone",
+        "test_a_build_that_fails_says_so_to_every_test_that_needs_it",
         "_sync",
         "test_a_tenant_whose_hooks_drifted_is_brought_current",
         "test_the_sync_commit_passes_the_tenants_own_gates",
@@ -18914,6 +18935,7 @@
         "test_the_sync_workflow_is_refreshed_like_everything_else_the_framework_owns",
         "test_a_sync_keeps_the_tenants_declared_ide_choice",
         "armed_before_g3",
+        "_armed_before_g3",
         "test_a_tenant_armed_before_the_sweep_is_planned_the_hooks_it_lacks",
         "test_the_hooks_it_adds_go_in_the_manifest_and_a_commit_the_tenants_own_gate_accepts",
         "test_a_tenant_with_no_arming_design_gets_one_that_covers_the_whole_commit",
@@ -18956,6 +18978,7 @@
         "test_the_design_the_record_names_is_checked_like_any_other",
         "test_only_a_sync_commit_may_name_a_design_that_is_not_there",
         "test_the_gates_verdict_and_its_record_read_the_same_design",
+        "broken",
         "legacy",
         "change",
         "digest"
@@ -19957,8 +19980,15 @@
         "test_unknown_changes_run_everything",
         "test_a_module_a_test_imports_is_a_trigger",
         "test_every_suite_is_triggered_by_its_own_mutations_and_tests",
-        "test_the_shards_cover_every_selected_suite_exactly_once",
+        "_pairs",
+        "_selections",
+        "test_the_shards_run_every_mutation_exactly_once",
+        "test_a_piece_is_its_suite_with_fewer_mutations",
+        "_numbered",
+        "test_a_suite_heavier_than_a_shards_share_is_split_and_a_lighter_one_is_not",
+        "test_a_suite_alone_uses_every_shard",
         "test_the_plan_is_the_same_on_every_shard_and_balanced",
+        "test_a_shard_says_how_much_of_a_suite_it_was_dealt",
         "test_every_measured_minute_names_a_suite",
         "test_a_bad_shard_is_refused",
         "test_an_empty_shard_says_so_and_passes",
@@ -19977,7 +20007,15 @@
         "test_a_caught_mutation_stops_at_its_first_failing_test",
         "test_a_surviving_mutation_still_runs_every_test",
         "test_a_baseline_runs_every_test_even_after_a_failure",
-        "git"
+        "test_workers_do_not_change_a_verdict",
+        "test_a_failing_baseline_is_reported_with_workers_too",
+        "test_with_workers_too_a_caught_mutation_stops_the_run",
+        "_pytest_args",
+        "test_the_baseline_and_every_mutation_get_the_suites_workers",
+        "test_only_a_suite_that_asks_for_workers_gets_them",
+        "test_without_the_plugin_a_suite_runs_in_one_process",
+        "git",
+        "run"
       ]
     },
     {

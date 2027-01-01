@@ -3048,7 +3048,7 @@
   {
    "id": ".agent-rfc/designs/tenant-upgrade.md",
    "type": "design",
-   "status": "proposed",
+   "status": "active",
    "scope": [
     "agentsmith/upgrade.py",
     "agentsmith/sync.py",
@@ -3069,6 +3069,9 @@
     "scripts/test/test_sync_workflow.py",
     "scripts/test/test_tenant_adopt.py",
     "scripts/test/test_workflow_template_wiring.py",
+    "scripts/test/test_vendoring_retired.py",
+    "scripts/test/test_scratch_tenants.py",
+    "agentsmith/test/test_cli.py",
     ".agent-rfc/fixtures/trace_graph.json",
     ".agent-rfc/fixtures/knowledge_graph.json"
    ],
@@ -8496,6 +8499,29 @@
    "signoff": true
   },
   {
+   "id": ".agent-rfc/reviews/tenant-upgrade.md",
+   "type": "review",
+   "passes": [
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ]
+   ],
+   "signoff": true
+  },
+  {
    "id": ".agent-rfc/reviews/tenant-visibility-override.md",
    "type": "review",
    "passes": [
@@ -8997,7 +9023,7 @@
   {
    "id": ".github/scratch-tenants/build.sh",
    "type": "file",
-   "loc": 152,
+   "loc": 153,
    "in_kg": false,
    "symbols": 0
   },
@@ -9718,9 +9744,9 @@
   {
    "id": "agentsmith/adopt.py",
    "type": "file",
-   "loc": 726,
+   "loc": 785,
    "in_kg": true,
-   "symbols": 32
+   "symbols": 36
   },
   {
    "id": "agentsmith/architectures.py",
@@ -9760,7 +9786,7 @@
   {
    "id": "agentsmith/cli_tenant.py",
    "type": "file",
-   "loc": 464,
+   "loc": 465,
    "in_kg": true,
    "symbols": 11
   },
@@ -10033,9 +10059,9 @@
   {
    "id": "agentsmith/sync.py",
    "type": "file",
-   "loc": 424,
+   "loc": 513,
    "in_kg": true,
-   "symbols": 18
+   "symbols": 22
   },
   {
    "id": "agentsmith/telemetry_contract.py",
@@ -10103,7 +10129,7 @@
   {
    "id": "agentsmith/test/test_cli.py",
    "type": "test",
-   "loc": 541,
+   "loc": 542,
    "in_kg": true,
    "symbols": 35
   },
@@ -12259,7 +12285,7 @@
   {
    "id": "scripts/mutation_catalogue.py",
    "type": "file",
-   "loc": 2826,
+   "loc": 2899,
    "in_kg": true,
    "symbols": 2
   },
@@ -12798,9 +12824,9 @@
   {
    "id": "scripts/test/test_framework_sync.py",
    "type": "test",
-   "loc": 1118,
+   "loc": 1244,
    "in_kg": true,
-   "symbols": 85
+   "symbols": 92
   },
   {
    "id": "scripts/test/test_fresh_install.py",
@@ -13127,9 +13153,9 @@
   {
    "id": "scripts/test/test_private_provider.py",
    "type": "test",
-   "loc": 393,
+   "loc": 613,
    "in_kg": true,
-   "symbols": 23
+   "symbols": 35
   },
   {
    "id": "scripts/test/test_process_gate.py",
@@ -13351,7 +13377,7 @@
   {
    "id": "scripts/test/test_tenant_adopt.py",
    "type": "test",
-   "loc": 491,
+   "loc": 494,
    "in_kg": true,
    "symbols": 30
   },
@@ -13393,7 +13419,7 @@
   {
    "id": "scripts/test/test_vendoring_retired.py",
    "type": "test",
-   "loc": 322,
+   "loc": 326,
    "in_kg": true,
    "symbols": 22
   },
@@ -13816,7 +13842,7 @@
    "to": "workflow-templates/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 12
+   "resolves": 13
   },
   {
    "from": "REQ-B2",
@@ -13872,7 +13898,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 379
+   "resolves": 380
   },
   {
    "from": "REQ-B7",
@@ -16708,6 +16734,12 @@
   },
   {
    "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/__init__.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
    "to": "agentsmith/adopt.py",
    "type": "exercises",
    "kind": "derived"
@@ -16715,6 +16747,12 @@
   {
    "from": "scripts/test/test_private_provider.py",
    "to": "agentsmith/cli.py",
+   "type": "exercises",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/sync.py",
    "type": "exercises",
    "kind": "derived"
   },
@@ -25456,6 +25494,12 @@
   },
   {
    "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/__init__.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
    "to": "agentsmith/adopt.py",
    "type": "imports",
    "kind": "derived"
@@ -25463,6 +25507,12 @@
   {
    "from": "scripts/test/test_private_provider.py",
    "to": "agentsmith/cli.py",
+   "type": "imports",
+   "kind": "derived"
+  },
+  {
+   "from": "scripts/test/test_private_provider.py",
+   "to": "agentsmith/sync.py",
    "type": "imports",
    "kind": "derived"
   },
@@ -28001,13 +28051,13 @@
    "test": 254,
    "requirement": 65,
    "design": 182,
-   "review": 191
+   "review": 192
   },
   "edges": {
-   "imports:derived": 1481,
+   "imports:derived": 1483,
    "runs:derived": 301,
    "evidence:declared": 49,
-   "exercises:derived": 562,
+   "exercises:derived": 564,
    "marks_output:derived": 2
   },
   "requirements": {
@@ -28048,7 +28098,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 379,
+    "evidence_files": 380,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -28076,7 +28126,7 @@
    },
    "REQ-B10": {
     "title": "Sovereign: own machines, local models",
-    "evidence_files": 14,
+    "evidence_files": 15,
     "designs": null,
     "code_files": 0,
     "tests": 0

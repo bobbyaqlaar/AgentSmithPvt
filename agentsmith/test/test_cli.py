@@ -133,7 +133,7 @@ def test_composite_actions_are_referenced_at_the_provider_never_copied(tmp_path:
     emptied so the checkout's own templates are used, not an older install's."""
     import re as _re
 
-    from agentsmith.adopt import PROVIDER_CHECKOUT, PROVIDER_REPO
+    from agentsmith.adopt import PROVIDER_CHECKOUT
 
     monkeypatch.setenv("HOME", str(tmp_path / "empty-home"))
     repo = tmp_path / "repo"
@@ -143,15 +143,16 @@ def test_composite_actions_are_referenced_at_the_provider_never_copied(tmp_path:
     referenced = set()
     for wf in (repo / ".github" / "workflows").glob("*.yml"):
         text = wf.read_text()
-        assert "./.github/actions/" not in text, f"{wf.name} expects a copied action"
-        # Run from the provider's checkout at the declared release (private-provider.md).
+        assert set(_re.findall(r"\./\.github/actions/([\w-]+)", text)) <= {"governance-provider"}, \
+            f"{wf.name} expects a copied action"
+        # Run from the provider's checkout, at the release the declaration alone names (tenant-upgrade.md).
         referenced |= set(_re.findall(rf"uses: \./{_re.escape(PROVIDER_CHECKOUT)}/\.github/actions/([\w-]+)", text))
-        assert set(_re.findall(rf'repository: {PROVIDER_REPO}\n +ref: "([^"]+)"', text)) <= {"v9.9.9"}, wf.name
+        assert "v9.9.9" not in text, wf.name
     assert {"gcp-auth", "build-push-ghcr", "deploy-placeholder", "rollback-notify"} <= referenced
-    assert not (repo / ".github" / "actions").exists()
+    assert [p.name for p in (repo / ".github" / "actions").iterdir()] == ["governance-provider"]
     production = (repo / ".github" / "workflows" / "cd-production.yml").read_text()
-    assert f"uses: ./{PROVIDER_CHECKOUT}/.github/actions/setup-agentsmith" in production
-    assert f'repository: {PROVIDER_REPO}\n          ref: "v9.9.9"' in production
+    assert "uses: ./.github/actions/governance-provider\n" in production
+    assert "setup-agentsmith@v9.9.9" in (repo / ".agenticframework" / "providers.json").read_text()
     assert "{{" + "TENANT_ID}}" not in (repo / ".github" / "workflows" / "cd-production.yml").read_text()
 
 

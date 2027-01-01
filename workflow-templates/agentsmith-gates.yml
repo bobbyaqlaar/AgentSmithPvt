@@ -9,9 +9,9 @@
 # It asks the gate provider this repository declares in
 # .agenticframework/providers.json, through gate contract 2's `ci` event
 # (AgentSmith contract/gate/v2/protocol.md): no framework file is checked out
-# and no framework path is run here. The step below is the provider's own CI
-# setup, pinned to a release — the `setup` the declaration names. A provider
-# that gives no decision fails the check; nothing falls back.
+# and no framework path is run here. The step below installs that provider: its
+# own CI setup, at the release the declaration's `setup` names. A provider that
+# gives no decision fails the check; nothing falls back.
 #
 # The provider sends what it decided to the portal's Dev workspace when the two
 # secrets are set, and says in the report whether it did.

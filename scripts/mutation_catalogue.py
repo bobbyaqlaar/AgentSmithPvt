@@ -1946,14 +1946,14 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 "adopt stops writing the sync workflow — a tenant never hears it is behind",
                 "agentsmith/adopt.py",
-                "    for workflow in (GATES_WORKFLOW, SYNC_WORKFLOW):\n        if (root / workflow).exists():",
-                "    for workflow in (GATES_WORKFLOW,):\n        if (root / workflow).exists():",
+                "    for rel in (PROVIDER_ACTION, GATES_WORKFLOW, SYNC_WORKFLOW):\n        if (root / rel).exists():",
+                "    for rel in (PROVIDER_ACTION, GATES_WORKFLOW):\n        if (root / rel).exists():",
             ),
             Mutation(
                 "the sync workflow is not kept current, so it proposes from a stale copy of itself",
                 "agentsmith/sync.py",
-                "    for workflow in (GATES_WORKFLOW, SYNC_WORKFLOW):\n        template = _workflow_template(",
-                "    for workflow in (GATES_WORKFLOW,):\n        template = _workflow_template(",
+                "    for rel in (PROVIDER_ACTION, GATES_WORKFLOW, SYNC_WORKFLOW):",
+                "    for rel in (PROVIDER_ACTION, GATES_WORKFLOW):",
             ),
             Mutation(
                 "the manifest stops recording which command wrote it",
@@ -2045,6 +2045,79 @@ CATALOGUE: tuple[Suite, ...] = (
                 "        covered = [*files, SCAFFOLD_MANIFEST]\n",
                 "        covered = files\n",
             ),
+            # .agent-rfc/designs/tenant-upgrade.md, slice 1
+            Mutation(
+                "CI takes whatever the declaration names as the release",
+                "workflow-templates/governance-provider/action.yml",
+                '        if [[ ! "$ref" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "$ref" == *..* ]]; then',
+                "        if false; then",
+            ),
+            Mutation(
+                "CI runs the first of two declared releases",
+                "workflow-templates/governance-provider/action.yml",
+                """        [ "$(printf '%s\\n' "$ours" | wc -l)" -eq 1 ] || stop""",
+                """        ours="$(printf '%s\\n' "$ours" | head -1)"; true || stop""",
+            ),
+            Mutation(
+                "an ungoverned repository's CI goes red for want of a provider",
+                "workflow-templates/governance-provider/action.yml",
+                """        if [ -z "$ours" ] && grep""",
+                """        if false && grep""",
+            ),
+            Mutation(
+                "a second @ in the declaration hides what follows the first",
+                "workflow-templates/governance-provider/action.yml",
+                'ref="${ours#*@}"',
+                'ref="${ours##*@}"',
+            ),
+            Mutation(
+                "another repository's setup step is read as AgentSmith's",
+                "workflow-templates/governance-provider/action.yml",
+                """'"bobbyaqlaar/AgentSmith(Pvt)?/""",
+                """'"[^"]*AgentSmith(Pvt)?/""",
+            ),
+            Mutation(
+                "a workflow names the release again, beside the declaration",
+                "agentsmith/adopt.py",
+                "        if ours and line.strip() == ",
+                "        if False and line.strip() == ",
+            ),
+            Mutation(
+                "a repository's own action is called as the provider",
+                "agentsmith/adopt.py",
+                "    return here.is_file() and _PROVIDER_ACTION_MARK not in",
+                "    return False and _PROVIDER_ACTION_MARK not in",
+            ),
+            Mutation(
+                "a sync points the gates workflow at a local action it did not write",
+                "agentsmith/sync.py",
+                "            plan.added.append(rel)  # the workflows",
+                "            pass  # the workflows",
+            ),
+            Mutation(
+                "a sync changes the first text that looks like the pin, wherever it is",
+                "agentsmith/sync.py",
+                "        if json.loads(after) == wanted:",
+                "        if True:",
+            ),
+            Mutation(
+                "a sync renders the declaration afresh, dropping what the tenant added",
+                "agentsmith/sync.py",
+                "        in_place = int(contract) >= _IN_PLACE_SINCE",
+                "        in_place = False",
+            ),
+            Mutation(
+                "a sync vouches for a declaration nobody committed",
+                "agentsmith/sync.py",
+                '    if after != before and ownership(plan.root, PROVIDERS) != "ours" and',
+                "    if False and",
+            ),
+            Mutation(
+                "a major release leaves the declared ranges behind",
+                "agentsmith/sync.py",
+                """            moves["providers", name, "version"] = """,
+                """            _ = """,
+            ),
             # .agent-rfc/designs/sync-keeps-tenant-record.md
             Mutation(
                 'a sync records an agentic tenant as not agentic',
@@ -2074,8 +2147,8 @@ CATALOGUE: tuple[Suite, ...] = (
             Mutation(
                 'a file already current is called edited',
                 "agentsmith/sync.py",
-                '        if here.is_file() and here.read_text(encoding="utf-8") == text:\n            continue',
-                '        if False:\n            continue',
+                "        if here.is_file() and text in (",
+                "        if False and text in (",
             ),
             Mutation(
                 'a tenant init made, mis-synced once, is taken for adopted ever after',

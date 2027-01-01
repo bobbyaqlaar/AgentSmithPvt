@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: active
 scope:
   - agentsmith/upgrade.py
   - agentsmith/sync.py
@@ -20,13 +20,16 @@ scope:
   - scripts/test/test_sync_workflow.py
   - scripts/test/test_tenant_adopt.py
   - scripts/test/test_workflow_template_wiring.py
+  - scripts/test/test_vendoring_retired.py
+  - scripts/test/test_scratch_tenants.py
+  - agentsmith/test/test_cli.py
   - .agent-rfc/fixtures/trace_graph.json
   - .agent-rfc/fixtures/knowledge_graph.json
 ---
 # A tenant names its AgentSmith release once, and a script moves it
 
-**Waiting for the owner.** `status: proposed` unlocks no code. It becomes `active` when the owner has approved it and
-answered OD1–OD3 below.
+**Approved by the owner on 2027-01-02**, with the recommended answers to OD1–OD3 below. Slice 1 is built first, locally;
+each push, pull request and merge still waits for the owner's word.
 
 ## Problem
 
@@ -83,8 +86,27 @@ declaration can therefore choose a release, but cannot send the token's checkout
 must match `[A-Za-z0-9][A-Za-z0-9._/-]*` and be found exactly once, or the step stops and says what it read. Reading
 uses `grep`, so a self-hosted runner needs nothing new.
 
-**Another provider.** Its `setup` is written verbatim into the local action, as today into the gates workflow. The
-tenant's workflows are then the same whoever governs it, and changing provider changes one file and the declaration.
+**An ungoverned repository** (`"gate": "none"`) gets a notice and nothing installed, so its gates workflow passes and
+says so, as today. Its Python CI and its deploys still run AgentSmith's helper actions, which now come from the checkout
+this step makes, so such a repository names their release under another port: `"actions": {"setup": "…@<release>"}`. The
+notice says that. `sync` does not move that line; `agentsmith upgrade` (slice 2) has to.
+
+**Another provider.** Its `setup` is written verbatim into the local action, as today into the gates workflow.
+Changing provider changes that file and the declaration. The deploy helpers are still AgentSmith's, and such a
+declaration names no AgentSmith release, so a CD workflow there keeps its own checkout at the release that wrote it,
+as today.
+
+**A tenant's own action of that name** is never overwritten and never called for AgentSmith's: `init`, `adopt` and
+`sync` refuse, and name the file to move.
+
+**The release comes from the commit a job checks out.** A CD run deploys `head_sha`, so it uses the release that commit
+declares, and a commit from before the conversion has no local action and its deploy stops. Convert `develop` first,
+then promote, which is the order a change takes anyway.
+
+**`providers.json` in place.** From contract 3, `sync` edits the setup reference and, across a major, the ranges of
+AgentSmith's own ports. It parses the result and writes it only when nothing else changed. It never re-renders the
+file: once the record vouches for an edited declaration, its hash no longer says who wrote it. A declaration with
+changes nobody has committed is left alone and named, because the sync's commit would vouch for them unreviewed.
 
 **Why this can work.** In GitHub's runner source (`ActionRunner.cs`, read 2027-01-02), the nested steps of a local
 composite action are prepared when it runs, and a nested `./` action is resolved against the workspace at its own
@@ -181,29 +203,31 @@ One session and one pull request per slice; each push, pull request and merge on
    scratch tenants before slice 2 starts. If nested resolution fails there, the fallback is the same action rendered
    with the release in it, which is two homes written by one command, and this design is amended first.
 2. **`agentsmith upgrade`**, `STEPS`, the conversion step, and the weekly workflow.
-3. **The library**: `--library`, `framework.version`, and the manual's page on moving a tenant.
+3. **The library**: `--library`, `framework.version` (and the `.cursorrules` header rendered from it), and the manual's page on moving a tenant.
 4. **Release 4.2.0**, then one last reviewed pull request per tenant, made with the command.
 
 The release after 4.2.0 is the proof: each tenant moved by the command, with no file edited by hand.
 
 ## Owner decisions
 
-- **OD1 — does the library move separately from governance?** Recommended: yes. Governance can then move weekly
+Settled 2027-01-02: the recommended answer to each.
+
+- **OD1 — does the library move separately from governance?** Yes. Governance can then move weekly
   without changing what an application runs. The cost is that the two can differ within a major, which AgentSmith
   already promises to support.
 - **OD2 — do the helper actions stay in the provider checkout?** These are `gcp-auth`, `build-push-ghcr`,
-  `deploy-placeholder` and `rollback-notify` for deploys, and `install-python-deps` in CI. Recommended: yes, for now.
+  `deploy-placeholder` and `rollback-notify` for deploys, and `install-python-deps` in CI. Yes, for now.
   Nothing is copied, as C9 decided. The cost is that a tenant's deploy needs AgentSmith to be readable at that moment:
   an expired `AGENTSMITH_READ_TOKEN` stops a deploy as well as a check. The alternative gives each tenant its own copy
   of about 400 lines that no release updates.
-- **OD3 — are majors moved only on request?** Recommended: yes, `--major` by a person, with the weekly run naming the
+- **OD3 — are majors moved only on request?** Yes, `--major` by a person, with the weekly run naming the
   new major and staying in range.
 
 ## Invariants
 
-- I1 — in everything AgentSmith writes into a tenant, the release appears only in `.agenticframework/providers.json` and the record `.agenticframework/scaffold.json`
+- I1 — in everything AgentSmith writes into a tenant it governs, the release appears only in `.agenticframework/providers.json` and the record `.agenticframework/scaffold.json`
   - oracle: a text scan by the test for a release number it chose itself, over every file of the rendered repository, without the renderer's help
-  - cases: `tenant init` for each stack, `tenant adopt`, and both upgraded from 4.1.4; a tag, a commit and a branch as the declared release; another provider's setup
+  - cases: `tenant init` for each stack, `tenant adopt`, and both upgraded from 4.1.4; a tag, a commit and a branch as the declared release. `tenant.yaml`'s `framework.version`, and the `.cursorrules` header that repeats it, stay until slice 3
   - enforcement: `scripts/test/test_private_provider.py` in the required Python job; a curated mutant that writes the release into one workflow
 - I2 — the local action checks out AgentSmith's own repository at exactly the declared release, or stops before any checkout
   - oracle: a table the test writes of declaration text against the release expected or a refusal, run through the action's real script

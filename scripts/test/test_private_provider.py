@@ -37,10 +37,33 @@ CHECKOUT_PATH = ".agentsmith-provider"
 # must not rely on it; the resolver honours it, so a remote reference fails.
 ACCESS_GRANTED_TO_PRIVATE_TENANTS = False
 SHA = "0123456789abcdef0123456789abcdef01234567"
+# The one step a workflow asks the provider through (.agent-rfc/designs/tenant-upgrade.md).
+LOCAL = "./.github/actions/governance-provider"
+LOCAL_STEP = {"name": "The governance provider this repository declares", "uses": LOCAL, "with": {"token": TOKEN}}
 
 
 def _owner_repo(uses: str) -> str:
     return "/".join(uses.split("@", 1)[0].split("/")[:2]).lower()
+
+
+def _as_the_runner_sees_it(doc: dict, action: dict, declared: str | None) -> dict:
+    """`doc` with each call of the local action replaced by that action's own steps,
+    its token input filled in, and the release the declaration names."""
+    def steps(job: dict) -> list[dict]:
+        out: list[dict] = []
+        for step in job.get("steps") or []:
+            if step.get("uses") != LOCAL:
+                out.append(step)
+                continue
+            for nested in action["runs"]["steps"]:
+                given = dict(nested.get("with") or {})
+                if given.get("token") == "${{ inputs.token }}":
+                    given["token"] = (step.get("with") or {}).get("token")
+                if given.get("ref") == "${{ steps.declared.outputs.ref }}":
+                    given["ref"] = declared
+                out.append({**nested, **({"with": given} if given else {})})
+        return out
+    return {"jobs": {name: {**job, "steps": steps(job)} for name, job in (doc.get("jobs") or {}).items()}}
 
 
 def _unresolved(doc: dict, visibility: str, expected_ref: str | None = None) -> list[str]:
@@ -80,6 +103,8 @@ def _unresolved(doc: dict, visibility: str, expected_ref: str | None = None) -> 
                 elif expected_ref is not None and provider_ref != expected_ref:
                     problems.append(f"{where}: provider at {provider_ref}, declared {expected_ref}")
                 continue
+            if uses == LOCAL:
+                problems.append(f"{where}: the repository holds no such action")
             if uses.startswith("./"):
                 continue  # the tenant's own
             repo = _owner_repo(uses)
@@ -112,9 +137,25 @@ def test_every_rendered_template_resolves_for_either_tenant(template, setup, ref
     raw = (TEMPLATES / template).read_text(encoding="utf-8")
     text = render_provider(raw, setup)
     assert "{{PROVIDER_SETUP}}" not in text and "{{AGENTSMITH_REF}}" not in text
-    assert _unresolved(yaml.safe_load(text), visibility, ref) == []
-    if setup.startswith("example/") and "{{PROVIDER_SETUP}}" in raw:
-        assert f'"{setup}"' in text, "another provider's setup is written as declared"
+    assert setup not in text and (ref is None or ref not in text), "the declaration alone names the release"
+    seen = _as_the_runner_sees_it(yaml.safe_load(text), yaml.safe_load(_action(setup)), ref)
+    assert _unresolved(seen, visibility, ref) == []
+    if "{{PROVIDER_SETUP}}" in raw:
+        assert _unresolved(yaml.safe_load(text), visibility, ref), "without the local action nothing resolves"
+
+
+def _action(setup: str) -> str:
+    """The local action as a tenant declaring `setup` holds it."""
+    from agentsmith.adopt import PROVIDER_ACTION, provider_file
+
+    text = provider_file(REPO, PROVIDER_ACTION, setup)
+    assert text is not None
+    return text
+
+
+def test_another_providers_step_is_written_as_declared_and_given_no_agentsmith_token():
+    runs = yaml.safe_load(_action("example/othergov/setup@v7"))["runs"]
+    assert runs == {"using": "composite", "steps": [{"uses": "example/othergov/setup@v7"}]}
 
 
 @pytest.mark.parametrize("visibility", ["public", "private"])
@@ -137,23 +178,26 @@ def _local(uses: str) -> str:
 @pytest.mark.parametrize("setup,ref", _setups())
 @pytest.mark.parametrize("template", sorted(p.name for p in TEMPLATES.glob("*.yml")))
 def test_the_render_adds_one_checkout_per_job_and_keeps_every_step(template, setup, ref):
-    """Each job is its template's steps, unchanged but for `uses:` moving to the
-    checkout, with at most the checkout and its exclude step added."""
+    """Each job is its template's steps, unchanged but for the provider step, which
+    becomes the local action, and `uses:` moving to the checkout. Only another
+    provider's tenant gets a checkout of AgentSmith, for the helpers it still uses."""
     from agentsmith.adopt import render_provider
 
     raw = (TEMPLATES / template).read_text(encoding="utf-8")
     version_ref = ref or "v0.0.0-test"
     plain = yaml.safe_load(raw.replace("{{PROVIDER_SETUP}}", setup).replace("{{AGENTSMITH_REF}}", version_ref))
     rendered = yaml.safe_load(render_provider(raw, setup, version_ref))
+    theirs = setup.startswith("example/")
     assert rendered.keys() == plain.keys()
     for name, job in (plain.get("jobs") or {}).items():
         steps = list((rendered["jobs"][name].get("steps") or []))
         # The checkout the render adds is the one at CHECKOUT_PATH; the sync
         # workflow's own checkout of the latest release is one of its steps.
         checkouts = [i for i, s in enumerate(steps) if (s.get("with") or {}).get("path") == CHECKOUT_PATH]
-        assert len(checkouts) <= 1, name
+        assert len(checkouts) <= (1 if theirs else 0), name
         kept = [s for i, s in enumerate(steps) if not checkouts or i not in (checkouts[0], checkouts[0] + 1)]
-        expected = [{**s, "uses": _local(s["uses"])} if "uses" in s else s for s in (job.get("steps") or [])]
+        expected = [LOCAL_STEP if s == {"uses": setup} else {**s, "uses": _local(s["uses"])} if "uses" in s else s
+                    for s in (job.get("steps") or [])]
         assert kept == expected, name
         assert {k: v for k, v in rendered["jobs"][name].items() if k != "steps"} == \
             {k: v for k, v in job.items() if k != "steps"}, name
@@ -200,8 +244,11 @@ def test_agentsmiths_own_setup_is_told_from_another_providers(setup):
 def _every_workflow_resolves(root: Path, ref: str) -> None:
     workflows = sorted((root / ".github" / "workflows").glob("*.yml"))
     assert workflows
+    declared = json.loads((root / ".agenticframework" / "providers.json").read_text(encoding="utf-8"))
+    declared_ref = declared["providers"]["gate"]["setup"].rpartition("@")[2]
+    action = yaml.safe_load((root / LOCAL / "action.yml").read_text(encoding="utf-8"))
     for wf in workflows:
-        doc = yaml.safe_load(wf.read_text(encoding="utf-8"))
+        doc = _as_the_runner_sees_it(yaml.safe_load(wf.read_text(encoding="utf-8")), action, declared_ref)
         for visibility in ("public", "private"):
             assert _unresolved(doc, visibility, ref) == [], (wf.name, visibility)
 
@@ -214,6 +261,27 @@ def test_adopt_writes_workflows_that_resolve(tmp_path, monkeypatch):
     _every_workflow_resolves(root, "v" + _default_framework_version())
     sync = (root / ".github" / "workflows" / "agentsmith-sync.yml").read_text(encoding="utf-8")
     assert "repository: bobbyaqlaar/AgentSmithPvt" in sync and "repos/bobbyaqlaar/AgentSmithPvt/releases" in sync
+
+
+@needs_git
+def test_adopt_keeps_the_provider_a_repository_already_declared(tmp_path, monkeypatch):
+    from agentsmith.adopt import adopt, describe, plan_adoption
+
+    monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
+    (tmp_path / ".agenticframework").mkdir()
+    declaration = tmp_path / ".agenticframework" / "providers.json"
+    declaration.write_text('{"contract": 3, "providers": {"gate": {"command": "othergov gate", '
+                           '"setup": "example/othergov/setup@v7"}}}\n')
+    (tmp_path / "app.py").write_text("VALUE = 1\n")
+    for command in (["init", "-q", "--template="], ["add", "-A"], ["commit", "-qm", "feat: ours"]):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@x", *command], check=True)
+    before = declaration.read_bytes()
+    plan = plan_adoption("acme", tmp_path, stack="go", gate=["*.py"])
+    assert "CI runs        example/othergov/setup@v7" in describe(plan)
+    adopt(plan)
+    assert declaration.read_bytes() == before
+    action = yaml.safe_load((tmp_path / LOCAL / "action.yml").read_text(encoding="utf-8"))
+    assert action["runs"]["steps"] == [{"uses": "example/othergov/setup@v7"}]
 
 
 @needs_git
@@ -250,6 +318,158 @@ def test_init_writes_workflows_that_resolve(tmp_path, monkeypatch, stack):
     repo.mkdir()
     init_tenant("acme", repo, stack=stack, framework_ref="v9.9.9")
     _every_workflow_resolves(repo, "v9.9.9")
+
+
+# ── I1: one file names the release (.agent-rfc/designs/tenant-upgrade.md) ─────
+
+NAMES_THE_RELEASE = {".agenticframework/providers.json", ".agenticframework/scaffold.json"}
+
+# `framework.version` is the library's, and the header of .cursorrules repeats it.
+UNTIL_SLICE_3 = {".agenticframework/tenant.yaml", ".cursorrules"}
+
+
+def _naming(root: Path, release: str) -> set[str]:
+    return {p.relative_to(root).as_posix() for p in root.rglob("*")
+            if p.is_file() and ".git" not in p.relative_to(root).parts[:1] and release.encode() in p.read_bytes()}
+
+
+@needs_git
+@pytest.mark.parametrize("how", ["python-fastapi", "ts-react", "go", "adopt"])
+@pytest.mark.parametrize("ref", ["v97.31.5", SHA, "release/97.31"])
+def test_only_the_declaration_and_the_record_name_the_release(tmp_path, monkeypatch, how, ref):
+    from agentsmith import cli
+    from agentsmith.adopt import adopt, plan_adoption
+
+    monkeypatch.setattr(cli, "_default_framework_version", lambda: "97.31.5")
+    monkeypatch.setenv("HOME", str(tmp_path / "empty-home"))
+    monkeypatch.setenv("AGENTSMITH_DIR", str(REPO))
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "app.py").write_text("VALUE = 1\n")
+    for command in (["init", "-q", "--template="], ["add", "-A"], ["commit", "-qm", "feat: ours"]):
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@x", *command], check=True)
+    if how == "adopt":
+        adopt(plan_adoption("acme", root, stack="python-fastapi", framework_ref=ref))
+    else:
+        cli.init_tenant("acme", root, stack=how, framework_ref=ref)
+
+    assert _naming(root, ref) | _naming(root, "97.31.5") <= NAMES_THE_RELEASE | UNTIL_SLICE_3
+    assert ".agenticframework/providers.json" in _naming(root, ref)
+
+
+def test_a_release_ci_would_refuse_is_refused_before_anything_is_written(tmp_path):
+    from agentsmith.cli import init_tenant
+
+    for ref in ("-x", "a b", "v1;id", "v1..v2", "$(id)", "v1\n"):
+        with pytest.raises(ValueError, match="not a tag, branch or commit"):
+            init_tenant("acme", tmp_path, stack="go", framework_ref=ref)
+    assert list(tmp_path.iterdir()) == []
+
+
+# ── I2: the local action takes exactly the declared release, or stops ─────────
+
+_OURS = "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith"
+
+
+def _setup(value: str) -> str:
+    return '{"contract": 3, "providers": {"gate": {"command": "agentsmith gate", "setup": "%s"}}}' % value
+
+
+# The declaration as text, and the release CI must run. None: it must stop. Empty:
+# the repository declares itself ungoverned, and CI goes on with nothing installed.
+DECLARATIONS = {
+    "a tag": (_setup(f"{_OURS}@v4.1.4"), "v4.1.4"),
+    "a commit": (_setup(f"{_OURS}@{SHA}"), SHA),
+    "a branch with a slash": (_setup(f"{_OURS}@claude/one-home"), "claude/one-home"),
+    "the old public name, in another case":
+        (_setup(f"{_OURS.replace('AgentSmithPvt', 'agentsmith')}@v4.0.1"), "v4.0.1"),
+    "spaces and CRLF": ('{\r\n "providers": {"gate": {\r\n  "setup"  :  "%s@v1.0.0"\r\n}}}' % _OURS, "v1.0.0"),
+    "the words in a note": ('{"_about": "see \\"setup\\": \\"%s@v9\\"", "providers": {"gate": {"setup": "%s@v1"}}}'
+                            % (_OURS, _OURS), "v1"),
+    "another provider's beside it": ('{"providers": {"gate": {"setup": "%s@v1"}, "evals": {"setup": "x/y@v2"}}}'
+                                     % _OURS, "v1"),
+    "no setup": ('{"providers": {"gate": {"command": "agentsmith gate"}}}', None),
+    "ungoverned": ('{"providers": {"gate": "none"}}', ""),
+    "ungoverned, its CI still using AgentSmith's actions":
+        ('{"providers": {"gate": "none", "actions": {"setup": "%s@v1"}}}' % _OURS, "v1"),
+    "ungoverned, in AgentSmith's words only":
+        ('{"_about": "`\\"gate\\": \\"none\\"` is ungoverned", "providers": {}}', None),
+    "a gate called none": ('{"providers": {"gate": {"command": "none"}}}', None),
+    "empty": (_setup(""), None),
+    "no release": (_setup(f"{_OURS}@"), None),
+    "two of them": ('{"providers": {"gate": {"setup": "%s@v1"}, "evals": {"setup": "%s@v2"}}}' % (_OURS, _OURS), None),
+    "two, a line each": ('{"gate": {"setup": "%s@v1"},\n"evals": {"setup": "%s@v2"}}' % (_OURS, _OURS), None),
+    "another repository": (_setup(f"someone/AgentSmithPvt/{_OURS.split('/', 2)[2]}@v1"), None),
+    "a longer repository name": (_setup(f"{_OURS.replace('AgentSmithPvt', 'AgentSmithPvtFork')}@v1"), None),
+    "another owner after ours": (_setup(f"{_OURS}@v1@evil/repo"), None),
+    "an option": (_setup(f"{_OURS}@--upload-pack=x"), None),
+    "a parent path": (_setup(f"{_OURS}@v1/../../x"), None),
+    "a substitution": (_setup(f"{_OURS}@$(touch owned)"), None),
+    "backquotes": (_setup(f"{_OURS}@`touch owned`"), None),
+    "a second output": (_setup(f"{_OURS}@v1\nref=evil"), None),
+    "an escaped newline": (_setup(f"{_OURS}@v1\\nref=evil"), None),
+    "an accented letter": (_setup(f"{_OURS}@v1é"), None),
+    "not JSON": ("gate: agentsmith", None),
+}
+
+
+@pytest.mark.parametrize("case", DECLARATIONS)
+def test_ci_runs_exactly_the_declared_release_or_stops(tmp_path, case):
+    declaration, expected = DECLARATIONS[case]
+    first = yaml.safe_load(_action(f"{_OURS}@v0"))["runs"]["steps"][0]
+    assert "uses" not in first, "the release is settled before anything is fetched"
+    assert {s.get("if") for s in yaml.safe_load(_action(f"{_OURS}@v0"))["runs"]["steps"][1:]} == \
+        {"steps.declared.outputs.ref != ''"}, "and nothing after it runs without one"
+    (tmp_path / ".agenticframework").mkdir()
+    (tmp_path / ".agenticframework" / "providers.json").write_bytes(declaration.encode("utf-8"))
+    output = tmp_path / "output"
+    output.write_text("")
+
+    done = subprocess.run(["bash", "-c", first["run"]], cwd=tmp_path, capture_output=True, text=True, check=False,
+                          env={"PATH": os.environ["PATH"], "GITHUB_WORKSPACE": str(tmp_path),
+                               "GITHUB_OUTPUT": str(output), "LANG": "en_US.UTF-8"})
+
+    assert not (tmp_path / "owned").exists()
+    if expected is None:
+        assert done.returncode != 0 and output.read_text() == "", done.stdout
+        assert "::error::.agenticframework/providers.json" in done.stdout, "it says which file to look at"
+    else:
+        assert done.returncode == 0, done.stdout + done.stderr
+        assert output.read_text() == (f"ref={expected}\n" if expected else "")
+
+
+def test_a_workflow_that_forgot_its_checkout_is_told_so(tmp_path):
+    script = yaml.safe_load(_action(f"{_OURS}@v0"))["runs"]["steps"][0]["run"]
+    done = subprocess.run(["bash", "-c", script], cwd=tmp_path, capture_output=True, text=True, check=False,
+                          env={"PATH": os.environ["PATH"], "GITHUB_WORKSPACE": str(tmp_path),
+                               "GITHUB_OUTPUT": str(tmp_path / "output")})
+    assert done.returncode != 0 and "check this repository out" in done.stdout
+
+
+@needs_git
+@pytest.mark.parametrize("how", ["init", "adopt", "sync"])
+def test_a_repositorys_own_action_of_that_name_is_never_taken_for_the_provider(tmp_path, monkeypatch, how):
+    """Called as the provider, it would run whatever it does as the gate."""
+    from agentsmith.adopt import plan_adoption
+    from agentsmith.cli import init_tenant
+    from agentsmith.sync import plan_sync
+
+    root = tmp_path / "tenant"
+    if how == "sync":
+        root = _adopted(tmp_path, monkeypatch)
+    action = root / LOCAL / "action.yml"
+    action.parent.mkdir(parents=True, exist_ok=True)
+    action.write_text("name: ours\nruns: {using: composite, steps: []}\n")
+    if how == "adopt":
+        (root / "app.py").write_text("VALUE = 1\n")
+        for command in (["init", "-q", "--template="], ["add", "-A"], ["commit", "-qm", "feat: ours"]):
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@x", *command], check=True)
+    before = _files(root)
+    with pytest.raises(ValueError, match="is this repository's own, and AgentSmith"):
+        {"init": lambda: init_tenant("acme", root, stack="go"),
+         "adopt": lambda: plan_adoption("acme", root, stack="go"),
+         "sync": lambda: plan_sync(root)}[how]()
+    assert _files(root) == before
 
 
 # ── The provider leaves the workspace (.agent-rfc/designs/provider-outside-workspace.md) ──

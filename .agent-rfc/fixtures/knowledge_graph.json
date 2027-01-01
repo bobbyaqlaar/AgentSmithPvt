@@ -8019,12 +8019,22 @@
     {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_private_provider.py",
+      "target": "agentsmith/__init__.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_private_provider.py",
       "target": "agentsmith/adopt.py"
     },
     {
       "edge_type": "IMPORTS",
       "source": "scripts/test/test_private_provider.py",
       "target": "agentsmith/cli.py"
+    },
+    {
+      "edge_type": "IMPORTS",
+      "source": "scripts/test/test_private_provider.py",
+      "target": "agentsmith/sync.py"
     },
     {
       "edge_type": "IMPORTS",
@@ -8965,8 +8975,11 @@
         "rendered_rules",
         "is_agentsmith_setup",
         "_provider_checkout",
+        "foreign_provider_action",
+        "render_provider_action",
         "render_provider",
         "setup_reference",
+        "declared_gate",
         "declared_setup",
         "workflow_setup",
         "providers_declaration",
@@ -8974,6 +8987,7 @@
         "_write_rules",
         "adopt",
         "provider_workflows",
+        "provider_file",
         "commit_command",
         "fate",
         "put"
@@ -9959,8 +9973,12 @@
         "_refuse_a_downgrade",
         "provider_documents",
         "_shared_files",
+        "_with_value",
+        "_declaration",
+        "_asks_agentsmith",
+        "_say_if_no_release",
+        "_moves",
         "_keeping_declared",
-        "_workflow_template",
         "describe",
         "sync",
         "_redraw_graph",
@@ -16235,6 +16253,13 @@
       "title": "Review: tenant-upgrade-test"
     },
     {
+      "id": "rfc:reviews/tenant-upgrade.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/reviews/tenant-upgrade.md",
+      "title": "Review: tenant-upgrade"
+    },
+    {
       "id": "rfc:reviews/tenant-visibility-override.md",
       "node_type": "Guardrail",
       "pillar": null,
@@ -18971,6 +18996,13 @@
         "test_another_providers_setup_is_never_compared",
         "_what_a_new_repository_declared",
         "test_a_sync_keeps_what_tenant_init_declared",
+        "_commit_unseen",
+        "test_a_sync_moves_the_pin_and_keeps_every_other_byte_of_the_declaration",
+        "test_a_sync_never_vouches_for_a_declaration_nobody_committed",
+        "test_a_sync_not_committed_yet_does_not_stop_the_next_one",
+        "test_a_declaration_ci_cannot_read_a_release_from_is_said",
+        "test_no_workflow_is_pointed_at_an_action_this_install_cannot_write",
+        "test_an_action_the_tenant_changed_is_left_and_said",
         "test_a_profile_still_loses_the_warnings_on_a_sync",
         "_graph_nodes",
         "test_an_adopted_graph_already_holds_the_records_adopt_wrote",
@@ -20208,9 +20240,12 @@
       "node_type": "CodebaseFile",
       "symbols": [
         "_owner_repo",
+        "_as_the_runner_sees_it",
         "_unresolved",
         "_setups",
         "test_every_rendered_template_resolves_for_either_tenant",
+        "_action",
+        "test_another_providers_step_is_written_as_declared_and_given_no_agentsmith_token",
         "test_the_remote_form_fails_the_resolver_for_a_public_tenant",
         "_local",
         "test_the_render_adds_one_checkout_per_job_and_keeps_every_step",
@@ -20219,14 +20254,23 @@
         "test_agentsmiths_own_setup_is_told_from_another_providers",
         "_every_workflow_resolves",
         "test_adopt_writes_workflows_that_resolve",
+        "test_adopt_keeps_the_provider_a_repository_already_declared",
         "test_sync_moves_a_tenant_pinned_to_the_public_name_onto_the_private_provider",
         "test_init_writes_workflows_that_resolve",
+        "_naming",
+        "test_only_the_declaration_and_the_record_name_the_release",
+        "test_a_release_ci_would_refuse_is_refused_before_anything_is_written",
+        "_setup",
+        "test_ci_runs_exactly_the_declared_release_or_stops",
+        "test_a_workflow_that_forgot_its_checkout_is_told_so",
+        "test_a_repositorys_own_action_of_that_name_is_never_taken_for_the_provider",
         "_files",
         "provider_source",
         "_Job",
         "test_after_setup_the_workspace_holds_the_tenant_and_the_action_definitions",
         "test_a_provider_that_is_not_the_jobs_checkout_is_left_where_it_is",
         "test_every_action_a_job_names_still_resolves_after_setup",
+        "steps",
         "__init__",
         "setup",
         "answers_from"

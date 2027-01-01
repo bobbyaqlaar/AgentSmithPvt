@@ -122,7 +122,7 @@ def plan_sync(root: Path, *, tenant_id: Optional[str] = None, framework: Optiona
     are deliberately separate."""
     from agentsmith.cli import GATE_HOOKS, _default_framework_version, _framework_dir, looks_like_framework, \
         missing_gate_hooks
-    from agentsmith.adopt import vendored_dirs
+    from agentsmith.adopt import FOREIGN_ACTION, PROVIDER_ACTION, foreign_provider_action, vendored_dirs
 
     root = Path(root)
     # First, before anything is read: the framework carries process-gates.json
@@ -135,6 +135,8 @@ def plan_sync(root: Path, *, tenant_id: Optional[str] = None, framework: Optiona
                         "not a tenant. Run it in a tenant repository, or pass --root")
     if not (root / ".agenticframework" / "process-gates.json").is_file():
         raise SyncError(f"{root} is not under the gates — `agentsmith tenant adopt` brings a repository in")
+    if foreign_provider_action(root):
+        raise SyncError(FOREIGN_ACTION)
     framework = Path(framework) if framework is not None else _framework_dir()
     if framework is None:
         raise SyncError("AgentSmith's scripts are not in $AGENTSMITH_DIR, ~/.agent-framework or this "
@@ -173,12 +175,15 @@ def plan_sync(root: Path, *, tenant_id: Optional[str] = None, framework: Optiona
     for rel, text in shared.items():
         state = ownership(root, rel)
         here = root / rel
-        if here.is_file() and here.read_text(encoding="utf-8") == text:
-            continue  # current, whoever made it so
+        if here.is_file() and text in (here.read_text(encoding="utf-8"), here.read_bytes().decode("utf-8")):
+            continue  # current, whoever made it so, with its own line ends
         if (rel in _MERGED or rel in regions) and here.is_file():
             # Their file, our region: `text` already keeps everything that is
             # theirs, so the file's own hash is not the question.
             plan.stale.append(rel)
+            continue
+        if state == "theirs" and rel == PROVIDER_ACTION and not here.is_file():
+            plan.added.append(rel)  # the workflows refreshed beside it call it
             continue
         if state == "theirs" and rel in plan.generated:
             # A 4.0.1 `tenant init` wrote its rule files without recording them, so
@@ -260,8 +265,8 @@ def _shared_files(plan: Plan) -> tuple[dict[str, str], set[str]]:
     and which of them it owns only a region of."""
     import json as _json
 
-    from agentsmith.adopt import GATES_WORKFLOW, PROVIDERS, SYNC_WORKFLOW, RulesUnavailable, providers_declaration, \
-        render_provider, rendered_rules, rules_port, workflow_setup
+    from agentsmith.adopt import GATES_WORKFLOW, PROVIDER_ACTION, PROVIDERS, SYNC_WORKFLOW, RulesUnavailable, \
+        provider_file, rendered_rules, rules_port, workflow_setup
     from agentsmith.cli import framework_scripts_on_path
 
     root, framework = plan.root, plan.framework
@@ -306,27 +311,120 @@ def _shared_files(plan: Plan) -> tuple[dict[str, str], set[str]]:
     except Exception as exc:  # a framework too old to render them says so, and the rest still syncs
         plan.notes.append(f"IDE hook configs not refreshed ({exc})")
 
-    for workflow in (GATES_WORKFLOW, SYNC_WORKFLOW):
-        template = _workflow_template(framework, Path(workflow).name)
-        if template is not None and (root / workflow).is_file():
-            # The gates workflow carries the provider's setup step, pinned, so a
-            # tenant that syncs starts running the new release in CI — unless it
-            # declares another provider's step, which is never rewritten. The
-            # sync workflow follows the latest release and has nothing to substitute.
-            shared[workflow] = render_provider(template.read_text(encoding="utf-8"),
-                                               workflow_setup(root, f"v{plan.version}"), f"v{plan.version}")
-    # The declaration itself, moved to gate contract 2 while it is the one the
-    # framework wrote; a tenant that edited it — another provider, `none` — owns
-    # it, and `ownership` leaves it alone and says so.
+    setup = workflow_setup(root, f"v{plan.version}")
+    for rel in (PROVIDER_ACTION, GATES_WORKFLOW, SYNC_WORKFLOW):
+        # A workflow names no release: it calls the local action, which reads the
+        # declaration. That action goes wherever the gates workflow is, because
+        # the workflow refreshed beside it calls it.
+        if not (root / (GATES_WORKFLOW if rel == PROVIDER_ACTION else rel)).is_file():
+            continue
+        text = provider_file(framework, rel, setup, f"v{plan.version}")
+        if text is None:
+            plan.notes.append(f"{rel} and the workflows after it not refreshed: this install has no template for it — "
+                              "re-run install-ai-stack.sh")
+            break
+        shared[rel] = text
+        if rel == PROVIDER_ACTION:
+            plan.generated.add(rel)  # its first line says whose it is, recorded or not
     if (root / PROVIDERS).is_file():
-        shared[PROVIDERS] = _keeping_declared(
-            root / PROVIDERS, providers_declaration(setup=workflow_setup(root, f"v{plan.version}")))
-        if (root / ".agenticframework" / "compliance.json").is_file():
-            # A re-render would otherwise drop the profile's provider.
-            from agentsmith.machine import governance
-
-            shared[PROVIDERS] = governance.with_profile_ports(shared[PROVIDERS])
+        declaration, in_place = _declaration(plan, setup)
+        if declaration is not None:
+            shared[PROVIDERS] = declaration
+            if in_place:
+                regions.add(PROVIDERS)
     return shared, regions
+
+
+def _with_value(text: str, path: tuple[str, ...], value: str) -> Optional[str]:
+    """`text`, a JSON document, with the string at `path` replaced and every
+    other byte as it was. None when no such edit exists. The result is parsed
+    and compared, so the same words elsewhere in the file cannot be taken for it."""
+    wanted = json.loads(text)
+    node = wanted
+    for key in path[:-1]:
+        node = node[key]
+    old, node[path[-1]] = node[path[-1]], value
+    for found in re.finditer(rf'("{re.escape(path[-1])}"\s*:\s*){re.escape(json.dumps(old))}', text):
+        after = text[:found.start()] + found[1] + json.dumps(value) + text[found.end():]
+        if json.loads(after) == wanted:
+            return after
+    return None
+
+
+# From this contract on a sync edits the declaration in place. Its hash stops
+# saying who wrote it once a sync has vouched for one the tenant edited, so a
+# re-render would drop the tenant's keys. A later contract migrates in place too.
+_IN_PLACE_SINCE = 3
+
+
+def _declaration(plan: Plan, setup: str) -> tuple[Optional[str], bool]:
+    """providers.json as this release would have it, and whether that is an edit
+    in place, which keeps what is the tenant's. None: leave it, and a note says why."""
+    from agentsmith.adopt import PROVIDERS, declared_gate, providers_declaration
+    from agentsmith.machine import governance
+
+    path = plan.root / PROVIDERS
+    on_profile = (plan.root / ".agenticframework" / "compliance.json").is_file()
+    before = path.read_bytes().decode("utf-8")
+    try:
+        declared = json.loads(before)
+        gate = declared["providers"]["gate"]
+        contract = gate.get("contract", declared.get("contract")) if isinstance(gate, dict) else _IN_PLACE_SINCE
+        in_place = int(contract) >= _IN_PLACE_SINCE
+    except (ValueError, KeyError, TypeError):
+        in_place = False
+    if not in_place:
+        # The one the framework wrote, moved to the current contract. `ownership`
+        # leaves one the tenant edited alone, and says so.
+        rendered = _keeping_declared(path, providers_declaration(setup=setup))
+        if ownership(plan.root, PROVIDERS) != "ours":
+            _say_if_no_release(plan, declared_gate(plan.root), setup)
+        return (governance.with_profile_ports(rendered) if on_profile else rendered), False
+
+    after: Optional[str] = before
+    for where, value in _moves(plan, declared["providers"], setup).items():
+        after = _with_value(after, where, value) if after is not None else None
+    if after is None:
+        plan.notes.append(f"{PROVIDERS} could not be moved in place — set its gate's `setup` to {setup} by hand")
+        return None, True
+    if on_profile and json.loads(governance.with_profile_ports(after)) != json.loads(after):
+        after = governance.with_profile_ports(after)
+    if after != before and ownership(plan.root, PROVIDERS) != "ours" and _changed(plan.root, PROVIDERS):
+        plan.notes.append(f"{PROVIDERS} has changes that are not committed — left alone, because this sync's commit "
+                          "would vouch for them unreviewed. Commit them, then run it again")
+        return None, True
+    return after, True
+
+
+def _asks_agentsmith(port: object) -> bool:
+    return isinstance(port, dict) and str(port.get("command", "")).split()[:1] == ["agentsmith"]
+
+
+def _say_if_no_release(plan: Plan, gate: object, setup: str) -> None:
+    """A gate that is AgentSmith's with no `setup`, in a declaration this sync
+    leaves to the tenant: its CI has nowhere else to read the release from."""
+    from agentsmith.adopt import PROVIDERS
+
+    if isinstance(gate, dict) and _asks_agentsmith(gate) and not gate.get("setup"):
+        plan.notes.append(f"{PROVIDERS} names no `setup`, so CI cannot tell which release to run — add "
+                          f"`\"setup\": \"{setup}\"` to its gate")
+
+
+def _moves(plan: Plan, ports: dict, setup: str) -> dict[tuple[str, ...], str]:
+    """What this release changes in a declaration AgentSmith governs: the pinned
+    setup, and the major its own ports accept. Nothing in another provider's."""
+    from agentsmith.adopt import is_agentsmith_setup
+
+    gate = ports["gate"]
+    _say_if_no_release(plan, gate, setup)
+    named = gate.get("setup") if isinstance(gate, dict) else None
+    if not isinstance(named, str) or not is_agentsmith_setup(named):
+        return {}
+    moves: dict[tuple[str, ...], str] = {("providers", "gate", "setup"): setup}
+    for name, port in ports.items():
+        if _asks_agentsmith(port) and re.fullmatch(r"\^\d+", str(port.get("version"))):
+            moves["providers", name, "version"] = f"^{plan.version.split('.')[0]}"
+    return moves
 
 
 def _keeping_declared(path: Path, text: str) -> str:
@@ -342,15 +440,6 @@ def _keeping_declared(path: Path, text: str) -> str:
         if isinstance(declared, dict):
             after["providers"][port].update({key: declared[key] for key in keys if key in declared})
     return json.dumps(after, indent=2) + "\n"
-
-
-def _workflow_template(framework: Path, name: str) -> Optional[Path]:
-    from agentsmith.cli import _templates_dir
-
-    for directory in (_templates_dir(), framework / "workflow-templates"):
-        if directory is not None and (directory / name).is_file():
-            return directory / name
-    return None
 
 
 def describe(plan: Plan) -> str:
@@ -372,7 +461,7 @@ def sync(plan: Plan) -> list[str]:
     # because refreshing a stale copy is the point.
     install_gate_hooks(root, plan.framework, force=True)
     shared, _regions = _shared_files(plan)
-    for rel in plan.stale:
+    for rel in plan.stale + plan.added:
         text = shared.get(rel)
         if text is None:
             continue  # a hook: `install_gate_hooks` has just rewritten it

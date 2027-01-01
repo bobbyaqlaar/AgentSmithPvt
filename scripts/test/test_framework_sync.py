@@ -11,6 +11,7 @@ it matches the manifest — hash-verified, as the generated scaffold already is.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -323,8 +324,6 @@ def _as_an_older_framework_left_it(tenant: Path, *rels: str) -> None:
     is exactly what an older framework's own sync commit looked like. Staging it
     with `--no-verify` instead would be a bypass, and the sweep rightly refuses
     to let the next commit through until it is repaired."""
-    import hashlib
-
     path = tenant / ".agenticframework" / "scaffold.json"
     manifest = json.loads(path.read_text())
     for rel in rels:
@@ -462,22 +461,32 @@ def test_a_file_the_tenant_edited_is_left_alone_and_named(tenant):
 def test_the_gates_workflow_follows_the_framework_it_runs(tenant):
     """A tenant that upgrades should run the new provider in CI, not the release
     it was adopted from."""
-    import re
+    from agentsmith.adopt import PROVIDER_ACTION, _provider_checkout
 
-    from agentsmith.adopt import PROVIDER_REPO
-
-    workflow = tenant / ".github" / "workflows" / "agentsmith-gates.yml"
-    pinned = rf'(repository: {re.escape(PROVIDER_REPO)}\n +ref: )"v[^"]+"'
-    older = re.sub(pinned, r'\1"v1.9.0"', workflow.read_text())
-    assert 'ref: "v1.9.0"' in older, "the workflow checks the provider out at a pinned release"
-    workflow.write_text(older)
-    _as_an_older_framework_left_it(tenant, ".github/workflows/agentsmith-gates.yml")
+    # As 4.1.4 left it: the release in the workflow, and no local action.
+    workflow, action = tenant / ".github" / "workflows" / "agentsmith-gates.yml", tenant / PROVIDER_ACTION
+    current = workflow.read_text()
+    start = current.index('      - name: "The governance provider this repository declares"')
+    end = current.index('      - name: "Every gated commit', start)
+    workflow.write_text(current[:start] + "".join(_provider_checkout("      ", "v1.9.0"))
+                        + "      - uses: ./.agentsmith-provider/.github/actions/setup-agentsmith\n" + current[end:])
+    written_action = action.read_text()
+    shutil.rmtree(action.parent)
+    _pin(tenant, "v1.9.0")
+    manifest_of = tenant / ".agenticframework" / "scaffold.json"
+    manifest = json.loads(manifest_of.read_text())
+    for rel in (".github/workflows/agentsmith-gates.yml", _PROVIDERS):
+        manifest["files"][rel] = hashlib.sha256((tenant / rel).read_bytes()).hexdigest()
+    manifest["files"].pop(PROVIDER_ACTION)
+    manifest_of.write_text(json.dumps(manifest, indent=2) + "\n")
+    _commit_unseen(tenant)
 
     written = _sync(tenant)
 
-    assert ".github/workflows/agentsmith-gates.yml" in written
-    assert 'ref: "v1.9.0"' not in workflow.read_text()
-    assert "{{" not in workflow.read_text().replace("${{", "")
+    assert {".github/workflows/agentsmith-gates.yml", PROVIDER_ACTION, _PROVIDERS} <= set(written)
+    assert workflow.read_text() == current and action.read_text() == written_action
+    assert "v1.9.0" not in (tenant / _PROVIDERS).read_text()
+    # That a release's own tenant takes this commit through its gates: check_tenant_upgrade.sh.
 
 
 def test_everything_a_sync_refreshed_goes_in_one_commit_the_gates_accept(tenant):
@@ -679,12 +688,12 @@ def test_a_declaration_naming_another_provider_is_theirs_and_its_setup_is_what_c
     plan = plan_sync(tenant)
     assert ".agenticframework/providers.json" not in plan.stale
     assert any("providers.json" in note and "edited" in note for note in plan.notes), plan.notes
-    assert ".github/workflows/agentsmith-gates.yml" in plan.stale, "its CI must move to the declared setup"
+    assert ".github/actions/governance-provider/action.yml" in plan.stale, "its CI must move to the declared setup"
     _sync(tenant)
     assert declaration.read_text() == theirs
-    workflow = (tenant / ".github" / "workflows" / "agentsmith-gates.yml").read_text()
-    assert 'uses: "example/othergov/setup@v7"' in workflow
-    assert "setup-agentsmith" not in workflow
+    action = (tenant / ".github" / "actions" / "governance-provider" / "action.yml").read_text()
+    assert 'uses: "example/othergov/setup@v7"' in action
+    assert "setup-agentsmith" not in action
 
 
 def test_an_adopted_config_naming_this_installs_paths_is_moved_to_provider_and_still_passes(tmp_path, monkeypatch):
@@ -789,11 +798,128 @@ def test_a_sync_keeps_what_tenant_init_declared(tenant):
     assert ports["security"]["emitter"] == "none"
 
 
+def _commit_unseen(root: Path) -> None:
+    """Commit as a clone that never armed the gates would: these tests are about
+    what a sync does to a file the tenant changed, not about how it was reviewed."""
+    _git(root, "add", "-A")
+    assert _git(root, "-c", "core.hooksPath=/dev/null", "commit", "-qm", "chore: ours").returncode == 0
+
+
+# What a tenant may have made of its declaration. Each is text to text, so the
+# file need not look as AgentSmith writes it.
+_EDITS = {
+    "untouched": lambda t: t,
+    "a key of its own": lambda t: t.replace('"providers": {', '"team": "payments é",\n  "providers": {', 1),
+    "a port of its own on ^4": lambda t: t.replace(
+        '"rules": {',
+        '"billing": {"command": "theirs run", "version": "^4", "setup": "x/y@v4.0.1"},\n    "rules": {', 1),
+    "a port taken out": lambda t: json.dumps({**(d := json.loads(t)), "providers": {
+        k: v for k, v in d["providers"].items() if k != "evals"}}, indent=2) + "\n",
+    "the pin in a note": lambda t: t.replace('"contract": 3', f'"note": "{_ACTION}@v4.0.1 is ^4",\n  "contract": 3', 1),
+    "on one line": lambda t: json.dumps(json.loads(t)),
+    "CRLF line ends": lambda t: t.replace("\n", "\r\n"),
+    "tabs, and no last newline": lambda t: t.replace("  ", "\t").rstrip("\n"),
+}
+
+
+@pytest.mark.parametrize("edit", _EDITS)
+def test_a_sync_moves_the_pin_and_keeps_every_other_byte_of_the_declaration(tenant, monkeypatch, edit):
+    """I4. Twice, because the first sync's record vouches for the tenant's edit,
+    and its hash must not make the next one take the file for AgentSmith's."""
+    from agentsmith import cli
+
+    path = tenant / _PROVIDERS
+    _pin(tenant, "v4.0.1")
+    for port in ("gate", "rules", "evals", "security"):
+        _declare(tenant, lambda ports, port=port: ports[port].update(version="^4"))
+    before = _EDITS[edit](path.read_text(encoding="utf-8"))
+    path.write_bytes(before.encode("utf-8"))
+    _commit_unseen(tenant)
+
+    for release in ("4.9.9", "5.0.0"):
+        monkeypatch.setattr(cli, "_default_framework_version", lambda release=release: release)
+        written = _sync(tenant)
+        after = path.read_bytes().decode("utf-8")
+        assert _PROVIDERS in written
+
+        # The test's own diff: cut the file at the values that may move.
+        ours = [port for port in ("gate", "rules", "evals", "security") if port in json.loads(before)["providers"]]
+        declared = json.loads(after)["providers"]
+        assert declared["gate"]["setup"] == f"{_ACTION}@v{release}"
+        assert {declared[port]["version"] for port in ours} == {f"^{release[0]}"}
+        back = after.replace(f'{_ACTION}@v{release}"', f'{_ACTION}@v4.0.1"')
+        for _ in ours if release[0] != "4" else ():
+            back = back.replace(f'"^{release[0]}"', '"^4"', 1)
+        assert back == before
+        _git(tenant, "add", "-A")
+        assert _git(tenant, "-c", "core.hooksPath=/dev/null", "commit", "-qm", "chore: synced").returncode == 0
+        assert _sync(tenant) == [], "a second sync changes nothing"
+
+
+def test_a_sync_never_vouches_for_a_declaration_nobody_committed(tenant, monkeypatch):
+    """Its commit is accepted by hash, so an edit it swept up would be reviewed by nobody."""
+    from agentsmith import cli
+    from agentsmith.sync import plan_sync, sync
+
+    monkeypatch.setattr(cli, "_default_framework_version", lambda: "4.9.9")
+    _declare(tenant, lambda ports: ports["gate"].update(command="agentsmith gate --quiet"))
+    mine = (tenant / _PROVIDERS).read_bytes()
+
+    plan = plan_sync(tenant)
+
+    assert any("not committed" in note for note in plan.notes), plan.notes
+    assert _PROVIDERS not in sync(plan) and (tenant / _PROVIDERS).read_bytes() == mine
+
+
+def test_a_sync_not_committed_yet_does_not_stop_the_next_one(tenant, monkeypatch):
+    from agentsmith import cli
+
+    for release in ("4.9.8", "4.9.9"):
+        monkeypatch.setattr(cli, "_default_framework_version", lambda release=release: release)
+        assert _PROVIDERS in _sync(tenant)
+        assert f'@v{release}"' in (tenant / _PROVIDERS).read_text()
+
+
+@pytest.mark.parametrize("contract", [1, 2, 3])
+def test_a_declaration_ci_cannot_read_a_release_from_is_said(tenant, contract):
+    from agentsmith.sync import plan_sync
+
+    _declare(tenant, lambda ports: ports["gate"].pop("setup"))
+    declaration = tenant / _PROVIDERS
+    declaration.write_text(declaration.read_text().replace('"contract": 3', f'"contract": {contract}', 1))
+    _commit_unseen(tenant)
+    assert any("names no `setup`" in note for note in plan_sync(tenant).notes)
+
+
+def test_no_workflow_is_pointed_at_an_action_this_install_cannot_write(tenant, monkeypatch):
+    import agentsmith.adopt as adopt
+    from agentsmith.sync import plan_sync
+
+    real = adopt.provider_file
+    monkeypatch.setattr(adopt, "provider_file", lambda framework, rel, *rest:
+                        None if rel == adopt.PROVIDER_ACTION else real(framework, rel, *rest) + "# newer\n")
+    plan = plan_sync(tenant)
+    assert adopt.GATES_WORKFLOW not in plan.stale
+    assert any("no template" in note for note in plan.notes)
+
+
+def test_an_action_the_tenant_changed_is_left_and_said(tenant):
+    from agentsmith.adopt import PROVIDER_ACTION
+    from agentsmith.sync import plan_sync
+
+    action = tenant / PROVIDER_ACTION
+    action.write_text(action.read_text() + "# our mirror\n")
+    plan = plan_sync(tenant)
+    assert PROVIDER_ACTION not in plan.stale
+    assert any(PROVIDER_ACTION in note and "edited" in note for note in plan.notes)
+
+
 def test_a_profile_still_loses_the_warnings_on_a_sync(tenant):
     from agentsmith.sync import _shared_files, plan_sync
 
     _declare(tenant, _what_a_new_repository_declared)
     (tenant / ".agenticframework" / "compliance.json").write_text("{}\n", encoding="utf-8")
+    _commit_unseen(tenant)
     ports = json.loads(_shared_files(plan_sync(tenant, framework=REPO))[0][_PROVIDERS])["providers"]
     assert "not_gradable" not in ports["evals"] and "no_verdict" not in ports["evals"]
 

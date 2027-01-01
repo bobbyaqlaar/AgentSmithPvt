@@ -5,8 +5,9 @@
 # A tenant's gates workflow — or its eval workflow — runs this at a pinned release,
 # and then asks `agentsmith gate ci` through its own launcher. The provider
 # repository is private and a public tenant cannot `uses:` a private action, so
-# the workflow AgentSmith writes checks bobbyaqlaar/AgentSmithPvt out at the
-# release (AGENTSMITH_READ_TOKEN) into .agentsmith-provider and runs
+# the local action AgentSmith writes (workflow-templates/governance-provider)
+# checks bobbyaqlaar/AgentSmithPvt out at the release the tenant declares
+# (AGENTSMITH_READ_TOKEN) into .agentsmith-provider and runs
 #   uses: ./.agentsmith-provider/.github/actions/setup-agentsmith
 # (.agent-rfc/designs/private-provider.md). Everything comes from that checkout,
 # found from this action's own path: the gate, its requirements and the CLI. The

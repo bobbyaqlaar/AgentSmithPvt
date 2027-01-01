@@ -222,17 +222,13 @@ WORKFLOWS = (
 
 def render_workflow(text: str, tenant_id: str, setup: str) -> str:
     """A workflow template as this repository runs it. The templates ask the
-    provider only through its pinned setup step and the launcher, and reference
-    its composite actions at the same release — never a copy in the tenant
-    (.agent-rfc/designs/vendoring-retired.md). `{{PROVIDER_SETUP}}` is the
-    setup the repository declares (another platform's, if it names one), and
-    `{{AGENTSMITH_REF}}` the AgentSmith release the actions are taken from,
-    each run from a checkout of the provider (adopt.render_provider)."""
-    from agentsmith.adopt import is_agentsmith_setup, render_provider
+    provider only through the local action, which installs the one the
+    repository declares, and the launcher, and run its composite actions from
+    that checkout — never a copy in the tenant (adopt.render_provider,
+    .agent-rfc/designs/vendoring-retired.md, tenant-upgrade.md)."""
+    from agentsmith.adopt import render_provider
 
-    version_fn = _cli_attr("_default_framework_version", _default_framework_version)
-    ref = setup.split("@", 1)[1] if is_agentsmith_setup(setup) else "v" + version_fn()
-    return render_provider(text.replace("{{TENANT_ID}}", tenant_id), setup, ref)
+    return render_provider(text.replace("{{TENANT_ID}}", tenant_id), setup)
 
 
 def _validate_init_args(
@@ -312,9 +308,10 @@ def _write_tenant_workflows(
         dest.write_text(render_workflow(src.read_text(encoding="utf-8"), tenant_id, setup), encoding="utf-8")
         written.append(f".github/workflows/{name}")
     if framework is not None:
-        for workflow, text in provider_workflows(root, framework, setup).items():
-            (root / workflow).write_text(text, encoding="utf-8")
-            written.append(workflow)
+        for rel, text in provider_workflows(root, framework, setup).items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8")
+            written.append(rel)
     return written
 
 
@@ -355,8 +352,12 @@ def init_tenant(
     """
     _validate_init_args(tenant_id, root, stack, isolation, allow_framework_root, ides)
     from agentsmith import architectures
-    from agentsmith.adopt import PROVIDERS, prior_hooks_dir, providers_declaration, setup_reference, workflow_setup
+    from agentsmith.adopt import FOREIGN_ACTION, PROVIDERS, foreign_provider_action, prior_hooks_dir, \
+        providers_declaration, setup_reference, workflow_setup
 
+    declared = setup_reference(framework_ref)  # refuses a name CI would
+    if foreign_provider_action(root):
+        raise ValueError(FOREIGN_ACTION)
     style = architectures.resolve_style(architecture) if architecture else None
     # Before anything re-points core.hooksPath: the hooks this repository runs
     # now — the machine's, copied by `git init` — keep running behind the gates.
@@ -380,7 +381,7 @@ def init_tenant(
         # A repository this just created exports no telemetry and has no eval
         # data of its own yet, and says so: emitter "none", and judged suites
         # that warn while they cannot be judged (providers_declaration).
-        (root / PROVIDERS).write_text(providers_declaration(setup=setup_reference(framework_ref), emitter="none",
+        (root / PROVIDERS).write_text(providers_declaration(setup=declared, emitter="none",
                                                             new_repository=True), encoding="utf-8")
         written.append(PROVIDERS)
     setup = workflow_setup(root, framework_ref)

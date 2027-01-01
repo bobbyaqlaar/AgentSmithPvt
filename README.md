@@ -211,7 +211,7 @@ allow, deny, block, or extra context. `"gate": "none"` declares a repository del
 ungoverned, and is never overridden by a fallback.
 
 **CI is in the contract** since gate contract 2: a tenant's gates workflow runs its provider's
-pinned setup step and asks the declared command whether the pushed range passes, never a framework
+declared setup step and asks the declared command whether the pushed range passes, never a framework
 path. **The local commit and push are in it too** since gate contract 3: a tenant's git hooks ask
 the declared command, and hold no policy of their own. A third-party provider can now govern a
 repository end to end — editing, commits, pushes and CI — and the knowledge graph a review is scoped
@@ -283,7 +283,7 @@ Full setup (env vars, `.env` files, GitHub secrets, prerequisites):
 mkdir my-project && cd my-project && git init -b main
 agentsmith tenant init my-project --stack python-fastapi   # or ts-react, go
 # → the same declarations, armed gates and rules, plus CI/CD workflows for the
-#   stack that ask the provider through its pinned setup step. It prints the commit.
+#   stack that ask the provider through its declared setup step. It prints the commit.
 ```
 
 The first push fails its Security job, and that is expected: the risk register and agency manifest

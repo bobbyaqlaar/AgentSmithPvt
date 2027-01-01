@@ -179,7 +179,7 @@ agentsmith tenant init my-project --stack python-fastapi   # or ts-react, go
   `providers.json`), and `.githooks` armed (`core.hooksPath`);
 - the rule files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursorrules`,
   `.github/copilot-instructions.md`, `.agents/skills/`) and the IDE hook configs;
-- the CI workflows for the stack, each asking the provider through its pinned setup step,
+- the CI workflows for the stack, each asking the provider through its declared setup step,
   plus the gates and weekly sync workflows;
 - `.agent-rfc/security/` placeholders, never overwritten. Your first push fails its Security job,
   and that is expected: SEC-RISK-001 and SEC-AGENCY-001 fail until `risk_register.yaml` and
@@ -926,7 +926,7 @@ AgentSmith's running app needs no cloud: every model role is local by default, a
 |---|---|---|
 | CI runners | GitHub's hosted runners | Set the repository or organisation variable `AGENTSMITH_RUNNER` to your self-hosted runner's label (for example `self-hosted`). Every job AgentSmith gives you reads it, on GitHub.com or GitHub Enterprise Server; unset, they run on `ubuntu-latest`. The Python stack's CI starts a Postgres service, so its runner needs Docker. GitLab CI is not supported. |
 | GitHub-hosted actions | `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/setup-go`, `actions/upload-artifact` and `pnpm/action-setup` are fetched from GitHub on each run | On GitHub Enterprise Server, sync them into your instance (GitHub's `actions-sync` tool). On GitHub.com the runner must reach github.com. |
-| AgentSmith itself | Each job that uses AgentSmith checks out `bobbyaqlaar/AgentSmithPvt` at your pinned release (with the `AGENTSMITH_READ_TOKEN` secret) and runs its actions from `.agentsmith-provider/`; the setup step moves the rest of the checkout to the runner's temporary directory, so your tests, linters and image builds never see it. The sync workflow checks out `bobbyaqlaar/AgentSmithPvt` by name | Mirror the repository at the release you pin. The templates name it directly, so a mirror means editing those `uses:` and `repository:` lines in your copy; `agentsmith sync` will offer them back. A setting for this is open work. Mirroring `install-ai-stack.sh` alone covers a machine install, not a workflow. |
+| AgentSmith itself | Each job that uses AgentSmith runs `.github/actions/governance-provider`, which checks out `bobbyaqlaar/AgentSmithPvt` at the release `.agenticframework/providers.json` names (with the `AGENTSMITH_READ_TOKEN` secret), and runs its actions from `.agentsmith-provider/`; the setup step moves the rest of the checkout to the runner's temporary directory, so your tests, linters and image builds never see it. The sync workflow checks out `bobbyaqlaar/AgentSmithPvt` by name | Mirror the repository at the release you pin. That action and the sync workflow name it directly, so a mirror means editing the `repository:` line in each; `agentsmith sync` then leaves the action alone and says it was edited. A setting for this is open work. Mirroring `install-ai-stack.sh` alone covers a machine install, not a workflow. |
 | Packages | `pip install` reads PyPI, the Node stacks read npm, the Go stack the Go module proxy, and the supply-chain job runs `pip-audit`, `npm audit`, `govulncheck` and the CycloneDX tools from the same places | Point pip, npm and Go at an internal mirror (`PIP_INDEX_URL`, `.npmrc`, `GOPROXY`) through your runner's environment. The vulnerability databases those audits read are online services too. |
 | Coverage | Two CI templates upload coverage with `codecov/codecov-action` | Remove those steps, or replace them with a coverage report kept as a build artifact. |
 | Coding agents | Claude Code, Cursor, Codex, Gemini CLI, Copilot and Antigravity use their vendors' cloud models, so the code and prompts you give them leave your boundary | Use a coding agent configured with a model you host. AgentSmith's own gates call no model, so they work the same with any agent. |
@@ -1108,8 +1108,14 @@ AGENTSMITH_READ_TOKEN="$(gh auth token)" bash install-ai-stack.sh
 cd /path/to/project && agentsmith sync
 ```
 
-Move a repository's own CI pins (`setup-agentsmith@vX`, `AgentSmith/.github/actions/<name>@vX`) and
-`framework.version` with it — those files are the repository's, and `sync` does not edit them.
+A repository's CI runs the release `.agenticframework/providers.json` names, and `sync` moves that
+line, in a declaration you have edited too: it changes the release (and, across a major, the ranges of
+AgentSmith's own ports) and keeps every other byte. Commit your own changes to that file first, or it is
+left alone and named.
+
+Three things are still yours to move: `framework.version` in `tenant.yaml`; an `agentsmith-runtime` pin
+in your requirements; and, in a workflow written before this release, the copies of the pin
+(`ref: "vX"` beside `repository: bobbyaqlaar/AgentSmithPvt`, or `AgentSmith/.github/actions/<name>@vX`).
 
 ---
 
@@ -1894,12 +1900,13 @@ still matches its hash; change one, or add code, and it asks for a real review. 
 next commit, under a design of its own.
 
 **Nothing is vendored.** The repository holds no copy of AgentSmith: its workflows ask the provider
-through the pinned setup step, and its hooks ask the provider installed on the machine.
+through the declared setup step, and its hooks ask the provider installed on the machine.
 
 This writes:
 - `.agenticframework/tenant.yaml` — tenant id, isolation tier, framework version pin, per-environment Phoenix namespaces and eval thresholds
 - `.agenticframework/providers.json` — who governs the repository: AgentSmith's gate, rules, evals and security ports, with the CI setup step at `--framework-ref` (default: this install's release)
-- `.github/workflows/ci-<stack>.yml`, `cd-staging.yml`, `cd-production.yml`, plus the reusable eval / security workflows the CI file calls (`eval-scorecard.yml`, `eval-fairness.yml`, `eval-hallucination.yml`, `eval-security.yml`) and `agentsmith-gates.yml` / `agentsmith-sync.yml`. Each asks the provider through its pinned setup step and `.githooks/process-gate`; composite actions are referenced at the provider (`bobbyaqlaar/AgentSmithPvt/.github/actions/<name>@<ref>`) and run from a checkout of it at that ref (the `AGENTSMITH_READ_TOKEN` secret: the provider is private), never copied
+- `.github/workflows/ci-<stack>.yml`, `cd-staging.yml`, `cd-production.yml`, plus the reusable eval / security workflows the CI file calls (`eval-scorecard.yml`, `eval-fairness.yml`, `eval-hallucination.yml`, `eval-security.yml`) and `agentsmith-gates.yml` / `agentsmith-sync.yml`. None names a release: each runs the next file, then `.githooks/process-gate`
+- `.github/actions/governance-provider/action.yml` — checks the provider out at the release `providers.json` names (the `AGENTSMITH_READ_TOKEN` secret: the provider is private) and sets it up. AgentSmith's composite actions run from that checkout, never copied
 - Seeds, never overwriting: the security templates into `.agent-rfc/security/` (risk register, agency manifest, tool allowlist, NIST profile). No eval dataset is seeded — the framework's base cases carry no `actual_output`, which the evals contract requires of a repository's own dataset; `providers.json` declares the judged suites a warning until you add one — see [docs/security-framework-map.md](security-framework-map.md). **CI is red until you edit two of them:** the security port fails on the shipped placeholder `risk_register.yaml` and `agency_manifest.yaml`, on every stack
 
 Re-running is idempotent — existing files are never overwritten (`--force` replaces them, and

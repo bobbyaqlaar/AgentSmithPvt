@@ -118,8 +118,9 @@ if { [ -f "$APP/.gitignore" ] && ! cmp -s "$APP/.gitignore" .gitignore; } \
   diff "${APP}/.gitignore" .gitignore 2>/dev/null || cat .gitignore
   exit 1
 fi
-for dir in scripts agentsmith runtime fixtures/security .github/actions; do
-  if [ -e "$dir" ] && [ ! -e "$APP/$dir" ]; then
+# The one action a tenant holds fetches the provider; it is no copy of one.
+for dir in scripts agentsmith runtime fixtures/security .github/actions/*; do
+  if [ -e "$dir" ] && [ ! -e "$APP/$dir" ] && [ "$dir" != .github/actions/governance-provider ]; then
     echo "::error::the scaffold wrote $dir/ — 3.0.0 vendors nothing into a tenant"
     exit 1
   fi

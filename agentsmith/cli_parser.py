@@ -73,7 +73,7 @@ def _add_tenant_parsers(sub: argparse._SubParsersAction, cli) -> None:
     adopt.add_argument("--gate", action="append", default=None, metavar="GLOB",
                        help="a path to gate (repeatable); replaces what detection found")
     adopt.add_argument("--framework-ref", default=None,
-                       help="the AgentSmith tag the gates workflow runs (default: this install's version)")
+                       help="the AgentSmith release to declare for CI (default: this install's version)")
     adopt.add_argument("--root", default=None, help="target repo (default: cwd)")
     adopt.add_argument("--yes", action="store_true", help="adopt without asking (required off a terminal)")
     adopt.set_defaults(func=cli._cmd_tenant_adopt)

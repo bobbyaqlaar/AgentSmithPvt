@@ -284,9 +284,9 @@ def test_each_app_builds_into_a_complete_tenant_offline(app, stack, install, tmp
     for name in (f"ci-{stack}.yml", "agentsmith-gates.yml", "agentsmith-sync.yml", "eval-security.yml"):
         assert (workflows / name).is_file(), name
     gates = (workflows / "agentsmith-gates.yml").read_text(encoding="utf-8")
-    assert f'repository: bobbyaqlaar/AgentSmithPvt\n          ref: "{REF}"' in gates
-    assert "uses: ./.agentsmith-provider/.github/actions/setup-agentsmith" in gates
-    assert not (target / ".github" / "actions").exists()
+    assert "uses: ./.github/actions/governance-provider\n" in gates and REF not in gates
+    assert f"setup-agentsmith@{REF}\"" in (target / ".agenticframework" / "providers.json").read_text(encoding="utf-8")
+    assert [p.name for p in (target / ".github" / "actions").iterdir()] == ["governance-provider"]
     assert not (target / "agentsmith").exists()
     assert not (target / "scripts" / "process_gate.py").exists()
     claude_md = (target / "CLAUDE.md").read_text(encoding="utf-8")
@@ -417,7 +417,7 @@ def test_adopt_sh_builds_a_tenant_whose_adoption_passed_its_own_gate(tmp_path):
     assert subprocess.run(["git", "-C", str(target), "status", "--porcelain"], capture_output=True, text=True,
                           check=True).stdout == "", "everything adopt wrote is in the adoption commit"
     setup = f"bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@{ref}"
-    assert f'ref: "{ref}"' in (target / ".github/workflows/agentsmith-gates.yml").read_text(encoding="utf-8")
+    assert ref not in (target / ".github/workflows/agentsmith-gates.yml").read_text(encoding="utf-8")
     assert json.loads((target / ".agenticframework/providers.json").read_text())["providers"]["gate"]["setup"] == setup
     assert (target / ".github/workflows/ci.yml").read_bytes() == (ADOPTED / ".github/workflows/ci.yml").read_bytes()
     assert subprocess.run(["git", "-C", str(target), "config", "--get", "core.hooksPath"], capture_output=True,

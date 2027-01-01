@@ -553,8 +553,11 @@ cases the evals contract can grade, as an evals-data feature.
 old setup pin and `^N` range, and a gates workflow a tenant wrote; `ownership()` and the rules check disagree on whose
 `.cursorrules` is; hooks a tenant already holds uncommitted stay out of its commit list. Fix: a file the declared provider
 renders is the provider's for `sync`, and it names what it left and why.
-**Proposed 2027-01-02:** `.agent-rfc/designs/tenant-upgrade.md` — one home for a tenant's release and `agentsmith upgrade` to
-move it. It also covers `PVT-1`'s workflows that `sync` does not refresh. Waiting for the owner's approval and OD1–OD3.
+**Part fixed 2027-01-02** (`tenant-upgrade`, slice 1): `sync` moves the pin and range of an edited `providers.json` in place,
+and the gates workflow names no release. Open, all in `.agent-rfc/designs/tenant-upgrade.md`: prove the local action on the
+scratch tenants before slice 2 starts; slice 2, `agentsmith upgrade`, which also converts the older workflows (`PVT-1`)
+and moves the release an ungoverned repository names under `actions`;
+slice 3, the library's pin and `framework.version`.
 
 **`agentsmith mode off` and the bypass policy have nothing left to mute** (found 2026-10-13). `mode off` records a state only
 `status` and `check` read, and `DISABLE_AI_STACK` is read by nothing. Gap 4 gives it a meaning, or retire it.
@@ -645,7 +648,7 @@ Trigger: the owner's decisions D1–D7 in that design.
   fail at the provider checkout until it is set (`docs/scratch-tenants.md`, setup step 3). An owner action.
 - **`tenant init`'s CI/CD workflows already in tenants** (`ci-<stack>.yml`, `cd-*.yml`, the eval workflows) still name
   `bobbyaqlaar/AgentSmith/.github/actions/…`: `sync` refreshes only the gates and sync workflows. Re-render them by
-  hand, or extend `sync`. Trigger: the first real tenant on a `tenant init` scaffold syncing to the next release.
+  hand, or wait for `agentsmith upgrade` (`tenant-upgrade`, slice 2). Trigger: the first real tenant on a `tenant init` scaffold syncing to the next release.
 - **The public face.** `NOTICE`, the portal's AGPL source offer (`portal/lib/legal.ts`), the widget's licence header,
   `pyproject.toml`'s `Homepage` and `.github/ISSUE_TEMPLATE/config.yml`'s security link still name the public
   repository, which will hold no code. The owner's (and counsel's) call.

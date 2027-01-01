@@ -37,7 +37,7 @@ PROVIDERS = ".agenticframework/providers.json"
 GATE_CONTRACT = 3
 # The repository every tenant, private or public, runs AgentSmith from. It is
 # private, and a public repository cannot `uses:` a private one's action, so a
-# workflow reaches it through a checkout (render_provider;
+# workflow reaches it through a checkout (PROVIDER_ACTION;
 # .agent-rfc/designs/private-provider.md).
 PROVIDER_REPO = "bobbyaqlaar/AgentSmithPvt"
 # Its public name until 2026-12-28, when that repository became launch material
@@ -49,6 +49,10 @@ SETUP_ACTION = f"{PROVIDER_REPO}/.github/actions/setup-agentsmith"
 # Where a job checks the provider out, inside the workspace (actions/checkout
 # allows no other place) and kept out of the tenant's own tree.
 PROVIDER_CHECKOUT = ".agentsmith-provider"
+# The step every workflow asks the provider through. It reads the release from
+# the declaration, so no workflow names one (.agent-rfc/designs/tenant-upgrade.md).
+PROVIDER_ACTION = ".github/actions/governance-provider/action.yml"
+_PROVIDER_ACTION_MARK = "# The governance provider this repository declares — written by AgentSmith"
 GATES_WORKFLOW = ".github/workflows/agentsmith-gates.yml"
 # Weekly, it brings the repository up to the framework's latest release and
 # opens a pull request (.agent-rfc/designs/sync-pull-request.md). Written here
@@ -264,6 +268,8 @@ def plan_adoption(tenant_id: str, root: Path, *, stack: Optional[str] = None, ar
                          "finish? `git status` lists what it wrote; remove those files and run adopt again")
     if (root / ADOPTION_DESIGN).exists():
         raise AdoptError(f"{root / ADOPTION_DESIGN} exists — adopt writes the adoption's design there; move yours")
+    if foreign_provider_action(root):
+        raise AdoptError(FOREIGN_ACTION)
     for rel in (".claude/settings.json", ".cursor/hooks.json"):
         if (root / rel).is_file():
             try:
@@ -271,6 +277,7 @@ def plan_adoption(tenant_id: str, root: Path, *, stack: Optional[str] = None, ar
             except ValueError as exc:
                 raise AdoptError(f"{root / rel} is not valid JSON ({exc}) — fix it first; adopt merges into it") \
                     from exc
+    setup_reference(framework_ref)  # refuses a name CI would
     if stack is not None and stack not in STACKS:
         raise AdoptError(f"stack must be one of {STACKS}, got {stack!r}")
     stack = stack or _detect_stack(root)
@@ -332,6 +339,7 @@ def plan_adoption(tenant_id: str, root: Path, *, stack: Optional[str] = None, ar
     workflows = root / ".github" / "workflows"
     existing = sorted(p.name for p in workflows.glob("*.y*ml")) if workflows.is_dir() else []
     actions += [(f".github/workflows/{name}", "leave") for name in existing if name != Path(GATES_WORKFLOW).name]
+    actions.append((PROVIDER_ACTION, fate(PROVIDER_ACTION, "leave")))
     actions.append((GATES_WORKFLOW, fate(GATES_WORKFLOW, "leave")))
     actions.append((SYNC_WORKFLOW, fate(SYNC_WORKFLOW, "leave")))
     actions += [(".agent-rfc/fixtures/knowledge_graph.json", fate(".agent-rfc/fixtures/knowledge_graph.json",
@@ -365,7 +373,7 @@ def describe(plan: Plan) -> str:
              f"  gated          {', '.join(plan.gated)}",
              f"  prior hooks    {plan.prior_hooks or 'none'}"
              + (" — kept running behind the gates" if plan.prior_hooks else ""),
-             f"  gates workflow runs AgentSmith {plan.framework_ref}", ""]
+             f"  CI runs        {declared_setup(plan.root) or setup_reference(plan.framework_ref)}", ""]
     width = max(len(action) for _, action in plan.actions)
     lines += [f"  {action:<{width}}  {path}" for path, action in plan.actions]
     lines += [f"\n  ! {warning}" for warning in plan.warnings]
@@ -452,6 +460,10 @@ _AGENTSMITH_REPO = re.compile(rf"(?i:{re.escape(PROVIDER_REPO)}|{re.escape(LEGAC
 _ACTION_USE = re.compile(r'^(?P<indent> *)(?P<dash>- )?uses: *"?(?P<repo>[\w.-]+/[\w.-]+)/\.github/actions/'
                          r'(?P<action>[\w-]+)@(?P<ref>[^"\s]+)"? *$')
 _JOB = re.compile(r"^  [\w-]+: *$")
+_PROVIDER_STEP = re.compile(r'^( *)- uses: "\{\{PROVIDER_SETUP\}\}"$', re.M)
+# What .github/actions/governance-provider accepts as a release. Checked when it
+# is declared too, so a name CI would refuse is refused here first.
+_REF = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*")
 
 
 def is_agentsmith_setup(setup: str) -> bool:
@@ -465,7 +477,8 @@ def is_agentsmith_setup(setup: str) -> bool:
 
 def _provider_checkout(indent: str, ref: str) -> list[str]:
     """The steps that put AgentSmith at `ref` where a job's local `uses:` finds
-    it: the checkout, named for the secret it needs so a failed run says what
+    it, in a repository another provider governs — elsewhere the local action
+    does this: the checkout, named for the secret it needs so a failed run says what
     to set, and the provider kept out of the tenant's own `git status` and `git
     add -A`. That hides it only from what reads git's ignore rules; the setup
     action moves it out of the workspace for everything else
@@ -488,27 +501,53 @@ def _provider_checkout(indent: str, ref: str) -> list[str]:
     return [f"{indent}{line}\n" for line in lines]
 
 
+def foreign_provider_action(root: Path) -> bool:
+    """Whether the repository has an action of its own where AgentSmith's goes.
+    Calling it for the provider would run whatever it does as the gate."""
+    here = root / PROVIDER_ACTION
+    return here.is_file() and _PROVIDER_ACTION_MARK not in here.read_text(encoding="utf-8")
+
+
+FOREIGN_ACTION = (f"{PROVIDER_ACTION} is this repository's own, and AgentSmith writes its setup step there — "
+                  "move yours to another name and run this again")
+
+
+def render_provider_action(text: str, setup: str) -> str:
+    """The local action, from its template: AgentSmith's reads the release from
+    the declaration; for another provider it runs the declared step as written."""
+    if is_agentsmith_setup(setup):
+        return text
+    head, steps, _ = text.partition("\n  steps:\n")
+    return f"{head}{steps}    - uses: {json.dumps(setup)}\n"
+
+
 def render_provider(text: str, setup: str, ref: Optional[str] = None) -> str:
-    """A workflow template as a tenant runs it: `{{PROVIDER_SETUP}}` is the
-    declared setup, `{{AGENTSMITH_REF}}` the release AgentSmith's actions come
-    from (default: the setup's own ref when it is AgentSmith's, else this
-    release). Then every step that names an AgentSmith action by remote
-    reference runs it from a checkout of the provider made earlier in the same
-    job, after the job's own checkout — the one route that works for a public
-    tenant and a private one alike. Another provider's step is left as
-    declared. The one function adopt, init and sync write through."""
+    """A workflow template as a tenant runs it. The `{{PROVIDER_SETUP}}` step
+    becomes the local action, which names no release. AgentSmith's helper
+    actions then run from the checkout that action made. Under another provider
+    there is none, so the first helper in a job is preceded by a checkout of
+    AgentSmith at `ref` (default: this release), which `{{AGENTSMITH_REF}}`
+    stands for. The one function adopt, init and sync write through."""
     if ref is None:
         from agentsmith.cli import _default_framework_version
 
-        ref = setup.split("@", 1)[1] if is_agentsmith_setup(setup) else "v" + _default_framework_version()
+        ref = "v" + _default_framework_version()
+    ours = is_agentsmith_setup(setup)
+    text = _PROVIDER_STEP.sub(
+        lambda step: f"{step[1]}- name: \"The governance provider this repository declares\"\n"
+                     f"{step[1]}  uses: ./{PROVIDER_ACTION.rpartition('/')[0]}\n"
+                     f"{step[1]}  with:\n"
+                     f"{step[1]}    token: ${{{{ secrets.AGENTSMITH_READ_TOKEN || github.token }}}}", text)
     out: list[str] = []
     checked_out: Optional[str] = None
     in_jobs = False
-    for line in text.replace("{{PROVIDER_SETUP}}", setup).replace("{{AGENTSMITH_REF}}", ref).splitlines(True):
+    for line in text.replace("{{AGENTSMITH_REF}}", ref).splitlines(True):
         if line.startswith("jobs:"):
             in_jobs = True
         elif in_jobs and _JOB.match(line):
             checked_out = None
+        if ours and line.strip() == f"uses: ./{PROVIDER_ACTION.rpartition('/')[0]}":
+            checked_out = ref
         use = _ACTION_USE.match(line.rstrip("\n"))
         if use is None or not _AGENTSMITH_REPO.fullmatch(use["repo"]):
             out.append(line)
@@ -530,21 +569,29 @@ def setup_reference(ref: Optional[str] = None) -> str:
     """AgentSmith's CI setup step at `ref` (default: this release)."""
     from agentsmith.cli import _default_framework_version
 
-    return f"{SETUP_ACTION}@{ref or 'v' + _default_framework_version()}"
+    ref = ref or "v" + _default_framework_version()
+    if not _REF.fullmatch(ref):
+        raise AdoptError(f"{ref!r} is not a tag, branch or commit CI can take AgentSmith from")
+    return f"{SETUP_ACTION}@{ref}"
+
+
+def declared_gate(root: Path) -> object:
+    """What this repository's declaration says governs it, as written there."""
+    try:
+        return json.loads((root / PROVIDERS).read_text(encoding="utf-8"))["providers"]["gate"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def declared_setup(root: Path) -> Optional[str]:
     """The `setup` this repository's declaration names for its gate, if any."""
-    try:
-        gate = json.loads((root / PROVIDERS).read_text(encoding="utf-8"))["providers"]["gate"]
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
+    gate = declared_gate(root)
     setup = gate.get("setup") if isinstance(gate, dict) else None
     return setup if isinstance(setup, str) and setup else None
 
 
 def workflow_setup(root: Path, ref: Optional[str] = None) -> str:
-    """The setup step the gates workflow runs: another provider's, as declared,
+    """The setup step this repository's CI runs: another provider's, as declared,
     and never rewritten; AgentSmith's own, at `ref` — so a sync to a new release
     moves the tenant's CI to it."""
     declared = declared_setup(root)
@@ -662,8 +709,8 @@ def adopt(plan: Plan) -> list[str]:
     elif "## Architecture (target)" not in design.read_text(encoding="utf-8"):
         put("docs/DESIGN.md", design.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + section)
 
-    for workflow, text in provider_workflows(root, framework, setup_reference(plan.framework_ref)).items():
-        put(workflow, text)
+    for rel, text in provider_workflows(root, framework, workflow_setup(root, plan.framework_ref)).items():
+        put(rel, text)
 
     graph = ".agent-rfc/fixtures/knowledge_graph.json"
     mapper = framework / "scripts" / "map_codebase.py"
@@ -691,23 +738,35 @@ def adopt(plan: Plan) -> list[str]:
 
 
 def provider_workflows(root: Path, framework: Path, setup: str) -> dict:
-    """The gates and sync workflows a repository does not have yet, each asking
-    the provider through `setup` — written by `tenant adopt` and `tenant init`
-    alike. A template that cannot be found is said, and left out."""
+    """The gates and sync workflows a repository does not have yet, and the local
+    action they and every other workflow ask the provider through — written by
+    `tenant adopt` and `tenant init` alike. A template that cannot be found is
+    said, and left out."""
+    out = {}
+    for rel in (PROVIDER_ACTION, GATES_WORKFLOW, SYNC_WORKFLOW):
+        if (root / rel).exists():
+            continue
+        text = provider_file(framework, rel, setup)
+        if text is None:
+            print(f"  ! the template for {rel} was not found — re-run install-ai-stack.sh", file=sys.stderr)
+            continue
+        out[rel] = text
+    return out
+
+
+def provider_file(framework: Path, rel: str, setup: str, ref: Optional[str] = None) -> Optional[str]:
+    """What AgentSmith writes at `rel`, one of the three above, for a repository
+    declaring `setup`. None when neither this checkout nor the install has its
+    template."""
     from agentsmith.cli import _templates_dir
 
-    out = {}
-    for workflow in (GATES_WORKFLOW, SYNC_WORKFLOW):
-        if (root / workflow).exists():
-            continue
-        name = Path(workflow).name
-        template = next((d / name for d in (_templates_dir(), framework / "workflow-templates")
-                         if d is not None and (d / name).is_file()), None)
-        if template is None:
-            print(f"  ! {name} template not found — re-run install-ai-stack.sh", file=sys.stderr)
-            continue
-        out[workflow] = render_provider(template.read_text(encoding="utf-8"), setup)
-    return out
+    name = "governance-provider/action.yml" if rel == PROVIDER_ACTION else Path(rel).name
+    template = next((d / name for d in (_templates_dir(), framework / "workflow-templates")
+                     if d is not None and (d / name).is_file()), None)
+    if template is None:
+        return None
+    text = template.read_text(encoding="utf-8")
+    return render_provider_action(text, setup) if rel == PROVIDER_ACTION else render_provider(text, setup, ref)
 
 
 def commit_command(written: Sequence[str], rfc: Optional[str] = None) -> str:

@@ -481,7 +481,7 @@ which is never chained), `agentsmith.autopush` is set to `false` unless it was a
 set, so a repository that was not pushing on commit does not start.
 
 **Nothing is vendored.** `tenant init` writes the scaffold — the declarations, the gate hooks,
-the rule files, the workflows pinned to the provider's setup step and its actions referenced at
+the rule files, the workflows and the local action that installs the declared provider, its actions referenced at
 the provider, and the security pack's placeholders (never overwritten) — and copies none of
 AgentSmith's code
 (`.agent-rfc/designs/vendoring-retired.md`). An old install's `post-checkout` and `post-commit`

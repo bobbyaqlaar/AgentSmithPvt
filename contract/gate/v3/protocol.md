@@ -157,8 +157,9 @@ no declaration — a caller keeps doing what it did before version 2. The gate e
 `setup`: the provider's own CI setup step, pinned (for AgentSmith,
 `bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@<release>`). It is read by whatever writes the
 repository's CI workflow, and never executed from the declaration. AgentSmith's repository is private,
-so the workflow it writes checks it out at that ref with the `AGENTSMITH_READ_TOKEN` secret and runs the
-step from that checkout: a public repository cannot `uses:` a private one's action.
+so its workflows call a local action it writes, `.github/actions/governance-provider`, which reads the
+release from `setup` on each run, checks the repository out at it with the `AGENTSMITH_READ_TOKEN` secret,
+and runs the step from that checkout: a public repository cannot `uses:` a private one's action.
 
 ## Conformance
 

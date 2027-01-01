@@ -79,16 +79,20 @@ def test_every_workflow_asks_the_provider_at_the_declared_release(scaffolded: Pa
         text = workflow.read_text()
         assert not PLACEHOLDER.search(text), f"{workflow.name} carries an unfilled placeholder"
         assert not re.search(r"python3? (-m )?(scripts/|runtime\.)", text), f"{workflow.name} runs a copy by path"
-        assert "uses: ./.github/actions/" not in text, f"{workflow.name} expects a copied action"
+        assert set(re.findall(r"uses: \./\.github/actions/([\w-]+)", text)) <= {"governance-provider"}, \
+            f"{workflow.name} expects a copied action"
         assert not re.search(r"(?i)bobbyaqlaar/AgentSmith(Pvt)?/\.github/actions/", text), \
             f"{workflow.name} names an AgentSmith action by remote reference, which a public tenant cannot resolve"
-        for ref in re.findall(r'repository: bobbyaqlaar/AgentSmithPvt\n +ref: "([^"]+)"', text):
-            assert ref == "abc1234", f"{workflow.name} checks the provider out at {ref}, not the declared release"
+        assert "abc1234" not in text and not re.findall(r'repository: bobbyaqlaar/AgentSmithPvt\n +ref: "', text), \
+            f"{workflow.name} names a release; the declaration alone does (tenant-upgrade.md)"
 
 
 def test_init_copies_none_of_agentsmiths_code(scaffolded: Path):
-    for path in ("scripts", "agentsmith", "fixtures/security", ".github/actions"):
+    for path in ("scripts", "agentsmith", "fixtures/security"):
         assert not (scaffolded / path).exists(), f"tenant init wrote {path}/"
+    # The one action there is the step that fetches the provider, and no copy of anything of its.
+    assert [p.name for p in (scaffolded / ".github" / "actions").iterdir()] == ["governance-provider"]
+    assert not (REPO / ".github" / "actions" / "governance-provider").exists()
 
 
 def test_init_seeds_the_tenants_own_data_without_overwriting(tmp_path: Path):

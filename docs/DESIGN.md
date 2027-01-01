@@ -184,7 +184,7 @@ names the contract that joins the two components:
 agentsmith tenant init / tenant adopt     (tenant repo)
   ├─ declares the providers (.agenticframework/providers.json) and arms .githooks
   ├─ renders the rule files from templates/agent-rules.yaml (the Antigravity Integration section)
-  ├─ writes workflow-templates/* pinned to the provider's setup step; actions referenced, never
+  ├─ writes workflow-templates/* and the local action they ask the provider through; its actions referenced, never
   │  copied (the CI/CD via GitHub Actions section)
   └─ seeds golden dataset + Knowledge Graph (the Evaluation Framework section, the Knowledge Graph section)
 
@@ -1456,9 +1456,10 @@ AgentSmith/
 ├── portal/                      # Ops Portal (Next.js + TypeScript + Tailwind)
 ├── contract/                    # Versioned apart from this implementation: gate, record, rules, telemetry and evals — each with its protocol, schemas and cases — and the tenant intake record (contract/intake/v1/)
 ├── workflow-templates/          # What a tenant's CI becomes — the CI/CD via GitHub Actions section
-│   ├── agentsmith-gates.yml     # The process gate over every pushed commit (pinned to a release)
+│   ├── agentsmith-gates.yml     # The process gate over every pushed commit
 │   ├── agentsmith-supply-chain.yml  # Dependency scan and SBOM, written by `agentsmith compliance enable`
 │   ├── agentsmith-sync.yml       # Weekly: brings the tenant up to the latest release, as a pull request
+│   ├── governance-provider/     # The local action every workflow calls: installs the declared provider and release
 │   ├── ci-*.yml                 # Per stack: lint, test, and the eval + security gates
 │   ├── cd-*.yml                 # Staging and production promotion
 │   └── eval-*.yml               # Reusable: scorecard, fairness, hallucination, security — each through its port
@@ -1593,14 +1594,16 @@ Each tenant repo receives seven workflow files:
 
 The reusable eval and security workflows must exist in the tenant repo — a missing `workflow_call`
 callee makes GitHub reject the calling `ci-<stack>.yml` as an invalid workflow — and `tenant init`
-writes them alongside the callers. Each asks the provider through `{{PROVIDER_SETUP}}`, the setup
-step the repository declares, and `.githooks/process-gate`. The composite actions (`gcp-auth`,
-`build-push-ghcr`, `deploy-placeholder`, `rollback-notify`, `install-python-deps`) are referenced at
-the provider, `bobbyaqlaar/AgentSmithPvt/.github/actions/<name>@<ref>`, at the same release — never
-copied into the tenant (3.0.0). The provider is private and a public tenant cannot `uses:` a private
-action, so the writer (`adopt.render_provider`) turns each into a checkout of AgentSmithPvt at that ref
-with the `AGENTSMITH_READ_TOKEN` secret and a local `uses: ./.agentsmith-provider/.github/actions/<name>`
-(`.agent-rfc/designs/private-provider.md`). `setup-agentsmith` then moves that checkout to `$RUNNER_TEMP`,
+writes them alongside the callers. **No workflow names an AgentSmith release.** Each first runs one
+local action, `.github/actions/governance-provider`, which AgentSmith writes and `sync` refreshes. It
+reads the release from `.agenticframework/providers.json` (`gate.setup`), checks AgentSmithPvt out at it
+with the `AGENTSMITH_READ_TOKEN` secret, and runs its setup step. So that one line moves a repository's
+CI (`.agent-rfc/designs/tenant-upgrade.md`). The checkout is there because the provider is private and a
+public tenant cannot `uses:` a private action (`.agent-rfc/designs/private-provider.md`). The composite
+actions (`gcp-auth`, `build-push-ghcr`, `deploy-placeholder`, `rollback-notify`, `install-python-deps`)
+run from it, as `uses: ./.agentsmith-provider/.github/actions/<name>`, never copied into the tenant
+(3.0.0). For another provider the local action is that provider's declared step, and a CD workflow makes
+its own checkout of AgentSmith for the helpers. `setup-agentsmith` moves the checkout to `$RUNNER_TEMP`,
 leaving only the action definitions, so no test runner, linter or image build of the tenant's sees the
 provider's files (`.agent-rfc/designs/provider-outside-workspace.md`).
 
@@ -1803,7 +1806,7 @@ A **tenant** is a customer application with its own independent repository, agen
 |---|---|---|
 | IDE guardrail rules | Provides templates | Uses generated files |
 | Eval baseline | Provides bootstrap JSON | Owns and grows the dataset |
-| Python scripts | Provides and versions, behind the ports | Holds no copy: declares the providers and asks them, in CI through the pinned setup step |
+| Python scripts | Provides and versions, behind the ports | Holds no copy: declares the providers and asks them, in CI through the setup step it declares |
 | Workflows | Provides templates | Defines own Temporal/Celery workflows |
 | Agents | Provides reference patterns | Implements domain agents |
 | Release cadence | Own semver | Pins framework version; upgrades independently |
@@ -2306,14 +2309,14 @@ python3 scripts/verify_system.py --check-redaction
 
 ### Tenant Pinning
 
-Tenants pin the framework version in `.agenticframework/tenant.yaml`:
+The release that governs a tenant is named once, in `.agenticframework/providers.json`:
 
-```yaml
-framework:
-  version: "1.0.0"
+```json
+"gate": { "command": "agentsmith gate", "version": "^4",
+          "setup": "bobbyaqlaar/AgentSmithPvt/.github/actions/setup-agentsmith@v4.1.4" }
 ```
 
-A tenant moves its pins (the setup step, the referenced actions, `framework.version`) on its own schedule — there is no forced upgrade; `agentsmith sync` refreshes what the framework owns in it.
+Its workflows read it from there (`.github/actions/governance-provider`), and `agentsmith sync` moves it in place. `framework.version` in `tenant.yaml` is the release of the library the application imports, read by the start-up check in `agentsmith/version.py`. A tenant moves either on its own schedule — there is no forced upgrade.
 
 ### Compatibility Matrix
 

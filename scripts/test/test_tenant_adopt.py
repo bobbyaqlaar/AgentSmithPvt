@@ -220,15 +220,18 @@ def test_the_gates_workflow_asks_the_declared_provider_and_names_no_framework_pa
     """Gate contract 2 (.agent-rfc/designs/gate-contract-ci.md): the workflow runs
     the provider's pinned setup step and asks through the tenant's own launcher.
     It used to check AgentSmith out and run two of its scripts by path."""
-    from agentsmith.adopt import PROVIDER_CHECKOUT, PROVIDER_REPO
+    from agentsmith.adopt import PROVIDER_ACTION, PROVIDER_CHECKOUT
 
     _adopt(legacy, framework_ref="v9.9.9")
 
     workflow = (legacy / ".github/workflows/agentsmith-gates.yml").read_text()
-    # The provider's setup step at the pinned release, from a checkout of the
-    # private provider (private-provider.md) — the release's files, not a path in it.
-    assert f'repository: {PROVIDER_REPO}\n          ref: "v9.9.9"' in workflow
-    assert f"uses: ./{PROVIDER_CHECKOUT}/.github/actions/setup-agentsmith" in workflow
+    # Through the local action, which takes the release from the declaration
+    # (tenant-upgrade.md): neither the workflow nor the action names one.
+    assert "uses: ./.github/actions/governance-provider\n" in workflow
+    action = (legacy / PROVIDER_ACTION).read_text()
+    assert f"uses: ./{PROVIDER_CHECKOUT}/.github/actions/setup-agentsmith" in action
+    assert "v9.9.9" not in workflow + action
+    assert "setup-agentsmith@v9.9.9" in (legacy / ".agenticframework/providers.json").read_text()
     assert 'bash .githooks/process-gate ci --base "$BASE" --head "$HEAD_SHA"' in workflow
     steps = workflow.split("steps:", 1)[1]
     for coupling in ("scripts/", "process_gate.py", "send_dev_record.py", "python3"):

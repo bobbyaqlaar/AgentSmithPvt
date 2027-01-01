@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
             # to make. It knows only that nothing in THIS run verified the
             # control. SEC-AUDIT-002 is the case in point: it is
             # implemented (append-only triggers in portal/db/schema.sql) and
-            # verified on every push by self-test.yml's Ops Portal job against
+            # verified on every pull request by self-test.yml's Portal job against
             # a live Postgres. It is a gap *here* because this harness runs
             # offline and cannot reach a database. Reporting that as "not yet
             # implemented" understated a shipped control, which is the same

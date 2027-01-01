@@ -1,6 +1,6 @@
 # AgentSmith — Remaining To-Do Items
 
-**Last reviewed:** 2026-12-30 for "Current state" (4.1.4 cut); 2026-12-28 for the 4.1.3 cut; 2026-12-18 for the launch plan (4.1.2 cut); 2026-12-15 for Stage 1/2, "Glaring gaps", and the `sys.stdin.read()` line numbers; 2026-11-11 for the requirements table's older entries; 2026-11-09 for the entries the `dubai-gov` profile changed; 2026-11-03 for the rest, when every entry was checked against the code and CI. What that closed is in
+**Last reviewed:** 2027-01-01 for "Current state" (build loop C5); 2026-12-30 for the 4.1.4 cut; 2026-12-28 for the 4.1.3 cut; 2026-12-18 for the launch plan (4.1.2 cut); 2026-12-15 for Stage 1/2, "Glaring gaps", and the `sys.stdin.read()` line numbers; 2026-11-11 for the requirements table's older entries; 2026-11-09 for the entries the `dubai-gov` profile changed; 2026-11-03 for the rest, when every entry was checked against the code and CI. What that closed is in
 `docs/PRODUCT_ARCHIVE.md`.
 
 > **Scope:** this document owns only *not-yet-done* work. Completed build history lives in
@@ -11,7 +11,9 @@
 > install works for anyone", on the strength of a 200 and a checksum. Run from scratch, a stranger's first commit
 > was refused.
 
-## Current state (2026-12-30)
+## Current state (2027-01-01)
+
+**2027-01-01, build loop C5 (`build-loop-cost`), taken out of order by the owner's choice:** a merge no longer repeats Self-Test when a pull request passed it on the identical tree. Built and reviewed on its branch, not merged. **Not proven yet:** the skip itself runs only on GitHub, so the first merge after this one lands is its proof: `Post-merge` should show the process gate green and "Self-Test" skipped, with the run it relied on named in the lookup's log. C1–C4, C6 and C7 are not started.
 
 **2026-12-30, scratch tenants:** `ts-react` and `ts-react-pnpm` failed on 4.1.4 because their Vitest collected the provider's own tests from `.agentsmith-provider/`; fixed by `provider-outside-workspace` (`.agent-rfc/designs/provider-outside-workspace.md`), not yet merged or released. `python-dubai-gov` stays red until the owner settles billing: GitHub refuses its private repository's jobs.
 

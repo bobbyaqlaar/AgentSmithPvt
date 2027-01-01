@@ -1339,6 +1339,7 @@ AgentSmith/
 │   ├── calibrate_judge.py       # Measures the judge against labelled cases; recommends its fail_below
 │   ├── shadow-eval.py           # 5% post-hoc production-trace sampler (the Evaluation Framework section)
 │   ├── send_dev_record.py       # The gate's record (`process_gate.py ci --json`) → the portal's Dev workspace
+│   ├── post_merge.py            # Did a pull request already pass Self-Test on this commit's tree? (post-merge.yml)
 │   ├── delivery_model.py        # Delivery Model soft gate (ok|warn|skip)
 │   ├── delivery_evidence.py     # Promote-time evidence pack (JSON + Markdown)
 │   ├── check_bare_except.py     # AST empty-handler detector (pre-commit Guardrail 2)
@@ -1503,6 +1504,7 @@ AgentSmith/
 │   ├── scratch-tenants/         # apps/<app>/ source, shared security-pack/ + build.sh for the scratch tenant repos (docs/scratch-tenants.md)
 │   └── workflows/
 │       ├── self-test.yml        # py_compile/shellcheck/portal/widget tests on the framework itself
+│       ├── post-merge.yml       # On `main`: the process gate always; Self-Test only for a tree no pull request passed
 │       ├── release.yml          # Builds + optionally signs release tarballs (the Framework vs Application Release section)
 │       ├── cd-portal.yml        # CD for the framework's own Ops Portal (GHCR → AR → Cloud Run)
 │       ├── eval-security.yml    # Reusable security harness (also shipped to tenants)
@@ -1569,6 +1571,13 @@ actually checkable without live infra:
 - Ops Portal: `tsc --noEmit` + `next build`
 - In-App Widget: jsdom test suite (including the XSS-attribute-injection
   regression test — see `templates/in-app-widget/test/widget.test.mjs`)
+
+**When it runs.** On every pull request, weekly, and by hand. A push to `main` starts `post-merge.yml` instead: it
+always runs the process gate over the merged commits, then calls Self-Test unless a pull-request run already passed it
+on the identical tree. Each pull-request run records its tree as an artifact named `tested-tree-<tree>`, and
+`scripts/post_merge.py` looks for it. No record, a run that did not succeed, a fork's run or an API error all mean the
+full run. A pull request runs only the mutation suites its files can affect, so on `main` the whole catalogue runs in
+the weekly run and in any full run after a merge (`.agent-rfc/designs/build-loop-cost.md`, OD2).
 
 ### Framework CI/CD
 

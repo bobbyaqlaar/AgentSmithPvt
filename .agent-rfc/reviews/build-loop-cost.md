@@ -142,3 +142,91 @@ Release `4.1.4` (`.agent-rfc/designs/release-4-1-4.md`): version strings, releas
 ## Pass 10 — findings: 0
 
 `scratch-app-format` (`.agent-rfc/designs/scratch-app-format.md`) changes files this design's scope overlaps: `.github/workflows/self-test.yml` and both graph fixtures. Checked against `docs/review-levers.md`: one command joins the existing ruff step; no trigger, job, shard or check name changes. Its own review is `.agent-rfc/reviews/scratch-app-format.md`. Nothing new.
+
+## C5 — a merge does not repeat a run its tree already passed
+
+**Built (2027-01-01), out of order by the owner's choice.** Self-Test loses its `push` trigger and gains `workflow_call`; each
+pull-request run records its tree as the artifact `tested-tree-<tree>`. `.github/workflows/post-merge.yml` runs on a push to `main`:
+the process gate over `before..sha` always, `scripts/post_merge.py` beside it, and Self-Test unless that script wrote `tested=true`.
+
+**Checked before building.** *The premise:* for #180, #182, #183, #184, #185 and the 4.1.4 release, the merge commit each run checked out
+(from its checkout log) has the tree `main` had after the rebase: six of six. *What depended on the push run:* no workflow is
+triggered by it and there is no badge; `release.yml` builds its own provider evidence; `scratch-tenants.yml` and `supply-chain.yml` have
+their own triggers. The portal's dev record did, and moves with the gate. *The API's shape:* read from this repository's real runs
+and artifacts; `_refusal` accepts run 53037296028 (a passed pull-request run) and refuses 53031350310 (a push run).
+
+## Pass 11 — findings: 5
+
+- `gate-integrity` / `untrusted-input-is-hostile` — the design counted any successful `pull_request` run of Self-Test. A fork's pull request
+  runs the workflow file the fork wrote, so it could record any tree and succeed. A run counts only when this repository's own
+  branch started it; the design says so.
+- `ambiguous-signals` — a run being repeated can still carry its last `success`. The rule asks for `status: completed` too.
+- `untrusted-input-is-hostile` — words from the API reach the log, where a line that starts with `::` is a command. The script
+  prints one line.
+- `honest-assurance` — the design did not say what a skipped merge leaves out. It now does: mutation suites the pull request did not
+  select, those of a pull request opened against another branch, and an old pass's runner image. The weekly run covers all three.
+- `docs-match-behaviour` / `grep-for-siblings` — eight statements said "every push" or "`main`": two rows in `docs/scratch-tenants.md`, the CI-gate
+  row in `docs/process-gates.md`, a comment in `self-test.yml`, a test docstring, `docs/DESIGN.md` (no "when it runs"), and the mechanism of
+  `SEC-AUDIT-002` in the control registry and in `run-security-checks.py`. All corrected.
+
+## Pass 12 — findings: 0
+
+The whole change again, against `docs/review-levers.md`, group by group, Group 12 included:
+
+- `gate-integrity` / `guards-must-be-able-to-fail` — one definite "skip": a listed artifact of the exact name, not expired, whose run is this
+  repository's Self-Test, started by its own pull request, completed, successful. Everything else is "run", in three layers: the script
+  answers `false`, a script that dies writes no output, a lookup job that dies fails the workflow's `!= 'true'` with `!cancelled()`. Cancelling
+  the Post-merge run by hand leaves that tree untested, as cancelling Self-Test did.
+- `judge-the-ends` — the decision reads the pushed commit's tree and the recorded one; how `main` got there changes nothing.
+- `out-of-order-and-repeated` — every candidate run is asked about before deciding, so an API error answers "run" in any order. A re-run of
+  a pull request's jobs checks out the same commit and overwrites the same record.
+- `test-that-cannot-fail` — each generated history asserts that its trees are equal or different as intended, and that both answers occurred.
+- `pin-unremovable-duplicates` — the two process-gate jobs cannot share a workflow without renaming the required check, so a test compares
+  them step for step.
+- `least-privilege-by-construction` / `secrets-have-one-home` — `actions: read` and `contents: read`; the called run gets no secrets, so the
+  portal is sent one record.
+- `no-query-from-a-value` — the tree is matched whole before it enters an address, run ids are integers, no `run:` holds an expression.
+- `failure-mode-visibility` — a record that cannot be written shows as a warning on the pull request, and the merge then runs everything.
+- `docs-match-behaviour` — the required jobs, their names and their conditions are unchanged; the "no `if:`, no `needs:`" assertion moved from
+  `test_mutation_check_scope.py` to `test_required_check_name.py`, where the design puts it.
+- `honest-assurance` — not proven here: GitHub has not run `post-merge.yml`. The workflow files were read against GitHub's rules, not checked by
+  a workflow linter (none is installed). The first merge after this one is the proof.
+
+## Sign-off
+
+Group 1 · DRY & shared code — [x] checked — the lookup uses `gh`, not a new HTTP client; the duplicated gate job is pinned by a test.
+Group 2 · Quality / safety — [x] checked — any doubt runs everything; the recording step cannot fail a pull request.
+Group 3 · Architecture / hygiene — [x] checked — standard library and `gh`; `docs/DESIGN.md`, `docs/process-gates.md`, the backlog and `CHANGELOG.md` say what now runs when.
+Group 4 · Process — [x] checked — premise and dependents checked first; the design changed before the code; one slice.
+Group 5 · Intuitive UI — [x] n/a — no screen; the log line names the run relied on, or why there is none.
+Group 6 · Signal integrity — [x] checked — "not tested", "not finished" and "could not ask" each have their reason and one outcome.
+Group 7 · Auth & session integrity — [x] n/a — no session; the job token is read-only.
+Group 8 · Security engineering — [x] checked — a fork's record is not proof; the tree is matched as 40 hex characters; argument lists, no shell, a time limit.
+Group 9 · Regulation & compliance — [x] checked — `SEC-AUDIT-002`'s mechanism now says when CI proves it; its status and runner are unchanged.
+Group 10 · Code optimisation — [x] checked — the slowest test is last, so a mutant is caught by a fast one first.
+Group 11 · Invariants, not instances — [x] checked — I3: `independent-oracle` (git and a table the test writes), `generated-not-reported` (eight seeds of six merges), one mutant per condition.
+Oracle: `scripts/test/test_post_merge.py::test_a_merge_is_skipped_only_when_its_own_tree_passed`, `scripts/test/test_post_merge.py::test_only_a_successful_pull_request_run_of_self_test_is_proof`, `scripts/test/test_post_merge.py::test_an_api_error_runs_everything_even_beside_a_pass`, `scripts/test/test_required_check_name.py::test_a_push_to_main_does_not_start_self_test`
+Ran on: ci-tree 5783d8368303 full all exit 0
+
+Defect kind and siblings checked: a check repeated on a tree it already passed. Siblings: `supply-chain.yml` also runs on pull requests and on `main`; it is short, and its advisories change without the tree changing, so it stays. What this does not cover: the mutation suites a pull request did not select, left to the weekly run (OD2).
+Tests added: `scripts/test/test_post_merge.py` (11 functions, 39 cases); `scripts/test/test_required_check_name.py` (2 functions, one of them moved).
+Reproduced before fixing: yes — PR #184 and PR #185 were each tested twice on one tree (runs 53028715191 and 53031350310; 53037296028 and 53040405763).
+Mutation-checked: yes — `scripts/mutation_check.py post_merge` as four shards, each through `scripts/ci_tree.py --no-stamp`: 13 mutations, all caught. `self-test.yml` is a trigger every suite shares, so CI runs the whole catalogue on the pull request; no other suite's own files changed.
+Fixtures re-pinned: `.agent-rfc/fixtures/knowledge_graph.json` and `.agent-rfc/fixtures/trace_graph.json`, rebuilt from nothing by `agentsmith gate kg build`.
+Performance measured: before, 23 minutes of Self-Test after the merge of #185 (run 53040405763); after, to be read from the first merge on GitHub.
+Security gates: `ruff check .` (0.15.20, the `S` rules included).
+Compliance evidence: n/a.
+Manual-only levers: `honest-assurance`, `docs-match-behaviour`, read over every changed line.
+Gates run: the push stamp, `python3 scripts/ci_tree.py -- python3 -m pytest -q -n auto` on Python 3.11 with only `requirements.lock`: 4454 passed, 23 skipped, 0 failed, 444 s (a first run in the machine's framework environment failed two tests that need `agentsmith-runtime` absent; it is installed there and not in CI); `ruff check .`; `scripts/verify_system.py --check-kg`; `scripts/trace_graph.py --check`; `generate-ide-config.py --gates --check-only`, `--registry --check-only`, `--playbook --check-only`; `process_gate.py artifacts`; the commit hook. Not run: `mypy`, whose scope (`agentsmith/`) did not change.
+
+Levers reviewed: `gate-integrity`, `guards-must-be-able-to-fail`, `independent-oracle`, `generated-not-reported`, `judge-the-ends`, `dont-redo-finished-work`, `untrusted-input-is-hostile`, `pin-unremovable-duplicates`, `test-that-cannot-fail`, `docs-match-behaviour`, `honest-assurance`
+
+KG query: kg:a65bf653342a
+
+## Pass 13 — findings: 0
+
+A repair asked for by the stop hook, not a change. The main checkout's gate code (`cdf04e1`) refuses C5's commit `15832181db` for two
+reasons, both its age: it reads the `KG query:` of this record's first sign-off (C0's, `kg:5b4ef0e51a9a`) where today's gate reads the last
+(`kg:a65bf653342a`), and it predates `RUNS` edges, so it computes `kg:60b2086660dd`. `15832181db` passes `process_gate.py ci` from this
+checkout. The same old code calls `docs/build-loop-playbook.md` a stray, as Pass 3 says. No gated file, code, test or verdict changes, so the
+push stamp still matches. This commit carries `Repairs: 15832181db`.

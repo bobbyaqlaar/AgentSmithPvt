@@ -81,6 +81,27 @@ def test_each_shard_reports_under_a_required_name():
     )
 
 
+def test_no_required_job_can_be_skipped_or_forgiven():
+    """GitHub counts a skipped job as a passing required check, so no job behind a
+    required context carries a condition, waits on another job, or has its failure
+    forgiven; every job in this workflow is behind one
+    (.agent-rfc/designs/mutation-shards-required.md)."""
+    for name, job in yaml.safe_load(WORKFLOW.read_text())["jobs"].items():
+        assert "if" not in job, f"job {name!r}: a skipped job reads as a passed required check"
+        assert "needs" not in job, f"job {name!r}: a job that waits on a failed job is skipped, which reads as a pass"
+        assert "continue-on-error" not in job, f"job {name!r}: a job whose failure is forgiven reports green"
+
+
+def test_a_push_to_main_does_not_start_self_test():
+    """post-merge.yml decides whether a merge runs it. The skip lives there, in a
+    workflow no pull request requires (.agent-rfc/designs/build-loop-cost.md, C5)."""
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    on = workflow[True] if True in workflow else workflow["on"]  # YAML 1.1 reads `on:` as true
+    assert "push" not in on, "every merge would run everything again, whatever post-merge.yml decided"
+    assert "pull_request" in on and not on["pull_request"], \
+        "a filtered pull_request trigger leaves the required checks waiting for a run that never starts"
+
+
 def test_the_docs_name_every_required_shard():
     text = GATES_DOC.read_text()
     missing = [name for name in REQUIRED_SHARD_CHECKS if f"`{name}`" not in text]

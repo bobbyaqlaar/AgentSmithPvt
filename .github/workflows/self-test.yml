@@ -6,10 +6,11 @@
 
 name: "Self-Test"
 
+# A push to `main` does not start it: post-merge.yml calls it, and only when no
+# pull request passed it on the same tree (.agent-rfc/designs/build-loop-cost.md, C5).
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
   # Every curated mutation suite, weekly, whatever changed: a pull request runs
   # only the suites its files can affect (.agent-rfc/designs/mutation-ci-fast.md).
   schedule:
@@ -55,6 +56,25 @@ jobs:
           AGENTSMITH_PORTAL_URL: ${{ secrets.AGENTSMITH_PORTAL_URL }}
           AGENTSMITH_PORTAL_INGEST_TOKEN: ${{ secrets.AGENTSMITH_PORTAL_INGEST_TOKEN }}
         run: python3 scripts/send_dev_record.py "${RUNNER_TEMP:-/tmp}/dev-record.json"
+      # The tree this run tests, for scripts/post_merge.py to find after the merge.
+      # It proves something only once the whole run has succeeded, and the reader
+      # checks that. Best effort: without it, the merge runs everything again.
+      - name: "Record the tree this run tests"
+        id: tree
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          echo "$tree" > "$RUNNER_TEMP/tested-tree"
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          name: tested-tree-${{ steps.tree.outputs.tree }}
+          path: ${{ runner.temp }}/tested-tree
+          if-no-files-found: error
+          overwrite: true  # a re-run of the same run records the same tree
 
   # The curated mutations, dealt across four runners. Each shard edits files in
   # place on its own checkout, so they never meet (.agent-rfc/designs/mutation-ci-fast.md).
@@ -84,7 +104,7 @@ jobs:
         # agentsmith:gate
         # A pull request runs only the suites whose files it changed — the files
         # a suite mutates, its tests, what they import, a shared set — each
-        # skip named; `main`, the weekly run and a manual run test every suite.
+        # skip named; a merge's full run, the weekly run and a manual run test every suite.
         # A base this clone cannot use runs them all.
         env:
           BASE: ${{ github.event.pull_request.base.sha }}

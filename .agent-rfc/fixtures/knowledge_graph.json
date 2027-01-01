@@ -14884,6 +14884,13 @@
       "title": "A tenant on the last release upgrades to this commit"
     },
     {
+      "id": "rfc:designs/tenant-upgrade.md",
+      "node_type": "Guardrail",
+      "pillar": null,
+      "source_file": ".agent-rfc/designs/tenant-upgrade.md",
+      "title": "A tenant names its AgentSmith release once, and a script moves it"
+    },
+    {
       "id": "rfc:designs/tenant-visibility-override.md",
       "node_type": "Guardrail",
       "pillar": null,

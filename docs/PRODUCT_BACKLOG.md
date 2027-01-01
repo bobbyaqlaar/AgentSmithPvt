@@ -553,6 +553,8 @@ cases the evals contract can grade, as an evals-data feature.
 old setup pin and `^N` range, and a gates workflow a tenant wrote; `ownership()` and the rules check disagree on whose
 `.cursorrules` is; hooks a tenant already holds uncommitted stay out of its commit list. Fix: a file the declared provider
 renders is the provider's for `sync`, and it names what it left and why.
+**Proposed 2027-01-02:** `.agent-rfc/designs/tenant-upgrade.md` — one home for a tenant's release and `agentsmith upgrade` to
+move it. It also covers `PVT-1`'s workflows that `sync` does not refresh. Waiting for the owner's approval and OD1–OD3.
 
 **`agentsmith mode off` and the bypass policy have nothing left to mute** (found 2026-10-13). `mode off` records a state only
 `status` and `check` read, and `DISABLE_AI_STACK` is read by nothing. Gap 4 gives it a meaning, or retire it.

@@ -3046,6 +3046,38 @@
    "scope_unmatched": []
   },
   {
+   "id": ".agent-rfc/designs/tenant-upgrade.md",
+   "type": "design",
+   "status": "proposed",
+   "scope": [
+    "agentsmith/upgrade.py",
+    "agentsmith/sync.py",
+    "agentsmith/adopt.py",
+    "agentsmith/cli.py",
+    "agentsmith/cli_parser.py",
+    "agentsmith/cli_scaffold.py",
+    "agentsmith/cli_tenant.py",
+    "workflow-templates/**",
+    ".github/actions/setup-agentsmith/action.yml",
+    ".github/workflows/scratch-tenants.yml",
+    ".github/scratch-tenants/build.sh",
+    "scripts/check_tenant_upgrade.sh",
+    "scripts/mutation_catalogue.py",
+    "scripts/test/test_tenant_upgrade.py",
+    "scripts/test/test_framework_sync.py",
+    "scripts/test/test_private_provider.py",
+    "scripts/test/test_sync_workflow.py",
+    "scripts/test/test_tenant_adopt.py",
+    "scripts/test/test_workflow_template_wiring.py",
+    ".agent-rfc/fixtures/trace_graph.json",
+    ".agent-rfc/fixtures/knowledge_graph.json"
+   ],
+   "scope_unmatched": [
+    "agentsmith/upgrade.py",
+    "scripts/test/test_tenant_upgrade.py"
+   ]
+  },
+  {
    "id": ".agent-rfc/designs/tenant-visibility-override.md",
    "type": "design",
    "status": "done",
@@ -13840,7 +13872,7 @@
    "to": ".agent-rfc/",
    "type": "evidence",
    "kind": "declared",
-   "resolves": 378
+   "resolves": 379
   },
   {
    "from": "REQ-B7",
@@ -27968,7 +28000,7 @@
    "file": 326,
    "test": 254,
    "requirement": 65,
-   "design": 181,
+   "design": 182,
    "review": 191
   },
   "edges": {
@@ -28016,7 +28048,7 @@
    },
    "REQ-B6": {
     "title": "Explainability",
-    "evidence_files": 378,
+    "evidence_files": 379,
     "designs": null,
     "code_files": 0,
     "tests": 0
@@ -28706,6 +28738,10 @@
     "runtime/cli.py",
     "runtime/architectures.py",
     "runtime/test/test_architectures.py"
+   ],
+   ".agent-rfc/designs/tenant-upgrade.md": [
+    "agentsmith/upgrade.py",
+    "scripts/test/test_tenant_upgrade.py"
    ],
    ".agent-rfc/designs/tenant-visibility-override.md": [
     "hooks/post-checkout"
